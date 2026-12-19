@@ -85,7 +85,7 @@ const actions = [
     id: "install_skill",
     kind: "install_skill",
     label: `${BRAND.shortName} analysis skill`,
-    target: "/isolated/.agents/skills/reverse-engineering/SKILL.md",
+    target: "/isolated/.agents/skills/analysis/SKILL.md",
     detail: "Install the bundled analysis skill.",
     external: false,
     operation: "install",

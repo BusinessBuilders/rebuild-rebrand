@@ -57,6 +57,11 @@
     },
     {
       "rule": "new-name",
+      "path": "**/*.svg",
+      "reason": "Exported artwork: the name is drawn or written into the image's title, and an image cannot read the brand file. Re-export from brand/assets when the name changes."
+    },
+    {
+      "rule": "new-name",
       "path": "src/generatedBrand.ts",
       "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
     },
@@ -184,12 +189,6 @@
       "rule": "old-name",
       "path": "scripts/build-conformance-fixtures.mjs",
       "equals": "REA conformance fixtures\n",
-      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
-    },
-    {
-      "rule": "old-name",
-      "path": "scripts/build-conformance-fixtures.mjs",
-      "text": "REA fixture build in",
       "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
     },
     {
@@ -865,16 +864,27 @@
       "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
     },
     {
-      "rule": "phrase",
-      "path": "src/application/reverse/ReverseEngineeringService.ts",
-      "text": "rea.reverse-engineering.command-observation",
-      "reason": "Evidence predicate type: a schema identifier recorded in saved Evidence, kept so existing records keep their meaning."
-    },
-    {
       "rule": "old-name",
       "path": "src/ghidra/GhidraProvider.behavior.test.ts",
       "text": "REA setting rejected",
       "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "phrase",
+      "path": "**",
+      "text": "rea.reverse-engineering.command-observation",
+      "reason": "Evidence predicate type: a schema identifier recorded in saved Evidence, kept so existing records keep their meaning."
+    },
+    {
+      "rule": "all",
+      "path": "scripts/verify/brand-names.allowlist.json",
+      "reason": "This file quotes the text each exception covers."
+    },
+    {
+      "rule": "phrase",
+      "path": "tests/evaluation/model-evals/AgentEvaluationScenarios.ts",
+      "text": "Reverse engineer my desktop app",
+      "reason": "A simulated user's request in a model evaluation; it stands for what people type, not for product wording."
     }
   ]
 }

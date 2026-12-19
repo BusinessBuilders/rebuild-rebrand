@@ -22,6 +22,7 @@ import { PRODUCT_IDENTITY, SDK_IDENTITY } from "../identity.js";
 import { DEFAULT_CATALOG_IDENTITY } from "../contracts/catalog/catalogIdentity.js";
 import type { ClientRegistrationStatus } from "./ClientRegistrationStatus.js";
 import { currentClientRegistrationCommand } from "./ClientRegistrationIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const createSupportedUbuntu = () =>
   ({
@@ -160,7 +161,7 @@ export class FakeSetupHost implements SetupHost {
       this.skill === "failed"
         ? err(
             new SetupSkillInstallError({
-              path: "/fixture/home/.agents/skills/reverse-engineer-anything/SKILL.md",
+              path: `/fixture/home/.agents/skills/${BRAND.skillName}/SKILL.md`,
               stage: "write",
               reason: "injected skill write failure",
               rollbackFailures: [],

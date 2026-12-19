@@ -7,6 +7,9 @@ import {
   releaseBullets,
   releaseSection,
 } from "./release-markdown.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/u);
 const actor = z.object({

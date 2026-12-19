@@ -127,7 +127,8 @@ describe("Mistral Vibe TOML configuration", () => {
       expect(afterUpdate.document.mcp_servers).toHaveLength(3);
       expect(afterUpdate.servers[BRAND.mcpServerKey]).toEqual(updatedEntry);
 
-      const { [BRAND.mcpServerKey]: removed, ...remainingServers } = afterUpdate.servers;
+      const { [BRAND.mcpServerKey]: removed, ...remainingServers } =
+        afterUpdate.servers;
       expect(removed).toBeDefined();
       const removedText = serializeVibeServers(
         afterUpdate,

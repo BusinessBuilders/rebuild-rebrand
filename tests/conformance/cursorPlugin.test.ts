@@ -110,7 +110,7 @@ describe("Cursor Marketplace plugin", () => {
       manifest: {
         name: brand.pluginName,
         version: "6.8.0",
-        description: "Reverse engineer anything",
+        description: brand.pluginDescription,
         author: { name: brand.publisherName },
         repository: `${BRAND.repositoryUrl}`,
         license: "MIT",

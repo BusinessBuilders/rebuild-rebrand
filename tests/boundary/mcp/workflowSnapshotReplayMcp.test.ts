@@ -75,7 +75,7 @@ describe("MCP external command snapshot retirement", () => {
       const session = createWorkflowSession(makeProvider([], []));
       const { mcp } = await connectWorkflowMcp(
         session,
-        "admitted-reverse-engineering",
+        "admitted-tool-command",
         { REA_RIZIN_COMMAND: providerPath },
       );
       await openWorkflowTarget(mcp, targetPath);

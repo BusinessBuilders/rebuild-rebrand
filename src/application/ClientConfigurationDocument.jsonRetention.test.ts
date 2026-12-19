@@ -150,7 +150,11 @@ it("keeps native JSON separators valid across replaced and emptied collections",
     clear: [],
   };
   const result = serializeClientConfiguration(
-    withClientServers(parsed, { [BRAND.mcpServerKey]: rea }, HOST_PLATFORM.platform),
+    withClientServers(
+      parsed,
+      { [BRAND.mcpServerKey]: rea },
+      HOST_PLATFORM.platform,
+    ),
     "fx",
     source,
     [clientServerPath(parsed, BRAND.mcpServerKey)],

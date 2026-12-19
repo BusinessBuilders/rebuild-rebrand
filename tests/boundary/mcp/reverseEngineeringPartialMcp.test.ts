@@ -497,7 +497,7 @@ it("keeps provider execution and Evidence recording inside analysis admission", 
   ]);
 });
 
-it("returns admission failures without invoking a reverse-engineering provider", async () => {
+it("returns admission failures without invoking a tool command provider", async () => {
   const { server, handler } = createReverseEngineeringMcpHarness();
   const inspectWithObjdump = vi.fn();
   const service = {

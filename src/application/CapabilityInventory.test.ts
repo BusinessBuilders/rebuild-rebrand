@@ -1057,7 +1057,7 @@ it("keeps independent native sessions discoverable without an unrelated binary t
   );
 });
 
-it("reports standalone reverse-engineering tools unavailable when launch failure is observed", () => {
+it("reports standalone analysis tools unavailable when launch failure is observed", () => {
   const repair =
     "Set REA_OBJDUMP_COMMAND to an installed executable GNU objdump command.";
   const entries = buildCapabilityInventory(status(), {

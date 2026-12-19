@@ -105,9 +105,7 @@ describe("onboarding documentation product facts", () => {
     expect(headingSlug("REA چگونه کار می\u200cکند")).toBe(
       "rea-چگونه-کار-می\u200cکند",
     );
-    expect(headingSlug("Updating REA (CLI)")).toBe(
-      "updating-rea-cli",
-    );
+    expect(headingSlug("Updating REA (CLI)")).toBe("updating-rea-cli");
   });
 });
 
