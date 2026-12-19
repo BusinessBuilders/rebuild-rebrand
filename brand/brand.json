@@ -7,6 +7,7 @@
   },
   "tagline": "Understand. Reimagine. Rebuild.",
   "description": "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",
+  "registryDescription": "Understand how any app or binary works from your terminal or agent with one CLI and MCP server.",
   "pluginDescription": "Understand how any app works with agents, from app behavior down to native binaries.",
   "shortDescription": "Understand how any app works",
   "keywords": [
@@ -70,11 +71,19 @@
     "license": "MIT",
     "copyright": "Copyright (c) 2026 morluto",
     "baseCommit": "a8cfec48ca3761c1a8f73f336d2f784d07032c6e",
-    "baseVersion": "7.1.0"
+    "baseVersion": "7.1.0",
+    "identifiers": [
+      "rea-agents",
+      "reverse-engineer-anything",
+      "morluto/rea",
+      "rea.tools",
+      "mcp__rea__"
+    ]
   },
   "compatibility": {
     "$comment": "Identifiers kept from upstream so existing configuration, environment variables, saved Evidence and integrations keep working. Changing them breaks compatibility; see REBRANDING.md.",
     "configFileName": "rea.json",
-    "environmentPrefix": "REA_"
+    "environmentPrefix": "REA_",
+    "formerShortNames": ["REA"]
   }
 }

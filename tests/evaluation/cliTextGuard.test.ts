@@ -102,4 +102,6 @@ it("selects services but not the CLI layer or CLI-only files", () => {
   expect(cliTextGuardSelects("src/cli/contractCommand.ts")).toBe(false);
   expect(cliTextGuardSelects("src/cli/cliOutput.ts")).toBe(false);
   expect(cliTextGuardSelects("src/application/Doctor.ts")).toBe(false);
+  expect(cliTextGuardSelects("src/mcpDoctor.ts")).toBe(true);
+  expect(cliTextGuardSelects("src/main/mcpHttpArguments.ts")).toBe(true);
 });

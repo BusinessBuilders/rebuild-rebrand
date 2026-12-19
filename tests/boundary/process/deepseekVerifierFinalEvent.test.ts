@@ -6,6 +6,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processTest } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const verifier = fileURLToPath(
   new URL("../../../scripts/verify-deepseek-client.mjs", import.meta.url),
@@ -51,7 +52,7 @@ if (process.argv.includes("--version")) {
       tools: TOOL_CONTRACTS.map(({ name }) => ({
         type: "function",
         function: {
-          name: "mcp__rea__" + name,
+          name: ${JSON.stringify(`mcp__${BRAND.mcpServerKey}__`)} + name,
           parameters: { type: "string", pattern: "^fixture$" },
         },
       })),

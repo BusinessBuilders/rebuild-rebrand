@@ -146,6 +146,9 @@ Hopper വേണോ, നിങ്ങളുടെ ആപ്പ് അപ്‌ല
 
 Rebuild & Rebrand പരിപാലിക്കുന്നത് [Business Builders](https://github.com/BusinessBuilders) ആണ്. ഇതിന് REA പ്രോജക്റ്റുമായി ബന്ധമില്ല, REA പ്രോജക്റ്റിന്റെ അംഗീകാരവുമില്ല.
 
+- [UPSTREAM.md](../../UPSTREAM.md): യഥാർത്ഥ പ്രോജക്റ്റ്, അടിസ്ഥാനമാക്കിയ കൃത്യമായ കമ്മിറ്റ്, REA-യുടെ പിന്നീടുള്ള മാറ്റങ്ങൾ എങ്ങനെ ലയിപ്പിക്കാം എന്നിവ.
+- [REBRANDING.md](../../REBRANDING.md): REA-യിൽ നിന്ന് എന്ത് മാറി, അനുയോജ്യതയ്ക്കായി എന്ത് മാറ്റാതെ നിലനിർത്തി, ഉൽപ്പന്നത്തിന്റെ പേര് വീണ്ടും എങ്ങനെ മാറ്റാം എന്നിവ.
+
 ## സംഭാവന ചെയ്യുക
 
 R&R-ൽ നിങ്ങളുടെ സഹായം ഞങ്ങൾക്ക് ഏറെ സന്തോഷം നൽകും! ബഗ് റിപ്പോർട്ട് ചെയ്യാനോ ഫീച്ചർ നിർദ്ദേശിക്കാനോ [ഒരു issue തുറക്കുക](https://github.com/BusinessBuilders/rebuild-rebrand/issues), കോഡോ ഡോക്യുമെന്റേഷനോ മെച്ചപ്പെടുത്താൻ [ഒരു pull request അയയ്ക്കുക](https://github.com/BusinessBuilders/rebuild-rebrand/pulls). ഡെവലപ്മെന്റ് സെറ്റപ്പിനും പരിശോധനകൾക്കും [CONTRIBUTING.md](../../CONTRIBUTING.md), വെരിഫിക്കേഷൻ ഘട്ടങ്ങൾക്ക് [ടെസ്റ്റിംഗ് ഗൈഡ്](../development/testing.md) എന്നിവ കാണുക.

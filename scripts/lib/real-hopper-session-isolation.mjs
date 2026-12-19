@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 
+import { escapeRegExp, readBrand } from "./brand.mjs";
+
+const brand = readBrand();
+
 export async function verifyLinuxHopperLaunchIsolation({
   call,
   runCli,
@@ -33,7 +37,10 @@ export async function verifyLinuxHopperLaunchIsolation({
     assert.equal(failure.code, "provider_unavailable");
     assert.match(
       failure.message,
-      /Linux Hopper is already active in REA session/u,
+      new RegExp(
+        `Linux Hopper is already active in ${escapeRegExp(brand.shortName)} session`,
+        "u",
+      ),
     );
     assert.ok(failure.message.includes(target));
     assert.deepEqual(

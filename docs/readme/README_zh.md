@@ -146,6 +146,9 @@ Rebuild & Rebrand 是一个独立发行版，构建自 [REA](https://github.com/
 
 Rebuild & Rebrand 由 [Business Builders](https://github.com/BusinessBuilders) 维护。它与 REA 项目没有隶属关系，也未获得 REA 项目的认可。
 
+- [UPSTREAM.md](../../UPSTREAM.md)：原始项目、确切的基准提交，以及如何合并 REA 之后的更新。
+- [REBRANDING.md](../../REBRANDING.md)：相对 REA 改了什么、为保持兼容保留了什么，以及如何再次更改产品名称。
+
 ## 参与贡献
 
 欢迎你一起改进 R&R！[提交 issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) 报告 bug 或建议新功能，或者[发送 pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) 改进代码或文档。开发环境和检查见 [CONTRIBUTING.md](../../CONTRIBUTING.md)，验证流程见[测试指南](../development/testing.md)。

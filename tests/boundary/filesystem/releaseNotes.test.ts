@@ -59,7 +59,7 @@ jobs:
     steps:
       - name: Install pinned REA
         run: |
-          npm install --ignore-scripts --save-exact rea-agents@${version} # x-release-please-version
+          npm install --ignore-scripts --save-exact ${BRAND.packageName}@${version} # x-release-please-version
 `;
 
 const pluginManifests = [
@@ -161,7 +161,7 @@ beforeAll(async () => {
   await git(directory, ["add", "."]);
   await git(directory, ["commit", "-m", "chore: baseline"]);
   const base = await git(directory, ["rev-parse", "HEAD"]);
-  await git(directory, ["tag", "rea-agents-6.3.0"]);
+  await git(directory, ["tag", `${BRAND.packageName}-6.3.0`]);
   await git(directory, ["switch", "-c", "feature"]);
   await writeFile(join(directory, "feature.txt"), "capability");
   await git(directory, ["add", "."]);
@@ -385,7 +385,7 @@ it("inventories side branches and paginated credits, then checks and renders syn
   ]);
   expect(summary).toContain("3 commits and 1 merged PR]");
   expect(summary).toContain(
-    "/blob/rea-agents-6.4.0/docs/releases/6.4.0.contributions.json",
+    `/blob/${BRAND.packageName}-6.4.0/docs/releases/6.4.0.contributions.json`,
   );
   expect(summary).not.toContain("Thanks");
   const conciseNotes = f.notes
@@ -667,7 +667,7 @@ it("checks the live merged PR and exact Git snapshot before either publication r
     merge_commit_sha: source,
     base: { ref: "main" },
     head: {
-      ref: "release-please--branches--main--components--rea-agents",
+      ref: `release-please--branches--main--components--${BRAND.packageName}`,
       repo: { full_name: "fixture/rea" },
     },
     labels: [{ name: "rea:release-notes-finalized" }],
@@ -715,7 +715,7 @@ it("checks the live merged PR and exact Git snapshot before either publication r
       base: { ref: "release/6.4.0" },
       head: {
         ...pr.head,
-        ref: "release-please--branches--release/6.4.0--components--rea-agents",
+        ref: `release-please--branches--release/6.4.0--components--${BRAND.packageName}`,
       },
     }),
   );

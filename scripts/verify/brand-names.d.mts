@@ -1,7 +1,7 @@
 import type { Brand } from "../lib/brand.mjs";
 
 export interface BrandNameException {
-  readonly rule: "all" | "new-name" | "old-name" | "phrase";
+  readonly rule: "all" | "new-name" | "old-name" | "old-identifier" | "phrase";
   readonly path: string;
   readonly reason: string;
   readonly text?: string;
@@ -12,7 +12,7 @@ export interface BrandNameException {
 }
 
 export interface BrandNameFinding {
-  readonly rule: "new-name" | "old-name" | "phrase";
+  readonly rule: "new-name" | "old-name" | "old-identifier" | "phrase";
   readonly file: string;
   readonly line: number;
   readonly detail: string;
@@ -24,6 +24,11 @@ export interface BrandNameResult {
     readonly path: string;
     readonly text: string;
     readonly rule: string;
+    readonly remaining: readonly {
+      readonly file: string;
+      readonly line: number;
+      readonly text: string;
+    }[];
   }[];
 }
 

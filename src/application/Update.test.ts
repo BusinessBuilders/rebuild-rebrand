@@ -16,6 +16,7 @@ import {
   bunGlobalDirectory,
   detectBunInstallation,
   detectNpmInstallation,
+  sourceCheckoutRoot,
   type BunInstallationHost,
   type NpmInstallationHost,
 } from "./UpdateRuntime.js";
@@ -32,6 +33,8 @@ class FakeUpdateHost implements UpdateHost {
     return Promise.resolve(this.readiness);
   };
   release: Result<string, ReleaseLookupFailure> = ok("3.3.0");
+  releaseQueried = false;
+  checkout: string | undefined;
   installationResult: UpdateInstallation | undefined = {
     manager: "npm",
     prefix: "/fixture",
@@ -50,12 +53,16 @@ class FakeUpdateHost implements UpdateHost {
   output: UpdateOutput | undefined;
   cleanupFailure: string | undefined;
 
+  sourceCheckout = (): Promise<string | undefined> =>
+    Promise.resolve(this.checkout);
   installation = (): Promise<UpdateInstallation | undefined> => {
     this.installationInspected = true;
     return Promise.resolve(this.installationResult);
   };
-  latestVersion = (): Promise<Result<string, ReleaseLookupFailure>> =>
-    Promise.resolve(this.release);
+  latestVersion = (): Promise<Result<string, ReleaseLookupFailure>> => {
+    this.releaseQueried = true;
+    return Promise.resolve(this.release);
+  };
   installVersion = (
     _installation: UpdateInstallation,
     version: string,
@@ -476,6 +483,61 @@ describe("update failures and version boundaries", () => {
     );
     expect(host.verifiedInstallation).toBeUndefined();
   });
+});
+
+describe("source checkout updates", () => {
+  it("refuses before asking the registry and names the commands to run instead", async () => {
+    const host = new FakeUpdateHost();
+    host.checkout = "/work/checkout";
+    const result = await runUpdate("3.2.1", host);
+    expect(result).toEqual({
+      status: "failed",
+      currentVersion: "3.2.1",
+      latestVersion: null,
+      reason: "source-checkout",
+      remediation: `This copy of ${BRAND.shortName} runs from a source checkout in /work/checkout, so ${BRAND.cliCommand} update does not change it. To update it, run git pull in that folder, then npm run build:cached. You can ask your agent to run both commands.`,
+    });
+    expect(isUpdateFailure(result)).toBe(true);
+    expect(host.releaseQueried).toBe(false);
+    expect(host.installationInspected).toBe(false);
+    expect(host.installedVersions).toEqual([]);
+  });
+
+  it("finds a .git directory or worktree file beside the package manifest", async () => {
+    const directory = await createTestTempDirectory("rea-update-checkout-");
+    const clone = join(directory, "clone");
+    const worktree = join(directory, "worktree");
+    const packed = join(directory, "packed");
+    for (const root of [clone, worktree, packed]) {
+      await mkdir(root, { recursive: true });
+      await writeFile(join(root, "package.json"), "{}");
+    }
+    await mkdir(join(clone, ".git"));
+    await writeFile(join(worktree, ".git"), "gitdir: /elsewhere\n");
+    await expect(sourceCheckoutRoot(clone)).resolves.toBe(clone);
+    await expect(sourceCheckoutRoot(worktree)).resolves.toBe(worktree);
+    await expect(sourceCheckoutRoot(packed)).resolves.toBeUndefined();
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "resolves an npm link symlink to the checkout it points at",
+    async () => {
+      const directory = await createTestTempDirectory("rea-update-link-");
+      const checkout = join(directory, "checkout");
+      await mkdir(join(checkout, ".git"), { recursive: true });
+      await writeFile(join(checkout, "package.json"), "{}");
+      const globalPackage = join(
+        directory,
+        "prefix",
+        "lib",
+        "node_modules",
+        BRAND.packageName,
+      );
+      await mkdir(join(globalPackage, ".."), { recursive: true });
+      await symlink(checkout, globalPackage);
+      await expect(sourceCheckoutRoot(globalPackage)).resolves.toBe(checkout);
+    },
+  );
 });
 
 describe("npm installation ownership", () => {

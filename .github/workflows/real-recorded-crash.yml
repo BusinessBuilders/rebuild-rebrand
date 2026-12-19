@@ -152,4 +152,6 @@ jobs:
           npm install --prefix "${RUNNER_TEMP}/rea-core-installed" --ignore-scripts --no-fund --no-audit "${RUNNER_TEMP}/${core_package_name}"
       - name: Verify installed CLI and MCP against the source-owned recording
         shell: bash
-        run: node scripts/verify-recorded-crash.mjs "${RUNNER_TEMP}/rea-core-installed/node_modules/rea-agents/scripts/rea.mjs"
+        run: |
+          core_package=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))[0].name' "${RUNNER_TEMP}/rea-core-pack.json")
+          node scripts/verify-recorded-crash.mjs "${RUNNER_TEMP}/rea-core-installed/node_modules/${core_package}/scripts/rea.mjs"

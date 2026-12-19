@@ -35,16 +35,22 @@ const aggregate = (comparisons: readonly unknown[]) =>
 const comparison = (
   operation: "compare_process_captures" | "compare_artifacts",
   result: JsonValue,
-  input: { readonly salt?: number; readonly evidenceLinks?: string[] } = {},
+  input: {
+    readonly salt?: number;
+    readonly evidenceLinks?: string[];
+    readonly providerName?: string;
+  } = {},
 ): Evidence => {
   const process = operation === "compare_process_captures";
   return createEvidence(
     unknownTarget("derived-from-linked-evidence"),
     {
       id: process ? "rea-process" : "rea-artifact-comparison",
-      name: process
-        ? `${BRAND.upstreamName} deterministic process harness`
-        : `${BRAND.shortName} artifact comparison`,
+      name:
+        input.providerName ??
+        (process
+          ? `${BRAND.upstreamName} deterministic process harness`
+          : `${BRAND.shortName} artifact comparison`),
       version: operation === "compare_process_captures" ? "3" : "1",
     },
     {
@@ -162,6 +168,34 @@ describe("changed behavior", () => {
     ]).result;
     expect(result.behavior_status).toBe("observed_unchanged");
   });
+
+  it.each([
+    ["compare_process_captures", "process capture", processResult()],
+    ["compare_artifacts", "artifact comparison", artifactResult()],
+  ] as const)(
+    "accepts %s Evidence recorded under a former product name",
+    (operation, provider, result) => {
+      const current = aggregate([comparison(operation, result)]).result;
+      for (const former of BRAND.formerShortNames)
+        expect(
+          aggregate([
+            comparison(operation, result, {
+              providerName: `${former} ${provider}`,
+            }),
+          ]).result,
+        ).toMatchObject({
+          behavior_status: current.behavior_status,
+          summary: current.summary,
+        });
+      expect(() =>
+        aggregate([
+          comparison(operation, result, {
+            providerName: `Other ${provider}`,
+          }),
+        ]),
+      ).toThrow(/operation, predicate, and provider disagree/u);
+    },
+  );
 
   it("reports interaction and process changes", () => {
     const evidence = comparison(

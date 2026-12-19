@@ -146,6 +146,9 @@ Rebuild & Rebrand एक स्वतंत्र डिस्ट्रिब्
 
 Rebuild & Rebrand का रखरखाव [Business Builders](https://github.com/BusinessBuilders) करता है। यह REA प्रोजेक्ट से संबद्ध नहीं है और REA प्रोजेक्ट ने इसका समर्थन नहीं किया है।
 
+- [UPSTREAM.md](../../UPSTREAM.md): मूल प्रोजेक्ट, सटीक बेस कमिट, और REA के बाद के बदलाव मर्ज करने का तरीका।
+- [REBRANDING.md](../../REBRANDING.md): REA से क्या बदला, कम्पैटिबिलिटी के लिए क्या पहले जैसा रखा गया, और प्रोडक्ट का नाम फिर से बदलने का तरीका।
+
 ## योगदान
 
 R&R में आपकी मदद का हमें बहुत इंतज़ार है! बग रिपोर्ट करने या कोई फ़ीचर सुझाने के लिए [issue खोलें](https://github.com/BusinessBuilders/rebuild-rebrand/issues), या कोड या डॉक्यूमेंटेशन सुधारने के लिए [pull request भेजें](https://github.com/BusinessBuilders/rebuild-rebrand/pulls)। डेवलपमेंट सेटअप और जाँचों के लिए [CONTRIBUTING.md](../../CONTRIBUTING.md), और वेरिफ़िकेशन के चरणों के लिए [टेस्टिंग गाइड](../development/testing.md) देखें।

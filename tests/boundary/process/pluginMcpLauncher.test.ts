@@ -11,6 +11,12 @@ import { BRAND } from "../../../src/generatedBrand.js";
 const launcher = fileURLToPath(
   new URL("../../../scripts/plugin-mcp-launcher.mjs", import.meta.url),
 );
+const brandModule = fileURLToPath(
+  new URL("../../../scripts/lib/brand.mjs", import.meta.url),
+);
+const brandFile = fileURLToPath(
+  new URL("../../../brand/brand.json", import.meta.url),
+);
 
 const pluginFixture = async (runtime: string) => {
   const workspace = await createTestTempDirectory("rea-plugin-");
@@ -20,6 +26,10 @@ const pluginFixture = async (runtime: string) => {
   await mkdir(join(root, "dist/mcp"), { recursive: true });
   const entry = join(root, "scripts/plugin-mcp-launcher.mjs");
   await copyFile(launcher, entry);
+  await mkdir(join(root, "scripts/lib"));
+  await mkdir(join(root, "brand"));
+  await copyFile(brandModule, join(root, "scripts/lib/brand.mjs"));
+  await copyFile(brandFile, join(root, "brand/brand.json"));
   await writeFile(
     join(root, "package.json"),
     JSON.stringify({
@@ -114,6 +124,31 @@ it("rejects a mismatched runtime instead of downloading another package", async 
     stderr: `${BRAND.shortName} plugin version pin does not match its installed ${BRAND.packageName} package; reinstall the plugin.\n`,
   });
 });
+
+it.each([
+  ["missing", undefined, "ENOENT"],
+  ["invalid", "{}", "brand/brand.json is invalid: name is missing"],
+] as const)(
+  "names the package and the repair when its brand file is %s",
+  async (_state, contents, detail) => {
+    const { root, entry } = await pluginFixture(
+      'process.stdout.write("unexpected");',
+    );
+    const path = join(root, "brand/brand.json");
+    if (contents === undefined) await rm(path);
+    else await writeFile(path, contents);
+    const { child, closed } = start(entry, root);
+    child.stdin.end();
+    const result = await closed;
+    expect(result).toMatchObject({ code: 1, stdout: "" });
+    expect(result.stderr).toMatch(
+      new RegExp(
+        `^${BRAND.packageName} plugin cannot read its brand file \\(.*${detail}.*\\); reinstall the plugin\\.\\n$`,
+        "u",
+      ),
+    );
+  },
+);
 
 it("reports how to repair an incomplete artifact or unbuilt source checkout", async () => {
   const { root, entry } = await pluginFixture(

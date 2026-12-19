@@ -32,14 +32,6 @@ const CLI_ONLY_FILES = new Map([
     "src/application/Doctor.ts",
     "Setup and doctor run only through the CLI, so their recovery may name CLI options such as --skill=false.",
   ],
-  [
-    "src/mcpDoctor.ts",
-    "Implements the mcp doctor command, so its usage text names that command.",
-  ],
-  [
-    "src/main/mcpHttpArguments.ts",
-    "Parses the mcp --http command line, so its usage text names that command.",
-  ],
 ]);
 
 /** @param {string} path */

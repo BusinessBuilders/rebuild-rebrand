@@ -204,6 +204,9 @@ Rebuild & Rebrand’in bakımını
 [Business Builders](https://github.com/BusinessBuilders) yapar. REA projesiyle
 bağlantılı değildir ve REA projesi tarafından onaylanmamıştır.
 
+- [UPSTREAM.md](../../UPSTREAM.md): asıl proje, temel alınan commit ve REA’daki sonraki değişikliklerin nasıl birleştirileceği.
+- [REBRANDING.md](../../REBRANDING.md): REA’ya göre nelerin değiştiği, uyumluluk için nelerin aynı kaldığı ve ürünün yeniden nasıl adlandırılacağı.
+
 ## Katkıda bulunma
 
 R&R için yardımınızı çok isteriz! Bir hata bildirmek veya özellik önermek için

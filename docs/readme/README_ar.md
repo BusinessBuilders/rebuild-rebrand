@@ -195,6 +195,9 @@ Rebuild & Rebrand توزيعة مستقلة مبنية على [REA](https://gith
 تتولى [Business Builders](https://github.com/BusinessBuilders) صيانة
 Rebuild & Rebrand. وهي غير تابعة لمشروع REA ولا يصادق عليها.
 
+- [UPSTREAM.md](../../UPSTREAM.md): المشروع الأصلي، والإيداع الأساسي بالضبط، وكيفية دمج تغييرات REA اللاحقة.
+- [REBRANDING.md](../../REBRANDING.md): ما الذي تغيّر عن REA، وما الذي بقي كما هو للحفاظ على التوافق، وكيفية إعادة تسمية المنتج مرة أخرى.
+
 ## المساهمة
 
 يسعدنا أن تساعدنا في R&R! [افتح issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues)

@@ -130,8 +130,11 @@ npm run build:cached
 ```
 
 Then restart your agents so they start the new build. `rebuild-rebrand update`
-does not update a source checkout; it only updates an npm or Bun global
-installation.
+does not update a source checkout, including one you linked with `npm link`: it
+stops before contacting any package registry, exits with an error, and names
+the two commands to run instead, `git pull` and then `npm run build:cached`.
+`rebuild-rebrand update` is for npm or Bun global installations of the
+published package.
 
 If the bundled skill changed, refresh each installed copy too. Preview the
 change for one agent, for example Claude Code:

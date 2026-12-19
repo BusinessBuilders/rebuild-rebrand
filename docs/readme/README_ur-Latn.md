@@ -203,6 +203,9 @@ Rebuild & Rebrand ko [Business Builders](https://github.com/BusinessBuilders)
 maintain karta hai. Is ka REA project se koi talluq nahi aur na hi REA project
 ne is ki taeed ki hai.
 
+- [UPSTREAM.md](../../UPSTREAM.md): asal project, bunyadi commit ki durust pehchan, aur REA ki baad ki tabdeeliyan merge karne ka tareeqa.
+- [REBRANDING.md](../../REBRANDING.md): REA se kya badla, compatibility ke liye kya waisa hi rakha gaya, aur product ka naam dobara badalne ka tareeqa.
+
 ## Contribute karein
 
 R&R mein aap ki madad ka khair maqdam hai! Bug report karne ya feature tajweez

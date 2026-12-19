@@ -146,6 +146,9 @@ Rebuild & Rebrand는 [morluto](https://github.com/morluto)가 만들어 MIT 라�
 
 Rebuild & Rebrand는 [Business Builders](https://github.com/BusinessBuilders)가 유지 관리합니다. REA 프로젝트와 제휴 관계가 없으며, REA 프로젝트의 보증을 받지 않았습니다.
 
+- [UPSTREAM.md](../../UPSTREAM.md): 원래 프로젝트, 기반이 된 정확한 커밋, 그리고 REA의 이후 변경 사항을 병합하는 방법.
+- [REBRANDING.md](../../REBRANDING.md): REA에서 달라진 점, 호환성을 위해 그대로 둔 점, 그리고 제품 이름을 다시 바꾸는 방법.
+
 ## 기여하기
 
 R&R에 힘을 보태 주시면 정말 기쁩니다! 버그를 신고하거나 기능을 제안하려면 [issue를 열고](https://github.com/BusinessBuilders/rebuild-rebrand/issues), 코드나 문서를 개선하려면 [pull request를 보내 주세요](https://github.com/BusinessBuilders/rebuild-rebrand/pulls). 개발 환경 설정과 검사는 [CONTRIBUTING.md](../../CONTRIBUTING.md)를, 검증 절차는 [테스트 가이드](../development/testing.md)를 참고하세요.

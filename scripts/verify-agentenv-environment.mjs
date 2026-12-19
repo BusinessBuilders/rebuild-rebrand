@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createVerifierRun, completeVerifierRun } from "./lib/verifier-run.mjs";
 import { createPackageVerifierCommands } from "./lib/verify-package-commands.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
 
 const AGENTENV_VERSION = "0.9.1431";
 const AGENTENV_PIN = `agentenv-framework ${AGENTENV_VERSION}`;
@@ -106,16 +107,20 @@ try {
     servedCount,
   );
   assert.equal(built.package_source.kind, "tarball");
-  assert.deepEqual(built.files.map((file) => file.path).sort(), [
-    "README.md",
-    "artifacts/check_grafana-example/verify.py",
-    "envs/grafana-example/Dockerfile",
-    "envs/grafana-example/env.toml",
-    "envs/grafana-example/evidence.json",
-    "envs/grafana-example/manifest.json",
-    "envs/grafana-example/rea-agents.tgz",
-    "tasks/smoke.json",
-  ]);
+  const bundledTarball = `${readBrand().npmName}.tgz`;
+  assert.deepEqual(
+    built.files.map((file) => file.path).sort(),
+    [
+      "README.md",
+      "artifacts/check_grafana-example/verify.py",
+      "envs/grafana-example/Dockerfile",
+      "envs/grafana-example/env.toml",
+      "envs/grafana-example/evidence.json",
+      "envs/grafana-example/manifest.json",
+      `envs/grafana-example/${bundledTarball}`,
+      "tasks/smoke.json",
+    ].sort(),
+  );
   const shipped = JSON.parse(
     await readFile(join(bundle, "envs/grafana-example/manifest.json"), "utf8"),
   );
@@ -128,8 +133,8 @@ try {
     join(bundle, "envs/grafana-example/Dockerfile"),
     "utf8",
   );
-  assert.ok(dockerfile.includes("COPY rea-agents.tgz /tmp/"));
-  assert.ok(dockerfile.includes("/tmp/rea-agents.tgz"));
+  assert.ok(dockerfile.includes(`COPY ${bundledTarball} /tmp/`));
+  assert.ok(dockerfile.includes(`/tmp/${bundledTarball}`));
   cases++;
   const started = Date.now();
   const deadline = started + RUN_BUDGET_MS;

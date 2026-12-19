@@ -51,7 +51,7 @@ else if (args[0] === "install") {
   mkdirSync(root, { recursive: true });
   writeFileSync(join(root, "package.json"), JSON.stringify({ version: "6.8.0" }));
   mkdirSync(join(prefix, "bin"), { recursive: true });
-  writeFileSync(join(prefix, "bin/rea-agents"), ${JSON.stringify(`#!${process.execPath}
+  writeFileSync(join(prefix, "bin/${BRAND.packageName}"), ${JSON.stringify(`#!${process.execPath}
 process.stdout.write("  update  Update ${BRAND.shortName}\\n");
 `)}, { mode: 0o700 });
 } else if (args[0] === "root") process.stdout.write(join(process.env.npm_config_prefix, "lib/node_modules"));

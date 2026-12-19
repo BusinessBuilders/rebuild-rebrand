@@ -29,17 +29,17 @@ it("verifies a published version missing from the compact package index", async 
   const result = await readNpmRelease("6.10.1", async (url) => {
     requests.push(String(url));
     switch (String(url)) {
-      case "https://registry.npmjs.org/rea-agents":
+      case `https://registry.npmjs.org/${BRAND.packageName}`:
         return Response.json(
           metadata("6.9.0", "sha512-old", { latest: "6.9.0" }),
         );
-      case "https://registry.npmjs.org/rea-agents/6.10.1":
+      case `https://registry.npmjs.org/${BRAND.packageName}/6.10.1`:
         return Response.json({
           name: BRAND.packageName,
           version: "6.10.1",
           dist: { integrity: "sha512-qualified" },
         });
-      case "https://registry.npmjs.org/-/package/rea-agents/dist-tags":
+      case `https://registry.npmjs.org/-/package/${BRAND.packageName}/dist-tags`:
         return Response.json({ latest: "6.10.1" });
       default:
         throw new Error(`Unexpected request: ${url}`);
@@ -52,7 +52,9 @@ it("verifies a published version missing from the compact package index", async 
     stableVersion: "6.10.1",
     integrity: "sha512-qualified",
   });
-  expect(requests).toContain("https://registry.npmjs.org/rea-agents/6.10.1");
+  expect(requests).toContain(
+    `https://registry.npmjs.org/${BRAND.packageName}/6.10.1`,
+  );
 });
 
 it.each(["index", "exact"] as const)(
@@ -68,7 +70,7 @@ it.each(["index", "exact"] as const)(
       await expect(
         readNpmRelease("6.10.1", async (url, options) => {
           options?.signal?.throwIfAborted();
-          if (String(url).endsWith("/rea-agents")) {
+          if (String(url).endsWith(`/${BRAND.packageName}`)) {
             if (stage === "index")
               controllers[0]?.abort(new Error("lookup deadline reached"));
             return Response.json(
@@ -105,17 +107,17 @@ it.each([
     await expect(
       readNpmRelease("6.10.1", async (url) => {
         switch (new URL(String(url)).pathname) {
-          case "/rea-agents":
+          case `/${BRAND.packageName}`:
             return Response.json(
               metadata("6.9.0", "sha512-old", { latest: "6.9.0" }),
             );
-          case "/rea-agents/6.10.1":
+          case `/${BRAND.packageName}/6.10.1`:
             return Response.json({
               name: BRAND.packageName,
               version: "6.10.1",
               dist: { integrity: "sha512-qualified" },
             });
-          case "/-/package/rea-agents/dist-tags":
+          case `/-/package/${BRAND.packageName}/dist-tags`:
             return tagResponse();
           default:
             throw new Error(`Unexpected request: ${url}`);

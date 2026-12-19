@@ -5,24 +5,34 @@ import { fileURLToPath } from "node:url";
 
 import { parse } from "@babel/parser";
 
-import { readBrand } from "../lib/brand.mjs";
+import { escapeRegExp, readBrand } from "../lib/brand.mjs";
 
 const ALLOWLIST = "scripts/verify/brand-names.allowlist.json";
-const RULES = ["new-name", "old-name", "phrase"];
+const RULES = ["new-name", "old-name", "old-identifier", "phrase"];
 const SCRIPT = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
 const MARKDOWN = /\.mdx?$/u;
 const LITERAL_ROOTS = ["src/", "scripts/"];
+const IDENTIFIER_ROOTS = [
+  "src/",
+  "tests/",
+  "scripts/",
+  ".github/",
+  "examples/",
+];
+const AGENT_YAML = /^\.agents\/.*\.ya?ml$/u;
 const PHRASE = /reverse[\s-]+engineer/giu;
 const UPSTREAM_WORD = (name) =>
   new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`, "u");
-
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+const TOKEN = (name) =>
+  new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`, "u");
 
 const FIXES = {
   "new-name":
     "read the name from brand/brand.json: TypeScript imports BRAND from src/generatedBrand.ts or PRODUCT_IDENTITY from src/identity.ts, scripts call readBrand() from scripts/lib/brand.mjs, and a file that cannot read JSON gets a block written by scripts/generate-brand.mjs",
   "old-name":
-    "write the product name as ${BRAND.shortName} in a template literal (brand.shortName in scripts); if the text is file data or a compatibility identifier, add an exception with its reason",
+    "write the product name as ${BRAND.shortName} in a template literal (brand.shortName in scripts); a file that cannot read JSON gets the line from scripts/generate-brand.mjs; if the text is file data or a compatibility identifier, add an exception with its reason",
+  "old-identifier":
+    "derive the package, command, server key, repository or website from brand/brand.json (BRAND in TypeScript, readBrand() in scripts, npm pack's report in workflows); if it is a compatibility identifier, upstream history or fixture data, add an exception with its reason",
   phrase:
     'say what the product does in other words: "software analysis", "binary analysis", "analyze", or "disassembler and decompiler" for a tool',
 };
@@ -40,13 +50,7 @@ export const brandNamePatterns = (brand) => {
       brand.pluginName,
     ].flatMap((name) => [name, name.replaceAll("&", "&amp;")]),
   );
-  return [...names].map((name) => ({
-    name,
-    pattern: new RegExp(
-      `(?<![A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`,
-      "u",
-    ),
-  }));
+  return [...names].map((name) => ({ name, pattern: TOKEN(name) }));
 };
 
 const pathMatcher = (path) => {
@@ -72,6 +76,13 @@ const brandText = (brand, text) =>
     .replaceAll("{full}", brand.fullName)
     .replaceAll("{short}", brand.shortName)
     .replaceAll("{technical}", brand.technicalName)
+    .replaceAll("{npm}", brand.npmName)
+    .replaceAll("{command}", brand.cliCommand)
+    .replaceAll("{registry}", brand.mcpRegistryName)
+    .replaceAll("{repository}", brand.repositoryUrl)
+    .replaceAll("{homepage}", brand.homepageUrl)
+    .replaceAll("{issues}", brand.issuesUrl)
+    .replaceAll("{icon}", brand.pluginIcon)
     .replaceAll("{skill}", brand.skillName)
     .replaceAll("{website}", brand.websiteUrl);
 
@@ -119,14 +130,17 @@ const literalTexts = (path, source) => {
     if (
       node.type === "StringLiteral" ||
       node.type === "DirectiveLiteral" ||
-      node.type === "TemplateElement"
+      node.type === "TemplateElement" ||
+      node.type === "RegExpLiteral"
     )
       texts.push({
         line: node.loc.start.line,
         text:
           node.type === "TemplateElement"
             ? (node.value.cooked ?? node.value.raw)
-            : node.value,
+            : node.type === "RegExpLiteral"
+              ? node.pattern
+              : node.value,
       });
     for (const [key, value] of Object.entries(node))
       if (key !== "loc" && key !== "comments" && key !== "tokens") visit(value);
@@ -152,6 +166,10 @@ const isText = (bytes) => !bytes.subarray(0, 8192).includes(0);
 export const brandNameFindings = ({ files, read, brand, exceptions }) => {
   const namePatterns = brandNamePatterns(brand);
   const upstream = UPSTREAM_WORD(brand.upstream.name);
+  const identifiers = brand.upstream.identifiers.map((name) => ({
+    name,
+    pattern: TOKEN(name),
+  }));
   const findings = [];
   const insideRegion = (region, lines, line) => {
     let inside = false;
@@ -186,11 +204,24 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
     const checksLiterals =
       SCRIPT.test(file) && LITERAL_ROOTS.some((root) => file.startsWith(root));
     const hasUpstream = checksLiterals && upstream.test(source);
+    const hasUpstreamLine = AGENT_YAML.test(file) && upstream.test(source);
     const hasName =
       !MARKDOWN.test(file) &&
       namePatterns.some(({ pattern }) => pattern.test(source));
     const phrases = [...source.matchAll(PHRASE)];
-    if (!hasUpstream && !hasName && phrases.length === 0) continue;
+    const hasIdentifier =
+      !MARKDOWN.test(file) &&
+      (!file.includes("/") ||
+        IDENTIFIER_ROOTS.some((root) => file.startsWith(root))) &&
+      identifiers.some(({ pattern }) => pattern.test(source));
+    if (
+      !hasUpstream &&
+      !hasUpstreamLine &&
+      !hasName &&
+      !hasIdentifier &&
+      phrases.length === 0
+    )
+      continue;
     const lines = source.split("\n");
     if (hasName)
       for (const [index, text] of lines.entries())
@@ -204,6 +235,18 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
               `types the product name ${JSON.stringify(name)}`,
               lines,
             );
+    if (hasIdentifier)
+      for (const [index, text] of lines.entries())
+        for (const { name, pattern } of identifiers)
+          if (pattern.test(text))
+            report(
+              "old-identifier",
+              file,
+              index + 1,
+              text,
+              `names the upstream identifier ${JSON.stringify(name)}`,
+              lines,
+            );
     for (const match of phrases) {
       const line = source.slice(0, match.index).split("\n").length;
       report(
@@ -214,6 +257,16 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
         `uses the phrase ${JSON.stringify(match[0].replace(/\s+/gu, " "))}`,
       );
     }
+    if (hasUpstreamLine)
+      for (const [index, text] of lines.entries())
+        if (upstream.test(text))
+          report(
+            "old-name",
+            file,
+            index + 1,
+            text,
+            `types the former product name ${JSON.stringify(brand.upstream.name)}`,
+          );
     if (hasUpstream)
       for (const { line, text } of literalTexts(file, source))
         if (upstream.test(text))
@@ -234,6 +287,21 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
       path: entry.path,
       text: entry.equals ?? entry.text,
       rule: entry.rule,
+      remaining:
+        entry.text === undefined
+          ? []
+          : files.filter(entry.matches).flatMap((file) => {
+              const bytes = read(file);
+              if (bytes === undefined || !isText(bytes)) return [];
+              return bytes
+                .toString("utf8")
+                .split("\n")
+                .flatMap((text, index) =>
+                  text.includes(entry.text)
+                    ? [{ file, line: index + 1, text: text.trim() }]
+                    : [],
+                );
+            }),
     }));
   return { findings, unused };
 };
@@ -263,14 +331,27 @@ export const formatBrandNameReport = ({ findings, unused }) => {
       ),
     );
   }
-  if (unused.length > 0)
+  const gone = unused.filter((entry) => entry.remaining.length === 0);
+  const stale = unused.filter((entry) => entry.remaining.length > 0);
+  if (gone.length > 0)
     lines.push(
       "",
-      `${ALLOWLIST}: ${String(unused.length)} exception(s) no longer match anything; remove them:`,
-      ...unused.map(
+      `${ALLOWLIST}: ${String(gone.length)} exception(s) no longer match anything; remove them:`,
+      ...gone.map(
         (entry) =>
           `  ${entry.rule} ${entry.path}: ${JSON.stringify(entry.text)}`,
       ),
+    );
+  if (stale.length > 0)
+    lines.push(
+      "",
+      `${ALLOWLIST}: ${String(stale.length)} exception(s) no longer find the product name, but the text they cover is still there. Those lines may still hold an earlier name, for example a path written before a rename: make them follow brand/brand.json (or use a pattern that cannot go stale), then update or remove the exception:`,
+      ...stale.flatMap((entry) => [
+        `  ${entry.rule} ${entry.path}: ${JSON.stringify(entry.text)}`,
+        ...entry.remaining.map(
+          (place) => `    ${place.file}:${String(place.line)}: ${place.text}`,
+        ),
+      ]),
     );
   return lines.join("\n");
 };
