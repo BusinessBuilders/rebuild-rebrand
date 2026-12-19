@@ -5,7 +5,11 @@ import {
 } from "../../../tests/fixtures/evidenceSubject.js";
 import { expect, it, vi } from "vitest";
 
-import { createEvidence, type Evidence } from "../../domain/evidence.js";
+import {
+  createEvidence,
+  type Evidence,
+  type EvidenceSubjectInput,
+} from "../../domain/evidence.js";
 import { createJavaScriptApplicationGraph } from "../../domain/javascript/javascriptApplicationGraph.js";
 import { createJavaScriptSemanticGraph } from "../../domain/javascript/javascriptSemanticGraph.js";
 import { javascriptApplicationAnalysisResultSchema } from "../../domain/javascript/javascriptApplicationAnalysis.js";
@@ -80,7 +84,7 @@ const native = nativeObservation("0x1000");
 const recordedUnder = (
   original: Evidence,
   name: string,
-  subject = fileSubjectTarget(original.subject),
+  subject: EvidenceSubjectInput = fileSubjectTarget(original.subject),
 ): Evidence => {
   expect(original.provider.name.startsWith(`${BRAND.shortName} `)).toBe(true);
   return createEvidence(
