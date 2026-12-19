@@ -3,7 +3,7 @@ exit: 1
 --- stdout
 {
   "code": "VALIDATION_ERROR",
-  "message": "R&R could not read the command arguments. Check the named argument and its expected type, then try again.",
+  "message": "R&R could not read the command arguments. Check the named argument and its expected type, then run the command again.",
   "fieldErrors": [
     {
       "code": "too_small",

@@ -15,7 +15,7 @@ import {
 } from "./outputEnvelope.js";
 import { BRAND } from "../generatedBrand.js";
 
-const ARGUMENT_GUIDANCE = `${BRAND.shortName} could not read the command arguments. Check the named argument and its expected type, then try again.`;
+const ARGUMENT_GUIDANCE = `${BRAND.shortName} could not read the command arguments. Check the named argument and its expected type, then run the command again.`;
 
 export interface CliCommandFailure {
   readonly code: string;
