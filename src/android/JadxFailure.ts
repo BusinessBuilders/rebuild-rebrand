@@ -29,7 +29,7 @@ import type { JadxSession } from "./JadxSession.js";
 import type { JadxMcpTransport } from "./JadxMcpTransport.js";
 import type { OwnedMcpTransportFailure } from "../process/OwnedMcpStdioTransport.js";
 import { jadxHeapExhausted } from "./JadxProtocol.js";
-import { JADX_HEAP_REMEDIATION } from "./JadxRelease.js";
+import { JADX_HEAP_REMEDIATION } from "./JadxGuidance.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { BRAND } from "../generatedBrand.js";
 

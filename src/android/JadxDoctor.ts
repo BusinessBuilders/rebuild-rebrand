@@ -14,7 +14,7 @@ import {
   jadxFailureClassification,
   type JadxFailureKind,
 } from "./JadxConfiguration.js";
-import { JADX_JAR_CONFIGURATION_REMEDIATION } from "./JadxRelease.js";
+import { JADX_JAR_CONFIGURATION_REMEDIATION } from "./JadxGuidance.js";
 
 export const JADX_DOCTOR_SETTINGS = [
   "REA_JADX_MCP_JAR",
