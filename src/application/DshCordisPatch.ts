@@ -570,7 +570,10 @@ export const parseDshCordisDocument = (
   const source = new DshCordisDocument(text);
   return {
     document: { cordis: source },
-    servers: source.config === undefined ? {} : { rea: source.config },
+    servers:
+      source.config === undefined
+        ? {}
+        : { [BRAND.mcpServerKey]: source.config },
     serversPath: [],
     dialect: "dsh",
     environmentKey: "env",

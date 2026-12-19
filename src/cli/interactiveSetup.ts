@@ -210,7 +210,7 @@ const clientHint = (state: SetupClientState): string =>
       : state.status === "invalid"
         ? "Existing configuration needs repair before setup"
         : state.status === "foreign"
-          ? "Another program uses the name rea here · rename or remove it first"
+          ? `Another program uses the name ${BRAND.mcpServerKey} here · rename or remove it first`
           : state.detected
             ? "Detected on this computer"
             : "Not detected · configuration is still available";

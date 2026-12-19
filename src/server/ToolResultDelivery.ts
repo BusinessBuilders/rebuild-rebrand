@@ -154,7 +154,7 @@ const overflowNextStep = (
         (contract.cli === true &&
         contract.kind !== "session" &&
         contract.availability !== "active-target"
-          ? `Run the same request as the CLI command \`rea ${contract.name.replaceAll("_", "-")}\` for complete JSON output.`
+          ? `Run the same request as the CLI command \`${BRAND.cliCommand} ${contract.name.replaceAll("_", "-")}\` for complete JSON output.`
           : "Repeat the call with a narrower selection; nothing was retained or changed.")
       );
     case "retained":

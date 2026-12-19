@@ -214,7 +214,8 @@ export const runRea = async (
   );
   if (answer.exit_code === undefined || answer.stdout_bytes === undefined)
     throw new Error(
-      answer.error ?? `rea ${argv[0] ?? ""} did not finish in the computer.`,
+      answer.error ??
+        `${BRAND.cliCommand} ${argv[0] ?? ""} did not finish in the computer.`,
     );
   return {
     stdoutBytes: answer.stdout_bytes,

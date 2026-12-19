@@ -17,7 +17,7 @@ export const SAZ_CAPTURE_PROVIDER_IDENTITY = {
 
 export const MITMPROXY_CAPTURE_PROVIDER_IDENTITY = {
   id: "mitmproxy-native-tnetstring",
-  name: `${BRAND.shortName} offline native mitmproxy adapter`,
+  name: "REA offline native mitmproxy adapter",
   version: "12.3.1",
 } as const;
 

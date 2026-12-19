@@ -737,7 +737,7 @@ export const readClientRegistrationInspections = async (
           ? `Open /mcp in Pi and enable the ${PRODUCT_IDENTITY.displayName} server.`
           : undefined,
         approvalRemediation: ampApprovalUnknown
-          ? "Amp requires approval for workspace MCP servers. Run amp mcp doctor rea in the project to check its approval and connection."
+          ? `Amp requires approval for workspace MCP servers. Run amp mcp doctor ${PRODUCT_IDENTITY.mcpServerKey} in the project to check its approval and connection.`
           : undefined,
         packageReference,
         advisory:
