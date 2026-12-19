@@ -232,7 +232,7 @@ const readSetupFacts = async (
     ...((await exists(PACK_SCRIPT)) && (await exists(CHECKOUT_LOCKFILE))
       ? {}
       : {
-          packBlocker: `Packing ${BRAND.shortName}'s build-computer runtime needs a ${BRAND.shortName} checkout: run rea setup --desktop-build from one (see docs/getting-started/installation.md#run-rea-from-a-checkout), or pack an archive yourself and set REA_BUILD_COMPUTER_REA_ARCHIVE.`,
+          packBlocker: `Packing ${BRAND.shortName}'s build-computer runtime needs an ${BRAND.shortName} checkout: run ${BRAND.cliCommand} setup --desktop-build from one (see docs/getting-started/installation.md#run-rea-from-a-checkout), or pack an archive yourself and set REA_BUILD_COMPUTER_REA_ARCHIVE.`,
         }),
     ...(agentEnv === undefined
       ? {}

@@ -389,12 +389,12 @@ const setupPlan = (input: {
         label:
           client === "claude_code"
             ? `${BRAND.shortName} skill for Claude Code`
-            : `${BRAND.shortName} reverse-engineering skill`,
+            : `${BRAND.shortName} analysis skill`,
         target: path,
         detail:
           client === "claude_code"
             ? `Install or update the ${BRAND.shortName} skill in Claude Code's personal skill directory.`
-            : `Install or update the bundled ${BRAND.shortName} reverse-engineering skill and on-demand references.`,
+            : `Install or update the bundled ${BRAND.shortName} analysis skill and on-demand references.`,
         external: false,
         operation: "install",
       }))

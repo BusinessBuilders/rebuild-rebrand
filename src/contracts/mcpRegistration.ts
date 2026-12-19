@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { processArgumentSchema } from "../domain/process/processArgument.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const mcpRegistrationOptionsSchema = z.object({
   agent: z
@@ -59,7 +60,7 @@ const clientOutcomeSchema = z.discriminatedUnion("status", [
   z.object({ ...labels, status: z.literal("not_started") }),
 ]);
 export const mcpRegistrationReportSchema = z.object({
-  name: z.literal("rea"),
+  name: z.literal(BRAND.mcpServerKey),
   command: z.string().min(1),
   args: z.array(z.string()),
   ok: z.boolean(),

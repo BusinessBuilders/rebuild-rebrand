@@ -42,22 +42,22 @@ const failures = [
   [
     70,
     "private_display_unavailable",
-    `${BRAND.shortName} could not start its private Linux display. Install Xvfb, then rerun rea doctor.`,
+    `${BRAND.shortName} could not start its private Linux display. Install Xvfb, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     71,
     "x11_authorization_failed",
-    `${BRAND.shortName} could not authorize its private Linux display. Install xauth, then rerun rea doctor.`,
+    `${BRAND.shortName} could not authorize its private Linux display. Install xauth, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     72,
     "unsupported_hopper_build",
-    `This Hopper build is not supported for unattended Linux analysis. The binary does not match the current official demo or a retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH, then run rea setup --yes --install-hopper to install the current authenticated build, or update ${BRAND.shortName}.`,
+    `This Hopper build is not supported for unattended Linux analysis. The binary does not match the current official demo or a retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH, then run ${BRAND.cliCommand} setup --yes --install-hopper to install the current authenticated build, or update ${BRAND.shortName}.`,
   ],
   [
     73,
     "invalid_launch_command",
-    `${BRAND.shortName} refused an unexpected Hopper launch command. Check HOPPER_LAUNCHER_PATH and rerun rea doctor.`,
+    `${BRAND.shortName} refused an unexpected Hopper launch command. Check HOPPER_LAUNCHER_PATH and rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     74,
@@ -67,7 +67,7 @@ const failures = [
   [
     75,
     "hopper_exited_during_startup",
-    `Hopper exited before the ${BRAND.shortName} bridge was ready. In CI, run rea doctor --provider hopper --json; if Hopper showed a UI or license prompt, complete it in the runner user session, otherwise close stale Hopper sessions and retry.`,
+    `Hopper exited before the ${BRAND.shortName} bridge was ready. In CI, run ${BRAND.cliCommand} doctor --provider hopper --json; if Hopper showed a UI or license prompt, complete it in the runner user session, otherwise close stale Hopper sessions and retry.`,
   ],
   [
     76,
@@ -82,17 +82,17 @@ const failures = [
   [
     78,
     "x11_input_failed",
-    `${BRAND.shortName} could not activate Hopper's validated demo control. Install the XTEST runtime, then rerun rea doctor.`,
+    `${BRAND.shortName} could not activate Hopper's validated demo control. Install the XTEST runtime, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     79,
     "runtime_dependency_unavailable",
-    "A Linux demo-session dependency is unavailable. Rerun rea setup --yes --install-hopper, then rea doctor.",
+    `A Linux demo-session dependency is unavailable. Rerun ${BRAND.cliCommand} setup --yes --install-hopper, then ${BRAND.cliCommand} doctor.`,
   ],
   [
     80,
     "x11_socket_directory_unusable",
-    `${BRAND.shortName} cannot use the host X11 socket directory for a private display. Run rea doctor --provider hopper for exact mount and namespace diagnostics.`,
+    `${BRAND.shortName} cannot use the host X11 socket directory for a private display. Run ${BRAND.cliCommand} doctor --provider hopper for exact mount and namespace diagnostics.`,
   ],
   [
     81,

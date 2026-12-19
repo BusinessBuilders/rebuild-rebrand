@@ -39,8 +39,7 @@ export const registerGuidedWorkflowCommands = (
       const { accessGuidedWorkflows } =
         await import("../application/GuidedWorkflowAccess.js");
       const result = accessGuidedWorkflows(input, {
-        listRemediation:
-          "Run `rea guided-workflows` to list workflow identifiers and their argument requirements.",
+        listRemediation: `Run \`${BRAND.cliCommand} guided-workflows\` to list workflow identifiers and their argument requirements.`,
       });
       return result.ok ? result.value : projectAnalysisError(result.error);
     },

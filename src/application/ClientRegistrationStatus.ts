@@ -361,7 +361,7 @@ export const readClientRegistrationInspections = async (
             scope: error.scope === "project" ? "project" : undefined,
             message:
               error.scope === "project" && error.kind !== "unknown_project_root"
-                ? `${error.detail} ${PRODUCT_IDENTITY.displayName} setup writes only user-level configuration and does not modify project-scoped configuration at ${error.path}. Repair or remove ${error.path}, then rerun rea doctor.`
+                ? `${error.detail} ${PRODUCT_IDENTITY.displayName} setup writes only user-level configuration and does not modify project-scoped configuration at ${error.path}. Repair or remove ${error.path}, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`
                 : error.detail,
           },
         );
@@ -847,7 +847,7 @@ const retiredRegistrationAdvisory = async (
     )
       continue;
     messages.push(
-      `An earlier ${PRODUCT_IDENTITY.displayName} registration remains in ${path}. Run rea setup --client ${client.name} to register at ${client.configPath}. If you still use the earlier file, update its ${name} launcher separately. Otherwise, remove that row from ${path} after verifying the new registration.`,
+      `An earlier ${PRODUCT_IDENTITY.displayName} registration remains in ${path}. Run ${PRODUCT_IDENTITY.cliBinary} setup --client ${client.name} to register at ${client.configPath}. If you still use the earlier file, update its ${name} launcher separately. Otherwise, remove that row from ${path} after verifying the new registration.`,
     );
   }
   return messages.length === 0 ? undefined : messages.join(" ");
@@ -856,7 +856,7 @@ const retiredRegistrationAdvisory = async (
 /** A disable that setup preserves is a manual conflict: its remediation
  * must not point at an ineffective setup run. */
 const sharedDisabledActivationRemediation = (): string =>
-  `This shared registration row carries enable: false, which binds every reader of the shared storage, including ZCode's fallback view. ${PRODUCT_IDENTITY.displayName} preserves that flag, so rea setup will not change this row. Re-enable it with the product that disabled it, or remove enable: false manually, then rerun rea doctor.`;
+  `This shared registration row carries enable: false, which binds every reader of the shared storage, including ZCode's fallback view. ${PRODUCT_IDENTITY.displayName} preserves that flag, so ${PRODUCT_IDENTITY.cliBinary} setup will not change this row. Re-enable it with the product that disabled it, or remove enable: false manually, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`;
 const registrationAligned = ({
   registration,
   client,
@@ -874,7 +874,10 @@ const registrationAligned = ({
   if (identity === "unknown") return "unknown";
   if (identity === "foreign") return "stale";
   if (deadlinePlans.some(({ write }) => write !== undefined)) return "stale";
-  if (client.format === "dsh" && registration.serverName !== "rea")
+  if (
+    client.format === "dsh" &&
+    registration.serverName !== PRODUCT_IDENTITY.mcpServerKey
+  )
     return "stale";
   if (
     commandFacts.package !== undefined ||
@@ -897,7 +900,7 @@ const remediation = (
 ): string => {
   if (scope === "project") {
     const target = configPath ?? client.configPath;
-    return `${PRODUCT_IDENTITY.displayName} setup writes only user-level client configuration and does not modify project-scoped configuration at ${target}. Update or remove the rea registration in ${target}, then restart the client.`;
+    return `${PRODUCT_IDENTITY.displayName} setup writes only user-level client configuration and does not modify project-scoped configuration at ${target}. Update or remove the ${PRODUCT_IDENTITY.mcpServerKey} registration in ${target}, then restart the client.`;
   }
   const inline = inlineRegistrationRemediation(client);
   const repair =
@@ -919,7 +922,7 @@ const inlineRegistrationRemediation = (client: SetupClient): string => {
 };
 
 const unknownEntryPointRemediation = (): string =>
-  `The existing registration was retained because its executable identity cannot be verified. Check the registered launcher path, symlink targets and access permissions. Run the installed ${PRODUCT_IDENTITY.displayName} CLI or a supported package runner, then rerun rea doctor; no registration was changed.`;
+  `The existing registration was retained because its executable identity cannot be verified. Check the registered launcher path, symlink targets and access permissions. Run the installed ${PRODUCT_IDENTITY.displayName} CLI or a supported package runner, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor; no registration was changed.`;
 
 const invalidRegistrationStatus = (
   client: SetupClient,
@@ -962,8 +965,8 @@ const missingTransientLauncherRemediation = async (
       if (isEnoentError(cause)) {
         const detail = `The saved session launcher path ${path} is missing.`;
         return client.format === "dsh"
-          ? `${detail} Run rea setup --client dsh to review and refresh the installed ${PRODUCT_IDENTITY.displayName} registration, then restart the client.`
-          : `${detail} Launcher ownership is unknown. Back up the client configuration and replace that path with the verified installed interpreter or ${PRODUCT_IDENTITY.displayName} script, then rerun rea doctor and restart the client.`;
+          ? `${detail} Run ${PRODUCT_IDENTITY.cliBinary} setup --client dsh to review and refresh the installed ${PRODUCT_IDENTITY.displayName} registration, then restart the client.`
+          : `${detail} Launcher ownership is unknown. Back up the client configuration and replace that path with the verified installed interpreter or ${PRODUCT_IDENTITY.displayName} script, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor and restart the client.`;
       }
     }
   }
@@ -1114,7 +1117,7 @@ const packageLauncherRemediation = (
   const packageDetail = versionDrift
     ? `requests ${packageReference}, while the current ${PRODUCT_IDENTITY.displayName} CLI package is ${PRODUCT_IDENTITY.packageVersion}`
     : `uses the package runner ${packageReference}`;
-  const setupCommand = `rea setup --client ${client.name}`;
+  const setupCommand = `${PRODUCT_IDENTITY.cliBinary} setup --client ${client.name}`;
   if (launcher.scope !== "project")
     return `This registration ${packageDetail}. ${PRODUCT_IDENTITY.displayName} does not resolve package-runner requests during doctor; update the registration with ${setupCommand}, then restart the client.`;
   const repair = launcher.preferManaged
@@ -1176,7 +1179,7 @@ const clientEvidencePresent = async (
       if (!isMissingPathError(cause))
         unavailable ??= {
           path,
-          detail: `Client configuration evidence at ${path} could not be inspected: ${errorMessage(cause)}. Check file permissions and rerun rea doctor.`,
+          detail: `Client configuration evidence at ${path} could not be inspected: ${errorMessage(cause)}. Check file permissions and rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`,
         };
     }
   }

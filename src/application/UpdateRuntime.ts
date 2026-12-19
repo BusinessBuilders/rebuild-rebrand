@@ -221,7 +221,7 @@ export const systemUpdateHost = (
         if (bunVersion === null || lt(bunVersion, "1.2.17"))
           return err({
             kind: "unsupported-package-manager",
-            detail: `${PRODUCT_IDENTITY.displayName} updates for Bun global installations require Bun 1.2.17 or later; bun --version returned ${JSON.stringify(version.value)}. Upgrade Bun manually, then rerun rea update.`,
+            detail: `${PRODUCT_IDENTITY.displayName} updates for Bun global installations require Bun 1.2.17 or later; bun --version returned ${JSON.stringify(version.value)}. Upgrade Bun manually, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`,
           });
       }
       const result = await commands.runProbe(

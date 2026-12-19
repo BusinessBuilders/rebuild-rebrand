@@ -1,11 +1,12 @@
 import pino, { type Logger } from "pino";
 import type { LogLevel } from "./config/processStart.js";
+import { BRAND } from "./generatedBrand.js";
 
 export const createLogger = (mode: "mcp" | "cli", level: LogLevel): Logger =>
   pino(
     {
       level,
-      base: { application: "rea", mode },
+      base: { application: BRAND.technicalName, mode },
     },
     pino.destination({ dest: 2, sync: false }),
   );

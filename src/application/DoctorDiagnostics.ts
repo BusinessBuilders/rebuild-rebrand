@@ -343,7 +343,7 @@ const unsupportedHopperHostCheck = (
 ): DoctorCheck => {
   const advice = unsupportedHopperHostAdvice(host);
   return check("hopper", false, host.configuredHopperPath ?? host.platform, {
-    remediation: `${advice.reason} ${host.configuredHopperPath === undefined ? "" : "Remove HOPPER_LAUNCHER_PATH. "}${advice.alternative}, then run rea doctor again.`,
+    remediation: `${advice.reason} ${host.configuredHopperPath === undefined ? "" : "Remove HOPPER_LAUNCHER_PATH. "}${advice.alternative}, then run ${BRAND.cliCommand} doctor again.`,
     classification: "unsupported_host",
   });
 };
@@ -375,7 +375,7 @@ const hopperRemediation = (
   if (support.supported === false) return support.remediation;
   return toolSetupRemediation(
     "hopper",
-    "Run rea setup to install Hopper, or set HOPPER_LAUNCHER_PATH.",
+    `Run ${BRAND.cliCommand} setup to install Hopper, or set HOPPER_LAUNCHER_PATH.`,
   );
 };
 
@@ -559,8 +559,8 @@ const providerDoctorChecks = (
 
 const unsupportedHopperRemediation = (configured: boolean): string =>
   configured
-    ? `The configured HOPPER_LAUNCHER_PATH binary does not match the current official Linux demo or any retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH in the environment that starts ${BRAND.shortName}, then run rea setup --yes --install-hopper to install and retain the current authenticated build.`
-    : "Run rea setup --yes --install-hopper to install and retain an authenticated official Hopper package for offline use.";
+    ? `The configured HOPPER_LAUNCHER_PATH binary does not match the current official Linux demo or any retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH in the environment that starts ${BRAND.shortName}, then run ${BRAND.cliCommand} setup --yes --install-hopper to install and retain the current authenticated build.`
+    : `Run ${BRAND.cliCommand} setup --yes --install-hopper to install and retain an authenticated official Hopper package for offline use.`;
 
 const hopperVerificationRemediation = (
   error: HopperReleaseError,
@@ -568,4 +568,4 @@ const hopperVerificationRemediation = (
 ): string =>
   error.reason === "unsupported_hopper_build"
     ? unsupportedHopperRemediation(configured)
-    : `Hopper publisher verification could not complete: ${error.message} Resolve the reported verification failure, then rerun rea doctor.`;
+    : `Hopper publisher verification could not complete: ${error.message} Resolve the reported verification failure, then rerun ${BRAND.cliCommand} doctor.`;

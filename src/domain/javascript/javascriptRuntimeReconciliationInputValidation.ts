@@ -8,6 +8,7 @@ import {
   unsupportedEvidenceFormatError,
 } from "../evidenceValidation.js";
 import { isUnsupportedEvidenceFormat } from "../evidenceFormat.js";
+import { isRecordedProviderName } from "../evidenceProviderName.js";
 
 const OPERATION = "reconcile_javascript_runtime";
 
@@ -58,7 +59,7 @@ export const assertEvidenceIdentity = (
     evidence.operation !== expected.operation ||
     evidence.predicate_type !== expected.predicate ||
     evidence.provider.id !== expected.providerId ||
-    evidence.provider.name !== expected.providerName ||
+    !isRecordedProviderName(evidence.provider.name, expected.providerName) ||
     evidence.provider.version !== expected.providerVersion ||
     evidence.authority !== expected.authority ||
     evidence.confidence !== expected.confidence

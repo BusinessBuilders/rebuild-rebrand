@@ -25,7 +25,7 @@ WHITESPACE_RUN = re.compile(r"[ \t\r\n]+")
 
 
 def _trim(text: str) -> str:
-    """ECMAScript String.trim(), as REA uses for numeral and saved-time recognition."""
+    """ECMAScript String.trim(), as ${BRAND.shortName} uses for numeral and saved-time recognition."""
     return text.strip(${PYTHON_ECMASCRIPT_TRIM_CHARACTERS})
 
 

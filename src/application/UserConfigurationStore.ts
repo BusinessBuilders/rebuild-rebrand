@@ -332,11 +332,10 @@ export const invalidUserConfigRequest = (
   settings: ConfigurationError["settings"],
   cause?: ConfigurationError,
 ): ConfigurationError =>
-  new ConfigurationError("Invalid rea config request", {
+  new ConfigurationError(`Invalid ${BRAND.cliCommand} config request`, {
     settings,
     cause,
-    remediationAction:
-      "Run rea config --help, then correct the options or values in your rea config command and retry.",
+    remediationAction: `Run ${BRAND.cliCommand} config --help, then correct the options or values in your ${BRAND.cliCommand} config command and retry.`,
   });
 
 export const updateUserConfig = async (

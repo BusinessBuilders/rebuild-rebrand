@@ -436,8 +436,7 @@ const grokBotDirectory = ({ home, env }: ClientPathContext): string => {
     : join(home, ".grokbot");
 };
 
-export const GROK_BOT_MANUAL_REGISTRATION_REMEDIATION =
-  "Grok Bot keeps connectors in the signed-in account and runs them on its hosted computer. Setup does not write that account store, and a data-directory mcp.json is not a registration. In the Grok Bot chat, add a custom MCP server named rea that runs on the Bot's computer with `npx -y rea-agents@<version> mcp`. Do not put credentials in the command or arguments. A stdio server on this machine is not attached.";
+export const GROK_BOT_MANUAL_REGISTRATION_REMEDIATION = `Grok Bot keeps connectors in the signed-in account and runs them on its hosted computer. Setup does not write that account store, and a data-directory mcp.json is not a registration. In the Grok Bot chat, add a custom MCP server named ${BRAND.mcpServerKey} that runs on the Bot's computer with \`npx -y ${BRAND.packageName}@<version> mcp\`. Do not put credentials in the command or arguments. A stdio server on this machine is not attached.`;
 
 export const manualRegistrationRemediation = (
   clientName: string,
@@ -482,7 +481,7 @@ export const runningClientRewriteNotice = (
 ): string | undefined => {
   if (client.quitBeforeSetup !== true) return undefined;
   const name = client.displayName ?? client.name;
-  return `A running ${name} can rewrite its configuration from memory and drop the registration. If ${name} was running, quit it fully (closing its window is not enough), rerun rea mcp add, then start ${name} again.`;
+  return `A running ${name} can rewrite its configuration from memory and drop the registration. If ${name} was running, quit it fully (closing its window is not enough), rerun ${BRAND.cliCommand} mcp add, then start ${name} again.`;
 };
 
 /**

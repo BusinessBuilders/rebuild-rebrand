@@ -23,6 +23,7 @@ import {
   type CliCommandEntry,
   type CliCommandOperation,
 } from "./commandRegistry.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface CliInputFieldBinding {
   readonly operation: string;
@@ -45,7 +46,7 @@ const projectedCommand = (
   cliCommandForOperation(
     operation,
     context.commands,
-    context.cliName ?? "rea",
+    context.cliName ?? BRAND.cliCommand,
     context.recordedCommands,
   );
 
@@ -472,7 +473,7 @@ export const cliRefusalSpelling = (
       const selected = controls.find(({ name }) => name === operation);
       const command =
         selectedCommand !== undefined && selected !== undefined
-          ? `${context.cliName ?? "rea"} ${selectedCommand}${selected.selector === undefined ? "" : ` ${selected.selector}`}`
+          ? `${context.cliName ?? BRAND.cliCommand} ${selectedCommand}${selected.selector === undefined ? "" : ` ${selected.selector}`}`
           : projectedCommand(context, operation);
       return command === undefined
         ? `the next ${operation} call`

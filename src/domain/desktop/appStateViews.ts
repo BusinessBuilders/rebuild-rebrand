@@ -53,7 +53,7 @@ _STATE_TEXT_FIELDS = ${JSON.stringify(nullableTextFields)}
 
 def _valid_state_json(state) -> bool:
     # Stack of iterators avoids copying the decoded reply or relying on Python's
-    # recursion limit. The state map is the root of the same bound as in REA.
+    # recursion limit. The state map is the root of the same bound as in ${BRAND.shortName}.
     frames = [iter((state,))]
     while frames:
         value = next(frames[-1], MISSING)

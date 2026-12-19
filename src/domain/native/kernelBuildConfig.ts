@@ -187,7 +187,7 @@ export const kernelBuildConfigSchema = z.strictObject({
       operation: z
         .literal("external_decompression")
         .describe(
-          `External decompression with a codec utility, not a ${BRAND.shortName} tool`,
+          `External decompression with a codec utility, not an ${BRAND.shortName} tool`,
         ),
       rationale: z.string().min(1),
     })

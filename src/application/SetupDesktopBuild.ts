@@ -102,7 +102,7 @@ export const planDesktopBuild = async (
     readinessRemediation: (healthy) =>
       healthy
         ? undefined
-        : `Run rea doctor --provider ${DESKTOP_BUILD_PROVIDER_ID} and apply each reported fix.`,
+        : `Run ${BRAND.cliCommand} doctor --provider ${DESKTOP_BUILD_PROVIDER_ID} and apply each reported fix.`,
   };
 };
 

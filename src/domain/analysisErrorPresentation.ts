@@ -565,7 +565,7 @@ const outcomeUserMessage = (error: AnalysisError): string => {
   }
   if (error instanceof ConfigurationError)
     return error.settings.length === 0
-      ? `${BRAND.shortName} configuration is invalid. Run \`rea doctor\` and fix the reported setting.`
+      ? `${BRAND.shortName} configuration is invalid. Run \`${BRAND.cliCommand} doctor\` and fix the reported setting.`
       : `${BRAND.shortName} configuration is invalid: ${error.settings
           .map(({ setting, constraint }) =>
             constraint.includes(setting)
@@ -595,7 +595,7 @@ const outcomeUserMessage = (error: AnalysisError): string => {
 
 const unclassifiedProviderRemediation = (providerId: string): string =>
   isDoctorProviderId(providerId)
-    ? `Review the reported details. If the ${providerId} installation or configuration may be at fault, run \`rea doctor --provider ${providerId}\` and apply its fixes. Repeating the unchanged request is not expected to succeed.`
+    ? `Review the reported details. If the ${providerId} installation or configuration may be at fault, run \`${BRAND.cliCommand} doctor --provider ${providerId}\` and apply its fixes. Repeating the unchanged request is not expected to succeed.`
     : `Review the reported details for the provider's reason; ${BRAND.shortName} has no specific recovery for this unclassified failure. Repeating the unchanged request is not expected to succeed.`;
 
 const standardErrorMessage = (error: AnalysisError): string | undefined => {

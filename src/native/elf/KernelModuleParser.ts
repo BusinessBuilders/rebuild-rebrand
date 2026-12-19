@@ -249,7 +249,7 @@ const parseModinfoStored = async (
     if (required > selected) {
       omissionLimits.push(kernelModuleModinfoLimit(field, selected));
       use.limitations.push(
-        `.modinfo ${field} text exceeds max_modinfo_${field}_bytes=${String(selected)} bytes. Omitted fields keep their source range and digest; omission does not establish malformed syntax. Retry inspect_kernel_module with max_modinfo_${field}_bytes at least ${String(required)}; modinfo.omission_limits records the control. Applies on the next call without a ${BRAND.shortName} restart; input, entry and raw-hex budgets do not change.`,
+        `.modinfo ${field} text exceeds max_modinfo_${field}_bytes=${String(selected)} bytes. Omitted fields keep their source range and digest; omission does not establish malformed syntax. Retry inspect_kernel_module with max_modinfo_${field}_bytes at least ${String(required)}; modinfo.omission_limits records the control. Applies on the next call without an ${BRAND.shortName} restart; input, entry and raw-hex budgets do not change.`,
       );
     }
   }

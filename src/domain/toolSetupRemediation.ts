@@ -11,11 +11,11 @@ export const EXTERNAL_TOOL_ABOUT = {
   docker: `Docker runs programs in isolated containers, and ${BRAND.shortName} builds each desktop environment inside one; setting it up installs Docker Engine.`,
   gdb: "GDB is the GNU debugger, an open-source tool for inspecting programs and crash dumps; setting it up installs GDB.",
   ghidra:
-    "Ghidra is an open-source reverse-engineering tool that turns compiled programs into readable code; setting it up installs Java and Ghidra.",
-  hopper: `Hopper Disassembler is a reverse-engineering app for macOS and Linux that turns compiled programs into readable code; ${BRAND.shortName} works with its free demo mode, which has the vendor's demo limits. Setting it up installs the Hopper app.`,
-  ida: "IDA is Hex-Rays' reverse-engineering tool that turns compiled programs into readable code; setting it up installs IDA and its MCP server.",
+    "Ghidra is an open-source disassembler and decompiler that turns compiled programs into readable code; setting it up installs Java and Ghidra.",
+  hopper: `Hopper Disassembler is a binary analysis app for macOS and Linux that turns compiled programs into readable code; ${BRAND.shortName} works with its free demo mode, which has the vendor's demo limits. Setting it up installs the Hopper app.`,
+  ida: "IDA is Hex-Rays' disassembler and decompiler that turns compiled programs into readable code; setting it up installs IDA and its MCP server.",
   jadx: "JADX is an open-source tool that turns Android apps back into readable Java code; setting it up downloads its jadx-headless-mcp JAR and needs a full Java JDK.",
-  jeb: "JEB is PNF Software's reverse-engineering tool for Android apps and native code; using it needs JEB installed and running its MCP server.",
+  jeb: "JEB is PNF Software's decompiler for Android apps and native code; using it needs JEB installed and running its MCP server.",
   kuna: "Kuna is an open-source decompiler, shipped as one kuna executable, that turns compiled programs into readable code; setting it up installs that executable.",
   mitmproxy:
     "mitmdump is part of mitmproxy, an open-source tool for capturing and reading web traffic; setting it up installs mitmproxy.",
@@ -26,7 +26,7 @@ export const EXTERNAL_TOOL_ABOUT = {
   pwntools:
     "pwntools is an open-source Python library for working with compiled programs; setting it up installs Python packages.",
   rizin:
-    "Rizin is an open-source reverse-engineering framework; setting it up installs Rizin.",
+    "Rizin is an open-source binary analysis framework; setting it up installs Rizin.",
   sigrok:
     "sigrok-cli is the open-source sigrok tool that decodes logic-analyzer recordings; setting it up installs sigrok-cli and its decoders.",
   tshark:

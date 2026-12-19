@@ -54,6 +54,7 @@ import { sortByProcedureAddress } from "./selection.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
 import { reportedSystemCode } from "../../kernel/reportedSystemCode.js";
 import { BRAND } from "../../generatedBrand.js";
+import { isRecordedProviderName } from "../../domain/evidenceProviderName.js";
 
 export interface ExportIdentity {
   readonly targetSha256: string | null;
@@ -861,7 +862,9 @@ const identityMismatches = (
     : ["analysis profile digest"]),
   ...(header.layout === identity.layout ? [] : ["layout"]),
   ...(header.provider.id === identity.provider.id ? [] : ["provider id"]),
-  ...(header.provider.name === identity.provider.name ? [] : ["provider name"]),
+  ...(isRecordedProviderName(header.provider.name, identity.provider.name)
+    ? []
+    : ["provider name"]),
   ...(header.provider.version === identity.provider.version
     ? []
     : ["provider version"]),

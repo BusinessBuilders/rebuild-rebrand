@@ -1,3 +1,4 @@
+import { BRAND } from "../../generatedBrand.js";
 export const PYTHON_XML_READER = String.raw`#: XML's whitespace, which alone can be formatting between elements; Unicode's wider set is text.
 XML_WHITESPACE = " \t\r\n"
 PREDEFINED_ENTITIES = ("amp", "lt", "gt", "apos", "quot")
@@ -7,9 +8,9 @@ XML_LINE_ENDING = re.compile(r"\r\n?")
 
 
 def _expat(namespaces: bool, doctype=None):
-    """An expat parser that reads a DOCTYPE as REA does: one with an internal subset, which could declare entities,
+    """An expat parser that reads a DOCTYPE as ${BRAND.shortName} does: one with an internal subset, which could declare entities,
     is refused, the DTD it names is never read, and a reference to an entity other than XML's five is refused where
-    expat would skip it. With namespaces it also enforces their rules, as REA's parser does, and without them it
+    expat would skip it. With namespaces it also enforces their rules, as ${BRAND.shortName}'s parser does, and without them it
     reports names as the document spells them. doctype, when given, receives the declared name and identifiers."""
     parser = expat.ParserCreate(namespace_separator=" " if namespaces else None)
     parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
@@ -35,7 +36,7 @@ def _expat(namespaces: bool, doctype=None):
 
 
 def _check_tag(markup: str) -> None:
-    """expat leaves an undeclared entity out of an attribute value without a word when a DOCTYPE names a DTD; REA's
+    """expat leaves an undeclared entity out of an attribute value without a word when a DOCTYPE names a DTD; ${BRAND.shortName}'s
     parser refuses it. With text taken by its own handler, a start tag is the only markup expat passes here that
     starts with < and a name, and it passes it whole."""
     if markup[:1] == "<" and markup[1:2] not in ("!", "?", "/"):
@@ -49,8 +50,8 @@ def _ignore_text(_text: str) -> None:
 
 
 class _XmlReader:
-    """REA's XML view built as expat reads: names as spelled, declarations as attributes, text split where REA's DOM
-    splits it (an empty CDATA section joins the text around it), and each node counted against REA's limits."""
+    """${BRAND.shortName}'s XML view built as expat reads: names as spelled, declarations as attributes, text split where ${BRAND.shortName}'s DOM
+    splits it (an empty CDATA section joins the text around it), and each node counted against ${BRAND.shortName}'s limits."""
 
     def __init__(self) -> None:
         self.remaining, self.truncated, self.root, self.doctype = MAX_XML_NODES, False, None, None
@@ -133,8 +134,8 @@ class _XmlReader:
 
 
 def _xml_view(text: str):
-    """REA's XML view, or None for a document REA's parser refuses: a pass with namespaces checks the document as REA's
-    parser does, then a pass without them reads names as spelled, as REA's view keeps them, and the DOCTYPE."""
+    """${BRAND.shortName}'s XML view, or None for a document ${BRAND.shortName}'s parser refuses: a pass with namespaces checks the document as ${BRAND.shortName}'s
+    parser does, then a pass without them reads names as spelled, as ${BRAND.shortName}'s view keeps them, and the DOCTYPE."""
     reader = _XmlReader()
     try:
         check = _expat(True)

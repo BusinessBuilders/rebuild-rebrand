@@ -10,6 +10,7 @@ import {
   mcpHttpListenerPortSchema,
   mcpHttpPortSchema,
 } from "../config/mcpHttpEndpoint.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MCP_HTTP_OPTIONS = z.object({
   http: z
@@ -33,7 +34,7 @@ const MCP_HTTP_OPTIONS = z.object({
 });
 
 const MCP_HTTP_ALIAS = { help: "h" } as const;
-const MCP_HTTP_COMMAND = "rea mcp --http";
+const MCP_HTTP_COMMAND = `${BRAND.cliCommand} mcp --http`;
 const MCP_HTTP_DESCRIPTION =
   "Serve the MCP server over streamable HTTP for one local client";
 

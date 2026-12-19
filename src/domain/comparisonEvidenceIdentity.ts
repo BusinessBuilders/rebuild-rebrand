@@ -6,6 +6,7 @@ import {
   isProcessEvidenceProvider,
 } from "./process/processEvidenceProvider.js";
 import { BRAND } from "../generatedBrand.js";
+import { isRecordedProviderName } from "./evidenceProviderName.js";
 
 export const CDP_BROWSER_PROVIDER_IDENTITY = Object.freeze({
   id: "rea-cdp-browser",
@@ -64,7 +65,10 @@ export const hasComparisonEvidenceIdentity = (evidence: Evidence): boolean => {
     evidence.operation === "compare_process_captures"
       ? isProcessEvidenceProvider(evidence.provider)
       : evidence.provider.id === expected.provider.id &&
-        evidence.provider.name === expected.provider.name &&
+        isRecordedProviderName(
+          evidence.provider.name,
+          expected.provider.name,
+        ) &&
         evidence.provider.version === expected.provider.version;
   const subjectMatches =
     evidence.operation === "compare_web_screenshots"

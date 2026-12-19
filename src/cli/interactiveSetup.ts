@@ -47,7 +47,7 @@ export const confirmInteractiveSetup = async (
 ): Promise<SetupConfirmationDecision> => {
   if (!journey.introduced) {
     journey.introduced = true;
-    intro(`${BRAND.shortName} setup`, promptStreams);
+    intro(`${BRAND.fullName} setup`, promptStreams);
     writeLine(
       `│  ${BRAND.shortName} can inspect files on its own. For deeper analysis of compiled programs, it uses a separate tool such as Ghidra.`,
     );
@@ -105,7 +105,7 @@ export const renderSetupPlan = (
   remediation: string | undefined,
   closing: string,
 ): void => {
-  intro(`${BRAND.shortName} setup plan`, promptStreams);
+  intro(`${BRAND.fullName} setup plan`, promptStreams);
   renderPreflight(actions);
   if (remediation !== undefined) {
     writeLine("│");
@@ -122,7 +122,7 @@ export const renderInteractiveSetupResult = (
   if (result.status === "planned" || result.status === "cancelled") return;
   if (journey !== undefined && !journey.introduced) {
     journey.introduced = true;
-    intro(`${BRAND.shortName} setup`, promptStreams);
+    intro(`${BRAND.fullName} setup`, promptStreams);
   }
   if (result.status === "ready") {
     const { nextStep } = result;
@@ -284,7 +284,9 @@ const renderKeyboardHelp = (accessible: boolean): void => {
 
 const cliInvocation = (environment: Readonly<NodeJS.ProcessEnv>): string => {
   const runner = invokingPackageRunner(environment, HOST_PLATFORM.platform);
-  return runner === undefined ? "rea" : `${runner} rea-agents`;
+  return runner === undefined
+    ? BRAND.cliCommand
+    : `${runner} ${BRAND.packageName}`;
 };
 
 const renderReadyCapabilities = (

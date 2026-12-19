@@ -148,7 +148,7 @@ export const runSetup = async (
     if (settled)
       emitProgress(options, {
         actionId: "install_skill",
-        label: `${BRAND.shortName} reverse-engineering skill`,
+        label: `${BRAND.shortName} analysis skill`,
         state: "completed",
       });
     else
@@ -643,7 +643,7 @@ const installSkillAction = async (
   appliedActions: string[],
   skillClientIds: readonly string[],
 ): Promise<SkillInstallResult> => {
-  const label = `${BRAND.shortName} reverse-engineering skill`;
+  const label = `${BRAND.shortName} analysis skill`;
   emitProgress(options, {
     actionId: "install_skill",
     label,
@@ -718,11 +718,11 @@ const finalSetupRemediation = (
   offerHopperInstall: boolean,
 ): string | undefined => {
   if (platform === "darwin" && installedHopper)
-    return "Open Hopper, choose its demo mode or activate a license, then rerun rea doctor --json.";
+    return `Open Hopper, choose its demo mode or activate a license, then rerun ${BRAND.cliCommand} doctor --json.`;
   if (healthy) return undefined;
   return offerHopperInstall
     ? "Hopper is optional for non-Hopper providers. Rerun with --yes --install-hopper for deep native analysis."
-    : "Run rea doctor and apply each reported remediation.";
+    : `Run ${BRAND.cliCommand} doctor and apply each reported remediation.`;
 };
 
 const isSetupDecisionCancelled = (

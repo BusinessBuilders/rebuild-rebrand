@@ -35,7 +35,7 @@ const HELPER = fileURLToPath(AGENTENV_BRIDGE_SOURCES.computer);
 const HANDSHAKE_BYTES = 64 * 1024;
 const STDERR_BYTES = 16 * 1024;
 const TEARDOWN_MS = 120_000;
-const RUNNER_REMEDIATION = `Put agent-env on PATH, or set REA_AGENT_ENV_COMMAND to the absolute path of the agent-env program of an agentenv-framework install (a venv, uv tool or pipx), then restart ${BRAND.shortName}. rea doctor --provider desktop_build checks the build host.`;
+const RUNNER_REMEDIATION = `Put agent-env on PATH, or set REA_AGENT_ENV_COMMAND to the absolute path of the agent-env program of an agentenv-framework install (a venv, uv tool or pipx), then restart ${BRAND.shortName}. ${BRAND.cliCommand} doctor --provider desktop_build checks the build host.`;
 
 const handshakeSchema = z.union([
   z.strictObject({

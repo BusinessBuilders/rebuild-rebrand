@@ -101,7 +101,7 @@ export const runBuildController = async (
         {
           limit: LINUX_SINGLE_ARGUMENT_BYTES,
           unit: "bytes",
-          narrowing: `Use a ${BRAND.shortName} runtime whose controller source fits in one Linux argument.`,
+          narrowing: `Use an ${BRAND.shortName} runtime whose controller source fits in one Linux argument.`,
         },
       ),
     );

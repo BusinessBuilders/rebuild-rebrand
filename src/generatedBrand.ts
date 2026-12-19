@@ -3,6 +3,7 @@ export const BRAND = {
   fullName: "Rebuild & Rebrand",
   shortName: "R&R",
   technicalName: "rebuild-rebrand",
+  packageName: "rebuild-rebrand",
   tagline: "Understand. Reimagine. Rebuild.",
   description:
     "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",

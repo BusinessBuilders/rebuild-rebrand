@@ -7,6 +7,7 @@ import {
 } from "../zipEndOfCentralDirectory.js";
 import { ZIP_CENTRAL_HEADER } from "../zip/zipCentralHeader.js";
 import { ZIP_EXTRA_FIELD } from "../zip/zipExtraFields.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const PYTHON_ZIP_HELPERS = String.raw`
 ZIP_READ_CHUNK = 64 * 1024
@@ -39,7 +40,7 @@ def _entry_view(name: str, data: bytes) -> dict:
 
 
 def _zip_refusal(info, spent: int):
-    """Why an entry is not read, checked in REA's order, or None; spent is the archive's bytes read so far."""
+    """Why an entry is not read, checked in ${BRAND.shortName}'s order, or None; spent is the archive's bytes read so far."""
     if info.flag_bits & 0x1:
         return "encrypted, so it is not read"
     if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
@@ -181,7 +182,7 @@ def _zip_unicode_path(raw: bytes, flags: int, data):
 
 
 def _zip_name(raw: bytes, flags: int, unicode_path):
-    """The exact REA name, shared by directory classification and the retained entry view."""
+    """The exact ${BRAND.shortName} name, shared by directory classification and the retained entry view."""
     if flags & 0x800:
         return raw.decode("utf-8")
     return raw.decode("cp437") if unicode_path is None else unicode_path.decode("utf-8")
@@ -198,7 +199,7 @@ def _zip_kept_record(fixed: bytes, raw: bytes, extra, comment: bytes):
 
 def _zip_directory(file, size: int, keep: int):
     """An archive's central directory read a record at a time, keeping the first file entries' records, as many as keep allows, and
-    counting the rest, as REA reads it: (start, declared offset, records, count, names), or None when it cannot be read.
+    counting the rest, as ${BRAND.shortName} reads it: (start, declared offset, records, count, names), or None when it cannot be read.
     Directories are told apart as zip.js tells them: a final slash, a Unix directory mode, or the MS-DOS attribute."""
     located = _zip_end(file, size)
     if located is None:
@@ -274,7 +275,7 @@ class _BoundedArchive(io.RawIOBase):
 
 
 def _zip(file, size: int) -> dict:
-    """A zip archive's file entries in archive order, up to REA's entry, size, ratio and archive limits; nothing is
+    """A zip archive's file entries in archive order, up to ${BRAND.shortName}'s entry, size, ratio and archive limits; nothing is
     extracted to disk, no archive inside is opened, and zipfile is shown only the directory records listed."""
     entries, spent = [], 0
     try:
@@ -308,7 +309,7 @@ def _zip(file, size: int) -> dict:
 
 
 def _gunzip(data: bytes, limit: int):
-    """A gzip stream's document, its members joined as REA joins them, or None once it passes limit bytes, where
+    """A gzip stream's document, its members joined as ${BRAND.shortName} joins them, or None once it passes limit bytes, where
     decompressing stops: data after a member that starts with a zero byte is padding and ends the stream. It is read
     a piece at a time, so a member's end carries over only the rest of its piece. Raises zlib.error or EOFError when
     the stream is damaged or cut short."""

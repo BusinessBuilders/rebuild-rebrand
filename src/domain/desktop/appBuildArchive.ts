@@ -1,3 +1,4 @@
+import { BRAND } from "../../generatedBrand.js";
 export const PYTHON_BUILD_ARCHIVE = String.raw`
 import json
 from pathlib import PurePosixPath
@@ -25,7 +26,7 @@ def inspect_rea_archive(archive, read_version=False):
     if len(visible) != 1:
         observed_root = next(iter(launchers)) if len(launchers) == 1 else None
         return (None, versions.get(observed_root),
-                "The REA archive must hold one visible top folder with scripts/rea.mjs.")
+                "The ${BRAND.shortName} archive must hold one visible top folder with scripts/rea.mjs.")
 
     root = visible[0]
     entry = launchers[root]

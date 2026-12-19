@@ -539,10 +539,7 @@ export class ReverseEngineeringService {
     if (this.#closing)
       return Promise.resolve(
         err(
-          new AnalysisOutputError(
-            operation,
-            "Reverse-engineering service is closed.",
-          ),
+          new AnalysisOutputError(operation, "Tool command service is closed."),
         ),
       );
     if (!selection.ok) {
@@ -565,7 +562,7 @@ export class ReverseEngineeringService {
           new AnalysisResourceConstraintError(
             operation,
             "transport",
-            `Reverse-engineering capture capacity reached (${String(MAX_CONCURRENT_REVERSE_ENGINEERING_OPERATIONS)} operations or ${String(MAX_ACTIVE_CAPTURE_BYTES)} reserved output bytes).`,
+            `Tool command capture capacity reached (${String(MAX_CONCURRENT_REVERSE_ENGINEERING_OPERATIONS)} operations or ${String(MAX_ACTIVE_CAPTURE_BYTES)} reserved output bytes).`,
             {
               max_concurrent_operations:
                 MAX_CONCURRENT_REVERSE_ENGINEERING_OPERATIONS,

@@ -122,7 +122,7 @@ const modifiedPluginRefusal = (): AnalysisCapabilityUnavailableError => {
   return new AnalysisCapabilityUnavailableError(
     "cutter",
     "cutter_command",
-    `The Cutter session runs a ${BRAND.shortName} plugin whose source differs from the packaged plugin, so its protocol cannot be trusted to match this ${BRAND.shortName} release.`,
+    `The Cutter session runs an ${BRAND.shortName} plugin whose source differs from the packaged plugin, so its protocol cannot be trusted to match this ${BRAND.shortName} release.`,
     { remediationAction: remediation, userMessage: remediation },
   );
 };

@@ -440,7 +440,7 @@ const inspectConfiguredScope = async (
     platform: host.platform,
     launcher:
       host.packageRunner === undefined
-        ? ["rea"]
+        ? [PRODUCT_IDENTITY.cliBinary]
         : host.packageRunner === "npx"
           ? ["npx", "-y", PRODUCT_IDENTITY.registrationPackageSpecifier]
           : ["bunx", PRODUCT_IDENTITY.registrationPackageSpecifier],
@@ -533,7 +533,7 @@ const registrationAppleEventsChecks = (
                 name: `registration_apple_events:${client}`,
                 ok: true,
                 classification: "healthy" as const,
-                detail: `${displayName} starts MCP servers through a helper that can prevent macOS from allowing Hopper automation. For Hopper work in Claude Code, run npx rea-agents@latest setup --client claude_code. You can ask an agent with terminal access to run it and show you the setup plan before you approve it.`,
+                detail: `${displayName} starts MCP servers through a helper that can prevent macOS from allowing Hopper automation. For Hopper work in Claude Code, run npx ${PRODUCT_IDENTITY.packageName}@latest setup --client claude_code. You can ask an agent with terminal access to run it and show you the setup plan before you approve it.`,
               },
             ];
       });
@@ -610,7 +610,7 @@ const registrationEnvironmentChecks = (
             )
             .map(({ provider }) => provider),
         },
-        remediation: `Preview rea setup --client ${client} --skill=false --dry-run from this terminal, apply it to record these settings and restart the client, or read binary_session result.tool_availability in the client.`,
+        remediation: `Preview ${PRODUCT_IDENTITY.cliBinary} setup --client ${client} --skill=false --dry-run from this terminal, apply it to record these settings and restart the client, or read binary_session result.tool_availability in the client.`,
       },
     ];
   });
@@ -641,7 +641,7 @@ const doctorReportWithCleanup = (
     ...(typeof cleanup === "string"
       ? {}
       : { details: { cleanup_failure: projectAnalysisError(cleanup) } }),
-    remediation: "Resolve the reported cleanup failure, then rerun rea doctor.",
+    remediation: `Resolve the reported cleanup failure, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`,
   };
   return {
     ...report,
@@ -727,8 +727,7 @@ const collectDoctorIdentity = async (
       },
       live_server: {
         state: "unknown",
-        remediation:
-          "Call binary_session in the active client to inspect the running server identity; a registration whose saved scope omits the session family cannot report it, so include session through rea setup --tool-families and restart first.",
+        remediation: `Call binary_session in the active client to inspect the running server identity; a registration whose saved scope omits the session family cannot report it, so include session through ${PRODUCT_IDENTITY.cliBinary} setup --tool-families and restart first.`,
       },
       installations: {
         paths: launchers.map(({ path }) => path),
@@ -796,12 +795,12 @@ const skillIdentityRemediation = (
       .map(({ path, detail, kind, client }) => {
         const repair =
           kind === "stale" || kind === "missing"
-            ? `Run rea setup --skill-client ${client ?? "shared"} --skill to repair this copy.`
+            ? `Run ${PRODUCT_IDENTITY.cliBinary} setup --skill-client ${client ?? "shared"} --skill to repair this copy.`
             : "Repair the selected path/profile before rerunning setup, or use --skill=false to configure clients without installing the skill.";
         return `${detail} (${path}). ${repair}`;
       })
       .join(" ");
-  return `Run rea setup to update the installed ${PRODUCT_IDENTITY.displayName} skill.`;
+  return `Run ${PRODUCT_IDENTITY.cliBinary} setup to update the installed ${PRODUCT_IDENTITY.displayName} skill.`;
 };
 
 const skillIdentityCheck = (
@@ -1269,7 +1268,10 @@ export const systemDoctorHost = (
     async installationLaunchers() {
       try {
         const command = platform === "win32" ? "where" : "which";
-        const arguments_ = platform === "win32" ? ["rea"] : ["-a", "rea"];
+        const arguments_ =
+          platform === "win32"
+            ? [PRODUCT_IDENTITY.cliBinary]
+            : ["-a", PRODUCT_IDENTITY.cliBinary];
         const paths = uniqueLines(
           (await hostExecFileOutput(command, arguments_, commandEnvironment))
             .stdout,
@@ -1420,8 +1422,7 @@ const inspectLinuxHopperLinker = async (
       ...(ready
         ? {}
         : {
-            remediation:
-              "Install the missing shared libraries reported by ldd for this Hopper launcher, then rerun rea doctor.",
+            remediation: `Install the missing shared libraries reported by ldd for this Hopper launcher, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`,
             details: { path, stdout: linked.stdout, stderr: linked.stderr },
           }),
     };
@@ -1433,8 +1434,7 @@ const inspectLinuxHopperLinker = async (
       ok: false,
       classification: "unknown",
       detail: `${path}: ${errorMessage(cause)}`,
-      remediation:
-        "Ensure ldd can inspect the selected Hopper launcher, then rerun rea doctor.",
+      remediation: `Ensure ldd can inspect the selected Hopper launcher, then rerun ${PRODUCT_IDENTITY.cliBinary} doctor.`,
       details: {
         path,
         ...(output === undefined
@@ -1451,7 +1451,7 @@ const uncomposedLinuxDemoRuntimeCheck = (): Promise<DoctorCheck> =>
     ok: false,
     classification: "config_drift",
     detail: "Linux Hopper private-display diagnostics were not composed",
-    remediation: "Run rea doctor through the production CLI adapter.",
+    remediation: `Run ${PRODUCT_IDENTITY.cliBinary} doctor through the production CLI adapter.`,
   });
 
 const uniqueLines = (value: string): string[] => [

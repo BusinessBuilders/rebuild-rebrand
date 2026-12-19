@@ -11,7 +11,7 @@ export const HOPPER_PROVIDER_IDENTITY: ProviderIdentity = Object.freeze({
 
 export const HOPPER_LAUNCHER_MISSING_REMEDIATION = toolSetupRemediation(
   "hopper",
-  `Run rea setup to install Hopper, or set HOPPER_LAUNCHER_PATH to an executable Hopper launcher in the environment that starts ${BRAND.shortName}, then restart ${BRAND.shortName}.`,
+  `Run ${BRAND.cliCommand} setup to install Hopper, or set HOPPER_LAUNCHER_PATH to an executable Hopper launcher in the environment that starts ${BRAND.shortName}, then restart ${BRAND.shortName}.`,
 );
 
 export const HOPPER_OPERATIONS = Object.freeze([

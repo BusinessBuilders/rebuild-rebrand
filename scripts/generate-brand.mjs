@@ -111,6 +111,7 @@ const brandModule = [
   ["fullName", brand.fullName],
   ["shortName", brand.shortName],
   ["technicalName", brand.technicalName],
+  ["packageName", brand.npmName],
   ["tagline", brand.tagline],
   ["description", brand.description],
   ["cliCommand", brand.cliCommand],

@@ -292,7 +292,7 @@ const selectedProviderChecksFor = (
       ok: false,
       classification: "missing_analysis_engine",
       detail: `Requested provider ${providerId} is unavailable.`,
-      remediation: `Configure the ${providerId} provider, then rerun rea doctor.`,
+      remediation: `Configure the ${providerId} provider, then rerun ${BRAND.cliCommand} doctor.`,
     },
   ];
 };
@@ -312,7 +312,7 @@ const requiredDesktopBuildChecks = (
           ok: false,
           classification: "unknown",
           detail: "This doctor host does not check desktop build hosts.",
-          remediation: "Run rea doctor --provider desktop_build from the CLI.",
+          remediation: `Run ${BRAND.cliCommand} doctor --provider desktop_build from the CLI.`,
         },
       ];
 };
@@ -329,7 +329,7 @@ const undetectedRegistrationCheck = (client: string): DoctorCheck => {
         : `${client} is not registered through a local configuration file.`,
     remediation:
       manual ??
-      `Install or select ${client}, then run rea setup --client ${client}.`,
+      `Install or select ${client}, then run ${BRAND.cliCommand} setup --client ${client}.`,
   };
 };
 
@@ -369,10 +369,10 @@ const selectedSkillCheck = (
       : {
           remediation:
             state === "unmanaged"
-              ? "Use regular skill directories, or run rea setup with --skill=false to configure the client without installing the skill."
+              ? `Use regular skill directories, or run ${BRAND.cliCommand} setup with --skill=false to configure the client without installing the skill.`
               : state === "unknown"
                 ? "Verify access to the reported skill files before retrying."
-                : `Run rea setup to update the installed ${BRAND.shortName} skill.`,
+                : `Run ${BRAND.cliCommand} setup to update the installed ${BRAND.shortName} skill.`,
         }),
   };
 

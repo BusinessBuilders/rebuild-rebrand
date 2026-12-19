@@ -41,6 +41,7 @@ import {
 } from "./LinuxHopperPublisher.js";
 import type { LinuxHopperLauncherVerification } from "../ports/LinuxHopperLauncherVerification.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PACKAGE_MANAGER_OUTPUT_BYTES = 64 * 1024;
 const SUPPORTED_RELEASE_ARCHITECTURE: NodeJS.Architecture = "x64";
@@ -85,7 +86,7 @@ export const hopperSetupSupport = (
   const advice = unsupportedHopperHostAdvice(host);
   return {
     supported: false,
-    remediation: `${advice.reason} Run rea setup without --install-hopper. ${advice.alternative}.`,
+    remediation: `${advice.reason} Run ${BRAND.cliCommand} setup without --install-hopper. ${advice.alternative}.`,
   };
 };
 

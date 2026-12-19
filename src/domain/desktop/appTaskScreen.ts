@@ -151,7 +151,7 @@ async def verify(mcp_url, env_url):
 
 
 if __name__ == "__main__":
-    # REA's witness runs the judge on a screenshot it took: judge <check as JSON> <JPEG file>.
+    # ${BRAND.shortName}'s witness runs the judge on a screenshot it took: judge <check as JSON> <JPEG file>.
     with open(sys.argv[3], "rb") as handle:
         shot = base64.b64encode(handle.read()).decode()
     print(json.dumps(asyncio.run(judge_screen(json.loads(sys.argv[2]), shot))))

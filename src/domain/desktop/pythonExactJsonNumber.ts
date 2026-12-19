@@ -1,6 +1,7 @@
+import { BRAND } from "../../generatedBrand.js";
 export const PYTHON_EXACT_JSON_NUMBER = String.raw`
 class _Inexact(Exception):
-    """A JSON number that REA's state view refuses, since reading it would change it."""
+    """A JSON number that ${BRAND.shortName}'s state view refuses, since reading it would change it."""
 
 
 def _digits(text: str) -> str:
@@ -24,7 +25,7 @@ def _safe_number(text: str) -> bool:
 
 
 def _exact_number(text: str):
-    """A JSON number read only when reading it changes nothing, as REA's state view rules: its spelling and its
+    """A JSON number read only when reading it changes nothing, as ${BRAND.shortName}'s state view rules: its spelling and its
     written-back form both safe, and not -0."""
     value = float(text)
     if (not _safe_number(text) or not math.isfinite(value) or not _safe_number(_js_string(value))

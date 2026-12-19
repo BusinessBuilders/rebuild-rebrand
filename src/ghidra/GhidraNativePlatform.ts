@@ -106,8 +106,7 @@ export const assessNativeDecompiler = (
   };
 };
 
-const INSTALLATION_GUIDE =
-  "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md";
+const INSTALLATION_GUIDE = `${BRAND.repositoryUrl}/blob/main/docs/getting-started/installation.md`;
 
 export const nativeDecompilerBuildHint = (
   platform: NodeJS.Platform,

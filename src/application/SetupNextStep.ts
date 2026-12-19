@@ -21,12 +21,12 @@ export interface SetupAnalysisTools {
 
 const addAnalysisToolMessage = (tools: SetupAnalysisTools): string => {
   if (tools.offerHopper)
-    return `To look inside compiled programs, add Hopper (its free demo mode works with ${BRAND.shortName}) or Ghidra: rea.tools/get-started/#native. You can ask your agent to set it up.`;
+    return `To look inside compiled programs, add Hopper (its free demo mode works with ${BRAND.shortName}) or Ghidra: ${BRAND.websiteUrl}/get-started/#native. You can ask your agent to set it up.`;
   const programs =
     tools.platform === "win32"
       ? "programs such as .exe files"
       : "compiled programs";
-  return `To look inside ${programs}, add Ghidra, a free tool that turns compiled programs into readable code: rea.tools/get-started/#ghidra. You can ask your agent to set it up.`;
+  return `To look inside ${programs}, add Ghidra, a free tool that turns compiled programs into readable code: ${BRAND.websiteUrl}/get-started/#ghidra. You can ask your agent to set it up.`;
 };
 
 export const SETUP_EXAMPLE_REQUEST = `Use ${BRAND.shortName} to find out how [a feature] works in [an app on this computer].`;

@@ -26,7 +26,7 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: null,
     unit: "bytes",
     observation: "unknown" as const,
-    recovery: `The MCP host owns its receive buffer; raising a ${BRAND.shortName} output budget alone does not raise it.`,
+    recovery: `The MCP host owns its receive buffer; raising an ${BRAND.shortName} output budget alone does not raise it.`,
   },
   {
     control: "node.parent_heap",

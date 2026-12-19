@@ -74,6 +74,7 @@ import {
   linuxHopperPythonUnavailable,
 } from "./application/LinuxHopperPython.js";
 import { settleConcurrent } from "./application/settleConcurrent.js";
+import { BRAND } from "./generatedBrand.js";
 
 interface SelectedRegistrationEnvironment {
   readonly environment: Readonly<Record<string, string | undefined>>;
@@ -533,7 +534,7 @@ export const createSystemDoctorHost = (
                 : "The selected client's registration could not be read or resolved.",
             remediation:
               selection.unavailable === "project_scope"
-                ? "Run rea doctor with --provider and provider settings you selected in the terminal."
+                ? `Run ${BRAND.cliCommand} doctor with --provider and provider settings you selected in the terminal.`
                 : "Inspect the selected client's registration on the host and rerun doctor.",
           },
         };
@@ -823,20 +824,20 @@ const inspectLinuxHopperDemoRuntime = async (
       ? undefined
       : pythonFailure.reason === "runtime_unavailable"
         ? pythonFailure.message +
-          " On a supported system run rea setup --install-hopper, then rerun rea doctor --provider hopper. This checks the system interpreter; a custom Hopper Python interpreter needs its own matching shared runtime."
+          ` On a supported system run ${BRAND.cliCommand} setup --install-hopper, then rerun ${BRAND.cliCommand} doctor --provider hopper. This checks the system interpreter; a custom Hopper Python interpreter needs its own matching shared runtime.`
         : pythonFailure.reason === "configuration_unknown"
           ? pythonFailure.message +
-            " Inspect this interpreter's shared-runtime configuration, then rerun rea doctor --provider hopper."
+            ` Inspect this interpreter's shared-runtime configuration, then rerun ${BRAND.cliCommand} doctor --provider hopper.`
           : pythonFailure.message +
-            " Retry rea doctor --provider hopper and inspect /usr/bin/python3 if its runtime remains unknown.";
+            ` Retry ${BRAND.cliCommand} doctor --provider hopper and inspect /usr/bin/python3 if its runtime remains unknown.`;
   const displayRemediation = selection.ok
     ? undefined
     : value.failure_code === "x11_socket_directory_unusable"
-      ? "Enable unprivileged user and mount namespaces, or provide a writable mode-1777 /tmp/.X11-unix directory. Do not mutate the current host mount with sudo; then rerun rea doctor --provider hopper."
+      ? `Enable unprivileged user and mount namespaces, or provide a writable mode-1777 /tmp/.X11-unix directory. Do not mutate the current host mount with sudo; then rerun ${BRAND.cliCommand} doctor --provider hopper.`
       : value.failure_code === "runtime_dependency_unavailable" ||
           value.failure_code === "x11_authorization_failed"
-        ? "Install Xvfb, xauth, Python 3, libX11, and libXtst, then rerun rea doctor --provider hopper."
-        : "Inspect the private-display diagnostic, correct the reported local condition, and rerun rea doctor --provider hopper.";
+        ? `Install Xvfb, xauth, Python 3, libX11, and libXtst, then rerun ${BRAND.cliCommand} doctor --provider hopper.`
+        : `Inspect the private-display diagnostic, correct the reported local condition, and rerun ${BRAND.cliCommand} doctor --provider hopper.`;
   return {
     name: "hopper-demo-runtime",
     ok: false,

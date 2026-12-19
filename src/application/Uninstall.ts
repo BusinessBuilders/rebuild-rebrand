@@ -1180,7 +1180,7 @@ const prepareProjectRemoval = async (
       item(
         client.name,
         "retained",
-        `The rea-named registration is not ${PRODUCT_IDENTITY.displayName}-owned.`,
+        `The ${PRODUCT_IDENTITY.mcpServerKey}-named registration is not ${PRODUCT_IDENTITY.displayName}-owned.`,
       ),
     );
   if (
@@ -1450,7 +1450,7 @@ const removeClient = async (
     return item(
       client.name,
       "retained",
-      `The rea-named registration is not ${PRODUCT_IDENTITY.displayName}-owned.`,
+      `The ${PRODUCT_IDENTITY.mcpServerKey}-named registration is not ${PRODUCT_IDENTITY.displayName}-owned.`,
     );
   const blocker = writeBlocker?.();
   if (blocker !== undefined) return item(client.name, "failed", blocker);

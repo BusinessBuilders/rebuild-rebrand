@@ -597,9 +597,9 @@ export const dshClientRegistrationEntry = (
   command: readonly string[],
   environment: Readonly<Record<string, string>> = {},
 ): Record<string, unknown> => {
-  const [executable = "rea", ...args] = command;
+  const [executable = BRAND.cliCommand, ...args] = command;
   return {
-    serverName: "rea",
+    serverName: BRAND.mcpServerKey,
     transport: "stdio",
     command: executable,
     args,
