@@ -162,13 +162,33 @@ identifier of that kind, add it to the list. The formatter re-wrapped some conve
 several lines, so a conflict can be wider than the name it contains. Keep every
 compatibility identifier exactly as upstream writes it (`REA_*`, `rea.json`,
 provider ids, tool names; see [REBRANDING.md](REBRANDING.md#identifiers-kept-on-purpose)).
+Two modules must stay free of project imports, because scripts load them with
+plain Node before any build: `src/android/JadxRelease.ts` and
+`src/ghidra/GhidraReleasePolicy.ts`. When upstream changes them, keep them that
+way; R&R's JADX guidance that names the product lives in
+`src/android/JadxGuidance.ts`.
 
 **Tests.** Keep upstream's test logic and use the brand constants where a test
 expects the command, server key, package or skill name. The brand check finds
 the upstream identifiers in `tests/`, but not a bare `rea` used as the command
 or server key, so failing expectations are what show those. Record the CLI golden files again with
 `REA_RECORD_CLI_PARITY=1 npm run test:focused -- tests/boundary/cli/cliParityGoldens.test.ts`
-and read the diff before committing it.
+and read the diff before committing it. Three more kinds of test change need
+care:
+
+- If upstream changes `src/contracts/analysisViewApiSurfaceExample.ts` or
+  `analysisViewEnvironmentManifestExample.ts`, keep upstream's change and put
+  back R&R's Evidence ids and digests:
+  `npm run test:focused -- tests/boundary/mcp/analysisViewMcp.test.ts` fails and
+  prints them.
+- Strings such as "REA wide marker", "REA fixture prompt" and "Increment REA
+  fixture" are bytes inside compiled fixture programs; keep them as upstream
+  writes them.
+- Tests that copy scripts into a temporary folder must copy
+  `scripts/lib/brand.mjs` and `brand/brand.json` too.
+  `tests/support/scriptImportClosure.ts` lists the files the brand generator
+  reads; if the generator starts managing another file, the two build-fixture
+  tests fail and name it.
 
 **The agent skill.** Upstream edits `.agents/skills/reverse-engineer-anything/`;
 R&R's authored copy is `.agents/skills/rebuild-rebrand/`, and

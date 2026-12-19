@@ -41,8 +41,9 @@ npm run build:cached
 ```
 
 `npm run build:cached` compiles the runtime and packages the bundled agent
-skill. Keep the checkout where it is: setup registers this folder's
-`scripts/rea.mjs` with your agents, so they start R&R from it.
+skill. Keep the checkout where it is: setup tells your agents to start R&R from
+it, through the `rebuild-rebrand` command that `npm link` creates or through
+this folder's `scripts/rea.mjs`.
 
 Two hosts need a different step:
 

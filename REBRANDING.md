@@ -8,7 +8,8 @@ repository. For the original project and how to merge its later changes, read
 
 It covers every change on the `rebrand` branch since upstream commit
 `a8cfec48ca3761c1a8f73f336d2f784d07032c6e` (REA 7.1.0). Counts were measured on
-2026-12-19 at `rebrand` commit `c4b95b0537` unless a row names another source.
+2026-12-19 at `rebrand` commit `8a9cdfcdc2`, the commit of the final
+verification run, unless a row names another source.
 Each section gives the command, so you can measure again.
 
 ## Summary
@@ -83,39 +84,52 @@ colors must be `#RRGGBB`.
   `scripts/generate-package-metadata.mjs`. It writes `src/generatedBrand.ts`;
   `package.json` (name, `mcpName`, description, repository, homepage, bugs,
   keywords, `bin`, `files`); the root entry of `package-lock.json`;
-  `server.json`; `mcp.json`; `.claude-plugin/plugin.json` and
-  `marketplace.json`; `.codex-plugin/plugin.json` and `mcp.json`;
-  `.cursor-plugin/plugin.json`; `.agents/plugins/marketplace.json`;
-  `release-please-config.json`; the names block at the top of `install.sh`;
-  `examples/github-actions/rea-analysis.yml`; and
+  `server.json` (its description from `registryDescription`); `mcp.json`;
+  `.claude-plugin/plugin.json` and `marketplace.json`;
+  `.codex-plugin/plugin.json` and `mcp.json`; `.cursor-plugin/plugin.json`;
+  `.agents/plugins/marketplace.json`; `release-please-config.json`; the names
+  block at the top of `install.sh`; `examples/github-actions/rea-analysis.yml`;
+  `.github/CODEOWNERS` (the repository owner); the display names in the
+  contributor skills' `.agents/skills/rea-*/agents/openai.yaml`; and
   `src/generatedPackageMetadata.ts`. It stops with an error when the plugin icon
   the brand file names is missing.
 - **`npm run metadata:check`** fails when any of those files differs from the
   brand file. It runs inside `npm run check` and `npm run build:direct`.
+  `turbo.json` lists those files as task inputs and watches the skill folders by
+  pattern (`.agents/skills/*/SKILL.md`, `.agents/skills/**`), so the build cache
+  follows a renamed skill.
 - **`npm run brand:check`** runs `scripts/verify/brand-names.mjs` and is the last
   step of `npm run lint`. It has four rules: the new name typed outside
   `brand/`, generated files and Markdown (`new-name`); the old name `REA` in a
-  string or regular expression in `src/` or `scripts/` (`old-name`); an
-  upstream identifier from `upstream.identifiers`, as a whole token, in any
-  non-Markdown file under `src/`, `tests/`, `scripts/`, `.github/`, `examples/`
-  or the repository root (`old-identifier`); and the phrase "reverse engineer"
-  in any readable file (`phrase`). Each finding prints the file, the line and the
-  fix. Exceptions live in `scripts/verify/brand-names.allowlist.json`, each with
-  its reason: 190 at `5bcbd8854e` (123 `old-name`, 35 `new-name`,
-  15 `old-identifier`, 10 `phrase`, 7 for every rule). An exception tied to a
-  text that no longer appears fails the check. An exception for a whole path is
-  never reported as unused, so `package.json` is excepted only on its generated
-  lines: a name typed into one of its scripts is reported.
+  string or regular expression in `src/` or `scripts/`, or in YAML under
+  `.agents/` (`old-name`); an upstream identifier from `upstream.identifiers`,
+  as a whole token, in any non-Markdown file under `src/`, `tests/`, `scripts/`,
+  `.github/`, `examples/` or the repository root (`old-identifier`); and the
+  phrase "reverse engineer" in any readable file (`phrase`). Each finding prints
+  the file, the line and the fix. Exceptions live in
+  `scripts/verify/brand-names.allowlist.json`, each with its reason: 189 at
+  `8a9cdfcdc2` (123 `old-name`, 35 `new-name`, 14 `old-identifier`, 10
+  `phrase`, 7 for every rule). An exception tied to a text that no longer
+  appears fails the check, and one whose text is still in the file without the
+  product name is reported with those lines as a possible stale name. An
+  exception for a whole path is never reported as unused, so `package.json` is
+  excepted only on its generated lines: a name typed into one of its scripts is
+  reported. At `8a9cdfcdc2`: "Brand check passed for 11006 files."
 
 ### Rename the product again
 
 One edit to `brand/brand.json` renames everything that code, the CLI, the MCP
 server, the manifests, the installer, the website and the documentation site
-show. File names, pictures, Markdown prose and some translations cannot read a
-JSON file; the steps below name each one.
+show. File names, pictures, recorded test output, two published examples,
+Markdown prose and some translations cannot follow a JSON file by themselves;
+the steps below name each one.
 
 1. Edit `brand/brand.json`, and add the outgoing short name to
-   `compatibility.formerShortNames` (step 8).
+   `compatibility.formerShortNames` (today it holds `REA`). Provider display
+   names follow the short name and are part of Evidence identity;
+   `src/domain/evidenceProviderName.ts` accepts a recorded provider name under
+   any name in that list, so Evidence recorded by R&R keeps loading after the
+   rename.
 2. Rename the files whose names carry a brand value:
    - the plugin icon named in `package.pluginIcon`;
    - `website/public/assets/<technical name>-icon.png` and
@@ -125,6 +139,7 @@ JSON file; the steps below name each one.
      `SKILL.md`. Delete the old `.cursor-plugin/skills/<old skill name>/` folder;
      the generator writes only the new one.
 3. Run `npm run metadata:generate`, then `npm run cursor-plugin:generate`.
+   `turbo.json` needs no edit: it watches the skill folders by pattern.
 4. Website (Python 3.12 or newer): run `python3 scripts/website.py sync`, then
    `python3 scripts/website.py translations extract`. Edit the palette in
    `website/public/assets/styles.css` and the Workers names in
@@ -133,9 +148,20 @@ JSON file; the steps below name each one.
 5. Run `npm run docs:generate` (generated documentation tables quote messages
    that name the product) and `npm run licenses:generate` (the header line of
    `licenses/npm-dependencies.txt` uses the short name).
-6. Run `npm run brand:check` and fix every finding, then run the checks in
+6. Record the CLI parity golden files again:
+   `REA_RECORD_CLI_PARITY=1 npm run test:focused -- tests/boundary/cli/cliParityGoldens.test.ts`.
+   All 111 files in `tests/fixtures/cli-parity/` show the command, and 18 also
+   show the short or full name. Read the diff before committing it.
+7. Refresh the two published examples in `src/contracts/`,
+   `analysisViewApiSurfaceExample.ts` and
+   `analysisViewEnvironmentManifestExample.ts`. Their Evidence ids and digests
+   hash a provider name that contains the short name. Run
+   `npm run test:focused -- tests/boundary/mcp/analysisViewMcp.test.ts`; it fails
+   and prints the ids and digests the renamed product records, which go into
+   the two files.
+8. Run `npm run brand:check` and fix every finding, then run the checks in
    [Build and test results](#build-and-test-results).
-7. By hand, because no generator can do it:
+9. By hand, because no generator can do it:
    - **Pictures that draw the name:** everything in `brand/assets/`, the plugin
      icon, `docs/assets/rebuild-rebrand-logo.png`, the favicon, the sharing
      cards, the showcase composites in `docs/assets/readme/` and
@@ -152,58 +178,64 @@ JSON file; the steps below name each one.
    - **Fixed color tints** in `docs/.vitepress/theme/brand.css` and in the tables
      of `brand/GUIDELINES.md` were derived from the current palette. Check their
      contrast again if the colors change.
-8. Saved Evidence: provider display names follow the short name, and they are
-   part of Evidence identity. `src/domain/evidenceProviderName.ts` accepts a
-   recorded provider name under any name in `compatibility.formerShortNames`
-   (today `REA`). Add `R&R` there when you rename, or Evidence recorded by R&R
-   stops loading.
-9. Once R&R is published, a new package name, command, server key or skill name
-   breaks existing installs the same way this rebrand does for REA users (see
-   [Compatibility-sensitive changes](#compatibility-sensitive-changes)). An npm
-   package cannot be renamed: a new name is a new package.
+10. Once R&R is published, a new package name, command, server key or skill name
+    breaks existing installs the same way this rebrand does for REA users (see
+    [Compatibility-sensitive changes](#compatibility-sensitive-changes)). An npm
+    package cannot be renamed: a new name is a new package.
 
 ## What changed, by area
 
-Counted with `git diff --name-status --no-renames a8cfec48ca c4b95b0537`: 1,570
+Counted with `git diff --name-status --no-renames a8cfec48ca 8a9cdfcdc2`: 1,625
 path entries, where a renamed file counts once as removed and once as added
-(1,544 files with rename detection). The CLI, MCP server and setup rows are
-part of the 467 source files in the messages row.
+(1,599 files with rename detection). The CLI, MCP server and setup rows are
+part of the 472 source files in the messages row. The fixes that followed the
+code review and the test runs are described after the table; their files are
+included in these counts.
 
-| Area                   | Files                                                                                                                                                                                                      | What changed                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand source           | 11 new                                                                                                                                                                                                     | `brand/brand.json`, `brand/GUIDELINES.md` and 9 SVG logo files in `brand/assets/`.                                                                                                                                                                                                                                                                                                                                                  |
-| Package and manifests  | 13 (1 new)                                                                                                                                                                                                 | The generated files listed under [Commands](#commands), with `src/generatedBrand.ts` new. `package.json` also gained the `brand:check` script, the brand generator in `metadata:generate` and `metadata:check`, and ships `brand/brand.json` and `scripts/lib/brand.mjs`.                                                                                                                                                           |
-| CLI                    | 18 (`src/cli/`, `src/cli.ts`, `src/main/`)                                                                                                                                                                 | `--help` opens with `rebuild-rebrand@7.1.0 — Rebuild & Rebrand. Understand. Reimagine. Rebuild.` and the brand description; usage reads `rebuild-rebrand <command>`. Help text names the command through the brand. `--version` still prints the bare `7.1.0`, which the installer and the updater parse.                                                                                                                           |
-| MCP server text        | 13 (`src/server/`, `src/mcpDoctor.ts`); tool descriptions in `src/contracts/` (38)                                                                                                                         | `serverInfo` is `name: rebuild-rebrand`, `title: Rebuild & Rebrand`. Instructions open "R&R provides software analysis tools …". Tool descriptions call Ghidra and IDA a "disassembler and decompiler", Hopper a "binary analysis app", JEB a "decompiler" and Rizin a "binary analysis framework". Tool names and schemas are unchanged.                                                                                           |
-| Setup                  | 12 files with `Setup` in their name (`src/application/Setup*.ts`, `src/cli/setupCommands.ts`, `src/cli/interactiveSetup.ts`, …)                                                                            | The wizard opens with "Rebuild & Rebrand setup" and offers the "R&R analysis skill". It registers the server key `rebuild-rebrand` and the skill `rebuild-rebrand`. From a checkout it registers `node <checkout>/scripts/rea.mjs mcp`.                                                                                                                                                                                             |
-| Messages, other source | 467 hand-edited files in `src/` (1 new)                                                                                                                                                                    | About 1,350 string and template literals read `BRAND` or `PRODUCT_IDENTITY` (1,161 by a reviewed TypeScript syntax-tree codemod, the rest by hand). About 110 provider display names say "R&R …". Links use the brand's repository and issues addresses. Log lines carry `application: rebuild-rebrand`. New helper `src/domain/evidenceProviderName.ts` lets the readers that compare a recorded provider name accept REA's names. |
-| Tests                  | 535: 420 in `tests/`, 115 test and fixture files in `src/`                                                                                                                                                 | Expectations use the brand constants. 111 CLI golden files were recorded again. New `tests/boundary/filesystem/brandNames.test.ts` covers the brand check. Test titles in `tests/` keep upstream's wording so later merges stay small.                                                                                                                                                                                              |
-| Scripts                | 97 in `scripts/` (6 new), not counting the website's Python scripts                                                                                                                                        | 91 scripts name the package, command, skill, plugin, registry and repository through `readBrand()`. New: `generate-brand.mjs`, `lib/brand.mjs`, the brand check, its allowlist and their type declarations.                                                                                                                                                                                                                         |
-| Installer              | 1 (`install.sh`)                                                                                                                                                                                           | Names come from the generated block (`PRODUCT_NAME`, `PACKAGE`, `COMMAND`, `REPOSITORY`). Release tags are expected as `rebuild-rebrand-<version>`. `REA_VERSION` still selects a version.                                                                                                                                                                                                                                          |
-| GitHub files           | 9 (`.github/`)                                                                                                                                                                                             | Five issue forms and the pull request template (text). `ci.yml` and `real-android-metadata.yml` no longer name the product or the old skill folder. `website-pages.yml` now runs only by hand, asks for the word `publish`, refuses to run outside the repository the brand file names, and publishes to GitHub Pages only unless told otherwise.                                                                                   |
-| Documentation          | 193 Markdown files in `docs/`, 8 root Markdown files (`INSTALL.md` new), 4 site files in `docs/.vitepress/`                                                                                                | README rewritten; INSTALL.md added for the source install; policy files renamed; guides renamed with protocol strings, versions and upstream links left as they are; documentation site title, navigation, logo and palette from the brand, served under `/rebuild-rebrand/`.                                                                                                                                                       |
-| Agent skills           | 46 paths: 10 files moved from `reverse-engineer-anything/` to `rebuild-rebrand/` in each of `.agents/skills/` and `.cursor-plugin/skills/`, 6 contributor skills                                           | The skill is named `rebuild-rebrand`, with a description that drops the old phrase and stays precise about when to use it. `metadata.version` is unchanged. Contributor skills keep their `rea-*` folder names; only their text changed.                                                                                                                                                                                            |
-| Website                | 81, not counting catalogs and images: 29 page paths (26 pages, 3 of them on renamed routes), 13 Python scripts (1 new), 10 browser and Node tests (1 removed), 4 templates, 11 evidence records, 14 others | Names, addresses and commands are `{{brand.*}}` tokens. The theme uses the brand palette with dark as the default. Every page installs from source. Upstream's Discord, X and promotion links are gone. Three routes were renamed. The Workers configuration is renamed and nothing is deployed.                                                                                                                                    |
-| Translations           | 28 catalog files (26 `messages.po`, `messages.pot`, `website/locales/README.md`) and 26 READMEs                                                                                                            | All 26 catalogs are complete: 2,043 of 2,043 messages each, 4,446 of them translated new for the rebrand. Obsolete entries were removed. Each translated README was rewritten from the English one. All of it is machine-assisted and waits for native review.                                                                                                                                                                      |
-| Visual assets          | 48 image files (34 redrawn in place, 7 added, 7 removed; 3 of the add and remove pairs are renames), plus the 9 SVGs in `brand/assets/`                                                                    | Monogram, logo lockups, plugin icon, README logo, favicon, sharing card, showcase composites, figures and artwork in the new palette. Upstream's logo images were removed.                                                                                                                                                                                                                                                          |
-| Other                  | 3                                                                                                                                                                                                          | `turbo.json`, `examples/github-actions/rea-analysis.yml` (generated), `assets/README.md`.                                                                                                                                                                                                                                                                                                                                           |
+| Area                   | Files                                                                                                                                                                                                              | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand source           | 12 new                                                                                                                                                                                                             | `brand/brand.json`, `brand/GUIDELINES.md`, [brand/README.md](brand/README.md) (the guide to the folder that the brand file's comment points to) and 9 SVG logo files in `brand/assets/`.                                                                                                                                                                                                                                                                                                                         |
+| Package and manifests  | 13 (1 new)                                                                                                                                                                                                         | The generated files listed under [Commands](#commands), with `src/generatedBrand.ts` new. `package.json` also gained the `brand:check` script, the brand generator in `metadata:generate` and `metadata:check`, and ships `brand/brand.json` and `scripts/lib/brand.mjs`.                                                                                                                                                                                                                                        |
+| CLI                    | 18 (`src/cli/`, `src/cli.ts`, `src/main/`)                                                                                                                                                                         | `--help` opens with `rebuild-rebrand@7.1.0 — Rebuild & Rebrand. Understand. Reimagine. Rebuild.` and the brand description; usage reads `rebuild-rebrand <command>`. Help text names the command through the brand. `--version` still prints the bare `7.1.0`, which the installer and the updater parse.                                                                                                                                                                                                        |
+| MCP server text        | 13 (`src/server/`, `src/mcpDoctor.ts`); tool descriptions and published examples in `src/contracts/` (40)                                                                                                          | `serverInfo` is `name: rebuild-rebrand`, `title: Rebuild & Rebrand`. Instructions open "R&R provides software analysis tools …". Tool descriptions call Ghidra and IDA a "disassembler and decompiler", Hopper a "binary analysis app", JEB a "decompiler" and Rizin a "binary analysis framework". Tool names and schemas are unchanged.                                                                                                                                                                        |
+| Setup                  | 12 files with `Setup` in their name (`src/application/Setup*.ts`, `src/cli/setupCommands.ts`, `src/cli/interactiveSetup.ts`, …)                                                                                    | The wizard opens with "Rebuild & Rebrand setup" and offers the "R&R analysis skill". It registers the server key `rebuild-rebrand` and the skill `rebuild-rebrand`, and starts R&R from the checkout it runs from.                                                                                                                                                                                                                                                                                               |
+| Messages, other source | 472 hand-edited files in `src/` (2 new)                                                                                                                                                                            | About 1,350 string and template literals read `BRAND` or `PRODUCT_IDENTITY` (1,161 by a reviewed TypeScript syntax-tree codemod, the rest by hand). 102 provider display names say "R&R …". Links use the brand's repository and issues addresses. Log lines carry `application: rebuild-rebrand`. New: `src/domain/evidenceProviderName.ts` (saved Evidence under a former name) and `src/android/JadxGuidance.ts` (JADX guidance that names the product, moved out of a module scripts load before any build). |
+| Tests                  | 565: 446 in `tests/` (1 new), 119 test and fixture files in `src/` (2 new)                                                                                                                                         | Expectations use the brand constants; the 111 CLI golden files were recorded again. New tests cover the brand check (19), saved Evidence under a former name (7) and tool-name length (1). Test titles in `tests/` keep upstream's wording, and fixture bytes compiled into test programs keep upstream's text, so later merges stay small.                                                                                                                                                                      |
+| Scripts                | 105 in `scripts/` (7 new), not counting the website's Python scripts                                                                                                                                               | 95 scripts name the package, command, skill, plugin, registry and repository through `readBrand()`. New: `generate-brand.mjs`, `lib/brand.mjs`, the brand check, its allowlist, their type declarations and a baseline for the CLI text guard.                                                                                                                                                                                                                                                                   |
+| Installer              | 1 (`install.sh`)                                                                                                                                                                                                   | Names come from the generated block (`PRODUCT_NAME`, `PACKAGE`, `COMMAND`, `REPOSITORY`). Release tags are expected as `rebuild-rebrand-<version>`. `REA_VERSION` still selects a version.                                                                                                                                                                                                                                                                                                                       |
+| GitHub files           | 12 (`.github/`)                                                                                                                                                                                                    | Five issue forms and the pull request template (text). `CODEOWNERS` is generated from the brand. `ci.yml` and `real-android-metadata.yml` no longer name the product or the old skill folder; `real-client-registration.yml` and `real-recorded-crash.yml` read the package folder from `npm pack`'s own report. `website-pages.yml` now runs only by hand, asks for the word `publish`, refuses to run outside the repository the brand file names, and publishes to GitHub Pages only unless told otherwise.   |
+| Documentation          | 193 Markdown files in `docs/`, 10 root Markdown files (`INSTALL.md`, `REBRANDING.md` and `UPSTREAM.md` new), 4 site files in `docs/.vitepress/`, `docs/user-visible-errors.csv` (generated)                        | README rewritten; INSTALL.md added for the source install; policy files renamed; guides renamed with protocol strings, versions and upstream links left as they are; documentation site title, navigation, logo and palette from the brand, served under `/rebuild-rebrand/`.                                                                                                                                                                                                                                    |
+| Agent skills           | 50 paths: 10 files moved from `reverse-engineer-anything/` to `rebuild-rebrand/` in each of `.agents/skills/` and `.cursor-plugin/skills/`, 6 contributor skills' text, 4 contributor skills' `agents/openai.yaml` | The skill is named `rebuild-rebrand`, with a description that drops the old phrase and stays precise about when to use it. `metadata.version` is unchanged. Contributor skills keep their `rea-*` folder names; their display names ("R&R analysis optimization", …) come from the brand.                                                                                                                                                                                                                        |
+| Website                | 81, not counting catalogs and images: 29 page paths (26 pages, 3 of them on renamed routes), 13 Python scripts (1 new), 10 browser and Node tests (1 removed), 4 templates, 11 evidence records, 14 others         | Names, addresses and commands are `{{brand.*}}` tokens. The theme uses the brand palette with dark as the default. Every page installs from source. Upstream's Discord, X and promotion links are gone. Three routes were renamed. The Workers configuration is renamed and nothing is deployed.                                                                                                                                                                                                                 |
+| Translations           | 28 catalog files (26 `messages.po`, `messages.pot`, `website/locales/README.md`) and 26 READMEs                                                                                                                    | All 26 catalogs are complete: 2,043 of 2,043 messages each, 4,446 of them translated new for the rebrand. Obsolete entries were removed. Each translated README was rewritten from the English one. All of it is machine-assisted and waits for native review.                                                                                                                                                                                                                                                   |
+| Visual assets          | 48 image files (34 redrawn in place, 7 added, 7 removed; 3 of the add and remove pairs are renames), plus the 9 SVGs in `brand/assets/`                                                                            | Monogram, logo lockups, plugin icon, README logo, favicon, sharing card, showcase composites, figures and artwork in the new palette. Upstream's logo images were removed.                                                                                                                                                                                                                                                                                                                                       |
+| Other                  | 4                                                                                                                                                                                                                  | `turbo.json` (skill folders watched by pattern), `examples/github-actions/rea-analysis.yml` (generated), `assets/README.md`, and the header line of `licenses/npm-dependencies.txt` (generated).                                                                                                                                                                                                                                                                                                                 |
 
-### Changes after `c4b95b0537`
+### Fixes after the code review and the test runs
 
-The table above counts the tree at `c4b95b0537`. Merged into `rebrand` since
-then:
+**The built test group.** The first complete built run on the merged tree
+(commit `a7da252a2f`) had 327 failures: 60 of the baseline's 61 and 267 new ones
+in 62 files. Two engineers fixed the new ones at their causes: fixtures that
+copy scripts into a temporary folder without `scripts/lib/brand.mjs` and
+`brand/brand.json`; expectations that still spelled `rea` as the command or
+server key; fixture bytes the codemod had renamed by mistake; Evidence ids that
+hash the provider name; the website theme test's fake page; and two modules that
+scripts load before any build (below). Three assertions that could no longer
+fail check the current server key, command and issue tracker again. No
+assertion was loosened. The final run's one new failure is F1, under
+[Build and test results](#build-and-test-results).
 
-- **Records:** this file, [UPSTREAM.md](UPSTREAM.md), and
-  [brand/README.md](brand/README.md) (the guide to the brand folder that the
-  brand file's own comment points to), linked from `README.md`,
-  `docs/README.md` and all 26 translated READMEs.
-- **The rebrand engineer's last fixture work:** setup, installer, launcher,
-  TOML and Hermes fixtures in the built test group; `.github/CODEOWNERS`
-  generated from the brand's repository owner; brand-check exceptions for the
-  website regions that `website.py sync` writes; `docs/user-visible-errors.csv`
-  and the header of `licenses/npm-dependencies.txt` regenerated.
-- **Fixes for the code review's findings** (9 commits, 72 files, +1,057 / −175;
-  each fix has a test):
+**Found by the built test group:**
+
+| Problem                                                   | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Modules that scripts load before any build could not load | The fake JADX bridge, the Android fixture fetcher and the Ghidra bridge-source verifier load `src/android/JadxRelease.ts` and `src/ghidra/GhidraReleasePolicy.ts` with plain Node, so these files cannot import project files, and the rebrand had added a brand import. Commit `befc722de7` keeps both import-free: the JADX guidance that names the product moved to the new `src/android/JadxGuidance.ts`, and the Ghidra release policy states its two defect notes without the product name. `jadxIntegration` (58 of 58), nine other Android and JADX test files and `ghidraBridgeSources` pass again. |
+| The Cline verifier matched a typed `rea`                  | `scripts/verify-cline-client.mjs` builds its listing pattern from the escaped server key. Against the real Cline, the old pattern would have failed.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Published examples carried upstream's Evidence ids        | `src/contracts/analysisViewApiSurfaceExample.ts` and `analysisViewEnvironmentManifestExample.ts` hold the Evidence id, parent digest and view digest that R&R records for their fixture bytes.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Fixture bytes renamed by mistake                          | The test fakes for Kuna and the native UI fixture use the strings compiled into the real fixture programs again ("REA wide marker", "REA fixture prompt", "Increment REA fixture").                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+**Findings of the code review** (9 commits, 72 files, +1,057 / −175; each fix
+has a test):
 
 | Finding                                                       | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -219,6 +251,18 @@ then:
 | Brand values could break the installer                        | The brand reader refuses `"`, `$`, a backtick, a backslash or a line break in the full and short names, and the generator writes the installer block with a replacer function, so `$&` is never expanded.                                                                                                                                                                                                                                                       |
 | Guards the rename weakened                                    | The stale tool-count rule recognizes the current and former short names and `R&amp;R`; the CLI text guard covers `src/mcpDoctor.ts` and `src/main/mcpHttpArguments.ts` again, with one allowed usage constant each; the Cursor plugin test's boundary case uses the brand's package name; the generator's check mode reports a read error as itself.                                                                                                            |
 | Less room for long tool names                                 | `src/contracts/clientToolNames.test.ts` keeps every `mcp__rebuild-rebrand__<tool>` within 64 characters.                                                                                                                                                                                                                                                                                                                                                        |
+
+**Findings of the reality check's first run, closed:**
+
+| Finding                                                                     | What changed                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M1: the update text described old behavior                                  | `INSTALL.md` and the installation guide describe the source-checkout refusal. Checked through an `npm link` layout with a request logger: 0 registry requests.                                                                                                                 |
+| M2: a rename left the build cache on the old skill folder                   | Commit `5d764cf96f`: `turbo.json` watches the skill folders by pattern and every file the brand generator writes; the brand check reports an exception whose text still stands as a possible stale name. Checked with a dummy rename: a skill edit reached the packaged skill. |
+| M3: this file was not final                                                 | It now holds the final run's numbers.                                                                                                                                                                                                                                          |
+| M4: the documentation site's top menu ran off screen between 768 and 959 px | Commit `04397be426`. 22 measurements from 375 to 1280 px: no sideways overflow.                                                                                                                                                                                                |
+| L1: contributor skills showed "REA" display names                           | The generator writes them from the brand.                                                                                                                                                                                                                                      |
+| L5: the rename steps did not record the CLI golden files again              | Steps 6 and 7 of [Rename the product again](#rename-the-product-again).                                                                                                                                                                                                        |
+| L6, the install text: `INSTALL.md` said setup registers `scripts/rea.mjs`   | It now says setup starts R&R from the checkout, through the `rebuild-rebrand` command `npm link` created or through `scripts/rea.mjs`.                                                                                                                                         |
 
 The log field stays `application: rebuild-rebrand` by decision, and shell
 completion stays registered for `rebuild-rebrand` only; both are in the next
@@ -281,6 +325,7 @@ third-party integrations.
 | Bridges and native code                   | everything in `bridge/` and `native/` (0 files changed): `ReaGhidraBridge.java`, `rea_bridge.py`, `ReaNativeUI.swift`, `rea-windows-x64.node`                                                                                                                                                                                        | Compiled or checked by digest, and they cannot be rebuilt or tested here. Messages they print still say REA.     |
 | CLI entry file and aliases                | `scripts/rea.mjs`; the `rea` and `rea-agents` commands                                                                                                                                                                                                                                                                               | The `bin` entries point at it, and scripts that call `rea` keep working.                                         |
 | Strings the other side reads              | the desktop reader line marker `REA `, the Ghidra bridge's "setting rejected" marker, the Ghidra and Hopper bridge names, the mitmproxy decoder name, `%LOCALAPPDATA%\REA\CutterBridge`, verifier data strings                                                                                                                       | Changing one side of a protocol breaks the other.                                                                |
+| Fixture bytes in compiled test programs   | "REA wide marker", "REA fixture prompt", "Increment REA fixture" in the Kuna and native UI fixtures and their test fakes                                                                                                                                                                                                             | The real-tool verifiers compile these programs and read the bytes back.                                          |
 | Windows portable launchers                | `rea.cmd`, `rea.ps1`                                                                                                                                                                                                                                                                                                                 | Renaming them changes what Windows users type, and it cannot be tested here.                                     |
 | Website storage keys and classes          | browser storage `rea-theme`, `rea-language`; CSS classes `rea-queries`, `rea-query-pair`                                                                                                                                                                                                                                             | Visitors keep their saved theme and language; class names are internal.                                          |
 | Other names that code or automation reads | the DSH entry id `rea-mcp`, the label `rea:release-notes-finalized`, lint rule names `rea/…`, the `$rea` key in JSON Lines output, `version_scope: "rea-ida-adapter"`, the installer's `REA_VERSION`                                                                                                                                 | Read by code, tools or automation.                                                                               |
@@ -292,10 +337,10 @@ third-party integrations.
 ## Where "reverse engineer" still appears
 
 The project rules keep the phrase out of everything a person reads, with listed
-exceptions. Measured on tracked text files at `c4b95b0537` with
-`git grep -I -i -c -E "reverse[- _]?engineer" c4b95b0537`: 559 matching lines
-in 74 files, plus one sentence in `DISCLAIMER.md` that a line-by-line search
-misses because it spans two lines. 25 tracked file paths contain the phrase in
+exceptions. Measured on tracked text files at `8a9cdfcdc2` with
+`git grep -I -i -c -E "reverse[- _]?engineer" 8a9cdfcdc2`: 561 matching lines
+in 75 files, not counting this file and `UPSTREAM.md`, plus one sentence in
+`DISCLAIMER.md` that a line-by-line search misses because it spans two lines. 25 tracked file paths contain the phrase in
 their name: `docs/reverse-engineering-tools.md` and 24 source and test files.
 
 | Where                                                                                                        | Lines (files) | Why it stays                                                                                                                                                                                                      |
@@ -310,15 +355,14 @@ their name: `docs/reverse-engineering-tools.md` and 24 source and test files.
 | Release contribution records, `docs/releases/*.contributions.json`                                           | 16 (4)        | Same reason.                                                                                                                                                                                                      |
 | A third-party address in a link test, `scripts/test-website-links.py`                                        | 1 (1)         | `https://github.com/topics/reverse-engineering`, a page this project does not own.                                                                                                                                |
 | A simulated user's request in a model evaluation, `tests/evaluation/model-evals/AgentEvaluationScenarios.ts` | 1 (1)         | It stands for what people type to an agent, not for product wording.                                                                                                                                              |
-| The brand check's exception list, `scripts/verify/brand-names.allowlist.json`                                | 4 (1)         | It quotes the texts above.                                                                                                                                                                                        |
+| The brand check's exception list, `scripts/verify/brand-names.allowlist.json`                                | 5 (1)         | It quotes the texts above.                                                                                                                                                                                        |
+| The upstream identifier list in `brand/brand.json`                                                           | 1 (1)         | Names the old skill `reverse-engineer-anything` so the brand check can find leftovers of it.                                                                                                                      |
 | `REBRANDING.md` and `UPSTREAM.md`                                                                            | not counted   | They name the upstream tagline and the old skill name to document what changed.                                                                                                                                   |
 
 The phrase does not appear in the website, the translation catalogs, the
 translated READMEs, or the text of `README.md` and the guides. Code
 identifiers, configuration paths and link targets account for 525 of the 559
-lines. Since `c4b95b0537`, `brand/brand.json` also names the upstream skill
-`reverse-engineer-anything` in `upstream.identifiers`, so the brand check can
-find leftovers of it.
+lines.
 
 ## Visual identity
 
@@ -349,42 +393,59 @@ roles with a contrast table, type, and rules for showcase images.
 
 ## Build and test results
 
-> **To be updated after the final verification run.** The rebrand column holds the latest numbers available on 2026-12-19; each cell names the run it comes from.
+The final verification run was made by the reality checker at `rebrand` commit
+`8a9cdfcdc2` on 2026-12-19, on the same machine as the upstream baseline at
+`a8cfec48ca`: Linux, Node.js 24.22.3, git 2.34.1 (the lint run was repeated with
+git 2.56.1), Python 3.10.12 (the website checks run in a Python 3.12 virtual
+environment). Each test group ran alone. Rows that name another commit come from
+an earlier run whose inputs have not changed since.
 
-Environment for every run on this page: Linux, Node.js 24.22.3, git 2.34.1,
-Python 3.10.12 (the website checks ran in a Python 3.12 virtual environment).
+| Check                                                                       | Upstream baseline at `a8cfec48ca`                                                                                            | Rebuild & Rebrand at `8a9cdfcdc2`                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                                                             | exit 0, 11 s                                                                                                                 | exit 0, "Tasks: 3 successful, 3 total", nothing from cache, 10.09 s                                                                                                                                                                                                                                                                                                                                      |
+| `npm run metadata:check`, `typecheck`, `knip` (with and without cache)      | not run                                                                                                                      | all exit 0                                                                                                                                                                                                                                                                                                                                                                                               |
+| `npm run lint`                                                              | not run                                                                                                                      | exit 0 with git 2.34.1 and with git 2.56.1: "Lint: 9572 files, 0 errors, 5782 warnings."; module boundaries, numeric limits, fixed ceilings and the enum guard pass; "Brand check passed for 11006 files."                                                                                                                                                                                               |
+| New code comments since the upstream base (`scripts/lint/new-comments.mjs`) | not applicable                                                                                                               | none                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `npm run format:check`                                                      | not run                                                                                                                      | "All matched files use the correct format." (10,356 files)                                                                                                                                                                                                                                                                                                                                               |
+| `npm run test:fast`                                                         | 2,111 files (3 failed, 2,107 passed, 1 skipped); 42,115 tests: 42,085 passed, 5 failed, 25 skipped; 524.86 s (8 min 45 s)    | 2,113 files (2 failed, 2,110 passed, 1 skipped); 42,133 tests: 42,104 passed, 4 failed, 25 skipped; 457.61 s (7 min 38 s). The 4 failures are 4 of the baseline's 5 environmental ones; the fifth, a 30-second timeout, passed. No file has fewer tests or more skipped tests; the 2 new files and 18 new tests are the rebrand's own.                                                                   |
+| `npm run test:built`                                                        | 2,343 files (8 failed, 2,279 passed, 56 skipped); 25,222 tests: 24,756 passed, 61 failed, 405 skipped; 5,815 s (96 min 56 s) | 2,344 files (8 failed, 2,280 passed, 56 skipped); 25,246 tests: 24,780 passed, 61 failed, 405 skipped; 4,666.87 s (77 min 47 s). 60 failures are the baseline's environmental ones, with the same count in every file; the baseline's timing failure in `processCaptureNormalization` passed; 1 is new, F1 below. No file has fewer tests or more skipped tests; the 24 new tests are the rebrand's own. |
+| MCP server over stdio: `initialize` and `tools/list`                        | `{name: "rea", version: "7.1.0"}`; 289 tools                                                                                 | `{name: "rebuild-rebrand", title: "Rebuild & Rebrand", version: "7.1.0"}`; 289 tools with the same sorted names (SHA-256 `6544fd436739e812…` in both), the same capabilities and protocol version, no structural difference; 2 input schemas differ in description text only                                                                                                                             |
+| CLI commands                                                                | 233 in `--help`; 231 registered                                                                                              | 233, the same list; 231 registered, no difference in the compiled registration tables                                                                                                                                                                                                                                                                                                                    |
+| Identity                                                                    | not applicable                                                                                                               | `rebuild-rebrand`, `rea` and `rea-agents` all print `7.1.0`; `doctor` and `setup --client claude_code --dry-run` output contain no upstream product name, upstream identifier or banned wording                                                                                                                                                                                                          |
+| `npm run docs:build` and `node scripts/verify-documentation-routes.mjs`     | not run                                                                                                                      | exit 0, 9.49 s; `{"ok":true,"published_routes":67,"html_pages":200,…}`. The documentation site, measured at 11 widths from 375 to 1280 px: no sideways overflow                                                                                                                                                                                                                                          |
+| `npm run docs:check`                                                        | not run                                                                                                                      | exit 0 at `8a9cdfcdc2`: 6 of 6 tasks, README test 8 of 8 (technical writer's run)                                                                                                                                                                                                                                                                                                                        |
+| `python3 scripts/website.py check`                                          | not run                                                                                                                      | exit 0 at `5bcbd8854e` (no website file or script has changed since): 652 HTML pages, 648 indexable; Python suites of 233, 39, 75, 24 and 33 tests pass; Node 46 of 46; 2,043 source messages in all 26 catalogs                                                                                                                                                                                         |
+| Relative links in all 324 Markdown files                                    | not run                                                                                                                      | 3,194 links, 0 problems, at `5bcbd8854e` (reality check's first run)                                                                                                                                                                                                                                                                                                                                     |
+| `INSTALL.md` followed in a fresh clone                                      | not applicable                                                                                                               | every step works from a local clone at `5bcbd8854e` (reality check's first run); `git clone` from GitHub and `git pull` were not run, because the repository does not exist yet                                                                                                                                                                                                                          |
 
-| Check                                                                   | Upstream baseline at `a8cfec48ca`                                                       | Rebrand                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run build`                                                         | exit 0, 11 s                                                                            | `npm run build:cached` exit 0 at `5bcbd8854e`, every task served from the Turborepo cache (my run). The fixes report: `npm run compile` and `npm run build:cached` exit 0 at `378c242c03`.                                                                                                                                                                                                                                                                                     |
-| `npm run test:fast`                                                     | 2,111 files; 42,115 tests: 42,085 passed, 5 failed, 25 skipped; 8 min 45 s              | 2,113 files; 42,133 tests: 42,104 passed, 4 failed, 25 skipped; 578.89 s. This is the rebrand engineer's run on `rr/fixes` at `378c242c03`, now merged into `rebrand` at `5bcbd8854e` (fixes report). The 4 failures are 4 of the baseline's 5 environmental failures; the fifth, a 30-second timeout, passed. The 2 extra files and 18 extra tests are tests the rebrand added. An earlier run on `rr/engineer`, before commit `f188c7a5b2`, had 42,079 passed and 11 failed. |
-| The four fast-group files that had failed for rebrand reasons           | not applicable                                                                          | `npm run test:local --` with `cliTextGuard`, `releaseConfiguration`, `cursorPlugin` and `readmeConsistency` at `5bcbd8854e`: 4 files, 61 tests, all passed (my run).                                                                                                                                                                                                                                                                                                           |
-| `npm run test:built`                                                    | 2,343 files; 25,222 tests: 24,756 passed, 61 failed (8 files), 405 skipped; 96 min 56 s | Not yet run in full. Latest partial run (fixes report, 41 built files at `378c242c03`): 1,356 passed, 55 failed. 34 of the failures are `ciChangeScope.test.ts`, which needs git 2.38 or newer and passes under git 2.56 (566 of 566). The other 21 also fail before the fixes: `ciVerifiedPackage.test.ts` (16) and `releaseProposal.test.ts` (4) copy scripts into a folder without `brand/brand.json`, and one `releaseNotes.test.ts` fixture names the plugin `rea`.       |
-| MCP server over stdio: `initialize` and `tools/list`                    | `{name: "rea", version: "7.1.0"}`; 289 tools                                            | `{name: "rebuild-rebrand", title: "Rebuild & Rebrand", version: "7.1.0"}`; 289 tools; the sorted tool names are identical to upstream's (same SHA-256). Run at `c4b95b0537` (my run).                                                                                                                                                                                                                                                                                          |
-| CLI commands listed by `node scripts/rea.mjs --help`                    | 233                                                                                     | 233, the same list. Run at `c4b95b0537` (my run).                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `npm run typecheck`, `format:check`, `knip`, `metadata:check`           | not run                                                                                 | All pass at `378c242c03` (fixes report).                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `npm run lint`                                                          | not run                                                                                 | Exit 0 at `378c242c03` through git 2.56 (fixes report): "Lint: 9571 files, 0 errors". Its last step, `npm run brand:check`, at `5bcbd8854e`: "Brand check passed for 11005 files." (my run).                                                                                                                                                                                                                                                                                   |
-| `npm run docs:build` and `node scripts/verify-documentation-routes.mjs` | not run                                                                                 | Pass on `rr/records2` (`5bcbd8854e` plus these documentation edits): "build complete in 13.13s."; routes `{"ok":true,"published_routes":67,"html_pages":200,…}` (my run).                                                                                                                                                                                                                                                                                                      |
-| `npm run docs:check`                                                    | not run                                                                                 | Exit 0 at `5bcbd8854e`: 6 of 6 tasks, README test 8 of 8 (my run).                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `python3 scripts/website.py check`                                      | not run                                                                                 | Exit 0 at `c4b95b0537`: 652 HTML pages, 648 indexable; Python suites of 233, 39, 75, 24 and 33 tests pass; Node 46 of 46. Browser tests: 85 of 85 (website engineer's runs).                                                                                                                                                                                                                                                                                                   |
-| `python3 scripts/website.py translations check --strict`                | not run                                                                                 | 26 languages, each 2,043 of 2,043 translated (website engineer's run at `c4b95b0537`).                                                                                                                                                                                                                                                                                                                                                                                         |
+**F1, open.** `tests/acceptance/setup/updateAliasCli.test.ts` ("root update
+flag uses the verified workflow and preserves executable output policies") is
+the one failure that untouched upstream does not have. It runs `update` from the
+repository, which is a source checkout, and expects the update to go ahead.
+Since the code-review fix, `rebuild-rebrand update` refuses a source checkout
+(exit 1, reason `source-checkout`, no registry contacted), which is the intended
+behavior. The test needs to run against an installed layout, so that it keeps
+covering the `--update` shortcut. The same test passes on untouched upstream.
 
 ### Known environmental failures
 
-The baseline failures come from this machine, not from REA or the rebrand. The
-logs show the causes:
+These failures come from this machine, not from REA or the rebrand: the
+upstream baseline and the final run show the same ones, with the same count in
+each file.
 
-| Test file                                                                                                                                        | Failed tests | Cause                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `src/desktop/ExportedAppPython.test.ts` (fast)                                                                                                   | 3            | Python 3.10: `sqlite3.Connection.setlimit` (added in 3.11); `binascii.a2b_base64()` keyword arguments |
-| `src/javascript/analysis/JavaScriptSourceAnalysisCache.test.ts` (fast)                                                                           | 1            | a memory-budget assertion that fails the same way on the untouched upstream tree on this machine      |
-| `src/browser/PlaywrightElectronActiveProvider.test.ts` (fast)                                                                                    | 1            | timed out after 30 s; it passed in the engineer's rebrand run                                         |
-| `tests/boundary/filesystem/ciChangeScope.test.ts` (built)                                                                                        | 34           | git 2.34 rejects the `-z` switch these tests use                                                      |
-| `tests/boundary/filesystem/newComments.test.ts` (built)                                                                                          | 7            | same git version                                                                                      |
-| `tests/boundary/filesystem/verifierFileSnapshots.test.ts` (built)                                                                                | 1            | git 2.34 rejects `--format=%(objectmode) %(path)`                                                     |
-| `tests/boundary/providers/desktopTaskPython.test.ts` (built)                                                                                     | 8            | Python 3.10: no `add_note` on exceptions (added in 3.11)                                              |
-| `tests/boundary/providers/desktopExportSqliteMetadata.test.ts`, `desktopExportSqliteEncoding.test.ts`, `desktopSqliteViewBudget.test.ts` (built) | 4, 3, 3      | Python 3.10: `sqlite3.Connection.setlimit`                                                            |
-| `tests/boundary/process/processCaptureNormalization.test.ts` (built)                                                                             | 1            | a process state check that depends on timing (`unverifiable` where `quiesced` was expected)           |
+| Test file                                                              | Baseline | Final | Cause                                                                                                 |
+| ---------------------------------------------------------------------- | -------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| `src/desktop/ExportedAppPython.test.ts` (fast)                         | 3        | 3     | Python 3.10: `sqlite3.Connection.setlimit` (added in 3.11); `binascii.a2b_base64()` keyword arguments |
+| `src/javascript/analysis/JavaScriptSourceAnalysisCache.test.ts` (fast) | 1        | 1     | a memory-budget assertion that fails the same way on the untouched upstream tree on this machine      |
+| `src/browser/PlaywrightElectronActiveProvider.test.ts` (fast)          | 1        | 0     | timed out after 30 s in the baseline                                                                  |
+| `tests/boundary/filesystem/ciChangeScope.test.ts` (built)              | 34       | 34    | git 2.34 rejects the `-z` switch these tests use; with git 2.56 the file passes                       |
+| `tests/boundary/filesystem/newComments.test.ts` (built)                | 7        | 7     | same git version                                                                                      |
+| `tests/boundary/filesystem/verifierFileSnapshots.test.ts` (built)      | 1        | 1     | git 2.34 rejects `--format=%(objectmode) %(path)`                                                     |
+| `tests/boundary/providers/desktopTaskPython.test.ts` (built)           | 8        | 8     | Python 3.10: no `add_note` on exceptions (added in 3.11)                                              |
+| `tests/boundary/providers/desktopExportSqliteMetadata.test.ts` (built) | 4        | 4     | Python 3.10: `sqlite3.Connection.setlimit`                                                            |
+| `tests/boundary/providers/desktopExportSqliteEncoding.test.ts` (built) | 3        | 3     | same                                                                                                  |
+| `tests/boundary/providers/desktopSqliteViewBudget.test.ts` (built)     | 3        | 3     | same                                                                                                  |
+| `tests/boundary/process/processCaptureNormalization.test.ts` (built)   | 1        | 0     | a process state check that depends on timing (`unverifiable` where `quiesced` was expected)           |
 
 ### How to run the checks
 
@@ -407,7 +468,9 @@ python3 scripts/website.py check
 ```
 
 The website commands need Python 3.12 or newer and the tools listed in
-[website/README.md](website/README.md).
+[website/README.md](website/README.md). `npm run check` also runs
+`npm run lint:typed`, which stops on one error that upstream has too (see
+below).
 
 ## Remaining compatibility issues and unfinished items
 
@@ -443,23 +506,44 @@ The website commands need Python 3.12 or newer and the tools listed in
 - **Decide release automation.** `.github/workflows/release.yml` still runs
   only in `morluto/rea`, so nothing can be published by accident.
 
+### Open before release
+
+- **F1:** `tests/acceptance/setup/updateAliasCli.test.ts` still expects `update`
+  to go ahead from a source checkout (see
+  [Build and test results](#build-and-test-results)). It is the only failure in
+  either test group that untouched upstream does not have.
+
 ### Not verified here
 
-- **Real clients:** Pi, Hermes, OpenCode, CommandCode and the other agent
+- **Real clients:** Pi, Hermes, OpenCode, CommandCode, Cline and the other agent
   clients. In particular, whether each client keeps the hyphen in
   `mcp__rebuild-rebrand__…` tool names.
-- **Real tools and platforms:** Ghidra, IDA, Hopper, JEB, the ESP, agentenv,
-  Android and Electron lanes, Windows and macOS. The verifier scripts fixed
-  after the code review were checked by syntax, type check, lint and unit tests
-  only.
+- **Real tools and platforms:** Ghidra, IDA, Hopper, JEB, Kuna, the ESP,
+  agentenv, Android and Electron lanes, Windows and macOS. The verifier scripts
+  fixed after the code review and the test runs were checked by syntax, type
+  check, lint and their boundary tests, with fake tools, only.
 - **The two edited workflows** (`real-client-registration.yml`,
   `real-recorded-crash.yml`) and `npm run verify:package`, which needs `npm ci`
   from the public registry into a second `node_modules`.
-- **The built test group in full:** 21 known fixture failures (above) wait for
-  the rebrand engineer's report.
+- **The 18 desktop tests that need Python 3.11.** This machine has Python 3.10,
+  so they fail here exactly as they do on untouched upstream.
 
 ### Open work and known limits
 
+- **Upstream names that the frozen bridges write into Evidence.** "REA Ghidra
+  bridge", "REA Hopper bridge", "REA offline native mitmproxy adapter", "REA
+  setting rejected: " and the desktop reader marker `REA ` come from `bridge/`,
+  which the rebrand does not edit, so people see them in Evidence and messages.
+- **The documentation route `/reverse-engineering-tools`** shows the old phrase
+  in the address bar. It follows the kept file name
+  `docs/reverse-engineering-tools.md`; the page title reads "Analysis tool
+  integrations".
+- **`npm run lint:typed`** stops on one error that upstream has too
+  (`website/public/assets/guide-search.js:113`), so `npm run check` does not
+  finish on either tree.
+- **Website on narrow phones:** the navigation strip cuts "Contributors" at the
+  edge (the strip scrolls sideways; the page does not), and the home page's
+  terminal box cuts the long `git clone` line instead of wrapping it.
 - **The Windows native module is upstream's.** `native/` and the compiled bridge
   parts are unchanged from REA. Building a new Windows module needs upstream's
   release process on Windows, which was not available here.
