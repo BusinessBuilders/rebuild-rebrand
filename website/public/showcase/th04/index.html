@@ -3,26 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reverse Engineering a DOS Game: TH04's Bullet Rings — REA</title>
+    <title>Analyzing a DOS Game: TH04's Bullet Rings — {{brand.full}}</title>
     <meta
       name="description"
-      content="Reverse engineer a 1990s DOS game with AI: REA reads TH04's original code to show how a ring of bullets is spaced and aimed at the player."
+      content="Analyze a 1990s DOS game with AI: {{brand.short}} reads TH04's original code to show how a ring of bullets is spaced and aimed at the player."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#0b0e11" />
+    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
     <script>
       (() => {
         let theme;
         try {
           theme = localStorage.getItem("rea-theme");
         } catch {}
-        // Dark unless the visitor picked light with the switch.
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        if (metadata !== null) {
-          metadata.content = theme === "dark" ? "#0b0e11" : "#ffffff";
-        }
+        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        if (color) metadata.content = color;
       })();
     </script>
     <script defer src="../../assets/theme.js"></script>
@@ -31,76 +29,76 @@
     <!-- website:sharing:start -->
     <meta name="robots" content="max-image-preview:large" />
     <!-- prettier-ignore -->
-    <link rel="canonical" href="https://rea.tools/showcase/th04/" />
+    <link rel="canonical" href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/" />
     <!-- website:languages:start -->
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="en" href="https://rea.tools/showcase/th04/" />
+    <link rel="alternate" hreflang="en" href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="zh-CN" href="https://rea.tools/zh-CN/showcase/th04/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://businessbuilders.github.io/rebuild-rebrand/zh-CN/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="zh-TW" href="https://rea.tools/zh-TW/showcase/th04/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://businessbuilders.github.io/rebuild-rebrand/zh-TW/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ja" href="https://rea.tools/ja/showcase/th04/" />
+    <link rel="alternate" hreflang="ja" href="https://businessbuilders.github.io/rebuild-rebrand/ja/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ko" href="https://rea.tools/ko/showcase/th04/" />
+    <link rel="alternate" hreflang="ko" href="https://businessbuilders.github.io/rebuild-rebrand/ko/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="tr" href="https://rea.tools/tr/showcase/th04/" />
+    <link rel="alternate" hreflang="tr" href="https://businessbuilders.github.io/rebuild-rebrand/tr/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ru" href="https://rea.tools/ru/showcase/th04/" />
+    <link rel="alternate" hreflang="ru" href="https://businessbuilders.github.io/rebuild-rebrand/ru/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="vi" href="https://rea.tools/vi/showcase/th04/" />
+    <link rel="alternate" hreflang="vi" href="https://businessbuilders.github.io/rebuild-rebrand/vi/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="th" href="https://rea.tools/th/showcase/th04/" />
+    <link rel="alternate" hreflang="th" href="https://businessbuilders.github.io/rebuild-rebrand/th/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="de" href="https://rea.tools/de/showcase/th04/" />
+    <link rel="alternate" hreflang="de" href="https://businessbuilders.github.io/rebuild-rebrand/de/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="es" href="https://rea.tools/es/showcase/th04/" />
+    <link rel="alternate" hreflang="es" href="https://businessbuilders.github.io/rebuild-rebrand/es/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="fr" href="https://rea.tools/fr/showcase/th04/" />
+    <link rel="alternate" hreflang="fr" href="https://businessbuilders.github.io/rebuild-rebrand/fr/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="uk" href="https://rea.tools/uk/showcase/th04/" />
+    <link rel="alternate" hreflang="uk" href="https://businessbuilders.github.io/rebuild-rebrand/uk/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="pl" href="https://rea.tools/pl/showcase/th04/" />
+    <link rel="alternate" hreflang="pl" href="https://businessbuilders.github.io/rebuild-rebrand/pl/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="pt-BR" href="https://rea.tools/pt-BR/showcase/th04/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://businessbuilders.github.io/rebuild-rebrand/pt-BR/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ar" href="https://rea.tools/ar/showcase/th04/" />
+    <link rel="alternate" hreflang="ar" href="https://businessbuilders.github.io/rebuild-rebrand/ar/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="fa" href="https://rea.tools/fa/showcase/th04/" />
+    <link rel="alternate" hreflang="fa" href="https://businessbuilders.github.io/rebuild-rebrand/fa/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="id" href="https://rea.tools/id/showcase/th04/" />
+    <link rel="alternate" hreflang="id" href="https://businessbuilders.github.io/rebuild-rebrand/id/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="it" href="https://rea.tools/it/showcase/th04/" />
+    <link rel="alternate" hreflang="it" href="https://businessbuilders.github.io/rebuild-rebrand/it/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="el" href="https://rea.tools/el/showcase/th04/" />
+    <link rel="alternate" hreflang="el" href="https://businessbuilders.github.io/rebuild-rebrand/el/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ml" href="https://rea.tools/ml/showcase/th04/" />
+    <link rel="alternate" hreflang="ml" href="https://businessbuilders.github.io/rebuild-rebrand/ml/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ur-Latn" href="https://rea.tools/ur-Latn/showcase/th04/" />
+    <link rel="alternate" hreflang="ur-Latn" href="https://businessbuilders.github.io/rebuild-rebrand/ur-Latn/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ro" href="https://rea.tools/ro/showcase/th04/" />
+    <link rel="alternate" hreflang="ro" href="https://businessbuilders.github.io/rebuild-rebrand/ro/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="bg" href="https://rea.tools/bg/showcase/th04/" />
+    <link rel="alternate" hreflang="bg" href="https://businessbuilders.github.io/rebuild-rebrand/bg/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="hi" href="https://rea.tools/hi/showcase/th04/" />
+    <link rel="alternate" hreflang="hi" href="https://businessbuilders.github.io/rebuild-rebrand/hi/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="nl" href="https://rea.tools/nl/showcase/th04/" />
+    <link rel="alternate" hreflang="nl" href="https://businessbuilders.github.io/rebuild-rebrand/nl/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="bn" href="https://rea.tools/bn/showcase/th04/" />
+    <link rel="alternate" hreflang="bn" href="https://businessbuilders.github.io/rebuild-rebrand/bn/showcase/th04/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="x-default" href="https://rea.tools/showcase/th04/" />
+    <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
-    <link rel="apple-touch-icon" href="../../assets/rea-icon.png" />
-    <meta property="og:site_name" content="REA" />
+    <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
+    <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
-    <meta property="og:title" content="Reverse Engineering a DOS Game: TH04&#x27;s Bullet Rings — REA" />
+    <meta property="og:title" content="Analyzing a DOS Game: TH04&#x27;s Bullet Rings — {{brand.full}}" />
     <!-- prettier-ignore -->
-    <meta property="og:description" content="Reverse engineer a 1990s DOS game with AI: REA reads TH04&#x27;s original code to show how a ring of bullets is spaced and aimed at the player." />
+    <meta property="og:description" content="Analyze a 1990s DOS game with AI: {{brand.short}} reads TH04&#x27;s original code to show how a ring of bullets is spaced and aimed at the player." />
     <!-- prettier-ignore -->
-    <meta property="og:url" content="https://rea.tools/showcase/th04/" />
+    <meta property="og:url" content="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/" />
     <!-- prettier-ignore -->
-    <meta property="og:image" content="https://rea.tools/assets/share/th04-bullet-ring.png" />
+    <meta property="og:image" content="https://businessbuilders.github.io/rebuild-rebrand/assets/share/th04-bullet-ring.png" />
     <!-- prettier-ignore -->
     <meta property="og:image:type" content="image/png" />
     <!-- prettier-ignore -->
@@ -110,20 +108,20 @@
     <!-- prettier-ignore -->
     <meta
       property="og:image:alt"
-      content="Reverse Engineering a DOS Game: TH04&#x27;s Bullet Rings — REA"
+      content="Analyzing a DOS Game: TH04&#x27;s Bullet Rings — {{brand.full}}"
     />
-    <link rel="icon" sizes="192x192" href="../../assets/rea-icon.png" />
+    <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
-    <meta name="twitter:title" content="Reverse Engineering a DOS Game: TH04&#x27;s Bullet Rings — REA" />
+    <meta name="twitter:title" content="Analyzing a DOS Game: TH04&#x27;s Bullet Rings — {{brand.full}}" />
     <!-- prettier-ignore -->
-    <meta name="twitter:description" content="Reverse engineer a 1990s DOS game with AI: REA reads TH04&#x27;s original code to show how a ring of bullets is spaced and aimed at the player." />
+    <meta name="twitter:description" content="Analyze a 1990s DOS game with AI: {{brand.short}} reads TH04&#x27;s original code to show how a ring of bullets is spaced and aimed at the player." />
     <!-- prettier-ignore -->
-    <meta name="twitter:image" content="https://rea.tools/assets/share/th04-bullet-ring.png" />
+    <meta name="twitter:image" content="https://businessbuilders.github.io/rebuild-rebrand/assets/share/th04-bullet-ring.png" />
     <!-- prettier-ignore -->
     <meta
       name="twitter:image:alt"
-      content="Reverse Engineering a DOS Game: TH04&#x27;s Bullet Rings — REA"
+      content="Analyzing a DOS Game: TH04&#x27;s Bullet Rings — {{brand.full}}"
     />
     <!-- website:sharing:end -->
     <link rel="icon" href="../../assets/favicon.svg?v=3" type="image/svg+xml" />
@@ -135,9 +133,9 @@
     <!-- prettier-ignore -->
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="../../" aria-label="REA home"
-          ><span class="brand-name">REA</span
-          ><span class="brand-caption" data-i18n-skip>Reverse Engineer Anything</span></a
+        <a class="brand" href="../../" aria-label="{{brand.short}} home"
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.short}}</span
+          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -159,9 +157,9 @@
           </button>
           <a
             class="nav-github"
-            href="https://github.com/morluto/rea"
-            aria-label="REA on GitHub"
-            title="REA on GitHub"
+            href="{{brand.repo}}"
+            aria-label="{{brand.short}} on GitHub"
+            title="{{brand.short}} on GitHub"
           >
             <svg
               width="22"
@@ -173,57 +171,6 @@
               <path
                 fill="currentColor"
                 d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-              />
-            </svg>
-            <span class="nav-github-count" hidden aria-hidden="true"></span>
-          </a>
-          <script>
-            // Show the saved star count before the first paint so the navigation
-            // does not shift once the page script runs.
-            try {
-              const saved = JSON.parse(localStorage.getItem("rea-github-stars") ?? "null");
-              if (Number.isSafeInteger(saved?.stars) && saved.stars >= 0) {
-                const count = document.currentScript.previousElementSibling.lastElementChild;
-                count.textContent = new Intl.NumberFormat(document.documentElement.lang || undefined).format(saved.stars);
-                count.hidden = false;
-              }
-            } catch {}
-          </script>
-          <a
-            class="nav-discord"
-            href="https://discord.gg/GkcryMnJDM"
-            aria-label="Join REA on Discord"
-            title="Join REA on Discord"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                fill="currentColor"
-                d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"
-              />
-            </svg>
-          </a>
-          <a
-            class="nav-x"
-            href="https://x.com/intent/follow?screen_name=reatools"
-            aria-label="Follow REA on X"
-            title="Follow REA on X"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                fill="currentColor"
-                d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
               />
             </svg>
           </a>
@@ -238,7 +185,7 @@
         </p>
         <h1>Reconstructing TH04's<br />bullet patterns.</h1>
         <p class="lede">
-          A ring of bullets starts with a short angle calculation. Use REA to
+          A ring of bullets starts with a short angle calculation. Use {{brand.short}} to
           inspect the original DOS function, then follow its instructions into
           readable C++.
         </p>
@@ -261,7 +208,7 @@
             >
           </li>
           <li>
-            <span class="flow-label">02 · Inspect with REA</span
+            <span class="flow-label">02 · Inspect with {{brand.short}}</span
             ><strong class="flow-node">Instructions + references</strong
             ><span class="flow-note"
               >Verify the loaded DOS code and read the angle calculation from
@@ -285,7 +232,7 @@
           </li>
         </ol>
         <figcaption>
-          REA returns the original code and its analysis evidence. The TH04
+          {{brand.short}} returns the original code and its analysis evidence. The TH04
           project supplies the maintained source and compiler checks.
         </figcaption>
       </figure>
@@ -295,7 +242,7 @@
           <p>In this case study</p>
           <ul>
             <li><a href="#ring">The bullet ring</a></li>
-            <li><a href="#rea">What REA returns</a></li>
+            <li><a href="#returns">What {{brand.short}} returns</a></li>
             <li><a href="#source">Assembly to C++</a></li>
             <li><a href="#checking">Checking the source</a></li>
             <li><a href="#project">The full project</a></li>
@@ -328,7 +275,7 @@
               <p class="terminal-prompt">
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="th04-prompt"
-                  >Use REA to find how TH04 creates a ring of bullets and aims
+                  >Use {{brand.short}} to find how TH04 creates a ring of bullets and aims
                   it at the player. Explain the calculation and show the
                   code.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
@@ -397,11 +344,11 @@ bullet_template_tune();</code></pre>
             </p>
           </section>
 
-          <section class="article-section" id="rea">
-            <h2>What REA returns</h2>
+          <section class="article-section" id="returns">
+            <h2>What {{brand.short}} returns</h2>
             <p>
               We inspect <code>bullet_velocity_and_angle_set()</code>, the
-              function that sets each bullet's velocity and angle. REA returns
+              function that sets each bullet's velocity and angle. {{brand.short}} returns
               its instructions, pseudocode and references. Three parts of that
               result explain the pattern.
             </p>
@@ -410,7 +357,7 @@ bullet_template_tune();</code></pre>
                 <h3>Check the DOS image before reading its code</h3>
                 <div class="rea-query-pair">
                   <div class="code-block">
-                    <div class="code-header"><span>Agent → REA</span></div>
+                    <div class="code-header"><span>Agent → {{brand.short}}</span></div>
                     <pre><code>open_binary
 {"path": "MAIN.EXE"}
 
@@ -419,7 +366,7 @@ inspect_native_load_image
                   </div>
                   <div class="code-block">
                     <div class="code-header">
-                      <span>REA → agent · selected fields</span>
+                      <span>{{brand.short}} → agent · selected fields</span>
                     </div>
                     <pre><code>status: "verified"
 format: "dos-mz"
@@ -438,13 +385,13 @@ module_bytes: 150114</code></pre>
                 <div class="rea-query-pair">
                   <div class="code-block">
                     <div class="code-header">
-                      <span>Agent → REA · <code>analyze_function</code></span>
+                      <span>Agent → {{brand.short}} · <code>analyze_function</code></span>
                     </div>
                     <pre><code>{"procedure": "0x2cfc8"}</code></pre>
                   </div>
                   <div class="code-block">
                     <div class="code-header">
-                      <span>REA → agent · instruction excerpt</span>
+                      <span>{{brand.short}} → agent · instruction excerpt</span>
                     </div>
                     <pre><code>0x2d0eb: MOV AX, SI
 0x2d0ed: SHL AX, 0x8
@@ -485,7 +432,7 @@ module_bytes: 150114</code></pre>
                 <p>
                   The instruction operands expose two coordinate differences and
                   a direction helper. Its return value is added to the relative
-                  ring angle. Source names make those addresses readable; REA
+                  ring angle. Source names make those addresses readable; {{brand.short}}
                   lets the agent check the original operations behind them.
                 </p>
               </li>
@@ -549,7 +496,7 @@ module_bytes: 150114</code></pre>
               <div class="code-comparison">
                 <div class="code-block">
                   <div class="code-header">
-                    <span>REA · original 16-bit instructions</span
+                    <span>{{brand.short}} · original 16-bit instructions</span
                     ><button
                       class="copy-button"
                       type="button"
@@ -740,7 +687,7 @@ no_aim:
                     </tr>
                     <tr>
                       <th scope="row">Helper entry</th>
-                      <td><code>0x2cfc8</code> in REA's loaded image</td>
+                      <td><code>0x2cfc8</code> in {{brand.short}}'s loaded image</td>
                     </tr>
                     <tr>
                       <th scope="row">Original file offset</th>
@@ -751,7 +698,7 @@ no_aim:
                     </tr>
                     <tr>
                       <th scope="row">Recorded code inspection</th>
-                      <td>REA 4.1.0 · 7 October 2026</td>
+                      <td>{{brand.upstream}} 4.1.0 ({{brand.short}}'s upstream project) · 7 October 2026</td>
                     </tr>
                   </tbody>
                 </table>
@@ -762,7 +709,7 @@ no_aim:
                 and overlapping relocation.
               </p>
               <p>
-                REA verified the static DOS load image at load segment
+                {{brand.short}} verified the static DOS load image at load segment
                 <code>0x1000</code>. Its addresses describe that analysis image.
                 The function result reports 503 body bytes in two ranges across
                 a 517-byte span; the selected instructions above lie in those
@@ -771,7 +718,7 @@ no_aim:
               <p>
                 The source names and compiler checks come from TH04 checkpoint
                 <code>0d72e980</code>. Earlier reconstruction observations used
-                the project's own analysis scripts; this page adds a fresh REA
+                the project's own analysis scripts; this page adds a fresh {{brand.short}}
                 inspection of the same original target. The supplied game's
                 identity is pinned by its repository manifest, with independent
                 pristine-dump provenance still open.
@@ -834,8 +781,8 @@ no_aim:
         <div class="footer-grid">
           <div class="footer-about">
             <a class="footer-brand" href="../../"
-              ><span class="brand-name">REA</span
-              ><span class="footer-caption" data-i18n-skip>Reverse Engineer Anything</span></a
+              ><span class="brand-name">{{brand.full}}</span
+              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>
@@ -846,20 +793,19 @@ no_aim:
               <li><a href="../../guides/">Guides</a></li>
               <li><a href="../../showcase/">Showcases</a></li>
               <li><a href="../../faq/">FAQ</a></li>
-              <li><a href="https://github.com/morluto/rea/tree/main/docs">Docs</a></li>
+              <li><a href="{{brand.repo}}/tree/main/docs">Docs</a></li>
             </ul>
           </nav>
           <nav class="footer-column" aria-labelledby="footer-community">
             <h2 id="footer-community">Community</h2>
             <ul>
-              <li><a href="https://github.com/morluto/rea">GitHub</a></li>
-              <li><a href="https://discord.gg/GkcryMnJDM">Discord</a></li>
-              <li><a href="https://x.com/intent/follow?screen_name=reatools">X</a></li>
+              <li><a href="{{brand.repo}}">GitHub</a></li>
+              <li><a href="{{brand.issues}}">GitHub Issues</a></li>
               <li><a href="../../contributors/">Contributors</a></li>
             </ul>
           </nav>
         </div>
-        <p class="footer-legal"><a href="https://github.com/morluto/rea/blob/main/LICENSE">MIT license</a></p>
+        <p class="footer-legal"><a href="{{brand.repo}}/blob/main/LICENSE">MIT license</a></p>
       </div>
     </footer>
     <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>

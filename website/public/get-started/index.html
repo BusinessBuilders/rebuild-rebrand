@@ -3,26 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Install REA and Set Up Your Coding Agent</title>
+    <title>Install {{brand.full}} and Set Up Your Coding Agent</title>
     <meta
       name="description"
-      content="Connect REA to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides."
+      content="Connect {{brand.short}} to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#0b0e11" />
+    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
     <script>
       (() => {
         let theme;
         try {
           theme = localStorage.getItem("rea-theme");
         } catch {}
-        // Dark unless the visitor picked light with the switch.
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        if (metadata !== null) {
-          metadata.content = theme === "dark" ? "#0b0e11" : "#ffffff";
-        }
+        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        if (color) metadata.content = color;
       })();
     </script>
     <script defer src="../assets/theme.js"></script>
@@ -31,76 +29,76 @@
     <!-- website:sharing:start -->
     <meta name="robots" content="max-image-preview:large" />
     <!-- prettier-ignore -->
-    <link rel="canonical" href="https://rea.tools/get-started/" />
+    <link rel="canonical" href="https://businessbuilders.github.io/rebuild-rebrand/get-started/" />
     <!-- website:languages:start -->
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="en" href="https://rea.tools/get-started/" />
+    <link rel="alternate" hreflang="en" href="https://businessbuilders.github.io/rebuild-rebrand/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="zh-CN" href="https://rea.tools/zh-CN/get-started/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://businessbuilders.github.io/rebuild-rebrand/zh-CN/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="zh-TW" href="https://rea.tools/zh-TW/get-started/" />
+    <link rel="alternate" hreflang="zh-TW" href="https://businessbuilders.github.io/rebuild-rebrand/zh-TW/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ja" href="https://rea.tools/ja/get-started/" />
+    <link rel="alternate" hreflang="ja" href="https://businessbuilders.github.io/rebuild-rebrand/ja/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ko" href="https://rea.tools/ko/get-started/" />
+    <link rel="alternate" hreflang="ko" href="https://businessbuilders.github.io/rebuild-rebrand/ko/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="tr" href="https://rea.tools/tr/get-started/" />
+    <link rel="alternate" hreflang="tr" href="https://businessbuilders.github.io/rebuild-rebrand/tr/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ru" href="https://rea.tools/ru/get-started/" />
+    <link rel="alternate" hreflang="ru" href="https://businessbuilders.github.io/rebuild-rebrand/ru/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="vi" href="https://rea.tools/vi/get-started/" />
+    <link rel="alternate" hreflang="vi" href="https://businessbuilders.github.io/rebuild-rebrand/vi/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="th" href="https://rea.tools/th/get-started/" />
+    <link rel="alternate" hreflang="th" href="https://businessbuilders.github.io/rebuild-rebrand/th/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="de" href="https://rea.tools/de/get-started/" />
+    <link rel="alternate" hreflang="de" href="https://businessbuilders.github.io/rebuild-rebrand/de/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="es" href="https://rea.tools/es/get-started/" />
+    <link rel="alternate" hreflang="es" href="https://businessbuilders.github.io/rebuild-rebrand/es/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="fr" href="https://rea.tools/fr/get-started/" />
+    <link rel="alternate" hreflang="fr" href="https://businessbuilders.github.io/rebuild-rebrand/fr/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="uk" href="https://rea.tools/uk/get-started/" />
+    <link rel="alternate" hreflang="uk" href="https://businessbuilders.github.io/rebuild-rebrand/uk/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="pl" href="https://rea.tools/pl/get-started/" />
+    <link rel="alternate" hreflang="pl" href="https://businessbuilders.github.io/rebuild-rebrand/pl/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="pt-BR" href="https://rea.tools/pt-BR/get-started/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://businessbuilders.github.io/rebuild-rebrand/pt-BR/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ar" href="https://rea.tools/ar/get-started/" />
+    <link rel="alternate" hreflang="ar" href="https://businessbuilders.github.io/rebuild-rebrand/ar/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="fa" href="https://rea.tools/fa/get-started/" />
+    <link rel="alternate" hreflang="fa" href="https://businessbuilders.github.io/rebuild-rebrand/fa/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="id" href="https://rea.tools/id/get-started/" />
+    <link rel="alternate" hreflang="id" href="https://businessbuilders.github.io/rebuild-rebrand/id/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="it" href="https://rea.tools/it/get-started/" />
+    <link rel="alternate" hreflang="it" href="https://businessbuilders.github.io/rebuild-rebrand/it/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="el" href="https://rea.tools/el/get-started/" />
+    <link rel="alternate" hreflang="el" href="https://businessbuilders.github.io/rebuild-rebrand/el/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ml" href="https://rea.tools/ml/get-started/" />
+    <link rel="alternate" hreflang="ml" href="https://businessbuilders.github.io/rebuild-rebrand/ml/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ur-Latn" href="https://rea.tools/ur-Latn/get-started/" />
+    <link rel="alternate" hreflang="ur-Latn" href="https://businessbuilders.github.io/rebuild-rebrand/ur-Latn/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="ro" href="https://rea.tools/ro/get-started/" />
+    <link rel="alternate" hreflang="ro" href="https://businessbuilders.github.io/rebuild-rebrand/ro/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="bg" href="https://rea.tools/bg/get-started/" />
+    <link rel="alternate" hreflang="bg" href="https://businessbuilders.github.io/rebuild-rebrand/bg/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="hi" href="https://rea.tools/hi/get-started/" />
+    <link rel="alternate" hreflang="hi" href="https://businessbuilders.github.io/rebuild-rebrand/hi/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="nl" href="https://rea.tools/nl/get-started/" />
+    <link rel="alternate" hreflang="nl" href="https://businessbuilders.github.io/rebuild-rebrand/nl/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="bn" href="https://rea.tools/bn/get-started/" />
+    <link rel="alternate" hreflang="bn" href="https://businessbuilders.github.io/rebuild-rebrand/bn/get-started/" />
     <!-- prettier-ignore -->
-    <link rel="alternate" hreflang="x-default" href="https://rea.tools/get-started/" />
+    <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/get-started/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
-    <link rel="apple-touch-icon" href="../assets/rea-icon.png" />
-    <meta property="og:site_name" content="REA" />
+    <link rel="apple-touch-icon" href="../assets/rebuild-rebrand-icon.png" />
+    <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
-    <meta property="og:title" content="Install REA and Set Up Your Coding Agent" />
+    <meta property="og:title" content="Install {{brand.full}} and Set Up Your Coding Agent" />
     <!-- prettier-ignore -->
-    <meta property="og:description" content="Connect REA to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides." />
+    <meta property="og:description" content="Connect {{brand.short}} to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides." />
     <!-- prettier-ignore -->
-    <meta property="og:url" content="https://rea.tools/get-started/" />
+    <meta property="og:url" content="https://businessbuilders.github.io/rebuild-rebrand/get-started/" />
     <!-- prettier-ignore -->
-    <meta property="og:image" content="https://rea.tools/assets/rea-social-card.png" />
+    <meta property="og:image" content="https://businessbuilders.github.io/rebuild-rebrand/assets/rebuild-rebrand-social-card.png" />
     <!-- prettier-ignore -->
     <meta property="og:image:type" content="image/png" />
     <!-- prettier-ignore -->
@@ -110,20 +108,20 @@
     <!-- prettier-ignore -->
     <meta
       property="og:image:alt"
-      content="Blue REA lettering beside disassembly, hex data and an agent workflow."
+      content="{{brand.full}}. {{brand.tagline}}"
     />
-    <link rel="icon" sizes="192x192" href="../assets/rea-icon.png" />
+    <link rel="icon" sizes="192x192" href="../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
-    <meta name="twitter:title" content="Install REA and Set Up Your Coding Agent" />
+    <meta name="twitter:title" content="Install {{brand.full}} and Set Up Your Coding Agent" />
     <!-- prettier-ignore -->
-    <meta name="twitter:description" content="Connect REA to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides." />
+    <meta name="twitter:description" content="Connect {{brand.short}} to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides." />
     <!-- prettier-ignore -->
-    <meta name="twitter:image" content="https://rea.tools/assets/rea-social-card.png" />
+    <meta name="twitter:image" content="https://businessbuilders.github.io/rebuild-rebrand/assets/rebuild-rebrand-social-card.png" />
     <!-- prettier-ignore -->
     <meta
       name="twitter:image:alt"
-      content="Blue REA lettering beside disassembly, hex data and an agent workflow."
+      content="{{brand.full}}. {{brand.tagline}}"
     />
     <!-- website:sharing:end -->
     <link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml" />
@@ -135,9 +133,9 @@
     <!-- prettier-ignore -->
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="../" aria-label="REA home"
-          ><span class="brand-name">REA</span
-          ><span class="brand-caption" data-i18n-skip>Reverse Engineer Anything</span></a
+        <a class="brand" href="../" aria-label="{{brand.short}} home"
+          ><img class="brand-mark" src="../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.short}}</span
+          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../get-started/" class="nav-start" aria-current="page">Get started</a>
@@ -159,9 +157,9 @@
           </button>
           <a
             class="nav-github"
-            href="https://github.com/morluto/rea"
-            aria-label="REA on GitHub"
-            title="REA on GitHub"
+            href="{{brand.repo}}"
+            aria-label="{{brand.short}} on GitHub"
+            title="{{brand.short}} on GitHub"
           >
             <svg
               width="22"
@@ -175,57 +173,6 @@
                 d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
               />
             </svg>
-            <span class="nav-github-count" hidden aria-hidden="true"></span>
-          </a>
-          <script>
-            // Show the saved star count before the first paint so the navigation
-            // does not shift once the page script runs.
-            try {
-              const saved = JSON.parse(localStorage.getItem("rea-github-stars") ?? "null");
-              if (Number.isSafeInteger(saved?.stars) && saved.stars >= 0) {
-                const count = document.currentScript.previousElementSibling.lastElementChild;
-                count.textContent = new Intl.NumberFormat(document.documentElement.lang || undefined).format(saved.stars);
-                count.hidden = false;
-              }
-            } catch {}
-          </script>
-          <a
-            class="nav-discord"
-            href="https://discord.gg/GkcryMnJDM"
-            aria-label="Join REA on Discord"
-            title="Join REA on Discord"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                fill="currentColor"
-                d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"
-              />
-            </svg>
-          </a>
-          <a
-            class="nav-x"
-            href="https://x.com/intent/follow?screen_name=reatools"
-            aria-label="Follow REA on X"
-            title="Follow REA on X"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                fill="currentColor"
-                d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
-              />
-            </svg>
           </a>
         </div>
       </div>
@@ -234,14 +181,14 @@
     <main id="main" class="container">
       <div class="page-heading">
         <p class="breadcrumb"><a href="../">Home</a> / Get started</p>
-        <h1>Set up REA.</h1>
+        <h1>Set up {{brand.full}}.</h1>
         <p class="lede">
-          Set up your computer and coding agent, connect REA, then investigate a
+          Set up your computer and coding agent, connect {{brand.short}}, then investigate a
           small app.
         </p>
         <p>
           New to this? Follow the four steps below. Already have an agent? Go
-          straight to <a href="#agent">Connect REA</a>.
+          straight to <a href="#agent">Connect {{brand.short}}</a>.
         </p>
       </div>
       <div class="article-layout">
@@ -250,14 +197,14 @@
           <ul>
             <li><a href="#computer">1. Prepare your computer</a></li>
             <li><a href="#choose-agent">2. Choose an agent</a></li>
-            <li><a href="#agent">3. Connect REA</a></li>
-            <li><a href="#first-task">4. Try an investigation</a></li>
+            <li><a href="#agent">3. Connect {{brand.short}}</a></li>
+            <li><a href="#first-task">4. Run an investigation</a></li>
             <li><a href="#native">Other targets and providers</a></li>
             <li><a href="#terminal">Use the CLI</a></li>
             <li><a href="#help">Getting help</a></li>
           </ul>
         </nav>
-        <article class="article" aria-label="REA getting started guide">
+        <article class="article" aria-label="{{brand.short}} getting started guide">
           <section class="article-section" id="computer">
             <h2>1. Prepare your computer</h2>
             <p>
@@ -350,8 +297,8 @@ npm -v</code></pre>
                 <p>
                   If PowerShell later says
                   <em>"running scripts is disabled on this system"</em> when you
-                  run <code>npx</code>, use <code>npx.cmd</code> instead. For
-                  npm, use <code>npm.cmd</code>:
+                  run <code>npm</code> or <code>{{brand.command}}</code>, add
+                  <code>.cmd</code> to the command name:
                 </p>
                 <div class="code-block">
                   <div class="code-header">
@@ -360,12 +307,12 @@ npm -v</code></pre>
                       class="copy-button"
                       type="button"
                       data-copy="node-windows-shim"
-                      aria-label="Copy Windows REA setup command"
+                      aria-label="Copy Windows {{brand.short}} setup command"
                     >
                       Copy
                     </button>
                   </div>
-                  <pre><code id="node-windows-shim">npx.cmd rea-agents setup</code></pre>
+                  <pre><code id="node-windows-shim">{{brand.command}}.cmd setup</code></pre>
                 </div>
               </details>
               <details class="evidence-details" id="node-macos-help">
@@ -448,6 +395,48 @@ fnm default 24</code></pre>
               </p>
             </details>
 
+            <h3 id="install-source">Install {{brand.short}} from source</h3>
+            <p>
+              The npm package is not published yet, so build {{brand.short}} from its
+              repository. You'll need
+              <a href="https://git-scm.com/downloads"
+                ><span translate="no">Git</span></a
+              >. In a terminal:
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span translate="no">Terminal</span
+                ><button
+                  class="copy-button"
+                  type="button"
+                  data-copy="source-install"
+                  aria-label="Copy source installation commands"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre><code id="source-install">git clone {{brand.repo}}.git
+cd {{brand.technical}}
+npm ci --include=dev
+npm run build:cached
+npm link
+cd ..</code></pre>
+            </div>
+            <p>
+              <code>npm link</code> adds the <code>{{brand.command}}</code> command
+              to your terminal. Check it with
+              <code>{{brand.command}} --version</code>. If
+              <code>npm link</code> reports a permission error, skip it and run
+              <code>node scripts/rea.mjs</code> inside the
+              <code>{{brand.technical}}</code> folder wherever this page says
+              <code>{{brand.command}}</code>.
+            </p>
+            <p>
+              Once the npm package is published,
+              <code>npx {{brand.package}}@latest setup</code> installs and connects
+              {{brand.short}} in one step.
+            </p>
+
             <details class="evidence-details" id="working-folder">
               <summary>Make a working folder for your agent</summary>
               <p>
@@ -466,8 +455,8 @@ fnm default 24</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="make-work-folder">mkdir rea-work
-cd rea-work</code></pre>
+                <pre><code id="make-work-folder">mkdir {{brand.technical}}-work
+cd {{brand.technical}}-work</code></pre>
               </div>
               <p>
                 Keep this terminal open for the next step. If you already have a
@@ -478,7 +467,7 @@ cd rea-work</code></pre>
           <section class="article-section" id="choose-agent">
             <h2>2. Choose a coding agent</h2>
             <p>
-              Your agent is the AI you talk to. REA supplies the inspection
+              Your agent is the AI you talk to. {{brand.short}} supplies the inspection
               tools it uses. Pick one client below; open its instructions if you
               haven't used it before.
             </p>
@@ -554,7 +543,7 @@ cd rea-work</code></pre>
                 <li>
                   Install the editor for your operating system and sign in.
                 </li>
-                <li>Open the rea-work folder you made in step 1.</li>
+                <li>Open the {{brand.technical}}-work folder you made in step 1.</li>
                 <li>
                   Open its AI chat and choose Agent mode. In Windsurf or Devin
                   Desktop, open the agent chat; in VS Code, set up GitHub
@@ -633,7 +622,7 @@ cd rea-work</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="setup-claude-desktop">npx rea-agents setup --client claude_desktop</code></pre>
+                <pre><code id="setup-claude-desktop">{{brand.command}} setup --client claude_desktop</code></pre>
               </div>
               <p>
                 Review and approve the plan, reopen Claude, then
@@ -643,7 +632,7 @@ cd rea-work</code></pre>
                 <a href="https://claude.ai/download">Download Claude Desktop</a>
                 ·
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/getting-started/client-configuration.md#claude-desktop"
+                  href="{{brand.repo}}/blob/main/docs/getting-started/client-configuration.md#claude-desktop"
                   >Claude Desktop connection details</a
                 >
               </p>
@@ -679,7 +668,7 @@ cd rea-work</code></pre>
               <summary>All supported clients and setup IDs</summary>
               <p>
                 Use the ID with <code>--client</code> when choosing a client
-                explicitly. These clients are supported in npm 6.8.0 and later.
+                explicitly.
               </p>
               <div class="evidence-table-wrap">
                 <table class="evidence-table">
@@ -794,53 +783,15 @@ cd rea-work</code></pre>
                 </table>
               </div>
               <p>
-                <code>droid</code>, <code>dsh</code>, <code>kimi</code>,
-                <code>qoder</code>, <code>trae</code>,
-                <code>workbuddy</code> and <code>zcode</code> require npm 6.5.0
-                or later. <code>freebuff</code> requires npm 6.8.0 or later.
-              </p>
-              <p>
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/getting-started/client-configuration.md"
+                  href="{{brand.repo}}/blob/main/docs/getting-started/client-configuration.md"
                   >Client configuration and troubleshooting</a
                 >
-                ·
-                <a
-                  href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#released-package-and-main"
-                  >Release availability</a
-                >
               </p>
-              <details class="evidence-details">
-                <summary>Grok Bot · connect on its hosted computer</summary>
-                <p>
-                  In Grok Bot's chat, ask it to add a custom MCP server named
-                  <code>rea</code> using this command on the Bot's computer:
-                </p>
-                <div class="code-block">
-                  <div class="code-header">
-                    <span translate="no">Grok Bot</span
-                    ><button
-                      class="copy-button"
-                      type="button"
-                      data-copy="grok-bot-command"
-                      aria-label="Copy command"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                  <pre><code id="grok-bot-command">npx -y rea-agents@6.4.0 mcp</code></pre>
-                </div>
-                <p>
-                  <a
-                    href="https://github.com/morluto/rea/blob/main/docs/getting-started/client-configuration.md#other-client-settings"
-                    >Grok Bot connector instructions</a
-                  >
-                </p>
-              </details>
             </details>
           </section>
           <section class="article-section" id="agent">
-            <h2>3. Connect REA</h2>
+            <h2>3. Connect {{brand.short}}</h2>
             <p>Copy this into your coding agent:</p>
             <div class="agent-terminal">
               <div class="terminal-header">
@@ -853,7 +804,7 @@ cd rea-work</code></pre>
                   class="copy-button"
                   type="button"
                   data-copy="agent-install-prompt"
-                  aria-label="Copy REA installation prompt"
+                  aria-label="Copy {{brand.short}} setup prompt"
                 >
                   Copy
                 </button>
@@ -861,11 +812,11 @@ cd rea-work</code></pre>
               <p class="terminal-prompt">
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="agent-install-prompt"
-                  >Install REA and connect it to this coding agent using
-                  <span translate="no">npx rea-agents setup</span>. Show me the
+                  >Connect {{brand.short}} to this coding agent using
+                  <span translate="no">{{brand.command}} setup</span>. Show me the
                   setup plan for approval, then verify the installation. When
                   it's done, tell me in plain words what I can ask you to do
-                  with REA, give me one example request, and tell me if I need
+                  with {{brand.short}}, give me one example request, and tell me if I need
                   to restart you first.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
@@ -885,7 +836,7 @@ cd rea-work</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="agent-setup">npx rea-agents setup</code></pre>
+                <pre><code id="agent-setup">{{brand.command}} setup</code></pre>
               </div>
               <p>For one specific client, add its setup ID:</p>
               <div class="code-block">
@@ -900,23 +851,22 @@ cd rea-work</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="agent-setup-one">npx rea-agents setup --client codex</code></pre>
+                <pre><code id="agent-setup-one">{{brand.command}} setup --client codex</code></pre>
               </div>
               <p>
-                If npm asks to download the package, type <code>y</code> and
-                press Enter. In REA's client list, clients found on this
+                In {{brand.short}}'s client list, clients found on this
                 computer are already selected. Use the arrow keys to move, Space
                 to select or clear a client and Enter to continue. If no client
-                is selected, no agent can use REA.
+                is selected, no agent can use {{brand.short}}.
               </p>
             </details>
             <p>
-              Choose your client and review the setup plan. REA adds its MCP
+              Choose your client and review the setup plan. {{brand.short}} adds its MCP
               connection and the matching investigation skill, keeping a backup
               of existing configuration. It asks before applying the changes.
             </p>
             <p>
-              MCP is the connection that lets your agent call REA. The skill
+              MCP is the connection that lets your agent call {{brand.short}}. The skill
               gives it a workflow for investigating software.
             </p>
             <p>
@@ -930,15 +880,15 @@ cd rea-work</code></pre>
               </div>
               <pre><code>◇  Codex: working…
 ◆  Codex: done
-◇  REA reverse-engineering skill: working…
-◆  REA reverse-engineering skill: done
+◇  {{brand.short}} analysis skill: working…
+◆  {{brand.short}} analysis skill: done
 ◆  What you can do now
-│  Agents that can use REA: Codex
+│  Agents that can use {{brand.short}}: Codex
 │
 │  Ask your agent something like:
-│  "Use REA to find out how [a feature] works in [an app on this computer]."
+│  "Use {{brand.short}} to find out how [a feature] works in [an app on this computer]."
 │
-└  Next: Restart Codex to load REA, then ask it to use REA.</code></pre>
+└  Next: Restart Codex to load {{brand.short}}, then ask it to use {{brand.short}}.</code></pre>
             </div>
             <p>
               If it says no AI agent is connected yet, run setup again, make
@@ -962,7 +912,7 @@ cd rea-work</code></pre>
             <p id="check-connection">After restarting, ask your agent:</p>
             <blockquote class="prompt">
               <p>
-                Check that REA is connected. Then tell me in plain words what I
+                Check that {{brand.short}} is connected. Then tell me in plain words what I
                 can ask you to do with it, with one example.
               </p>
             </blockquote>
@@ -980,7 +930,7 @@ cd rea-work</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="client-doctor">npx -y rea-agents@latest doctor --client codex --json</code></pre>
+                <pre><code id="client-doctor">{{brand.command}} doctor --client codex --json</code></pre>
               </div>
               <p>
                 Replace <code>codex</code> with your client's setup ID. A
@@ -989,7 +939,7 @@ cd rea-work</code></pre>
             </details>
           </section>
           <section class="article-section" id="first-task">
-            <h2>4. Try your first investigation</h2>
+            <h2>4. Run your first investigation</h2>
             <p>
               The example is a six-file Electron app with an
               <strong>Export notes</strong> button. Your agent can inspect its
@@ -1012,9 +962,9 @@ cd rea-work</code></pre>
                 ><span id="setup-first-prompt"
                   >Download
                   <span translate="no"
-                    >https://rea.tools/examples/notes-example.zip</span
+                    >{{brand.website}}/examples/notes-example.zip</span
                   >
-                  into a new example folder and unpack it. Use REA to find what
+                  into a new example folder and unpack it. Use {{brand.short}} to find what
                   happens when I click Export notes. Show where
                   <span translate="no">notes.csv</span> is written, which fields
                   it contains, and the relevant files and lines.</span
@@ -1054,7 +1004,7 @@ cd rea-work</code></pre>
               </p>
               <blockquote class="prompt">
                 <p>
-                  Use REA to inspect the app at
+                  Use {{brand.short}} to inspect the app at
                   <code>/absolute/path/to/app</code>. Find how it exports data
                   and show the relevant files and lines.
                 </p>
@@ -1086,14 +1036,14 @@ cd rea-work</code></pre>
             <h2>Analyze another kind of software</h2>
             <p>
               Choose the section for your target. A provider is the local
-              analysis tool REA uses for that kind of software.
+              analysis tool {{brand.short}} uses for that kind of software.
             </p>
             <details class="evidence-details" id="native-providers">
               <summary>
                 Native executables and libraries · Hopper, Ghidra or IDA
               </summary>
               <p>
-                Install one analysis tool on the computer running REA. The host
+                Install one analysis tool on the computer running {{brand.short}}. The host
                 is your operating system; the target is the program you want to
                 inspect.
               </p>
@@ -1162,16 +1112,16 @@ cd rea-work</code></pre>
                       Copy
                     </button>
                   </div>
-                  <pre><code id="hopper-check">npx -y rea-agents@latest doctor --provider hopper --json</code></pre>
+                  <pre><code id="hopper-check">{{brand.command}} doctor --provider hopper --json</code></pre>
                 </div>
                 <p>
                   If macOS asks for Automation permission, allow the app that
-                  starts REA in System Settings → Privacy &amp; Security →
+                  starts {{brand.short}} in System Settings → Privacy &amp; Security →
                   Automation, then retry.
                 </p>
                 <p>
                   <a
-                    href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#hopper"
+                    href="{{brand.repo}}/blob/main/docs/getting-started/installation.md#hopper"
                     >Hopper setup and troubleshooting</a
                   >
                 </p>
@@ -1249,8 +1199,8 @@ javac -version</code></pre>
                     </div>
                     <pre><code id="ghidra-windows-connect">$env:GHIDRA_INSTALL_DIR = "C:/tools/ghidra_12.2_PUBLIC"
 $env:JAVA_HOME = "C:/tools/jdk-25"
-npx -y rea-agents@latest doctor --provider ghidra --json
-npx rea-agents setup</code></pre>
+{{brand.command}} doctor --provider ghidra --json
+{{brand.command}} setup</code></pre>
                   </div>
                   <p>
                     Replace the two paths with your installations, then review
@@ -1288,13 +1238,13 @@ export JAVA_HOME="/absolute/path/to/jdk-25"</code></pre>
                     <ul>
                       <li>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#missing-macos-native-decompiler"
+                          href="{{brand.repo}}/blob/main/docs/getting-started/installation.md#missing-macos-native-decompiler"
                           >macOS · Intel</a
                         >
                       </li>
                       <li>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#macos-arm64-native-decompiler"
+                          href="{{brand.repo}}/blob/main/docs/getting-started/installation.md#macos-arm64-native-decompiler"
                           >macOS · Apple Silicon</a
                         >
                       </li>
@@ -1319,8 +1269,8 @@ export JAVA_HOME="/absolute/path/to/jdk-25"</code></pre>
                         Copy
                       </button>
                     </div>
-                    <pre><code id="ghidra-unix-setup">npx -y rea-agents@latest doctor --provider ghidra --json
-npx rea-agents setup</code></pre>
+                    <pre><code id="ghidra-unix-setup">{{brand.command}} doctor --provider ghidra --json
+{{brand.command}} setup</code></pre>
                   </div>
                 </details>
                 <p>
@@ -1330,12 +1280,12 @@ npx rea-agents setup</code></pre>
                 </p>
                 <p>
                   <a
-                    href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#ghidra"
+                    href="{{brand.repo}}/blob/main/docs/getting-started/installation.md#ghidra"
                     >Ghidra setup and architecture requirements</a
                   >
                   ·
                   <a
-                    href="https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md"
+                    href="{{brand.repo}}/blob/main/docs/providers/windows-ghidra-p0.md"
                     >Windows Ghidra guide</a
                   >
                 </p>
@@ -1352,21 +1302,6 @@ npx rea-agents setup</code></pre>
                   supervisor, plus a macOS arm64 headless supervisor with IDA
                   Professional 9.1. The optional native GUI bridge has its own
                   version and platform requirements.
-                </p>
-                <p>
-                  The macOS headless profile and native GUI bridge require a
-                  <a
-                    href="https://github.com/morluto/rea/blob/main/CONTRIBUTING.md#development-setup"
-                    >REA source build</a
-                  >
-                  or a release containing those changes. npm
-                  <code>6.4.0</code> does not include them.
-                </p>
-                <p>
-                  From the built checkout, run
-                  <code>node scripts/rea.mjs doctor --provider ida --json</code>
-                  and <code>node scripts/rea.mjs setup</code> instead of the
-                  <code>npx</code> commands below.
                 </p>
                 <details class="evidence-details">
                   <summary>Prepare the IDA registration file</summary>
@@ -1404,7 +1339,7 @@ npx rea-agents setup</code></pre>
                     For an attached legacy 1.4.0 GUI server, copy its working
                     <code>command</code>, <code>args</code> and optional
                     <code>env</code> into the file. Open the original binary in
-                    IDA and start its upstream plugin before asking REA to
+                    IDA and start its upstream plugin before asking {{brand.short}} to
                     inspect it.
                   </p>
                 </details>
@@ -1422,8 +1357,8 @@ npx rea-agents setup</code></pre>
                   </div>
                   <pre><code id="ida-connect">$env:REA_IDA_MCP_CONFIG = "C:/analysis/ida-mcp.json"
 $env:REA_ANALYSIS_PROVIDER = "ida"
-npx -y rea-agents@latest doctor --provider ida --json
-npx rea-agents setup</code></pre>
+{{brand.command}} doctor --provider ida --json
+{{brand.command}} setup</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-header">
@@ -1439,8 +1374,8 @@ npx rea-agents setup</code></pre>
                   </div>
                   <pre><code id="ida-connect-unix">export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
 export REA_ANALYSIS_PROVIDER="ida"
-npx -y rea-agents@latest doctor --provider ida --json
-npx rea-agents setup</code></pre>
+{{brand.command}} doctor --provider ida --json
+{{brand.command}} setup</code></pre>
                 </div>
                 <p>
                   Use the JSON registration file you prepared with the provider
@@ -1448,7 +1383,7 @@ npx rea-agents setup</code></pre>
                 </p>
                 <p>
                   <a
-                    href="https://github.com/morluto/rea/blob/main/docs/providers/ida-provider.md"
+                    href="{{brand.repo}}/blob/main/docs/providers/ida-provider.md"
                     >IDA profiles, registration examples and verified
                     platforms</a
                   >
@@ -1460,7 +1395,7 @@ npx rea-agents setup</code></pre>
               </p>
               <blockquote class="prompt">
                 <p>
-                  Use REA with my configured provider to inspect
+                  Use {{brand.short}} with my configured provider to inspect
                   <code>/absolute/path/to/program</code>. List its functions and
                   strings, then explain the part that handles user input with
                   references to the code.
@@ -1493,7 +1428,7 @@ npx rea-agents setup</code></pre>
                       <td>
                         Node.js + npm
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/reference/supported-targets.md#host-compatibility"
+                          href="{{brand.repo}}/blob/main/docs/reference/supported-targets.md#host-compatibility"
                           >and system tools</a
                         >
                       </td>
@@ -1509,7 +1444,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Node.js + npm</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/managed/managed-code-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/managed/managed-code-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1519,7 +1454,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">JADX + JDK 17+</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/android/android-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/android/android-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1529,7 +1464,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">adb</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/android/adb-device-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/android/adb-device-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1539,7 +1474,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Apktool + Java</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/android/apktool-resource-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/android/apktool-resource-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1549,7 +1484,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">JEB + MCP</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/providers/jeb-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/providers/jeb-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1559,7 +1494,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Binwalk / Unblob · Linux</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-analysis.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/firmware/firmware-analysis.md"
                           >Open guide</a
                         >
                       </td>
@@ -1569,7 +1504,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">WABT</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/wasm/wasm-artifacts.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/wasm/wasm-artifacts.md"
                           >Open guide</a
                         >
                       </td>
@@ -1579,7 +1514,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Node.js 24.22.1+ / 26.12.1+</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/data/sqlite-databases.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/data/sqlite-databases.md"
                           >Open guide</a
                         >
                       </td>
@@ -1589,7 +1524,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Node.js · Linux x64</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/evm/evm-bytecode.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/evm/evm-bytecode.md"
                           >Open guide</a
                         >
                       </td>
@@ -1599,7 +1534,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">pwntools / GDB / pwndbg</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/native/recorded-crashes.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/native/recorded-crashes.md"
                           >Open guide</a
                         >
                       </td>
@@ -1609,7 +1544,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">Node.js / mitmdump</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/web/web-network-captures.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/web/web-network-captures.md"
                           >Open guide</a
                         >
                       </td>
@@ -1619,7 +1554,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">TShark / capinfos · Linux</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/data/packet-captures.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/data/packet-captures.md"
                           >Open guide</a
                         >
                       </td>
@@ -1629,7 +1564,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">sigrok-cli · Linux</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/signals/signal-recordings.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/signals/signal-recordings.md"
                           >Open guide</a
                         >
                       </td>
@@ -1639,7 +1574,7 @@ npx rea-agents setup</code></pre>
                       <td translate="no">PTY · Linux / macOS</td>
                       <td>
                         <a
-                          href="https://github.com/morluto/rea/blob/main/docs/guides/runtime/process-capture.md"
+                          href="{{brand.repo}}/blob/main/docs/guides/runtime/process-capture.md"
                           >Open guide</a
                         >
                       </td>
@@ -1649,17 +1584,17 @@ npx rea-agents setup</code></pre>
               </div>
               <p>
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/guides/android/flutter-analysis.md"
+                  href="{{brand.repo}}/blob/main/docs/guides/android/flutter-analysis.md"
                   >Flutter guide</a
                 >
                 ·
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/guides/javascript/javascript-artifact-reconstruction.md"
+                  href="{{brand.repo}}/blob/main/docs/guides/javascript/javascript-artifact-reconstruction.md"
                   >Packages and resources</a
                 >
                 ·
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/guides/evm/evm-bytecode.md"
+                  href="{{brand.repo}}/blob/main/docs/guides/evm/evm-bytecode.md"
                   >EVM bytecode</a
                 >
                 · <a href="../guides/">All investigation guides</a>
@@ -1667,9 +1602,9 @@ npx rea-agents setup</code></pre>
             </details>
           </section>
           <section class="article-section" id="terminal">
-            <h2>Use REA from a terminal</h2>
+            <h2>Use {{brand.short}} from a terminal</h2>
             <details class="evidence-details">
-              <summary>CLI commands, global installation and curl</summary>
+              <summary>CLI commands</summary>
               <p>
                 Analyze a JavaScript or Electron application folder or ASAR
                 archive without running the app:
@@ -1686,7 +1621,7 @@ npx rea-agents setup</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="terminal-analysis">npx -y rea-agents@latest analyze-javascript-application "/absolute/path/to/app" --json</code></pre>
+                <pre><code id="terminal-analysis">{{brand.command}} analyze-javascript-application "/absolute/path/to/app" --json</code></pre>
               </div>
               <p>
                 Replace the path with your extracted app directory or
@@ -1726,27 +1661,9 @@ npx rea-agents setup</code></pre>
               </details>
               <p>
                 The result identifies the app, shows connections between modules
-                and gives their source locations. Connections REA cannot resolve
+                and gives their source locations. Connections {{brand.short}} cannot resolve
                 are marked in the result.
               </p>
-              <p>
-                If you'd like a permanent <code>rea</code> command in your
-                shell:
-              </p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span>Install the CLI</span
-                  ><button
-                    class="copy-button"
-                    type="button"
-                    data-copy="install-cli"
-                    aria-label="Copy CLI installation command"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <pre><code id="install-cli">npm install --global rea-agents</code></pre>
-              </div>
               <p>
                 <a href="../guides/javascript/"
                   >Continue with the JavaScript application guide</a
@@ -1764,43 +1681,11 @@ npx rea-agents setup</code></pre>
                     Copy
                   </button>
                 </div>
-                <pre><code id="native-function">npx -y rea-agents@latest function "/absolute/path/to/program" main --provider ghidra --json</code></pre>
+                <pre><code id="native-function">{{brand.command}} function "/absolute/path/to/program" main --provider ghidra --json</code></pre>
               </div>
               <p>
                 Replace <code>main</code> with a function name or address from
                 the target's function list. Ghidra must be configured first.
-              </p>
-              <p id="curl-installation">
-                On macOS or Linux, prepare Node.js first. Review an installer
-                from a release tag before running it. This example uses 6.10.1.
-                The default-branch script tracks main and is not a pinned
-                release.
-              </p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span translate="no">macOS / Linux</span
-                  ><button
-                    class="copy-button"
-                    type="button"
-                    data-copy="install-curl"
-                    aria-label="Copy command"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <pre><code id="install-curl">rea_version=6.10.1
-curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_version}/install.sh" -o rea-install.sh &amp;&amp;
-  less rea-install.sh &amp;&amp;
-  bash rea-install.sh --version "$rea_version"</code></pre>
-              </div>
-              <p>
-                Follow the setup prompts to connect your agent. If they don't
-                appear, run <code>rea setup</code>.
-              </p>
-              <p id="curl-setup-path">
-                If your shell can't find <code>rea</code>, use the executable
-                path printed by the installer. On Linux, the default setup
-                command is <code>"$HOME/.local/bin/rea" setup</code>.
               </p>
             </details>
           </section>
@@ -1808,14 +1693,14 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
           <section class="article-section" id="help">
             <h2>Getting help</h2>
             <details class="evidence-details">
-              <summary>If your agent doesn't see REA</summary>
+              <summary>If your agent doesn't see {{brand.short}}</summary>
               <p>
-                Restart or reconnect the client after setup. Check its REA
+                Restart or reconnect the client after setup. Check its {{brand.short}}
                 connection with <code>doctor</code>; for Codex:
               </p>
               <p>
                 Use the client check in step 3 with your setup ID. In editor
-                clients, enable REA in MCP settings and allow its tools in the
+                clients, enable {{brand.short}} in MCP settings and allow its tools in the
                 agent chat.
               </p>
             </details>
@@ -1834,7 +1719,7 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
                     Copy
                   </button>
                 </div>
-                <pre><code id="provider-doctor">npx -y rea-agents@latest doctor --provider ghidra --json</code></pre>
+                <pre><code id="provider-doctor">{{brand.command}} doctor --provider ghidra --json</code></pre>
               </div>
               <p>
                 The report gives the failed check and a suggested next step.
@@ -1844,9 +1729,9 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
               <summary>Windows, WSL and paths with spaces</summary>
               <p>
                 Use Windows PowerShell for Windows clients and analysis tools.
-                If your agent runs inside WSL, install Node.js and REA inside
+                If your agent runs inside WSL, install Node.js and {{brand.short}} inside
                 that Linux environment and use Linux paths there. Headless
-                providers run on the same host as REA.
+                providers run on the same host as {{brand.short}}.
               </p>
               <p>
                 In a terminal, put quotes around a path that contains spaces.
@@ -1864,15 +1749,15 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
                     Copy
                   </button>
                 </div>
-                <pre><code id="windows-setup-command">npx.cmd rea-agents setup</code></pre>
+                <pre><code id="windows-setup-command">{{brand.command}}.cmd setup</code></pre>
               </div>
             </details>
             <details class="evidence-details">
-              <summary>Update or remove REA</summary>
+              <summary>Update or remove {{brand.short}}</summary>
               <p>
-                To refresh your agent connection, run the latest setup command
-                again, review its plan and restart your client. You can also ask
-                your agent to update REA for you.
+                To update a source installation, pull the latest changes and
+                rebuild inside the <code>{{brand.technical}}</code> folder. Then run
+                setup again, review its plan and restart your client.
               </p>
               <div class="code-block">
                 <div class="code-header">
@@ -1880,30 +1765,31 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
                   ><button
                     class="copy-button"
                     type="button"
-                    data-copy="refresh-rea"
+                    data-copy="refresh-setup"
                     aria-label="Copy command"
                   >
                     Copy
                   </button>
                 </div>
-                <pre><code id="refresh-rea">npx rea-agents@latest setup</code></pre>
+                <pre><code id="refresh-setup">git pull
+npm ci --include=dev
+npm run build:cached
+{{brand.command}} setup</code></pre>
               </div>
               <p>
-                If you installed the global CLI, update it with
-                <code>rea update</code>. Use
-                <code>npx rea-agents@latest uninstall</code> to remove REA's
+                Use <code>{{brand.command}} uninstall</code> to remove {{brand.short}}'s
                 client configuration and skill.
               </p>
               <p>
                 <a
-                  href="https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#diagnose-update-and-remove"
+                  href="{{brand.repo}}/blob/main/docs/getting-started/installation.md#diagnose-update-and-remove"
                   >Update and uninstall details</a
                 >
               </p>
             </details>
             <ul class="reading-list">
               <li>
-                <a href="../faq/">REA FAQ</a
+                <a href="../faq/">{{brand.short}} FAQ</a
                 ><span>Quick answers on updates, agents and analysis.</span>
               </li>
               <li>
@@ -1914,12 +1800,8 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
                 >
               </li>
               <li>
-                <a href="https://github.com/morluto/rea/issues">GitHub issues</a
+                <a href="{{brand.issues}}">GitHub issues</a
                 ><span>Report a problem with the command and diagnostics.</span>
-              </li>
-              <li>
-                <a href="https://discord.gg/GkcryMnJDM">REA community</a
-                ><span>Questions, investigations and work in progress.</span>
               </li>
             </ul>
           </section>
@@ -1933,8 +1815,8 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
         <div class="footer-grid">
           <div class="footer-about">
             <a class="footer-brand" href="../"
-              ><span class="brand-name">REA</span
-              ><span class="footer-caption" data-i18n-skip>Reverse Engineer Anything</span></a
+              ><span class="brand-name">{{brand.full}}</span
+              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>
@@ -1945,20 +1827,19 @@ curl -fsSL "https://raw.githubusercontent.com/morluto/rea/rea-agents-${rea_versi
               <li><a href="../guides/">Guides</a></li>
               <li><a href="../showcase/">Showcases</a></li>
               <li><a href="../faq/">FAQ</a></li>
-              <li><a href="https://github.com/morluto/rea/tree/main/docs">Docs</a></li>
+              <li><a href="{{brand.repo}}/tree/main/docs">Docs</a></li>
             </ul>
           </nav>
           <nav class="footer-column" aria-labelledby="footer-community">
             <h2 id="footer-community">Community</h2>
             <ul>
-              <li><a href="https://github.com/morluto/rea">GitHub</a></li>
-              <li><a href="https://discord.gg/GkcryMnJDM">Discord</a></li>
-              <li><a href="https://x.com/intent/follow?screen_name=reatools">X</a></li>
+              <li><a href="{{brand.repo}}">GitHub</a></li>
+              <li><a href="{{brand.issues}}">GitHub Issues</a></li>
               <li><a href="../contributors/">Contributors</a></li>
             </ul>
           </nav>
         </div>
-        <p class="footer-legal"><a href="https://github.com/morluto/rea/blob/main/LICENSE">MIT license</a></p>
+        <p class="footer-legal"><a href="{{brand.repo}}/blob/main/LICENSE">MIT license</a></p>
       </div>
     </footer>
     <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>

@@ -8,6 +8,7 @@ import json
 import re
 from stat import S_ISREG
 import sys
+import tomllib
 import unicodedata
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
@@ -17,7 +18,11 @@ from zlib import error as DeflateError
 import yaml
 
 from website_references import html_named_anchors, render_markdown
-from website import PageMetadata, NOTES_FIXTURES, SITE_ORIGIN, authored_markdown, link_relations, page_url, ranked_contributors, social_image_path, sync_pages
+from website import (
+    DEFAULT_SOCIAL_CARD, PageMetadata, NOTES_FIXTURES, SITE_BASE_PATH, SITE_URL, authored_markdown, link_relations,
+    page_url, ranked_contributors, site_relative_path, social_image_path, sync_pages,
+)
+from website_brand import BRAND, render_markup
 from website_i18n import is_language_code
 from website_references import (
     css_references,
@@ -35,15 +40,17 @@ from website_references import (
     svg_reference_attributes,
 )
 
-LEGACY_ORIGIN = "morluto.github.io"
+UPSTREAM_SITE_ROUTES = {"rea.tools": "/", "morluto.github.io": "/rea/"}
 HTML_IDREF_TOKENS = re.compile(r"[^ \t\n\r\f]+")
+REPOSITORY_ROUTE = f"/{BRAND.repository_slug}/"
 RAW_REPOSITORY_ROUTES = {
-    "raw.githubusercontent.com": "/morluto/rea/",
-    "github.com": "/morluto/rea/raw/",
+    "raw.githubusercontent.com": REPOSITORY_ROUTE,
+    "github.com": REPOSITORY_ROUTE + "raw/",
 }
 PNG_END_CHUNK = b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"
 SITE_TEXT_URL = re.compile(
-    r"https?://(?:rea\.tools|morluto\.github\.io)/[^\s<>\"'`]+", re.IGNORECASE
+    r"https?://(?:" + "|".join(map(re.escape, (BRAND.site_host, *UPSTREAM_SITE_ROUTES))) + r")/[^\s<>\"'`]+",
+    re.IGNORECASE,
 )
 
 
@@ -105,8 +112,9 @@ def checked_reference(reference, label, errors, *, obsolete_hint=""):
     except ValueError as error:
         errors.append(f"{label}: invalid URL {reference!r}: {error}")
         return None
-    if url.hostname == LEGACY_ORIGIN and (url.path == "/rea" or url.path.startswith("/rea/")):
-        errors.append(f"{label}: obsolete website URL: {reference}{obsolete_hint}")
+    upstream_route = UPSTREAM_SITE_ROUTES.get(url.hostname)
+    if upstream_route is not None and (url.path + "/").startswith(upstream_route):
+        errors.append(f"{label}: upstream website URL: {reference}{obsolete_hint}")
         return None
     return reference, url, url_path_requires_directory(url.path)
 
@@ -165,14 +173,16 @@ def check_repository_links(root):
         if source is None:
             continue
         parser = HtmlReferences()
-        parser.feed(source)
+        parser.feed(render_markup(source, label=path.relative_to(root).as_posix()))
         sources[path] = [reference for reference, _ in parser.references]
     for path, references in sources.items():
         label = path.relative_to(root).as_posix()
         for reference, url, requires_directory in checked_references(references, label, errors):
             raw_prefix = RAW_REPOSITORY_ROUTES.get(url.hostname)
             if raw_prefix is not None:
-                url = url._replace(path=re.sub(r"^/(?ai:morluto/rea)/", "/morluto/rea/", url.path))
+                url = url._replace(path=re.sub(
+                    "^" + re.escape(REPOSITORY_ROUTE), REPOSITORY_ROUTE, url.path, flags=re.ASCII | re.IGNORECASE,
+                ))
             if raw_prefix is not None and url.path.startswith(raw_prefix):
                 match = re.fullmatch(r"(?:refs/heads/)?main(?:/(.*))?", url.path.removeprefix(raw_prefix))
                 if match:
@@ -186,7 +196,8 @@ def check_repository_links(root):
             repository_kind = None
             if url.hostname == "github.com":
                 match = re.fullmatch(
-                    r"/morluto/rea/(?P<kind>blob|tree)/(?P<qualifier>refs/heads/)?main(?:/(?P<path>.*))?",
+                    re.escape(REPOSITORY_ROUTE)
+                    + r"(?P<kind>blob|tree)/(?P<qualifier>refs/heads/)?main(?:/(?P<path>.*))?",
                     url.path,
                 )
                 if not match:
@@ -396,7 +407,7 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
     indexable = set()
     unreadable_urls = {page_url(site, path) for path in unreadable}
     titles = set()
-    previews = {"assets/rea-social-card.png"}
+    previews = {DEFAULT_SOCIAL_CARD}
     for path, page in pages.items():
         label = path.relative_to(site).as_posix()
         title = page.titles[0].strip() if len(page.titles) == 1 else ""
@@ -440,11 +451,11 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
         previews.add(preview)
         expected_og = {
             "og:type": "article" if route.startswith("blog/") and route != "blog/" else "website",
-            "og:site_name": "REA",
+            "og:site_name": BRAND.full,
             "og:title": title,
             "og:description": description,
             "og:url": url,
-            "og:image": f"{SITE_ORIGIN}/{preview}",
+            "og:image": f"{SITE_URL}/{preview}",
             "og:image:type": "image/png",
             "og:image:width": "1200",
             "og:image:height": "630",
@@ -485,10 +496,11 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
                 except ValueError as error:
                     errors.append(f"{label}: invalid hreflang URL {target!r}: {error}")
                     continue
-                if parsed.scheme != "https" or parsed.netloc != "rea.tools":
-                    errors.append(f"{label}: hreflang needs absolute rea.tools URLs")
+                hosted = site_relative_path(parsed)
+                if hosted is None:
+                    errors.append(f"{label}: hreflang needs absolute {SITE_URL} URLs")
                     continue
-                target_path = resolve_target(site / unquote(parsed.path).lstrip("/"), label, target)
+                target_path = resolve_target(site / unquote(hosted), label, target)
                 if target_path is None:
                     continue
                 if target_path.is_dir():
@@ -518,7 +530,7 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
         listed = set(urls)
         if len(urls) != len(listed) or not indexable <= listed <= (indexable | unreadable_urls):
             errors.append(
-                "sitemap.xml: must contain each indexable page once, using its rea.tools URL"
+                f"sitemap.xml: must contain each indexable page once, using its {SITE_URL} URL"
             )
         if (sitemap.text or "").strip() or any(
             (entry.text or "").strip() or (entry.tail or "").strip()
@@ -548,11 +560,11 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
         expected = [
             ("user-agent", "*"),
             ("allow", "/"),
-            ("sitemap", f"{SITE_ORIGIN}/sitemap.xml"),
+            ("sitemap", f"{SITE_URL}/sitemap.xml"),
         ]
         if directives != expected:
             errors.append(
-                "robots.txt: expected crawl access and one absolute rea.tools sitemap directive"
+                f"robots.txt: expected crawl access and one absolute {SITE_URL} sitemap directive"
             )
 
     from PIL import Image
@@ -585,11 +597,12 @@ def check_site(site):
     resolve_target = checked_path_resolver(errors)
 
     def local_target(path, label, reference, url):
-        if url.hostname == "rea.tools":
-            if url.scheme != "https" or url.netloc != "rea.tools":
-                errors.append(f"{label}: website URL must use {SITE_ORIGIN}: {reference}")
+        if url.hostname == BRAND.site_host and (url.path + "/").startswith(SITE_BASE_PATH):
+            hosted = site_relative_path(url)
+            if hosted is None:
+                errors.append(f"{label}: website URL must use {SITE_URL}: {reference}")
                 return None
-            return resolve_target(site / unquote(url.path).lstrip("/"), label, reference)
+            return resolve_target(site / unquote(hosted), label, reference)
         if url.scheme or url.netloc:
             return None
         if url.path.startswith("/"):
@@ -722,7 +735,7 @@ def check_site(site):
                 errors.append(f"{label}: missing copy target: {identifier}")
         text_urls = [match.group().rstrip(".,;)") for match in SITE_TEXT_URL.finditer(" ".join(page.text))]
         for reference, is_use_target in page.references + [(url, False) for url in text_urls]:
-            check_document_reference(path, label, reference, is_use_target, obsolete_hint="; use rea.tools")
+            check_document_reference(path, label, reference, is_use_target, obsolete_hint=f"; use {SITE_URL}")
         check_local_references(path, label, page.style_references)
 
     for path in sorted(site.rglob("*.[cC][sS][sS]")):
@@ -794,6 +807,40 @@ def check_publisher(root):
     return errors
 
 
+def check_deploy_config(root):
+    """Keep the Workers names and the watched skill folder in step with brand/brand.json."""
+    path = root / "website/wrangler.toml"
+    try:
+        config = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        return [f"website/wrangler.toml: cannot read deploy configuration ({error})"]
+    errors = []
+    production = config.get("env", {}).get("production", {})
+    expected_names = (
+        ("name", config.get("name"), f"{BRAND.technical}-website-preview"),
+        ("env.production.name", production.get("name"), f"{BRAND.technical}-website"),
+    )
+    for field, actual, expected in expected_names:
+        if actual != expected:
+            errors.append(
+                f"website/wrangler.toml: {field} must be {expected!r} to match brand/brand.json; found {actual!r}"
+            )
+    skill = f"../.agents/skills/{BRAND.skill}"
+    watched = config.get("build", {}).get("watch_dir", [])
+    if skill not in watched:
+        errors.append(f"website/wrangler.toml: build.watch_dir must include {skill!r} to match brand/brand.json")
+    for entry in watched:
+        if isinstance(entry, str) and not (path.parent / entry).is_dir():
+            errors.append(f"website/wrangler.toml: build.watch_dir entry is not a directory: {entry}")
+    for scope, table in (("", config), ("env.production.", production)):
+        for route in [*table.get("routes", []), *([table["route"]] if "route" in table else [])]:
+            pattern = route.get("pattern") if isinstance(route, dict) else route
+            host = str(pattern).split("/", 1)[0].lstrip("*.")
+            if host in UPSTREAM_SITE_ROUTES:
+                errors.append(f"website/wrangler.toml: {scope}routes must not attach the upstream domain {host}")
+    return errors
+
+
 def check_example_archive(site):
     """Verify the downloadable ZIP contains the current six source files."""
     def is_regular_file(path):
@@ -854,6 +901,7 @@ def main():
     pages, references, indexable, errors = check_site(root / "website/_site")
     errors.extend(check_example_archive(root / "website/_site"))
     errors.extend(check_publisher(root))
+    errors.extend(check_deploy_config(root))
     errors.extend(check_repository_links(root))
     try:
         sync_pages(root, check=True)
@@ -875,6 +923,7 @@ def main():
         f"Verified search/sharing metadata, robots.txt and the sitemap for {indexable} indexable pages."
     )
     print("website-pages.yml is the sole GitHub Pages publisher.")
+    print("wrangler.toml names match brand/brand.json.")
     return 0
 
 

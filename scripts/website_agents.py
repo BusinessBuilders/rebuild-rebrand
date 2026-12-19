@@ -14,13 +14,14 @@ from markdownify import MarkdownConverter
 import yaml
 
 from website import (
-    NOTES_FIXTURES, SITE_ORIGIN, available_markdown_sidecar, indexable_pages,
+    NOTES_FIXTURES, SITE_URL, available_markdown_sidecar, indexable_pages,
     page_route, page_url, write_download_member,
 )
+from website_brand import BRAND
 from website_references import URL_EDGE_SPACE
 
 
-PUBLIC_SKILL_NAME = "reverse-engineer-anything"
+PUBLIC_SKILL_NAME = BRAND.skill
 DISCOVERY_DIRECTORY = ".well-known/agent-skills"
 SKILL_ARCHIVE_PATH = f"{DISCOVERY_DIRECTORY}/{PUBLIC_SKILL_NAME}.zip"
 SKILL_INDEX_PATH = f"{DISCOVERY_DIRECTORY}/index.json"
@@ -137,7 +138,7 @@ def prepare_discovery(root, site):
         for path in [manifest, *sorted(source.glob("references/**/*.md"))]:
             relative = path.relative_to(source)
             write_download_member(archive, f"{name}/{relative.as_posix()}", skill if path == manifest else path.read_bytes())
-    artifact_url = f"{SITE_ORIGIN}/{SKILL_ARCHIVE_PATH}"
+    artifact_url = f"{SITE_URL}/{SKILL_ARCHIVE_PATH}"
     write_json(site / SKILL_INDEX_PATH, {
         "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
         "skills": [{
@@ -147,21 +148,21 @@ def prepare_discovery(root, site):
         }],
     })
     entry = {
-        "identifier": f"urn:air:rea.tools:skill:{name}",
-        "displayName": "REA reverse engineering skill",
+        "identifier": f"urn:air:{BRAND.site_host}:skill:{name}",
+        "displayName": f"{BRAND.full} software analysis skill",
         "description": description,
         "type": "application/zip",
         "url": artifact_url,
     }
     write_json(site / AI_CATALOG_PATH, {
         "specVersion": "1.0",
-        "host": {"displayName": "REA", "documentationUrl": f"{SITE_ORIGIN}/get-started/"},
+        "host": {"displayName": BRAND.full, "documentationUrl": f"{SITE_URL}/get-started/"},
         "entries": [entry],
     })
     write_json(site / ARD_PATH, {"entries": [{
         **entry,
         "representativeQueries": [
-            "Explain how a feature works in a shipped executable using REA.",
+            f"Explain how a feature works in a shipped executable using {BRAND.short}.",
             "Trace an Electron application's behavior back to its packaged JavaScript.",
             "Build an AgentEnv bundle from a web application capture.",
         ],
@@ -262,15 +263,15 @@ def prepare_markdown(site):
                     node[attribute] = destination.replace("(", r"\(").replace(")", r"\)")
             if node.name in {"a", "img"} and node.get("title"):
                 node["title"] = escape_entity_prefixes(node["title"].replace("\\", "\\\\"))
-        title = metadata.titles[0] if metadata.titles else "REA"
+        title = metadata.titles[0] if metadata.titles else BRAND.full
         header = yaml.safe_dump({"title": title, "url": canonical}, allow_unicode=True, sort_keys=False)
         markdown = converter.convert_soup(main).strip()
         alternate = page_url(site, sidecar)
         links = (
             f'<link rel="alternate" type="text/markdown" href="{alternate}" />\n'
-            f'<link rel="ard" type="application/json" href="{SITE_ORIGIN}/{ARD_PATH}" />\n'
-            f'<link rel="ai-catalog" type="application/ai-catalog+json" href="{SITE_ORIGIN}/{AI_CATALOG_PATH}" />\n'
-            f'<link rel="related" type="application/json" title="Agent skills index" href="{SITE_ORIGIN}/{SKILL_INDEX_PATH}" />\n'
+            f'<link rel="ard" type="application/json" href="{SITE_URL}/{ARD_PATH}" />\n'
+            f'<link rel="ai-catalog" type="application/ai-catalog+json" href="{SITE_URL}/{AI_CATALOG_PATH}" />\n'
+            f'<link rel="related" type="application/json" title="Agent skills index" href="{SITE_URL}/{SKILL_INDEX_PATH}" />\n'
         )
         if index:
             links += f'<meta name="guide-search" content="{index}" />\n'

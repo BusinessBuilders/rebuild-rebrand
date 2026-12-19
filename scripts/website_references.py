@@ -10,6 +10,7 @@ from tinycss2.serializer import serialize_string_value
 import yaml
 
 from website import HeadTitleParser, link_relations
+from website_brand import render_tokens
 
 
 class ReferenceMarkdown(MarkdownIt):
@@ -308,7 +309,7 @@ def url_path_requires_directory(path):
 
 
 def split_reference(value):
-    url = urlsplit(value.strip(URL_EDGE_SPACE))
+    url = urlsplit(render_tokens(value, label="reference").strip(URL_EDGE_SPACE))
     if url.scheme in ("http", "https") or (not url.scheme and url.netloc):
         if not url.hostname:
             raise ValueError("missing hostname")
