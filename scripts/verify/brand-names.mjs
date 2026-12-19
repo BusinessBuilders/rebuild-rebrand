@@ -72,6 +72,7 @@ const brandText = (brand, text) =>
     .replaceAll("{full}", brand.fullName)
     .replaceAll("{short}", brand.shortName)
     .replaceAll("{technical}", brand.technicalName)
+    .replaceAll("{skill}", brand.skillName)
     .replaceAll("{website}", brand.websiteUrl);
 
 export const parseExceptions = (raw, brand) => {

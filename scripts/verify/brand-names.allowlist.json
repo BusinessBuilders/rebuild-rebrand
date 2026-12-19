@@ -159,6 +159,18 @@
     },
     {
       "rule": "new-name",
+      "path": "website/wrangler.toml",
+      "text": "name = \"{technical}-website",
+      "reason": "Cloudflare Worker names derived from the brand's technical name; `python3 scripts/verify-website.py` checks them against brand/brand.json."
+    },
+    {
+      "rule": "new-name",
+      "path": "website/wrangler.toml",
+      "text": "../.agents/skills/{skill}",
+      "reason": "Watch path of the authored skill folder, which is named after the skill; a TOML file cannot read the brand file."
+    },
+    {
+      "rule": "new-name",
       "path": "install.sh",
       "text": "PRODUCT_NAME='",
       "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."
@@ -938,6 +950,12 @@
       "rule": "new-name",
       "path": ".github/ISSUE_TEMPLATE/",
       "reason": "GitHub issue forms are rendered by GitHub from YAML; they cannot read brand/brand.json and their links must name the repository."
+    },
+    {
+      "rule": "phrase",
+      "path": "scripts/test-website-links.py",
+      "text": "https://github.com/topics/",
+      "reason": "A third-party GitHub topic address used as link-test input; the address is GitHub's, not our wording."
     }
   ]
 }
