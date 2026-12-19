@@ -1,26 +1,35 @@
 # Install Rebuild & Rebrand
 
-R&R connects your coding agent to local software-analysis tools through one CLI
-and one MCP server. The `rebuild-rebrand` npm package is not published yet, so
-the working path today is from source. This page is the short route;
-[installation and setup](docs/getting-started/installation.md) is the detailed
-reference for agent registration, analysis engines, updates and removal.
+Rebuild & Rebrand (R&R) connects your coding agent to local software-analysis
+tools through one CLI and one MCP server. The `rebuild-rebrand` npm package is
+not published yet, so today you install R&R from source. This page is the short
+route. [Installation and setup](docs/getting-started/installation.md) is the
+detailed reference for agent registration, analysis engines, updates and
+removal.
 
-## Prerequisites
+## What you need
 
-- **Node.js** `^22.23.4 || ^24.22.1 || >=26.12.1` — the release pinned in
-  [`.nvmrc`](.nvmrc) is the tested one. The build refuses other versions.
-- **git** to clone this repository.
-- **Python 3** for some features (for example, the Linux Hopper demo runtime).
-- Optional analysis tools: R&R runs without them, and installs none of them.
-  Native decompilation can use [Hopper](docs/getting-started/installation.md#hopper),
+- **Node.js** `^22.23.4 || ^24.22.1 || >=26.12.1`. The version in
+  [`.nvmrc`](.nvmrc) is the one the project is built and tested with. npm
+  refuses to install with any other Node.js version, because the repository
+  turns on `engine-strict`. See
+  [host compatibility](docs/reference/supported-targets.md#host-compatibility)
+  for older Macs, Windows on ARM and WSL2.
+- **git**, to clone the repository.
+- **Python 3**, only for some optional features, such as Linux Hopper demo
+  sessions. The guide for each feature lists what it needs.
+- **An analysis engine, if you want native decompilation.** R&R reads many
+  formats on its own and needs no engine for JavaScript analysis. For compiled
+  programs it can use [Hopper](docs/getting-started/installation.md#hopper),
   [Ghidra](docs/getting-started/installation.md#ghidra),
   [IDA](docs/providers/ida-provider.md),
   [Kuna](docs/kuna-provider.md) or
-  [JEB](docs/providers/jeb-analysis.md); caller-supplied
-  [objdump and Rizin](docs/reverse-engineering-tools.md) are also supported.
-  Each linked guide states its host and license requirements. Ghidra and IDA
-  are bring-your-own.
+  [JEB](docs/providers/jeb-analysis.md), and the
+  [Rizin and objdump integrations](docs/reverse-engineering-tools.md) use tools
+  you supply. Each guide states its host and license requirements. Setup can
+  install Hopper after asking you; Ghidra, IDA and the others are
+  bring-your-own. See
+  [choosing a deep analysis provider](docs/reference/supported-targets.md#choosing-a-deep-analysis-provider).
 
 ## Build from source
 
@@ -31,65 +40,88 @@ npm ci --include=dev
 npm run build:cached
 ```
 
-Add `--recurse-submodules` to the clone (or run
-`git submodule update --init --recursive`) before the build when you plan to
-use the firmware features that need the pinned Binwalk and Unblob sources.
+`npm run build:cached` compiles the runtime and packages the bundled agent
+skill. Keep the checkout where it is: setup registers this folder's
+`scripts/rea.mjs` with your agents, so they start R&R from it.
 
-The build compiles the runtime and packages the bundled agent skill. It does
-not build the Windows native addon; see
-[Windows source checkouts](CONTRIBUTING.md#windows-source-checkouts) for that
-separate step.
+Two hosts need a different step:
 
-## Get the command
+- **Windows:** the build does not include the Windows x64 native addon that
+  native controls use. See
+  [Windows source checkouts](CONTRIBUTING.md#windows-source-checkouts).
+- **FreeBSD and other hosts without a Turborepo binary:** run
+  `npm run build:direct` instead of `npm run build:cached`. See
+  [FreeBSD and other non-Turborepo source checkouts](CONTRIBUTING.md#freebsd-and-other-non-turborepo-source-checkouts).
 
-One of the following, from the checkout:
+## Put the command on your PATH
 
-- `npm link` once, to put the `rebuild-rebrand` command on your `PATH`.
-  `rea` and `rea-agents` remain available as compatibility aliases of the same
-  CLI.
-- Or run the CLI directly, without linking anything:
-  `node scripts/rea.mjs --help`.
+From the checkout, run:
 
-Avoid `npx rebuild-rebrand` from inside this checkout: the checkout's package
-name is `rebuild-rebrand`, so npm can select the checkout instead of a release.
+```bash
+npm link
+```
 
-## Register R&R with your agent
+This makes `rebuild-rebrand` available in every terminal. The same package also
+provides `rea` and `rea-agents` as compatibility names for the same CLI.
+
+If you prefer not to link, run the CLI through Node.js instead. Wherever these
+docs say `rebuild-rebrand …`, use
+`node /absolute/path/to/rebuild-rebrand/scripts/rea.mjs …`, for example:
+
+```bash
+node scripts/rea.mjs --help
+```
+
+If `npm link` stops with an `EACCES` permission error, your Node.js is
+installed for all users. Use the `node scripts/rea.mjs` form, or install
+Node.js with a version manager such as nvm so that global commands go to your
+home folder.
+
+Do not run `npx rebuild-rebrand` inside the checkout. The checkout's package
+name is `rebuild-rebrand`, so npm can pick the checkout instead of a release.
+
+## Connect your agent
+
+Open a terminal in a trusted folder outside the project you plan to analyze,
+then run:
 
 ```bash
 rebuild-rebrand setup
 ```
 
-or, without linking:
+Choose your agent, review the plan, approve it, then restart the agents that
+setup names. Setup:
 
-```bash
-node scripts/rea.mjs setup
-```
+- connects the agents you choose to R&R's local MCP server, under the server
+  name `rebuild-rebrand`, and installs the bundled `rebuild-rebrand` skill;
+- shows every planned change and writes nothing until you approve it;
+- backs up each configuration file before it changes it;
+- installs Hopper only if you approve that separately, and lists the download
+  source and commands of any software it would install;
+- never installs or upgrades Homebrew, Node.js, npm, Java or Ghidra.
 
-Setup connects your selected agents to R&R's local MCP server and installs the
-bundled agent skill. It shows every planned change first, backs up the
-configuration files it edits, and writes nothing until you approve the plan. It
-can install Hopper for you, but only after a separate explicit approval. It
-never installs or upgrades Node.js, npm, Java, Ghidra or any other unrelated
-software.
+To see the plan without changing anything, add `--dry-run`. The
+[supported agents](docs/getting-started/installation.md#supported-agents) list
+gives the client ID for each agent, and
+[client configuration](docs/getting-started/client-configuration.md) covers
+each agent's settings. Agents that setup does not support can use
+[manual registration](docs/getting-started/installation.md#mcp-registry).
 
-Choose your agent, approve the plan, then restart the agents setup names. See
-[supported agents](docs/getting-started/installation.md#supported-agents) for
-the full list and [client configuration](docs/getting-started/client-configuration.md)
-for per-agent settings.
-
-## Check readiness
+## Check that it works
 
 ```bash
 rebuild-rebrand doctor
 ```
 
-Doctor reads host prerequisites and agent configuration without changing
-anything. Add `--client <id>` to require one agent registration, `--provider <id>`
-for one analysis engine, `--skill` for the installed skill, and `--json` for a
-machine-readable report. See
+Doctor only reads: it checks this computer and your agents' configuration and
+changes nothing. To check one thing, add `--client <id>` for one agent,
+`--provider <id>` for one analysis engine, or `--skill` for the installed skill.
+Add `--json` for a machine-readable report. See
 [check readiness for your task](docs/getting-started/installation.md#check-readiness-for-your-task).
 
 ## Update
+
+In the checkout, run:
 
 ```bash
 git pull
@@ -97,10 +129,19 @@ npm ci --include=dev
 npm run build:cached
 ```
 
-If the bundled skill changed, refresh each installed copy before restarting its
-agent, for example
-`rebuild-rebrand setup --skill-client claude_code --dry-run --json` followed by
-the same command with `--yes`.
+Then restart your agents so they start the new build. `rebuild-rebrand update`
+does not update a source checkout; it only updates an npm or Bun global
+installation.
+
+If the bundled skill changed, refresh each installed copy too. Preview the
+change for one agent, for example Claude Code:
+
+```bash
+rebuild-rebrand setup --skill-client claude_code --dry-run --json
+```
+
+Review the plan, then apply it with
+`rebuild-rebrand setup --skill-client claude_code --yes --json`.
 
 ## Remove
 
@@ -108,30 +149,49 @@ the same command with `--yes`.
 rebuild-rebrand uninstall
 ```
 
-This removes R&R-owned agent registrations and managed skill files. It preserves
-Hopper, Node.js, Evidence files, captures, unrelated skills and other MCP
-servers. Use `--project DIR` to remove R&R-owned entries from one project
-directory instead, or `--purge-data` to also clear R&R caches and state at the
-user level. See [diagnose, update, and remove](docs/getting-started/installation.md#diagnose-update-and-remove).
+This removes the agent registrations and skill files that R&R manages for your
+user account. It keeps Hopper, Node.js, your Evidence files and captures, other
+skills and other MCP servers, and the provider settings file `rea.json`. Two
+options change the scope:
+
+- `--project DIR` removes R&R's entries from the supported project
+  configuration files in one directory instead.
+- `--purge-data` also deletes R&R's caches and state.
+
+You cannot combine the two. To remove the linked command, run
+`npm uninstall -g rebuild-rebrand`, then delete the checkout. See
+[diagnose, update, and remove](docs/getting-started/installation.md#diagnose-update-and-remove).
 
 ## Once the package is published
 
-When the `rebuild-rebrand` npm package is published, the one-command install is:
+When the `rebuild-rebrand` npm package is published, you will not need a
+checkout. Setup will be one command:
 
 ```bash
 npx rebuild-rebrand setup
 ```
 
-and the update path is `npx rebuild-rebrand@latest setup`, or
+To update, run `npx rebuild-rebrand@latest setup` again, or
 `rebuild-rebrand update` for a global npm or Bun installation.
 [Package runners and global installation](docs/getting-started/installation.md#package-runners-and-global-installation)
-covers global installs, Bun, and version pinning.
+covers global installs, Bun and version pinning.
 
-## Alongside an existing REA installation
+## If you also use REA
 
-R&R can coexist with an installed [REA](https://github.com/morluto/rea):
-R&R registers its MCP server under the `rebuild-rebrand` key, so an agent can
-hold a `rea` (REA) registration and a `rebuild-rebrand` (R&R) registration at
-the same time. The `rea` shell command is provided by both packages, so
-install only one of the two globally and give the other a different name or
-call it through its full path.
+R&R is based on [REA](https://github.com/morluto/rea), and the two can be
+registered with the same agent: REA's MCP server is named `rea`, R&R's is named
+`rebuild-rebrand`, and each has its own skill. Both servers offer the same
+tools, so an agent with both registered sees every tool twice. Keep one
+registered unless you are comparing them.
+
+Three things are shared, because R&R keeps REA's compatibility identifiers:
+
+- **Commands.** Both packages provide the `rea` and `rea-agents` commands, so
+  only one of them can own those names on your `PATH`. If REA is installed
+  globally and `npm link` reports that a command already exists, run R&R with
+  `node scripts/rea.mjs` instead, or remove the global REA package first.
+- **Settings.** Both read the same `REA_*` environment variables and the same
+  `rea.json` provider settings file.
+- **Caches.** Both use the same cache and state folders, such as `~/.rea` and
+  the default Kuna cache. `rebuild-rebrand uninstall --purge-data` deletes
+  them, so it also clears REA's caches.

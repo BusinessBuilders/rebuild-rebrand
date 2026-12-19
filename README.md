@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/rebuild-rebrand-logo.png" alt="Rebuild & Rebrand logo" width="200">
+<img src="docs/assets/rebuild-rebrand-logo.png" alt="Rebuild & Rebrand logo: the R&R monogram above the name" width="200">
 
 # Rebuild & Rebrand
 
@@ -10,11 +10,11 @@ See a feature you like. Understand how it works, down to the binary level.<br />
 Ask your coding agent about an app, a game or a website. R&R lets it look inside,<br />
 explain how a feature works, show the evidence, and build a version for your project.
 
-[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+[![MIT license](https://img.shields.io/badge/license-MIT-4F8CFF?style=flat-square)](LICENSE)
 
 <sub>**English** · [简体中文](docs/readme/README_zh.md) · [繁體中文](docs/readme/README_zh-TW.md) · [日本語](docs/readme/README_ja.md) · [한국어](docs/readme/README_ko.md) · [Türkçe](docs/readme/README_tr.md) · [Русский](docs/readme/README_ru.md) · [Tiếng Việt](docs/readme/README_vi.md) · [ไทย](docs/readme/README_th.md) · [Deutsch](docs/readme/README_de.md) · [Español](docs/readme/README_es.md) · [Français](docs/readme/README_fr.md) · [Українська](docs/readme/README_uk.md) · [Polski](docs/readme/README_pl.md) · [Português (Brasil)](docs/readme/README_pt-BR.md) · [العربية](docs/readme/README_ar.md) · [فارسی](docs/readme/README_fa.md) · [Bahasa Indonesia](docs/readme/README_id.md) · [Italiano](docs/readme/README_it.md) · [Ελληνικά](docs/readme/README_el.md) · [മലയാളം](docs/readme/README_ml.md) · [Roman Urdu](docs/readme/README_ur-Latn.md) · [Română](docs/readme/README_ro.md) · [Български](docs/readme/README_bg.md) · [हिन्दी](docs/readme/README_hi.md) · [Nederlands](docs/readme/README_nl.md) · [বাংলা](docs/readme/README_bn.md)</sub>
 
-<a href="INSTALL.md"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="https://github.com/BusinessBuilders/rebuild-rebrand"><img alt="View on GitHub" src="https://img.shields.io/badge/View%20on%20GitHub-101114?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
+<a href="INSTALL.md"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-4F8CFF?style=for-the-badge" height="40"></a> <a href="https://github.com/BusinessBuilders/rebuild-rebrand"><img alt="View on GitHub" src="https://img.shields.io/badge/View%20on%20GitHub-23262D?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
 
 <br />
 
@@ -24,7 +24,7 @@ explain how a feature works, show the evidence, and build a version for your pro
 
 </div>
 
-## What Rebuild & Rebrand does
+## What R&R does
 
 See a feature in an app that you want in your own product? Ask your agent to
 investigate it with R&R. It can inspect the app without its source code,
@@ -39,30 +39,31 @@ limitations behind each conclusion.
 
 ## Install
 
-R&R installs from source today: clone the repository, build it, and run
-`rebuild-rebrand setup` to connect your agent. [INSTALL.md](INSTALL.md) walks
-through every step and the optional analysis tools.
-
-Once the npm package is published, the one command will be:
+The `rebuild-rebrand` npm package is not published yet, so R&R installs from
+source today. With [Node.js](https://nodejs.org/) and git installed, build it
+and put the `rebuild-rebrand` command on your `PATH`:
 
 ```bash
-npx rebuild-rebrand setup
+git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
+cd rebuild-rebrand
+npm ci --include=dev
+npm run build:cached
+npm link
 ```
 
-Never used an AI agent? Start with the
-[beginner's guide](https://businessbuilders.github.io/rebuild-rebrand/guides/software-analysis-with-ai/).
-New to the term? Read [what software analysis is](https://businessbuilders.github.io/rebuild-rebrand/guides/what-is-software-analysis/).
-
-With [Node.js](https://nodejs.org/) installed, run the setup from a trusted
-folder outside the project you plan to analyze. Choose your agent, approve the
-setup plan, then restart your agent. Setup backs up your existing configuration
-first. Native analysis can use Hopper, Ghidra, IDA or Kuna if you have one;
-setup can install Hopper for you after asking. Then follow
+Then run `rebuild-rebrand setup` from a trusted folder outside the project you
+plan to analyze. Choose your agent, approve the setup plan, then restart your
+agent. Setup backs up your existing configuration first. Native analysis can
+use Hopper, Ghidra, IDA or Kuna if you have one; setup can install Hopper for
+you after asking. Then follow
 [your first investigation](https://businessbuilders.github.io/rebuild-rebrand/first-investigation/).
 
-To update later, run `npx rebuild-rebrand@latest setup` again, or ask your
-agent to update R&R. Get R&R only from this repository or the
-[`rebuild-rebrand` npm package](https://www.npmjs.com/package/rebuild-rebrand).
+[INSTALL.md](INSTALL.md) covers each step, the optional analysis tools, updates
+and removal. Get R&R only from this repository.
+
+Never used an AI agent? Start with the
+[beginner's guide](https://businessbuilders.github.io/rebuild-rebrand/guides/new-to-ai-agents/).
+New to the term? Read [what software analysis is](https://businessbuilders.github.io/rebuild-rebrand/guides/what-is-software-analysis/).
 
 Setup works with the [supported agents](docs/getting-started/installation.md#supported-agents);
 other agents that support local MCP servers can use
@@ -103,7 +104,7 @@ the calculation with a clock you can move. [Read the case study](https://busines
 Recover how a brick's position sets where you hear the hit, and check the
 rebuilt C against the original in 3,205 cases.
 [Read the case study](https://businessbuilders.github.io/rebuild-rebrand/showcase/dx-ball/) ·
-[Reconstruction repository](https://github.com/N0zoM1z0/dx-ball)
+[Reconstruction repository](https://github.com/N0zoM1z0/dx-ball) by N0zoM1z0
 
 ### CTF: solve a flag checker
 
@@ -119,7 +120,7 @@ equations, and confirm the flag with the original program.
 
 Find how the PC-98 game spaces a ring of bullets and aims it at the player.
 [Read the case study](https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/) ·
-[Reconstruction repository](https://github.com/N0zoM1z0/th04)
+[Reconstruction repository](https://github.com/N0zoM1z0/th04) by N0zoM1z0
 
 [See all case studies](https://businessbuilders.github.io/rebuild-rebrand/showcase/)
 
@@ -158,17 +159,18 @@ Already use Ghidra or IDA? See [use Ghidra or IDA with an AI agent](https://busi
 ## Also in the box
 
 - **A command-line tool.** Run the same analysis from your terminal, for
-  example `npx -y rebuild-rebrand@latest analyze-javascript-application /path/to/app --json`.
+  example `rebuild-rebrand analyze-javascript-application /path/to/app --json`.
   See the [CLI and Evidence guide](docs/getting-started/cli.md).
 - **Practice environments for agents.** Build a local copy of a recorded web
   session or a Linux desktop app so an agent can practice a task and check its
-  result. See [Build an RL environment](docs/agent-environments-quickstart.md).
+  result. See [Build RL environments with R&R](docs/agent-environments-quickstart.md).
 
 ## Questions
 
 Wondering whether you need Hopper, whether your app gets uploaded, or what to
-do when something breaks? The [FAQ](https://businessbuilders.github.io/rebuild-rebrand/faq/) has answers, and you can
-always ask in [GitHub discussions](https://github.com/BusinessBuilders/rebuild-rebrand/discussions).
+do when something breaks? The [FAQ](https://businessbuilders.github.io/rebuild-rebrand/faq/)
+has answers. For anything else, open a
+[GitHub issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues).
 
 ## Documentation
 
@@ -185,20 +187,19 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## Based on REA
 
-Rebuild & Rebrand is an independent distribution based on
-[REA](https://github.com/morluto/rea), an open-source software-analysis tool by
-[morluto](https://github.com/morluto) published under the [MIT license](LICENSE)
-with `Copyright (c) 2026 morluto`. R&R builds on REA commit
-`a8cfec48ca3761c1a8f73f336d2f784d07032c6e` (version 7.1.0) and keeps every
-feature and integration.
+Rebuild & Rebrand is an independent distribution of
+[REA](https://github.com/morluto/rea), the open-source software-analysis tool
+by [morluto](https://github.com/morluto), published under the
+[MIT license](LICENSE) (`Copyright (c) 2026 morluto`). R&R starts from REA
+commit `a8cfec48ca3761c1a8f73f336d2f784d07032c6e` (version 7.1.0) and keeps
+every feature, integration and platform. It changes the name, the look and the
+wording, and it keeps REA's compatibility identifiers, such as the `REA_*`
+settings and the `rea.json` configuration file, so existing setups keep
+working.
 
-Rebuild & Rebrand is maintained by [Business Builders](https://github.com/BusinessBuilders).
-It is not affiliated with or endorsed by the REA project. Thanks to everyone
-who contributed to REA — [see the contributor gallery](https://businessbuilders.github.io/rebuild-rebrand/contributors/).
-
-<a href="https://businessbuilders.github.io/rebuild-rebrand/contributors/">
-  <img src="website/public/contributors/avatars.png" alt="Rebuild & Rebrand contributors" />
-</a>
+Rebuild & Rebrand is maintained by
+[Business Builders](https://github.com/BusinessBuilders). It is not affiliated
+with or endorsed by the REA project or its maintainers.
 
 ## Contributing
 
@@ -207,6 +208,12 @@ report a bug or suggest a feature, or [send a pull request](https://github.com/B
 to improve the code or docs. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 development setup and checks, and the [testing guide](docs/development/testing.md)
 for verification lanes.
+
+R&R exists because of everyone who built, tested and improved REA.
+
+<a href="https://businessbuilders.github.io/rebuild-rebrand/contributors/">
+  <img src="website/public/contributors/avatars.png" alt="REA contributors" />
+</a>
 
 ## Disclaimer
 
@@ -222,8 +229,8 @@ and analysis of software you own or are authorized to examine.
 
 [MIT](LICENSE)
 
-R&R-authored code is licensed under MIT; it includes code from the upstream REA
-project under its own MIT license. Third-party material retains its own
+R&R is licensed under MIT. The [LICENSE](LICENSE) file keeps the copyright
+notice of the upstream REA project. Third-party material retains its own
 licenses and copyright notices; see
 [Third-party notices](THIRD_PARTY_NOTICES.md) for the dependency inventory,
 preserved license texts, and external-tool terms.
