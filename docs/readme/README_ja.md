@@ -1,181 +1,173 @@
 <div align="center">
 
-<img src="../assets/rea-logo.png" alt="REA：あらゆるものをリバースエンジニアリング ロゴ" width="200">
+<img src="../assets/rebuild-rebrand-logo.png" alt="Rebuild & Rebrand のロゴ：名前の上に R&R のモノグラム" width="200">
 
-# REA：あらゆるものをリバースエンジニアリング
+# Rebuild & Rebrand
 
-**気に入った機能を見つけたら、その仕組みをバイナリのレベルまで理解する。**
+**Understand. Reimagine. Rebuild.**
 
-アプリやゲーム、ウェブサイトについて、コーディングエージェントに聞いてみましょう。REA を使うとエージェントが中身を調べ、<br />
+気に入った機能を見つけたら、その仕組みをバイナリのレベルまで理解する。<br />
+アプリやゲーム、ウェブサイトについて、コーディングエージェントに質問しましょう。R&R を使うとエージェントが中身を調べ、<br />
 機能の仕組みを説明し、根拠を示したうえで、あなたのプロジェクト向けに同じような機能を作れます。
 
-[![GitHub stars](https://img.shields.io/github/stars/morluto/rea?style=flat-square&logo=github)](https://github.com/morluto/rea/stargazers)
-[![Monthly npm downloads](https://img.shields.io/npm/dm/rea-agents?style=flat-square&label=npm%20downloads)](https://www.npmjs.com/package/rea-agents)
-[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
-[![skills.sh](https://skills.sh/b/morluto/rea?style=flat-square)](https://skills.sh/morluto/rea/reverse-engineer-anything)
+[![MIT ライセンス](https://img.shields.io/badge/license-MIT-4F8CFF?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · **日本語** · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · [മലയാളം](README_ml.md) · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
-<a href="https://rea.tools/ja/get-started/"><img alt="はじめる" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="https://discord.gg/GkcryMnJDM"><img alt="Discord に参加する" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a> <a href="https://x.com/intent/follow?screen_name=reatools"><img alt="X で REA をフォロー" src="https://img.shields.io/badge/Follow%20us%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" height="40"></a>
+<a href="../../INSTALL.md"><img alt="はじめる" src="https://img.shields.io/badge/Get%20started-4F8CFF?style=for-the-badge" height="40"></a> <a href="https://github.com/BusinessBuilders/rebuild-rebrand"><img alt="GitHub で見る" src="https://img.shields.io/badge/View%20on%20GitHub-23262D?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
 
 <br />
 
-<img src="../assets/readme/hero.jpg" alt="コーディングエージェントが REA に /usr/bin/true が何をするのかを尋ねます。REA は Hopper でそれを開き、0x100000368 にあるエントリポイントを見つけて、mov w0, #0x0 と ret の 2 つの命令を示します。プログラムは成功を返して終了します。" width="1000" />
+<img src="../assets/readme/hero.jpg" alt="コーディングエージェントが R&R に /usr/bin/true が何をするのかを尋ねます。R&R は Hopper でそれを開き、0x100000368 にあるエントリポイントを見つけて、mov w0, #0x0 と ret の 2 つの命令を示します。プログラムは成功を返して終了します。" width="1000" />
 
-<sub>REA がエージェントのために実際のプログラムを Hopper で開いているところ。答えには、その根拠となる命令が添えられています。</sub>
+<sub>R&R がエージェントのために実際のプログラムを Hopper で開いているところ。答えには、その根拠となる命令が添えられています。</sub>
 
 </div>
 
-## REA でできること
+## R&R でできること
 
-アプリで見かけた機能を、自分の製品にも取り入れたいと思ったことはありませんか？エージェントに REA で調べてもらいましょう。ソースコードがなくてもアプリを調べ、機能の仕組みを説明し、根拠を示したうえで、あなたのプロジェクト向けに同じような機能を作れます。
+アプリで見かけた機能を、自分の製品にも取り入れたいと思ったことはありませんか？エージェントに R&R で調べてもらいましょう。ソースコードがなくてもアプリを調べ、機能の仕組みを説明し、根拠を示したうえで、あなたのプロジェクト向けに同じような機能を作れます。
 
-REA はエージェントを分析ツールにつなぎ、ネイティブバイナリ、JavaScript や Electron のアプリ、.NET アセンブリ、ウェブサイトを調べられるようにします。同じツールをターミナルからも使えます。分析はあなたのコンピューター上で行われ、結果には各結論を裏付ける根拠と制限事項が含まれます。
+R&R はエージェントを調査用のツールにつなぎ、ネイティブバイナリ、JavaScript や Electron のアプリ、.NET アセンブリ、Android アプリ、ファームウェア、ウェブサイト、記録した実行時やネットワークの動作を調べられるようにします。同じツールをターミナルからも使えます。解析はあなたのコンピューター上で行われ、結果には各結論を裏付ける根拠と制限事項が含まれます。
 
-## はじめる
+## インストール
 
-**[rea.tools のセットアップガイドに沿って進める](https://rea.tools/ja/get-started/)**。お使いのコンピューターとエージェントに合わせて手順を一つずつ案内し、貼り付けるだけでエージェントが REA をセットアップしてくれるプロンプトも用意しています。
-
-AI エージェントを使ったことがない方は、[初心者向けガイド](https://rea.tools/ja/guides/new-to-ai-agents/)から始めましょう。リバースエンジニアリングという言葉がはじめての方は、[リバースエンジニアリングとは？](https://rea.tools/ja/guides/what-is-reverse-engineering/)をどうぞ。
-
-[Node.js](https://rea.tools/ja/get-started/#install-node) をインストールしたら、分析したいプロジェクトの外にある信頼できるフォルダーで次のコマンドを実行します。
+`rebuild-rebrand` の npm パッケージはまだ公開されていないため、現在 R&R はソースからインストールします。[Node.js](https://nodejs.org/) と git を用意したら、ビルドして `rebuild-rebrand` コマンドを `PATH` に追加します。
 
 ```bash
-npx rea-agents setup
+git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
+cd rebuild-rebrand
+npm ci --include=dev
+npm run build:cached
+npm link
 ```
 
-エージェントを選び、セットアップの内容を承認してから、エージェントを再起動してください。セットアップは最初に既存の設定をバックアップします。ネイティブ分析には、お持ちの Hopper、Ghidra、IDA、Kuna を使えます。確認のうえで、セットアップが Hopper をインストールすることもできます。準備ができたら、[はじめての調査](https://rea.tools/ja/first-investigation/)を試してみましょう。
+次に、解析する予定のプロジェクトの外にある信頼できるフォルダーで `rebuild-rebrand setup` を実行します。エージェントを選び、セットアップの計画を承認してから、エージェントを再起動してください。セットアップは既存の設定を先にバックアップします。ネイティブ解析には、手元にあれば Hopper、Ghidra、IDA、Kuna のいずれかを使えます。確認のうえで、セットアップが Hopper をインストールすることもできます。その後は[はじめての調査](https://businessbuilders.github.io/rebuild-rebrand/first-investigation/)に進みましょう。
 
-あとで更新するときは、もう一度 `npx rea-agents@latest setup` を実行するか、エージェントに REA の更新を頼んでください。REA は、このリポジトリ、[rea.tools](https://rea.tools/ja/)、[rea-agents npm パッケージ](https://www.npmjs.com/package/rea-agents)からのみ入手してください。
+各手順、任意の解析ツール、更新と削除については [INSTALL.md](../../INSTALL.md) で説明しています。R&R は必ずこのリポジトリから入手してください。
 
-セットアップは[対応しているエージェント](../getting-started/installation.md#supported-agents)で使えます。ローカルの MCP サーバーに対応したほかのエージェントでは[手動で登録](../getting-started/installation.md#mcp-registry)できます。更新やトラブルシューティングについては[インストールガイド](../getting-started/installation.md)を参照してください。
+AI エージェントを使ったことがない方は、[初心者向けガイド](https://businessbuilders.github.io/rebuild-rebrand/guides/new-to-ai-agents/)から始めましょう。この言葉がはじめての方は、[ソフトウェア解析とは？](https://businessbuilders.github.io/rebuild-rebrand/guides/what-is-software-analysis/)をどうぞ。
 
-## 事例
+セットアップは[対応エージェント](../getting-started/installation.md#supported-agents)で使えます。ローカルの MCP サーバーに対応するほかのエージェントでは、[手動登録](../getting-started/installation.md#mcp-registry)を利用できます。更新とトラブル対処は[インストールガイド](../getting-started/installation.md)でも扱っています。
 
-どの事例も、エージェントへのひとつの質問から始まります。事例を読むと、REA がどんな根拠を返し、結果をどのように確かめたかがわかります。
+## 事例紹介
+
+どの例も、エージェントへの 1 つの質問から始まります。ケーススタディを読むと、R&R が返した根拠と、結果をどう確かめたかがわかります。
 
 ### 恐竜ゲーム：走る速さを変える
 
-<a href="https://rea.tools/ja/examples/dino-lab/"><img src="../assets/readme/dino.jpg" alt="速度スライダー付きで作り直した恐竜ゲームがジャンプしている画面と、エージェントの答え：速度は 6 から始まり、13 未満のあいだ、更新ごとに 0.001 ずつ上がる。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/examples/dino-lab/"><img src="../assets/readme/dino.jpg" alt="速度スライダー付きで再構築した恐竜ゲームがジャンプしている様子と、エージェントの答え：速度は 6 から始まり、13 未満のあいだは更新ごとに 0.001 ずつ増えます。" width="800" /></a>
 
-ゲームが速くなっていくルールを見つけ、速度スライダー付きで作り直します。
-[作り直したゲームで遊ぶ](https://rea.tools/ja/examples/dino-lab/)
+ゲームが速くなるルールを見つけ、速度スライダー付きで再構築します。
+[再構築したゲームで遊ぶ](https://businessbuilders.github.io/rebuild-rebrand/examples/dino-lab/)
 
-### Notion：コピーをページからクリップボードまで追う
+### Notion：ページからクリップボードまでのコピーを追う
 
-<a href="https://rea.tools/ja/showcase/notion/"><img src="../assets/readme/notion.jpg" alt="Notion のコピー操作の流れ。ページから preload とメインプロセスを経て Electron のクリップボードに届き、notion:clipboard:write チャネルでつながっている。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/notion/"><img src="../assets/readme/notion.jpg" alt="Notion のコピー操作の流れ。ページからプリロードとメインプロセスを経て Electron のクリップボードに至り、notion:clipboard:write チャネルでつながっています。" width="800" /></a>
 
-Notion のデスクトップアプリがテキストと HTML をどのようにコピーするのかを、各段階のコードとともに一歩ずつたどります。[事例を読む](https://rea.tools/ja/showcase/notion/)
+Notion のデスクトップアプリがテキストと HTML をコピーする流れを、各ステップのコードとともに一歩ずつたどります。[ケーススタディを読む](https://businessbuilders.github.io/rebuild-rebrand/showcase/notion/)
 
-### Aegis：Android アプリのログインコードを作り直す
+### Aegis：Android アプリのログインコードを再構築する
 
-<a href="https://rea.tools/ja/showcase/aegis/"><img src="../assets/readme/aegis.jpg" alt="時計の時刻を 30 秒ごとの区切りと 6 桁のコードに変換するデモと、エージェントの答え：アプリは区切りの番号とアカウントの鍵を組み合わせて計算している。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/aegis/"><img src="../assets/readme/aegis.jpg" alt="時計の時刻を 30 秒単位のブロックと 6 桁のコードに変換するデモと、エージェントの答え：アプリはブロック番号とアカウントの鍵を組み合わせて計算します。" width="800" /></a>
 
-Aegis 認証アプリが 6 桁のログインコードをどう作っているのかを突き止め、時計を動かせる形でその計算を作り直します。[事例を読む](https://rea.tools/ja/showcase/aegis/)
+Aegis 認証アプリが 6 桁のログインコードを作る仕組みを調べ、動かせる時計を使ってその計算を再構築します。[ケーススタディを読む](https://businessbuilders.github.io/rebuild-rebrand/showcase/aegis/)
 
-### DX-Ball：ゲームの音の左右の振り分けを取り戻す
+### DX-Ball：ゲームの音の左右配置を復元する
 
-<a href="https://rea.tools/ja/showcase/dx-ball/"><img src="../assets/readme/dx-ball.jpg" alt="DX-Ball の音の左右の振り分け計算。0x00406400 にある関数から、元の 3,205 ケースと照合済みの保守できる C コードまで。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/dx-ball/"><img src="../assets/readme/dx-ball.jpg" alt="DX-Ball の音の左右配置の計算。0x00406400 の関数から、元のゲームの 3,205 ケースと照合した保守しやすい C コードまで。" width="800" /></a>
 
-ブロックの位置によって、当たった音がどこから聞こえるかが決まる仕組みを取り戻し、作り直した C コードを 3,205 ケースで元のプログラムと照合します。
-[事例を読む](https://rea.tools/ja/showcase/dx-ball/) ·
-[再構築リポジトリ](https://github.com/N0zoM1z0/dx-ball)
+ブロックの位置によって当たった音が左右のどこから聞こえるかが決まる仕組みを復元し、再構築した C コードを元のゲームと 3,205 ケースで照合します。
+[ケーススタディを読む](https://businessbuilders.github.io/rebuild-rebrand/showcase/dx-ball/) ·
+N0zoM1z0 による[再構築リポジトリ](https://github.com/N0zoM1z0/dx-ball)
 
 ### CTF：フラグチェッカーを解く
 
-<a href="https://rea.tools/ja/showcase/ctf/"><img src="../assets/readme/ctf.jpg" alt="フラグチェッカーのマスクのひとつが 1 か所だけを選んでいる様子と、エージェントの答え：26 個のマスクから 26 本の方程式が得られ、それを解くとフラグになる。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/ctf/"><img src="../assets/readme/ctf.jpg" alt="フラグチェッカーのマスクの 1 つが 1 か所だけを選んでいる様子と、エージェントの答え：26 個のマスクから 26 個の方程式が得られ、それを解くとフラグになります。" width="800" /></a>
 
-DownUnderCTF の masked squares 問題にあるチェックを見つけて方程式にし、元のプログラムでフラグを確認します。
-[事例を読む](https://rea.tools/ja/showcase/ctf/)
+DownUnderCTF の masked squares 問題にあるチェックを見つけ、方程式に変換し、元のプログラムでフラグを確かめます。
+[ケーススタディを読む](https://businessbuilders.github.io/rebuild-rebrand/showcase/ctf/)
 
-### TH04：DOS ゲームの弾の輪を取り戻す
+### TH04：DOS ゲームのリング状の弾を復元する
 
-<a href="https://rea.tools/ja/showcase/th04/"><img src="../assets/readme/th04.jpg" alt="16 発の弾でできた 2 つの輪。ひとつは向きが固定され、もうひとつはプレイヤーを狙っていて、弾は 16 角度単位ずつ離れている。" width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/"><img src="../assets/readme/th04.jpg" alt="16 発の弾からなるリングが 2 つ。1 つは固定、もう 1 つはプレイヤーを狙っており、弾は 16 角度単位ずつ離れています。" width="800" /></a>
 
-PC-98 のゲームが弾の輪をどう並べ、プレイヤーに向けて狙うのかを突き止めます。
-[事例を読む](https://rea.tools/ja/showcase/th04/) ·
-[再構築リポジトリ](https://github.com/N0zoM1z0/th04)
+この PC-98 ゲームが弾のリングをどのような間隔で並べ、プレイヤーに狙いを定めるのかを調べます。
+[ケーススタディを読む](https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/) ·
+N0zoM1z0 による[再構築リポジトリ](https://github.com/N0zoM1z0/th04)
 
-[すべての事例を見る](https://rea.tools/ja/showcase/)
+[すべてのケーススタディを見る](https://businessbuilders.github.io/rebuild-rebrand/showcase/)
 
-REA で面白いものを調べましたか？対象、あなたの質問、わかったことを添えて、[issue](https://github.com/morluto/rea/issues) や [pull request](https://github.com/morluto/rea/pulls) で共有してください。
+R&R で面白いものを調べましたか？対象、質問、わかったことを添えて、[issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) または [pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) で共有してください。
 
-## REA の仕組み
+## R&R の仕組み
 
-1. **あなたが質問する**：コンピューター上のアプリ、ゲーム、ウェブサイトについてエージェントに聞きます。
-2. **REA が中身を調べる**：Hopper、Ghidra、IDA などのツールを使ってエージェントの代わりに調べ、機能を支えるコードを見つけます。
-3. **エージェントが根拠を読む**：コード、それが使われている場所、まだわかっていないことを確認します。REA に追加で質問することもできます。
-4. **エージェントが学んだことを活かす**：機能を説明したり、あなたのプロジェクト向けに同じような機能を作ってテストしたりします。
+1. **あなたが質問する**：自分のコンピューターにあるアプリ、ゲーム、ウェブサイトについて、エージェントに尋ねます。
+2. **R&R が中身を調べる**：Hopper、Ghidra、IDA などのツールを使ってエージェントの代わりに調べ、機能の裏にあるコードを見つけます。
+3. **エージェントが根拠を読む**：コード、それが使われている場所、まだわかっていないことを確認します。R&R に追加の質問もできます。
+4. **エージェントが学んだことを活かす**：機能を説明したり、あなたのプロジェクト向けのバージョンを作ってテストしたりします。
 
-エージェントは MCP を通じて REA につながり、コマンドラインツールも同じ手順を実行します。
+エージェントは MCP を通じて R&R に接続し、コマンドラインツールでも同じ手順を実行できます。
 
 <a id="current-status"></a>
 
-## 分析できる対象
+## 解析できるもの
 
-REA は、ネイティブバイナリ、JavaScript や Electron のアプリ、ウェブサイト、.NET アセンブリ、Android アプリ、ファームウェア、記録した実行時やネットワークの動きを扱えます。[対応する対象と要件](../reference/supported-targets.md)と[ガイド](https://rea.tools/ja/guides/)を参照してください。
+R&R は、ネイティブバイナリ、JavaScript や Electron のアプリ、ウェブサイト、.NET アセンブリ、Android アプリ、ファームウェア、記録した実行時やネットワークの動作を扱います。[対応する対象と要件](../reference/supported-targets.md)と[ガイド](https://businessbuilders.github.io/rebuild-rebrand/guides/)をご覧ください。
 
 <a id="choosing-a-deep-analysis-provider"></a>
 
-ネイティブのデコンパイルには、対象の形式とホスト OS に対応したプロバイダーを選んでください。[詳細分析プロバイダーの選び方](../reference/supported-targets.md#choosing-a-deep-analysis-provider)を参照してください。すでに Ghidra や IDA を使っている方は、[AI エージェントで Ghidra や IDA を使う](https://rea.tools/ja/guides/ghidra-ida-ai-agent/)を参照してください。
+ネイティブの逆コンパイルには、対象の形式とホスト OS に対応したプロバイダーを選びます。[詳細解析プロバイダーの選び方](../reference/supported-targets.md#choosing-a-deep-analysis-provider)をご覧ください。すでに Ghidra や IDA を使っている場合は、[AI エージェントで Ghidra や IDA を使う](https://businessbuilders.github.io/rebuild-rebrand/guides/ghidra-ida-ai-agent/)をご覧ください。
 
 ## そのほかの機能
 
-- **コマンドラインツール。** 同じ分析をターミナルから実行できます。たとえば `npx -y rea-agents@latest analyze-javascript-application /path/to/app --json` のように使います。[CLI と Evidence のガイド](../getting-started/cli.md)を参照してください。
-- **エージェントの練習環境。** 記録したウェブセッションや Linux デスクトップアプリのローカルコピーを作り、エージェントがタスクを練習して結果を確かめられるようにします。[RL 環境を構築する](https://rea.tools/ja/guides/rl-environments/)を参照してください。
+- **コマンドラインツール。** 同じ解析をターミナルから実行できます。例：`rebuild-rebrand analyze-javascript-application /path/to/app --json`。[CLI と Evidence のガイド](../getting-started/cli.md)をご覧ください。
+- **エージェント向けの練習環境。** 記録したウェブセッションや Linux のデスクトップアプリのローカルコピーを作り、エージェントがタスクを練習して結果を確かめられるようにします。[R&R で RL 環境を構築する](../agent-environments-quickstart.md)をご覧ください。
 
 ## 質問
 
-Hopper は必要なのか、アプリがアップロードされるのか、うまくいかないときはどうすればよいのか、気になりますか？[よくある質問](https://rea.tools/ja/faq/)に答えがあります。[Discord](https://discord.gg/GkcryMnJDM) でもいつでも気軽に質問してください。
+Hopper が必要か、アプリがアップロードされるのか、問題が起きたらどうすればよいか、気になりますか？答えは [FAQ](https://businessbuilders.github.io/rebuild-rebrand/faq/) にあります。そのほかのことは [GitHub issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) を作成してください。
 
 ## ドキュメント
 
-まずはウェブサイトの[実践ガイド](https://rea.tools/ja/guides/)を参照してください。正確なオプション、前提条件、結果の契約については、以下を参照してください。
+まずはウェブサイトの[実践ガイド](https://businessbuilders.github.io/rebuild-rebrand/guides/)から始めましょう。正確なオプション、前提条件、結果の仕様については次をご覧ください。
 
-- [インストールとセットアップ](../getting-started/installation.md)：エージェントの登録、プロバイダーの設定、更新、アンインストール。
-- [準備状況の確認とトラブルシューティング](../getting-started/installation.md#check-readiness-for-your-task)：特定のエージェントや分析エンジンを診断。
-- [CLI と Evidence](../getting-started/cli.md)：コマンド、プロバイダーの選択、スナップショット、インポート／エクスポート、終了ステータス。
-- [MCP 契約](../reference/mcp-contracts.md)と[エージェント向けプロンプト](../getting-started/mcp-prompts.md)：ツールの結果、セッション、ガイド付き調査。
-- [ツールカタログ](../reference/mcp-contracts.md#generated-catalog)：自動生成されるツール、プロバイダー、CLI コマンドの一覧。
+- [インストールとセットアップ](../getting-started/installation.md)：エージェントの登録、プロバイダーの設定、更新とアンインストール。
+- [準備状況の確認とトラブル対処](../getting-started/installation.md#check-readiness-for-your-task)：1 つのエージェントや解析エンジンを診断します。
+- [CLI と Evidence](../getting-started/cli.md)：コマンド、プロバイダーの選択、スナップショット、インポート/エクスポート、終了ステータス。
+- [MCP の仕様](../reference/mcp-contracts.md)と[エージェント用プロンプト](../getting-started/mcp-prompts.md)：ツールの結果、セッション、ガイド付きの調査。
+- [ツールカタログ](../reference/mcp-contracts.md#generated-catalog)：自動生成されたツール、プロバイダー、CLI コマンドの一覧。
 
-脆弱性の報告は [SECURITY.md](../../SECURITY.md) に従ってください。
+脆弱性は [SECURITY.md](../../SECURITY.md) の手順で報告してください。
 
-## コミュニティ
+## REA をもとにしたプロジェクト
 
-- **[Discord](https://discord.gg/GkcryMnJDM)**：質問したり、調べているものを共有したりできます。
-- **[X (@reatools)](https://x.com/reatools)**：リリース情報と新しい事例。
-- **[GitHub issues](https://github.com/morluto/rea/issues)**：バグの報告や、機能・ファイル形式のリクエスト。
+Rebuild & Rebrand は、[morluto](https://github.com/morluto) が開発し MIT ライセンスで公開しているオープンソースのソフトウェア解析ツール [REA](https://github.com/morluto/rea) をもとにした、独立したディストリビューションです。REA のコミット `a8cfec48ca3761c1a8f73f336d2f784d07032c6e`（バージョン 7.1.0）から構築されています。
 
-## 貢献する
+Rebuild & Rebrand は [Business Builders](https://github.com/BusinessBuilders) が保守しています。REA プロジェクトとの提携関係はなく、REA プロジェクトの承認も受けていません。
 
-REA への貢献を歓迎します！[issue を作成](https://github.com/morluto/rea/issues)してバグや機能の提案を報告したり、[pull request を送信](https://github.com/morluto/rea/pulls)してコードやドキュメントを改善したりできます。開発環境とチェックは [CONTRIBUTING.md](../../CONTRIBUTING.md)、検証レーンは[テストガイド](../development/testing.md)を参照してください。
+## コントリビュート
 
-REA を使い、バグを報告し、ビルドをテストし、修正に貢献してくださるすべての方に感謝します。
+R&R への協力を歓迎します！不具合の報告や機能の提案は [issue を作成](https://github.com/BusinessBuilders/rebuild-rebrand/issues)、コードやドキュメントの改善は [pull request を送信](https://github.com/BusinessBuilders/rebuild-rebrand/pulls)してください。開発環境のセットアップとチェックは [CONTRIBUTING.md](../../CONTRIBUTING.md)、検証の流れは[テストガイド](../development/testing.md)をご覧ください。
 
-<a href="https://rea.tools/ja/contributors/">
+R&R があるのは、REA を作り、テストし、改善してきたすべての人のおかげです。
+
+<a href="https://businessbuilders.github.io/rebuild-rebrand/contributors/">
   <img src="../../website/public/contributors/avatars.png" alt="REA のコントリビューター" />
-</a>
-
-<a href="https://www.star-history.com/?repos=morluto%2Frea&amp;type=date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date" />
-    <img alt="REA の GitHub スター履歴" src="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date" />
-  </picture>
 </a>
 
 ## 免責事項
 
-責任ある利用については [DISCLAIMER.md](../../DISCLAIMER.md) を参照してください。
+責任ある利用のための指針は [DISCLAIMER.md](../../DISCLAIMER.md) をご覧ください。
 
-違法または無許可の利用に関するプロジェクトの立場は、REA のすべてのバージョン、配布チャネル、およびプラットフォームに適用されます。各コピーには、それぞれに適用されるライセンスが引き続き適用されます。
+違法または無許可の利用に関する本プロジェクトの立場は、R&R のすべてのバージョン、配布経路、プラットフォームに適用されます。各コピーには、適用されるライセンスがそのまま保持されます。
 
-REA は、法令に従った研究、教育、相互運用性の確保、ソフトウェアの保存、および所有するソフトウェアや調査を許可されたソフトウェアの解析を目的としています。
+R&R は、合法的な研究、教育、相互運用性、ソフトウェアの保存、そしてあなたが所有するか調査を許可されたソフトウェアの解析のためのものです。
 
 ## ライセンス
 
 [MIT](../../LICENSE)
 
-REA が作成したコードは MIT ライセンスの下で提供されます。サードパーティの素材には、それぞれのライセンスと著作権表示が引き続き適用されます。依存関係の一覧、保存されたライセンス本文、および外部ツールの利用条件については、[サードパーティ通知](../../THIRD_PARTY_NOTICES.md)を参照してください。
+R&R のために書かれたコードは MIT ライセンスで提供されます。サードパーティの素材には、それぞれのライセンスと著作権表示が保持されます。依存関係の一覧、保持しているライセンス本文、外部ツールの条件は[サードパーティに関する通知](../../THIRD_PARTY_NOTICES.md)をご覧ください。
 
-**IDA Pro / Hex-Rays デコンパイラ、Hopper、JEB を含む商用ツールは、適用されるライセンスに従って合法的に入手し、使用する権限を得ている必要があります。** REA はツールのライセンス、キー、またはアクティベーションの権利を一切付与しません。試用版やデモ版も、ユーザー、機能、自動化、および出力の共有に関する制限を含め、ベンダーの利用条件に従います。クラックされたコピー、盗まれたキー、無許可のキー共有、およびライセンス制限の回避は認められていません。このガイダンスは、MIT ライセンスやサードパーティのライセンスを変更するものではありません。
+**商用ツールは、適法に入手し、使用する権限を得たうえで使ってください**。対象には IDA Pro / Hex-Rays の逆コンパイラー、Hopper、JEB が含まれ、それぞれに適用されるライセンスに従う必要があります。R&R は、ツールのライセンス、キー、アクティベーションの権利を一切付与しません。試用版やデモ版には、ユーザー数、機能、自動化、出力の共有に関する制限を含むベンダーの条件が引き続き適用されます。クラックされたコピー、盗まれたキー、無許可のキー共有、ライセンス制限の回避は認められません。この指針は、MIT ライセンスやサードパーティのライセンスを変更するものではありません。
