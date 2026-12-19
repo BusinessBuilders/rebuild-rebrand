@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BusinessBuilders/rebuild-rebrand",
   "title": "Rebuild & Rebrand",
-  "description": "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",
+  "description": "Understand how any app or binary works from your terminal or agent with one CLI and MCP server.",
   "websiteUrl": "https://github.com/BusinessBuilders/rebuild-rebrand",
   "repository": {
     "url": "https://github.com/BusinessBuilders/rebuild-rebrand",

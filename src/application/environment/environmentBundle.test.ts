@@ -105,7 +105,9 @@ describe("planEnvironmentBundle", () => {
   });
 
   it("copies and installs the tarball instead of the registry package when one is given", async () => {
-    const planned = await plan({ tarball: "/packed/rea-agents-1.2.3.tgz" });
+    const planned = await plan({
+      tarball: `/packed/${BRAND.packageName}-1.2.3.tgz`,
+    });
     expect(planned.copies.tarball).toBe(
       `envs/grafana-example/${BRAND.packageName}.tgz`,
     );

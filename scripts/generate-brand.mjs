@@ -5,7 +5,11 @@ import { fileURLToPath } from "node:url";
 import { applyEdits, modify } from "jsonc-parser";
 
 import { formatBrand, readBrand } from "./lib/brand.mjs";
-import { checkOnly, ensureGeneratedFile } from "./lib/generated-file.mjs";
+import {
+  checkOnly,
+  ensureGeneratedFile,
+  readNormalizedText,
+} from "./lib/generated-file.mjs";
 
 const check = checkOnly("brand");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,17 +72,22 @@ const ensureJson = async (path, update) => {
 };
 
 const ensureText = async (path, source) => {
-  try {
-    await ensureGeneratedFile({
-      path: join(root, path),
-      source,
-      check,
-      generateCommand: GENERATE,
-    });
-  } catch (cause) {
-    if (!check) throw cause;
-    stale.push(path);
+  if (check) {
+    const current = await readNormalizedText(join(root, path)).catch(
+      (cause) => {
+        if (cause?.code === "ENOENT") return undefined;
+        throw cause;
+      },
+    );
+    if (current !== source.replaceAll("\r\n", "\n")) stale.push(path);
+    return;
   }
+  await ensureGeneratedFile({
+    path: join(root, path),
+    source,
+    check: false,
+    generateCommand: GENERATE,
+  });
 };
 
 const renameKey = (object, key) => {
@@ -177,7 +186,7 @@ await ensureJson("package-lock.json", (value) => {
 await ensureJson("server.json", (value) => {
   value.name = brand.mcpRegistryName;
   value.title = brand.fullName;
-  value.description = brand.description;
+  value.description = brand.registryDescription;
   value.websiteUrl = brand.homepageUrl;
   value.repository = { ...value.repository, url: brand.repositoryUrl };
   value.packages[0].identifier = brand.npmName;
@@ -294,7 +303,7 @@ await ensureText(
   "install.sh",
   installer.replace(
     block,
-    `PRODUCT_NAME=${quote(brand.shortName)}
+    () => `PRODUCT_NAME=${quote(brand.shortName)}
 PACKAGE=${quote(brand.npmName)}
 COMMAND=${quote(brand.cliCommand)}
 REPOSITORY=${quote(brand.repositorySlug)}

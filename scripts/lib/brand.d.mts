@@ -4,6 +4,7 @@ export interface Brand {
   readonly technicalName: string;
   readonly tagline: string;
   readonly description: string;
+  readonly registryDescription: string;
   readonly pluginDescription: string;
   readonly shortDescription: string;
   readonly keywords: readonly string[];
@@ -36,6 +37,7 @@ export interface Brand {
     readonly copyright: string;
     readonly baseCommit: string;
     readonly baseVersion: string;
+    readonly identifiers: readonly string[];
   };
   readonly compatibility: {
     readonly configFileName: string;

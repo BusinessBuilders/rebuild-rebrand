@@ -8,6 +8,7 @@ import { parse } from "yaml";
 import { z } from "zod";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 import {
   conditionValue,
   stepConditionValue,
@@ -283,7 +284,7 @@ function editorialStep(proposal: z.infer<typeof jobSchema>) {
 
 const finalizedRelease = {
   number: 1399,
-  headRefName: "release-please--branches--main--components--rea-agents",
+  headRefName: `release-please--branches--main--components--${BRAND.packageName}`,
   headRepository: { nameWithOwner: "fixture/rea" },
 };
 

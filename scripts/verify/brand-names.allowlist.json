@@ -79,7 +79,44 @@
     {
       "rule": "new-name",
       "path": "package.json",
-      "reason": "Brand fields are generated from brand/brand.json by scripts/generate-brand.mjs."
+      "text": "\"name\": \"{npm}\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The package name."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"mcpName\": \"{registry}\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The MCP Registry name."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"url\": \"git+{repository}.git\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The repository address."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"homepage\": \"{homepage}\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The home page."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"url\": \"{issues}\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The issue tracker."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"{command}\": \"scripts/rea.mjs\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The primary command."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "text": "\"{icon}\"",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The plugin icon shipped in the package."
     },
     {
       "rule": "new-name",
@@ -103,18 +140,28 @@
     },
     {
       "rule": "new-name",
-      "path": ".claude-plugin/",
-      "reason": "Plugin manifests are generated from brand/brand.json by scripts/generate-brand.mjs."
+      "path": ".claude-plugin/marketplace.json",
+      "reason": "Plugin manifest generated from brand/brand.json by scripts/generate-brand.mjs; `npm run metadata:check` fails when it differs."
     },
     {
       "rule": "new-name",
-      "path": ".codex-plugin/",
-      "reason": "Plugin manifests are generated from brand/brand.json by scripts/generate-brand.mjs."
+      "path": ".claude-plugin/plugin.json",
+      "reason": "Plugin manifest generated from brand/brand.json by scripts/generate-brand.mjs; `npm run metadata:check` fails when it differs."
     },
     {
       "rule": "new-name",
-      "path": ".cursor-plugin/",
-      "reason": "The plugin manifest and its skill copy are generated from brand/brand.json and the authored skill."
+      "path": ".codex-plugin/plugin.json",
+      "reason": "Plugin manifest generated from brand/brand.json by scripts/generate-brand.mjs; `npm run metadata:check` fails when it differs."
+    },
+    {
+      "rule": "new-name",
+      "path": ".codex-plugin/mcp.json",
+      "reason": "Plugin manifest generated from brand/brand.json by scripts/generate-brand.mjs; `npm run metadata:check` fails when it differs."
+    },
+    {
+      "rule": "new-name",
+      "path": ".cursor-plugin/plugin.json",
+      "reason": "Plugin manifest generated from brand/brand.json by scripts/generate-brand.mjs; `npm run metadata:check` fails when it differs. The skill copy beside it is Markdown, which this rule does not read."
     },
     {
       "rule": "new-name",
@@ -953,7 +1000,7 @@
     },
     {
       "rule": "new-name",
-      "path": ".github/ISSUE_TEMPLATE/",
+      "path": ".github/ISSUE_TEMPLATE/*.yml",
       "reason": "GitHub issue forms are rendered by GitHub from YAML; they cannot read brand/brand.json and their links must name the repository."
     },
     {
@@ -961,6 +1008,107 @@
       "path": "scripts/test-website-links.py",
       "text": "https://github.com/topics/",
       "reason": "A third-party GitHub topic address used as link-test input; the address is GitHub's, not our wording."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "package.json",
+      "text": "\"rea-agents\": \"scripts/rea.mjs\"",
+      "reason": "Compatibility command alias kept from upstream (project rule 4); written from brand/brand.json package.cliAliases by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "package-lock.json",
+      "text": "\"rea-agents\": \"scripts/rea.mjs\"",
+      "reason": "Compatibility command alias kept from upstream (project rule 4); written from brand/brand.json package.cliAliases by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "src/generatedBrand.ts",
+      "reason": "Generated from brand/brand.json: it records the compatibility command aliases and the upstream repository."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "src/contracts/toolContractTypes.ts",
+      "text": "io.github.morluto/rea",
+      "reason": "MCP `_meta` key that clients and saved tool results read; a compatibility identifier (project rule 4)."
+    },
+    {
+      "rule": "old-identifier",
+      "path": ".github/workflows/release.yml",
+      "text": "github.repository == 'morluto/rea'",
+      "reason": "Release automation stays limited to the upstream repository until the owner decides how R&R is released, so nothing publishes without approval."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/boundary/filesystem/releaseWorkflow.test.ts",
+      "text": "github.repository == 'morluto/rea'",
+      "reason": "Asserts the release workflow's repository guard above."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "scripts/verify-website.py",
+      "text": "UPSTREAM_SITE_ROUTES =",
+      "reason": "The website check refuses links to the upstream website, so it names that site."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/boundary/mcp/errorHintExclusionMcp.test.ts",
+      "text": "github.com/morluto/rea/issues",
+      "reason": "Negative check: MCP errors never send people to the upstream issue tracker."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "src/adb/AdbShellOutput.test.ts",
+      "text": "morluto/rea#3942",
+      "reason": "Cites the upstream issue that recorded this device output."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/fixtures/javascript/interruption-applicability-2026-10-15.json",
+      "text": "https://github.com/morluto/rea/",
+      "reason": "Recorded review fixture; its links are the provenance of upstream's recorded discussion."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/boundary/filesystem/ciCachePolicy.test.ts",
+      "text": "morluto/rea",
+      "reason": "Fixture repository slug: the cache scripts read the repository from the environment, and any slug exercises them."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/boundary/filesystem/ciCacheRetention.test.ts",
+      "text": "morluto/rea",
+      "reason": "Fixture repository slug: the cache scripts read the repository from the environment, and any slug exercises them."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/support/analysis-efficiency/javascript-facts-agent.mjs",
+      "text": "mcp_servers.rea.tools.",
+      "reason": "The analysis-efficiency trial harness registers its own isolated Codex server entry under the key `rea` and names its tools from that key."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/support/analysis-efficiency/agent-trial.py",
+      "text": "mcp_servers.rea.tools.",
+      "reason": "The analysis-efficiency trial harness registers its own isolated Codex server entry under the key `rea` and names its tools from that key."
+    },
+    {
+      "rule": "old-identifier",
+      "path": "tests/support/analysis-efficiency/agent-trial.py",
+      "text": "'mcp__rea__' + name",
+      "reason": "The analysis-efficiency trial harness registers its own isolated Codex server entry under the key `rea` and names its tools from that key."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/windows-protocol-input.mjs",
+      "text": "does not belong to REA",
+      "reason": "Message compiled into the Windows native module (native/windows/src/addon.cc), which is not edited."
+    },
+    {
+      "rule": "phrase",
+      "path": "brand/brand.json",
+      "text": "reverse-engineer-anything",
+      "reason": "The upstream skill identifier, listed in upstream.identifiers so the brand check can find leftovers."
     }
   ]
 }

@@ -6,6 +6,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processTest } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const script = new URL(
   "../../../scripts/verify-deepseek-client.mjs",
@@ -23,7 +24,7 @@ export async function createOpenAiModelFixture({ onRequest }) {
   await onRequest({
     body: { messages: [] },
     tools: TOOL_CONTRACTS.map(({ name }) => ({
-      name: "mcp__rea__" + name,
+      name: ${JSON.stringify(`mcp__${BRAND.mcpServerKey}__`)} + name,
       parameters: { type: "string", pattern: "^fixture$" },
     })),
   });
