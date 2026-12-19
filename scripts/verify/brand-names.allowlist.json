@@ -1046,12 +1046,6 @@
     },
     {
       "rule": "old-identifier",
-      "path": "tests/boundary/mcp/errorHintExclusionMcp.test.ts",
-      "text": "github.com/morluto/rea/issues",
-      "reason": "Negative check: MCP errors never send people to the upstream issue tracker."
-    },
-    {
-      "rule": "old-identifier",
       "path": "src/adb/AdbShellOutput.test.ts",
       "text": "morluto/rea#3942",
       "reason": "Cites the upstream issue that recorded this device output."

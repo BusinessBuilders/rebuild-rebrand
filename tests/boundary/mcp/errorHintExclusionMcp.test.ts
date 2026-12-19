@@ -7,7 +7,8 @@ import { BinaryTargetError } from "../../../src/domain/configurationErrors.js";
 import { createToolResultDelivery } from "../../../src/server/toolResult.js";
 import { BRAND } from "../../../src/generatedBrand.js";
 
-const CLI_ISSUE_REPORT_URL = `${BRAND.repositoryUrl}/issues`;
+const CLI_ISSUE_REPORT_URL = BRAND.issuesUrl;
+const ISSUE_TRACKER = CLI_ISSUE_REPORT_URL.replace(/^https?:\/\//u, "");
 
 const delivery = createToolResultDelivery(STDIO_DEFAULT_MAX_BUFFER_SIZE);
 
@@ -50,7 +51,7 @@ describe("MCP error delivery excludes CLI-only issue hints", () => {
       const serialized = JSON.stringify(toolResult);
       expect(serialized).toContain(expectedCode);
       expect(serialized).not.toContain(CLI_ISSUE_REPORT_URL);
-      expect(serialized).not.toContain("github.com/morluto/rea/issues");
+      expect(serialized).not.toContain(ISSUE_TRACKER);
     },
   );
 });
