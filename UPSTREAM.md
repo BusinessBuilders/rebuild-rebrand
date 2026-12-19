@@ -153,7 +153,11 @@ of `install.sh` and `examples/github-actions/rea-analysis.yml`.
 read the brand, keep upstream's change and name the product through `BRAND` or
 `PRODUCT_IDENTITY` (TypeScript) or `readBrand()` (scripts). New upstream text
 that types "REA" or the old wording merges without a conflict;
-`npm run brand:check` points at each one in `src/` and `scripts/`. Keep every
+`npm run brand:check` points at each one in `src/` and `scripts/`, though it
+misses lower-case names such as `rea-agents` and `mcp__rea__`, regular
+expressions and workflows ([REBRANDING.md](REBRANDING.md#open-findings-from-the-code-review)),
+so search for those by hand. The formatter re-wrapped some converted calls over
+several lines, so a conflict can be wider than the name it contains. Keep every
 compatibility identifier exactly as upstream writes it (`REA_*`, `rea.json`,
 provider ids, tool names; see [REBRANDING.md](REBRANDING.md#identifiers-kept-on-purpose)).
 
