@@ -146,9 +146,8 @@ it or require another human sign-off. AI agents must leave human declarations to
 the human owner and must not attest to a human review on their behalf.
 
 Maintainers review the **Author readiness** declaration in the PR body. PRs
-authored by @morluto, @kaoru0822-kitauji, @N0zoM1z0, @gensokyo-dev, or
-@vincentkoc are exempt from the declaration. Their human ownership, review,
-and evidence responsibilities above still apply. Existing PRs can copy the
+authored by this repository's maintainers are exempt from the declaration.
+Their human ownership, review, and evidence responsibilities above still apply. Existing PRs can copy the
 **Author readiness** section from the current template.
 
 When an open PR may overlap another open change or a recently landed fix, note
@@ -451,8 +450,8 @@ checks; the manual VitePress workflow in `.github/workflows/pages.yml` builds
 these guides for verification.
 
 The product website in `website/public/` has a separate
-[publishing workflow](website/README.md#synchronized-production-publishing) for
-the product website (`businessbuilders.github.io/rebuild-rebrand`) and GitHub Pages.
+[publishing workflow](website/README.md#synchronized-production-publishing),
+described in the website's own README.
 
 ### Translation corrections
 

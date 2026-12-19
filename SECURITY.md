@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest published version of R&R. Upgrade to the latest release before reporting a problem that may already have been resolved.
+Security fixes are provided for the latest published version of Rebuild & Rebrand (R&R). Until the first release is published, fixes go to the `main` branch. Update to the latest release, or pull and rebuild `main` for a source install, before reporting a problem that may already have been resolved.
 
 ## Security boundary
 
@@ -123,7 +123,11 @@ Do not disclose vulnerabilities, proof-of-concept exploits, credentials,
 private binaries, Hopper documents, or private Ghidra projects in a public
 issue.
 
-Use **Report a vulnerability** in the repository's **Security** tab as the preferred way to submit the report privately, at [github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new](https://github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new). Do not open a public issue to request a private contact channel.
+Report it privately with **Report a vulnerability** in the repository's **Security** tab, at [github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new](https://github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new). Do not open a public issue to request a private contact channel.
+
+R&R is based on the upstream [REA](https://github.com/morluto/rea) project. If
+the problem also affects REA, report it to REA as well, through the private
+channel in REA's own security policy.
 
 Include the affected R&R version, operating system/distribution, selected
 provider and version, impact, reproduction conditions, and any suggested
