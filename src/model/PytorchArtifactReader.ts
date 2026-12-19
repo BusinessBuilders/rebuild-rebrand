@@ -54,6 +54,7 @@ import {
   type PickleBudgets,
   type PickleNode,
 } from "./PickleWalker.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface PickleArtifact {
   readonly format: "pytorch-zip" | "pytorch-legacy" | "pickle";
@@ -225,7 +226,7 @@ const interpret = (
         .map(([name, calls]) => `${String(calls)} tensor(s) with ${name}`)
         .join(
           ", ",
-        )}; REA does not read these tensors, so they have no tensor rows. Tensors stored inside them have their own rows.`,
+        )}; ${BRAND.shortName} does not read these tensors, so they have no tensor rows. Tensors stored inside them have their own rows.`,
     );
   return {
     rows,
@@ -384,7 +385,7 @@ export const readPickleFile = async (
   } else {
     if (headerEnd < size)
       limitations.push(
-        `${String(size - headerEnd)} byte(s) follow the pickle's STOP; an unpickler reads only the first stream and REA did not interpret them.`,
+        `${String(size - headerEnd)} byte(s) follow the pickle's STOP; an unpickler reads only the first stream and ${BRAND.shortName} did not interpret them.`,
       );
     limitations.push(
       "A standalone pickle carries no storage bytes; storage sizes and tensor file offsets are unknown.",
@@ -635,7 +636,7 @@ const readPytorchArchive = async (
     );
   if (byteorder === undefined)
     limitations.push(
-      "The archive has no byteorder record. PyTorch's loader then assumes little-endian storage; REA reports the byte order as unknown.",
+      `The archive has no byteorder record. PyTorch's loader then assumes little-endian storage; ${BRAND.shortName} reports the byte order as unknown.`,
     );
   const decimal = (role: RecordRole): number | null => {
     const value = values.get(role);
@@ -672,7 +673,7 @@ const readPytorchArchive = async (
   );
   if (constantsEntry !== undefined)
     limitations.push(
-      `REA skipped ${constantsEntry.path}. Tensor and storage coverage excludes that stream.`,
+      `${BRAND.shortName} skipped ${constantsEntry.path}. Tensor and storage coverage excludes that stream.`,
     );
   limitations.push(
     "Storage bytes are ZIP records, so tensor file_offset is null; data_offset is relative to the storage record and source_offset is relative to data.pkl.",

@@ -45,6 +45,7 @@ import {
   isUnsupportedEvidenceFormat,
   type UnsupportedEvidenceFormat,
 } from "./evidenceFormat.js";
+import { BRAND } from "../generatedBrand.js";
 
 const artifactManifestBaseSchema = z.strictObject({
   digest: z.strictObject({ sha256: digestSchema }),
@@ -322,7 +323,7 @@ const describeEvidenceBundleFailure = (
       cause,
       message:
         cause instanceof z.ZodError
-          ? `Evidence bundle does not match the bundle schema ${describeValidationFailure(cause)}. Supply an unmodified bundle produced by this REA release. ${RECREATE_EVIDENCE_GUIDANCE}`
+          ? `Evidence bundle does not match the bundle schema ${describeValidationFailure(cause)}. Supply an unmodified bundle produced by this ${BRAND.shortName} release. ${RECREATE_EVIDENCE_GUIDANCE}`
           : `Evidence bundle validation failed: ${describeValidationFailure(cause)}. Recreate or re-export the bundle, then try again.`,
     };
   }

@@ -50,6 +50,7 @@ import type {
   SetupHopperInstallFailure,
   SetupHopperInstallResult,
 } from "./SetupInstallFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface SetupProgress {
   plannedActions: readonly SetupAction[];
@@ -147,7 +148,7 @@ export const runSetup = async (
     if (settled)
       emitProgress(options, {
         actionId: "install_skill",
-        label: "REA reverse-engineering skill",
+        label: `${BRAND.shortName} reverse-engineering skill`,
         state: "completed",
       });
     else
@@ -642,7 +643,7 @@ const installSkillAction = async (
   appliedActions: string[],
   skillClientIds: readonly string[],
 ): Promise<SkillInstallResult> => {
-  const label = "REA reverse-engineering skill";
+  const label = `${BRAND.shortName} reverse-engineering skill`;
   emitProgress(options, {
     actionId: "install_skill",
     label,

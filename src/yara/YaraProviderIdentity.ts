@@ -2,6 +2,7 @@ import { posix, win32 } from "node:path";
 
 import { toolSetupRemediation } from "../domain/toolSetupRemediation.js";
 import type { YaraImplementation } from "../domain/yara/yaraMatches.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const YARA_PROVIDER_IDENTITY = {
   id: "yara.command",
@@ -37,5 +38,5 @@ export const yaraImplementationOf = (
 
 export const YARA_COMMAND_REMEDIATION = toolSetupRemediation(
   "yara",
-  "Install YARA-X (on macOS with Homebrew: brew install yara-x) or YARA 4.x, then make its yr or yara command available on PATH, or set REA_YARA_COMMAND to the executable; an executable named yr runs as YARA-X. REA does not install YARA or download rules. Other tools remain available.",
+  `Install YARA-X (on macOS with Homebrew: brew install yara-x) or YARA 4.x, then make its yr or yara command available on PATH, or set REA_YARA_COMMAND to the executable; an executable named yr runs as YARA-X. ${BRAND.shortName} does not install YARA or download rules. Other tools remain available.`,
 );

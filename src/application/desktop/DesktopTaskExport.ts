@@ -50,6 +50,7 @@ import { readJsonFile } from "../JsonFiles.js";
 import { desktopOperationFailure } from "./DesktopCaptureRefusals.js";
 import { refuse } from "./DesktopExportInstall.js";
 import { selectStateEnds } from "./DesktopStateVersions.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "export_desktop_application";
 const REWRITE = "Fix the task file and export again.";
@@ -281,7 +282,7 @@ Checks, each of which must pass:
 
 ${task.checks.map(({ id, ...check }) => `- \`${id}\`: \`${JSON.stringify(check)}\``).join("\n")}
 ${readersReadme(task)}
-REA kept the task because its checks fail on the seed (${ids(summary.failing_on_seed)}) and all
+${BRAND.shortName} kept the task because its checks fail on the seed (${ids(summary.failing_on_seed)}) and all
 pass at the captured end state, checkpoint \`${summary.end_checkpoint}\`${
   summary.near_checkpoint === null
     ? ""
@@ -353,7 +354,7 @@ ${task.checks.map((check) => `- \`${check.id}\`: ${check.kind === "screen_judge"
 The judge's model is \`[model.roles] judge\` in the runner's \`.agentenv/config.toml\`, else its \`[model] default\`, else
 \`${DEFAULT_JUDGE_MODEL}\`, called through \`LITELLM_BASE_URL\` and \`LITELLM_API_KEY\` or \`[model] base_url\` and \`api_key\`.
 \`agent-env run --judge-model\` does not reach it. Without an endpoint the verifier raises, so the run fails rather than
-scoring the agent. The export judged no screen; REA's witness ran this judge on a fresh screenshot at each stage.
+scoring the agent. The export judged no screen; ${BRAND.shortName}'s witness ran this judge on a fresh screenshot at each stage.
 
 To measure a solve rate, run the task k times (3 by default) and count the runs whose summary line says \`passed\`:
 

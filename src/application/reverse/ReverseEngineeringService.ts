@@ -111,6 +111,7 @@ import { parseAnalysisInput } from "../AnalysisInput.js";
 import { analysisErrorWithCancellation } from "../../domain/analysisErrorCancellation.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
 import { RetryableClose } from "../../kernel/RetryableClose.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export type ReverseEngineeringOperation =
   | "inspect_with_objdump"
@@ -140,7 +141,7 @@ const reverseCommandOutputLimitation = (
   bytes: number,
   source: "default" | "request",
 ): string =>
-  `REA stopped collecting output at max_output_bytes=${String(bytes)} bytes (source ${source}) and requested termination of the provider process; captured stdout and stderr are a prefix and command completion is unknown. Narrow or page the provider command, or raise the output_limit control for the next call; no restart is required. Confirm command effects and cleanup before deciding whether it is safe to repeat. Client receive limits are separate.`;
+  `${BRAND.shortName} stopped collecting output at max_output_bytes=${String(bytes)} bytes (source ${source}) and requested termination of the provider process; captured stdout and stderr are a prefix and command completion is unknown. Narrow or page the provider command, or raise the output_limit control for the next call; no restart is required. Confirm command effects and cleanup before deciding whether it is safe to repeat. Client receive limits are separate.`;
 const MAX_CONCURRENT_REVERSE_ENGINEERING_OPERATIONS = 8;
 const MAX_ACTIVE_CAPTURE_BYTES =
   MAX_CONCURRENT_REVERSE_ENGINEERING_OPERATIONS *
@@ -231,7 +232,7 @@ const reverseCommandUnavailable = (
     {
       userMessage:
         reason.kind === "not_found"
-          ? `Could not find the selected ${provider} command ${JSON.stringify(command)} on PATH; REA did not search the current directory.`
+          ? `Could not find the selected ${provider} command ${JSON.stringify(command)} on PATH; ${BRAND.shortName} did not search the current directory.`
           : `Could not search PATH for the selected ${provider} command ${JSON.stringify(command)}: PATHEXT entry ${JSON.stringify(reason.extension)} is not a filename extension.`,
       remediationAction:
         reason.kind === "not_found"

@@ -4,6 +4,7 @@ import type {
 } from "./SetupTypes.js";
 import { NATIVE_ANALYSIS_PROVIDER_IDS } from "../domain/providerSelection.js";
 import { clientDisplayName } from "./SupportedClients.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface SetupNextStep {
   readonly action: "restart_clients" | "open_clients" | "connect_client";
@@ -20,7 +21,7 @@ export interface SetupAnalysisTools {
 
 const addAnalysisToolMessage = (tools: SetupAnalysisTools): string => {
   if (tools.offerHopper)
-    return "To look inside compiled programs, add Hopper (its free demo mode works with REA) or Ghidra: rea.tools/get-started/#native. You can ask your agent to set it up.";
+    return `To look inside compiled programs, add Hopper (its free demo mode works with ${BRAND.shortName}) or Ghidra: rea.tools/get-started/#native. You can ask your agent to set it up.`;
   const programs =
     tools.platform === "win32"
       ? "programs such as .exe files"
@@ -28,8 +29,7 @@ const addAnalysisToolMessage = (tools: SetupAnalysisTools): string => {
   return `To look inside ${programs}, add Ghidra, a free tool that turns compiled programs into readable code: rea.tools/get-started/#ghidra. You can ask your agent to set it up.`;
 };
 
-export const SETUP_EXAMPLE_REQUEST =
-  "Use REA to find out how [a feature] works in [an app on this computer].";
+export const SETUP_EXAMPLE_REQUEST = `Use ${BRAND.shortName} to find out how [a feature] works in [an app on this computer].`;
 
 export const humanList = (
   values: readonly string[],
@@ -79,7 +79,7 @@ const clientNextStep = (
     return {
       action: "restart_clients",
       clients: changed,
-      message: `Restart ${names} to load REA, then ask ${changed.length === 1 ? "it" : "one of them"} to use REA.`,
+      message: `Restart ${names} to load ${BRAND.shortName}, then ask ${changed.length === 1 ? "it" : "one of them"} to use ${BRAND.shortName}.`,
       exampleRequest: SETUP_EXAMPLE_REQUEST,
     };
   }
@@ -88,13 +88,12 @@ const clientNextStep = (
     return {
       action: "open_clients",
       clients: ready,
-      message: `Open ${humanList(ready.map(clientDisplayName), "disjunction")} and ask it to use REA.`,
+      message: `Open ${humanList(ready.map(clientDisplayName), "disjunction")} and ask it to use ${BRAND.shortName}.`,
       exampleRequest: SETUP_EXAMPLE_REQUEST,
     };
   return {
     action: "connect_client",
     clients: [],
-    message:
-      "No AI agent can use REA yet. Run REA setup again and choose an agent.",
+    message: `No AI agent can use ${BRAND.shortName} yet. Run ${BRAND.shortName} setup again and choose an agent.`,
   };
 };

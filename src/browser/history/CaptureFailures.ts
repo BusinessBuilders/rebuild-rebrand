@@ -72,6 +72,7 @@ import {
   type CaptureFormatError,
 } from "./CaptureFormatError.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 const OPERATION = "inspect_web_network_capture";
 
 export const protobufCaptureFailure = (
@@ -452,7 +453,7 @@ export const historicalCaptureFailure = (
           reason: cause.reason === "limit" ? "out_of_range" : "invalid_format",
           message:
             cause.reason === "limit"
-              ? `${cause.message}. Increase max_input_bytes above ${String(captureBudgets().inputBytes)} on the next call without restarting REA, or select a smaller complete ${sourceLabel}. Reply, worker heap and capture_timeout_ms controls remain separate.`
+              ? `${cause.message}. Increase max_input_bytes above ${String(captureBudgets().inputBytes)} on the next call without restarting ${BRAND.shortName}, or select a smaller complete ${sourceLabel}. Reply, worker heap and capture_timeout_ms controls remain separate.`
               : cause.message,
           ...(cause.reason === "limit"
             ? {

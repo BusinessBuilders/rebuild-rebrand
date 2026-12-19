@@ -18,6 +18,7 @@ import {
 } from "../config/regexWorkerHeapRequest.js";
 import { launchRegexMatchingLimitation } from "../process/RegexMatcher.js";
 import { KUNA_FUNCTION_TEXT_BYTES } from "./KunaLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type KunaOperation = (typeof KUNA_OPERATIONS)[number];
 
@@ -26,11 +27,9 @@ export const KUNA_RELATIONSHIP_LIMITATION =
 export const KUNA_STRING_LIMITATION =
   "Kuna scans its mapped sections or segments for printable runs of at least five characters, including unterminated fragments. Encodings are ASCII, UTF-8 and Latin-range UTF-16LE; other text can remain undiscovered. String scanning skips references; an empty search is not proof of absence.";
 
-export const KUNA_XREF_LIMITATION =
-  "Kuna's static reference walk unifies forwarding aliases and omits references internal to that alias class. REA keeps only exact-address incoming edges; an empty result does not prove no reference exists.";
+export const KUNA_XREF_LIMITATION = `Kuna's static reference walk unifies forwarding aliases and omits references internal to that alias class. ${BRAND.shortName} keeps only exact-address incoming edges; an empty result does not prove no reference exists.`;
 
-export const KUNA_VALUE_FLOW_UNAVAILABLE =
-  "REA's Kuna provider does not report native def-use observations.";
+export const KUNA_VALUE_FLOW_UNAVAILABLE = `${BRAND.shortName}'s Kuna provider does not report native def-use observations.`;
 
 export const isKunaOperation = (
   operation: AnalysisOperation,

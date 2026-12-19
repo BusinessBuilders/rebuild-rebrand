@@ -2,6 +2,7 @@ import type {
   DebuggerCleanupIncomplete,
   DebuggerCleanupIncompleteCode,
 } from "../domain/debuggerSessionErrors.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class OwnedDebuggerCleanupError extends AggregateError {
   readonly retainedProcessIds: readonly number[];
@@ -77,4 +78,4 @@ export const retainedDebuggerDiagnostics = (
 };
 
 export const retainedDebuggerRemediation = (pids: readonly number[]): string =>
-  `REA exits without confirming that the debugger stopped, and no later REA command can retry this cleanup. Check process ${pids.join(", ")} and its target, and stop them if they are still running.`;
+  `${BRAND.shortName} exits without confirming that the debugger stopped, and no later ${BRAND.shortName} command can retry this cleanup. Check process ${pids.join(", ")} and its target, and stop them if they are still running.`;

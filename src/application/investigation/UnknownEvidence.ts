@@ -6,10 +6,11 @@ import type {
   UpdateUnknownInput,
 } from "../../domain/residualUnknown.js";
 import type { ProviderIdentity } from "../../ports/AnalysisProvider.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const UNKNOWN_REGISTRY_PROVIDER: ProviderIdentity = {
   id: "rea-unknown-registry",
-  name: "REA residual unknown registry",
+  name: `${BRAND.shortName} residual unknown registry`,
   version: "1",
 };
 

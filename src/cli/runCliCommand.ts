@@ -113,7 +113,7 @@ export const runCliCommand = async (
   const entry = cliCommand(cli, global.command[0] ?? "");
   if (entry === undefined) {
     writer(options)(
-      "Start REA's MCP server with 'rea mcp' through the public executable.\n",
+      `Start ${PRODUCT_IDENTITY.displayName}'s MCP server with 'rea mcp' through the public executable.\n`,
     );
     exit(options, 1);
     return;

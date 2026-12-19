@@ -10,6 +10,7 @@ import {
   type FixedAllowance,
 } from "./fixedAllowanceRemediation.js";
 import type { JsonValue } from "./jsonValue.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type RefusalField = readonly (string | number)[];
 
@@ -116,8 +117,8 @@ const settingRoute = (
     };
   const seed = environment ?? setting;
   return {
-    alone: `Set ${seed} in the environment that starts REA, then restart REA`,
-    after: `To raise it for later calls, set ${seed} in the environment that starts REA, then restart REA.`,
+    alone: `Set ${seed} in the environment that starts ${BRAND.shortName}, then restart ${BRAND.shortName}`,
+    after: `To raise it for later calls, set ${seed} in the environment that starts ${BRAND.shortName}, then restart ${BRAND.shortName}.`,
   };
 };
 
@@ -197,8 +198,8 @@ export const analysisRefusalRemediation = (
         currentAnalysisRefusalSpelling().callerLifetime ?? callerLifetime;
       const route =
         lifetime === "invocation"
-          ? "Start the next REA invocation"
-          : "Restart REA";
+          ? `Start the next ${BRAND.shortName} invocation`
+          : `Restart ${BRAND.shortName}`;
       return `${refusal.operation} needs ${String(capacity.requiredBytes)} wire bytes, above the host allowance of ${String(capacity.effectiveBytes)} bytes (source ${capacity.derivation.source}: ${String(capacity.derivation.observedBytes)} bytes divided among ${String(capacity.derivation.simultaneousCopies)} simultaneous copies). ${route} with a larger Node --max-old-space-size and retry when the resulting allowance covers the answer. ${UNCHANGED}`;
     }
     case "ambiguous_selector": {

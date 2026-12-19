@@ -28,6 +28,7 @@ import {
   objcClassListCoverageSchema,
 } from "../domain/native/objcSwiftMetadata.js";
 import { BINARY_SESSION_SUMMARY_OMITTED_FIELDS } from "./sessionStatusContract.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const evidenceResultOf = <Schema extends z.ZodType>(schema: Schema) =>
   z
@@ -636,7 +637,7 @@ export const sessionProviderFacts = z
         release_verification: providerReleaseVerificationSchema.optional(),
       })
       .describe(
-        "Binding for the active target. Fresh matching Hopper, Ghidra, IDA and Kuna observations retain this selection as provider_selection. Historical and replayed Evidence preserve their original metadata, including absence; REA-derived and other provider records are not attributed to this binding.",
+        `Binding for the active target. Fresh matching Hopper, Ghidra, IDA and Kuna observations retain this selection as provider_selection. Historical and replayed Evidence preserve their original metadata, including absence; ${BRAND.shortName}-derived and other provider records are not attributed to this binding.`,
       )
       .nullable(),
     client_features: clientFeatureAvailability(),

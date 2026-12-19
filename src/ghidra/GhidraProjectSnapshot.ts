@@ -30,6 +30,7 @@ import { compareUnicodeCodePoints } from "../domain/unicodeCodePointOrder.js";
 import type { JsonValue } from "../domain/jsonValue.js";
 import type { GhidraProjectSelection } from "../config/ghidraExistingProject.js";
 import { ghidraProgramNameSchema } from "../config/ghidraExistingProject.js";
+import { BRAND } from "../generatedBrand.js";
 
 const GHIDRA_PROJECT_PROFILE_MISMATCH =
   "Selected Ghidra project content no longer matches the profile committed by open_binary; when it changed is not established";
@@ -255,7 +256,7 @@ export const copyExistingGhidraProject = async (
       )
     )
       throw selectionFailure(
-        `Existing Ghidra project directory overlaps the REA runtime directory; select a project outside the runtime: ${sourcePath}`,
+        `Existing Ghidra project directory overlaps the ${BRAND.shortName} runtime directory; select a project outside the runtime: ${sourcePath}`,
       );
     if (source === undefined)
       throw selectionFailure(

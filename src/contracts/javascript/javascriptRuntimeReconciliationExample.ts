@@ -13,6 +13,7 @@ import {
   JavaScriptSemanticEvidenceContextRegistry,
 } from "../../domain/javascript/javascriptSemanticGraph.js";
 import { JAVASCRIPT_SEMANTIC_RELATION_FAMILIES } from "../../domain/javascript/javascriptSemanticGraphSchemas.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const applicationSha256 = "1".repeat(64);
 const script = createWebTextArtifact(
@@ -158,7 +159,7 @@ export const JAVASCRIPT_APPLICATION_EVIDENCE_EXAMPLE = createEvidence(
   { path: inputPath, sha256: applicationSha256, format: "directory" },
   {
     id: "rea-javascript-application",
-    name: "REA JavaScript application analyzer",
+    name: `${BRAND.shortName} JavaScript application analyzer`,
     version: "1",
   },
   {
@@ -186,7 +187,7 @@ const runtimeEvidence = createEvidence(
   unknownTarget("not-observed"),
   {
     id: "rea-cdp-electron",
-    name: "REA Electron file-page CDP observation provider",
+    name: `${BRAND.shortName} Electron file-page CDP observation provider`,
     version: "1",
   },
   {

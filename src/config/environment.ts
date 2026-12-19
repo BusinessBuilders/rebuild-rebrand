@@ -38,6 +38,7 @@ import { mcpToolFamiliesSchema } from "./mcpToolFamilies.js";
 import { parseLoaderArgs, parseStringArray } from "./parsers.js";
 import { processStartConfigurationSchema } from "./processStart.js";
 import { parseJebMcpEndpoint } from "./jebMcpEndpoint.js";
+import { BRAND } from "../generatedBrand.js";
 
 const environmentSchema = z.object({
   ...debuggerSessionLimitEnvironmentShape,
@@ -153,16 +154,19 @@ export const parseJebMcpTimeoutMs = (
   const parsed = providerStartupTimeoutSchema.safeParse(value);
   if (parsed.success) return ok(parsed.data);
   return err(
-    new ConfigurationError("Invalid REA environment configuration", {
-      cause: parsed.error,
-      settings: [
-        {
-          setting: "REA_JEB_MCP_TIMEOUT_MS",
-          constraint:
-            parsed.error.issues[0]?.message ?? "must be a valid timeout",
-        },
-      ],
-    }),
+    new ConfigurationError(
+      `Invalid ${BRAND.shortName} environment configuration`,
+      {
+        cause: parsed.error,
+        settings: [
+          {
+            setting: "REA_JEB_MCP_TIMEOUT_MS",
+            constraint:
+              parsed.error.issues[0]?.message ?? "must be a valid timeout",
+          },
+        ],
+      },
+    ),
   );
 };
 
@@ -194,9 +198,12 @@ export const parseEnvironmentValues = (
     }));
   if (invalidEntries.length > 0)
     return err(
-      new ConfigurationError("Invalid REA environment configuration", {
-        settings: invalidEntries,
-      }),
+      new ConfigurationError(
+        `Invalid ${BRAND.shortName} environment configuration`,
+        {
+          settings: invalidEntries,
+        },
+      ),
     );
   const literals = Object.fromEntries(
     Object.entries(environment).filter(([key]) => !unresolvedSettings.has(key)),
@@ -207,10 +214,13 @@ export const parseEnvironmentValues = (
       configurationSettingFromIssue(issue),
     );
     return err(
-      new ConfigurationError("Invalid REA environment configuration", {
-        cause: parsed.error,
-        settings,
-      }),
+      new ConfigurationError(
+        `Invalid ${BRAND.shortName} environment configuration`,
+        {
+          cause: parsed.error,
+          settings,
+        },
+      ),
     );
   }
   const {
@@ -296,14 +306,17 @@ export const parseEnvironment = (
     !unresolvedSettings.has("REA_GHIDRA_LANGUAGE_ID")
   )
     return err(
-      new ConfigurationError("Invalid REA environment configuration", {
-        settings: [
-          {
-            setting: "REA_GHIDRA_COMPILER_SPEC_ID",
-            constraint: "requires REA_GHIDRA_LANGUAGE_ID",
-          },
-        ],
-      }),
+      new ConfigurationError(
+        `Invalid ${BRAND.shortName} environment configuration`,
+        {
+          settings: [
+            {
+              setting: "REA_GHIDRA_COMPILER_SPEC_ID",
+              constraint: "requires REA_GHIDRA_LANGUAGE_ID",
+            },
+          ],
+        },
+      ),
     );
   return parsed;
 };

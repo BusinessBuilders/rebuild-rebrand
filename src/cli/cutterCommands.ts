@@ -8,6 +8,7 @@ import { analyzeWithService } from "./contractCommandRunners.js";
 import { finishAnalysisCommand } from "./finishAnalysisCommand.js";
 import { projectCliAnalysisResult } from "./projectCliAnalysisResult.js";
 import type { CliInstance } from "./types.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const registerCutterCommands = (
   cli: CliInstance,
@@ -21,8 +22,7 @@ export const registerCutterCommands = (
     logger,
     contractNamed(CUTTER_TOOL_CONTRACTS, "list_cutter_sessions"),
     {
-      description:
-        "List live Cutter instances connected through the REA Python plugin bridge",
+      description: `List live Cutter instances connected through the ${BRAND.shortName} Python plugin bridge`,
     },
     (_input, { operation, signal }) => {
       const cutter = createCutter();

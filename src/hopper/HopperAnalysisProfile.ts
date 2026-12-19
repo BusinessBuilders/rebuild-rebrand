@@ -56,6 +56,7 @@ import {
 } from "./HopperMachOImage.js";
 import { hopperProducerIdentity } from "./HopperBridgeSources.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface HopperProfileOptions {
   readonly launcherPath: string;
@@ -237,8 +238,8 @@ export const hopperDeclinedArchitectureReason = (
   architecture: HopperDeclinedArchitecture,
 ): string =>
   architecture === "arm64_32"
-    ? "REA's Hopper adapter has no verified arm64_32 lane."
-    : `REA's Hopper adapter does not admit ${architecture} targets. Select the Ghidra provider instead.`;
+    ? `${BRAND.shortName}'s Hopper adapter has no verified arm64_32 lane.`
+    : `${BRAND.shortName}'s Hopper adapter does not admit ${architecture} targets. Select the Ghidra provider instead.`;
 
 export const hopperLoaderArgsForTarget = (
   target: BinaryTarget,

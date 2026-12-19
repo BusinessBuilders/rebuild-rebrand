@@ -10,6 +10,7 @@ import {
   type FixedAllowance,
   type FixedAllowanceKind,
 } from "../fixedAllowanceRemediation.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const DEFAULT_NATIVE_COMMAND_TIMEOUT_MS = 60_000;
 
@@ -76,7 +77,7 @@ export const nativeDeadlineRecovery = (input: {
     ? `${input.parameter} is already at the maximum ${String(MAX_NODE_TIMER_DELAY_MS)} ms; do not increase it.`
     : `Increase ${input.parameter} above ${String(input.timeoutMs)} (integer milliseconds from 1 to ${String(MAX_NODE_TIMER_DELAY_MS)}; omitted means ${String(input.defaultMs)}). A change applies on the next call.`;
   return {
-    userMessage: `This request reached REA's ${input.phase} of ${String(input.timeoutMs)} ms (${input.parameter}). This is a server/provider deadline, not the MCP client deadline.${input.detail ?? ""}`,
+    userMessage: `This request reached ${BRAND.shortName}'s ${input.phase} of ${String(input.timeoutMs)} ms (${input.parameter}). This is a server/provider deadline, not the MCP client deadline.${input.detail ?? ""}`,
     remediationAction: `${adjustment} ${input.unchanged} Allow execution, cleanup, and delivery headroom in the outer MCP client deadline. Confirm outstanding work and cleanup before retrying.`,
     limit: deadlineParameterLimit(
       input.parameter,

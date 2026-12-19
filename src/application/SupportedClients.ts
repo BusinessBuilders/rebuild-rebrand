@@ -75,6 +75,7 @@ import {
   type ClientDefinitionInput,
 } from "./SupportedClientLocations.js";
 import type { ClientDeadline } from "./ClientDeadlines.js";
+import { BRAND } from "../generatedBrand.js";
 export interface SetupClient {
   readonly name: string;
   readonly registrationProfile: ClientRegistrationProfile;
@@ -328,7 +329,7 @@ const lmStudioLocation = ({
     if (!isEnoentError(cause))
       return err({
         path: pointerPath,
-        message: `${pointerPath} could not be read, so REA cannot establish which LM Studio home holds mcp.json: ${errorMessage(cause)}. Repair access to that file, then rerun.`,
+        message: `${pointerPath} could not be read, so ${BRAND.shortName} cannot establish which LM Studio home holds mcp.json: ${errorMessage(cause)}. Repair access to that file, then rerun.`,
       });
     const cache = join(home, ".cache", "lm-studio");
     directory = existsSync(cache) ? cache : join(home, ".lmstudio");
@@ -505,9 +506,9 @@ export const registrationWriteBlocker = (
   ];
   const manualEdit =
     operation !== "uninstall"
-      ? `Add REA's entry to ${client.configPath} by hand`
-      : `Remove REA's entry by hand from each of ${readable.slice(0, -1).join(", ")} and ${readable.at(-1) ?? ""} that has one`;
-  return `REA cannot tell whether ${name}'s MSIX package ${msix.packageFamilyName} started this process, because no private file under ${dirname(dirname(msix.privateConfigPath))} could be compared with ${dirname(dirname(msix.appDataConfigPath))}, and a ${name} that started it would overwrite the change from memory. ${manualEdit} while ${name} is fully quit, or rerun ${operation} from a terminal that ${name} did not start once REA can compare a private file there.`;
+      ? `Add ${BRAND.shortName}'s entry to ${client.configPath} by hand`
+      : `Remove ${BRAND.shortName}'s entry by hand from each of ${readable.slice(0, -1).join(", ")} and ${readable.at(-1) ?? ""} that has one`;
+  return `${BRAND.shortName} cannot tell whether ${name}'s MSIX package ${msix.packageFamilyName} started this process, because no private file under ${dirname(dirname(msix.privateConfigPath))} could be compared with ${dirname(dirname(msix.appDataConfigPath))}, and a ${name} that started it would overwrite the change from memory. ${manualEdit} while ${name} is fully quit, or rerun ${operation} from a terminal that ${name} did not start once ${BRAND.shortName} can compare a private file there.`;
 };
 
 export const appDataRedirection = (

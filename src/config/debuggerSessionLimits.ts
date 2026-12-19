@@ -18,6 +18,7 @@ import {
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { positiveDecimalIntegerSchema } from "../domain/positiveDecimalInteger.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const DEBUGGER_COMMAND_DEADLINE_SETTING =
   "REA_DEBUGGER_COMMAND_DEADLINE_MS";
@@ -267,9 +268,12 @@ export const parseDebuggerSessionLimits = (
     !maxCommandOutputBytes.ok
   )
     return err(
-      new ConfigurationError("Invalid REA environment configuration", {
-        settings,
-      }),
+      new ConfigurationError(
+        `Invalid ${BRAND.shortName} environment configuration`,
+        {
+          settings,
+        },
+      ),
     );
   return ok({
     commandDeadline: commandDeadline.value,

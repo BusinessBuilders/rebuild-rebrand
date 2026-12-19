@@ -46,6 +46,7 @@ import {
 } from "./ClientConfigurationCleanup.js";
 import { ClientConfigurationPublication } from "./ClientConfigurationPublication.js";
 import { userConfigFilePath } from "./UserConfigurationLocation.js";
+import { BRAND } from "../generatedBrand.js";
 
 const resources = new ArtifactResourceScope();
 type ConfigSnapshot = Awaited<ReturnType<typeof readRegularFileTextSnapshot>>;
@@ -56,7 +57,7 @@ const configFileError = (
   options?: FileErrorOptions,
 ): ConfigurationError =>
   new ConfigurationError(
-    `Cannot use the REA user configuration at ${path}. ${detail}`,
+    `Cannot use the ${BRAND.shortName} user configuration at ${path}. ${detail}`,
     {
       settings: [{ setting: path, constraint: detail }],
       remediationAction:

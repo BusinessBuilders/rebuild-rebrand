@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { createCatalogIdentity } from "./catalogIdentity.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
   "binary_session",
@@ -75,7 +76,7 @@ export const DISCOVERY_REFRESH_GUIDANCE =
 
 export const DISCOVER_TOOLS = {
   name: "discover_tools",
-  description: `Find and load REA tools on demand. Search by task keywords (for example javascript, sqlite, strings, imports), or supply exact names. Searches load the matching page by default. Set load=false to preview names and descriptions, then load chosen names. Loaded tools remain available for this connection. This only changes catalog visibility; it does not run analysis or grant execution authority. ${DISCOVERY_REFRESH_GUIDANCE}`,
+  description: `Find and load ${BRAND.shortName} tools on demand. Search by task keywords (for example javascript, sqlite, strings, imports), or supply exact names. Searches load the matching page by default. Set load=false to preview names and descriptions, then load chosen names. Loaded tools remain available for this connection. This only changes catalog visibility; it does not run analysis or grant execution authority. ${DISCOVERY_REFRESH_GUIDANCE}`,
   inputSchema,
   outputSchema,
   annotations: {

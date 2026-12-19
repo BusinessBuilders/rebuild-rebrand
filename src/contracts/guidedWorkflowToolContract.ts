@@ -4,13 +4,13 @@ import {
   guidedWorkflowsInputSchema,
   guidedWorkflowsOutputSchema,
 } from "./guidedWorkflowSchemas.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GUIDED_WORKFLOWS_TOOL_CONTRACT = {
   name: "guided_workflows",
   cli: true,
   ...toolContractMetadata("guided_workflows", toolEffects()),
-  description:
-    "List or render REA's existing guided workflows. Rendering returns guidance only; it does not inspect targets, start analysis, or change session state.",
+  description: `List or render ${BRAND.shortName}'s existing guided workflows. Rendering returns guidance only; it does not inspect targets, start analysis, or change session state.`,
   kind: "application",
   inputSchema: guidedWorkflowsInputSchema,
   outputSchema: guidedWorkflowsOutputSchema,

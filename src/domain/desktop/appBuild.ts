@@ -36,6 +36,7 @@ import { isArmoredKey } from "./aptRepositories.js";
 import { DEBIAN_PACKAGE_NAME } from "./debianPackageFile.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
 import { PYTHON_BUILD_ARCHIVE } from "./appBuildArchive.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const BUILD_NODE_VERSION = "24.24.0";
 const NODE_TARBALLS = [
@@ -151,7 +152,7 @@ export const buildSourceSchema = z.discriminatedUnion("kind", [
       )
       .optional()
       .describe(
-        "Each environment variable a withheld file's setting reads, as the export's withheld_files names it, mapped to the handle of the secret holding its value; REA supplies the value to the deploy and no result shows it. Build host control names are reserved.",
+        `Each environment variable a withheld file's setting reads, as the export's withheld_files names it, mapped to the handle of the secret holding its value; ${BRAND.shortName} supplies the value to the deploy and no result shows it. Build host control names are reserved.`,
       ),
   }),
 ]);
@@ -202,7 +203,7 @@ const downloadDeclaration = (
 const renderReaInstallScript = (
   packageFile: string | undefined,
 ): string => `#!/bin/sh
-# Build-only layer, run as root with the network off: unpack Node.js and REA into /opt/rea and put both on PATH.
+# Build-only layer, run as root with the network off: unpack Node.js and ${BRAND.shortName} into /opt/rea and put both on PATH.
 set -eu
 mkdir -p /opt/rea/payload${
   packageFile === undefined
@@ -360,7 +361,7 @@ fi
 launcher=$(readlink /opt/rea/rea.mjs)
 policy="\${launcher%/scripts/rea.mjs}/dist/domain/desktop/appExportInstall.js"
 if [ ! -f "$policy" ]; then
-  echo "The REA archive must include dist/domain/desktop/appExportInstall.js so an Electron app can use REA's launch policy." >&2
+  echo "The ${BRAND.shortName} archive must include dist/domain/desktop/appExportInstall.js so an Electron app can use ${BRAND.shortName}'s launch policy." >&2
   exit 1
 fi
 /usr/local/bin/node --input-type=module - "$policy" "$desktop" <<'JS'
@@ -370,7 +371,7 @@ import { pathToFileURL } from "node:url";
 
 const policy = await import(pathToFileURL(process.argv[2]).href);
 if (typeof policy.adjustInstalledDesktopText !== "function") {
-  console.error("REA's desktop launch policy did not load from the archive.");
+  console.error("${BRAND.shortName}'s desktop launch policy did not load from the archive.");
   process.exit(1);
 }
 const desktop = process.argv[3];
@@ -401,9 +402,9 @@ const renderBuildModule = (
   const sources = aptSources({
     aptSources: install.key === undefined ? [] : [install.key.source],
   });
-  return `"""${entry} as an agentenv computer app for building an environment with REA.
+  return `"""${entry} as an agentenv computer app for building an environment with ${BRAND.shortName}.
 
-Rendered by REA's start_build_computer: the app installed from the request, opened on demand, and REA with Node.js
+Rendered by ${BRAND.shortName}'s start_build_computer: the app installed from the request, opened on demand, and ${BRAND.shortName} with Node.js
 ${BUILD_NODE_VERSION} in /opt/rea. It is for building only; keep it local and never publish it.
 """
 

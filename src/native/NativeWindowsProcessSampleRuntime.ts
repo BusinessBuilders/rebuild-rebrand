@@ -30,6 +30,7 @@ import {
   type WindowsJobCleanupResult,
 } from "../windows/WindowsOwnedProcess.js";
 import { NATIVE_WINDOWS_PROVIDER_IDENTITY } from "./NativeWindowsProviderIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 const OPERATION = "sample_windows_process";
 const MAX_WORKER_STDERR_BYTES = 64 * 1024;
@@ -104,8 +105,7 @@ const resolveAuthority = (
       {
         userMessage:
           "Windows read-only process sampling is unavailable in the loaded Windows native controls.",
-        remediationAction:
-          "Install or build the matching current Windows x64 REA native controls with processSample support.",
+        remediationAction: `Install or build the matching current Windows x64 ${BRAND.shortName} native controls with processSample support.`,
       },
     );
   if (authority.inspection.protocolStdin !== true)
@@ -116,8 +116,7 @@ const resolveAuthority = (
       {
         userMessage:
           "Windows read-only process sampling requires protocolStdin support in the bundled Windows native controls.",
-        remediationAction:
-          "Install or build the matching current Windows x64 REA native controls.",
+        remediationAction: `Install or build the matching current Windows x64 ${BRAND.shortName} native controls.`,
       },
     );
   return authority;

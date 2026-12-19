@@ -4,6 +4,7 @@ import { cutterDiscoverySchema } from "../domain/cutterDiscovery.js";
 import type { ToolContract } from "./toolContractTypes.js";
 import { evidenceResultOf } from "./toolOutputSchemaPrimitives.js";
 import { toolContractMetadata, toolEffects } from "./toolEffects.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const cutterListInputSchema = z.strictObject({});
 
@@ -43,8 +44,7 @@ export const CUTTER_TOOL_CONTRACTS = [
       toolEffects({ accessesNetwork: true }),
     ),
     kind: "native-provider",
-    description:
-      "Find live REA bridge sessions in Cutter and return document identity and bridge-directory security status. Examines at most 256 descriptors with up to eight concurrent probes; excess capacity returns bridge_directory_capacity_exceeded, not an empty session list. The fixed discovery budget is separate from REA_BRIDGE_MAX_REQUEST_BYTES and cannot be raised at runtime.",
+    description: `Find live ${BRAND.shortName} bridge sessions in Cutter and return document identity and bridge-directory security status. Examines at most 256 descriptors with up to eight concurrent probes; excess capacity returns bridge_directory_capacity_exceeded, not an empty session list. The fixed discovery budget is separate from REA_BRIDGE_MAX_REQUEST_BYTES and cannot be raised at runtime.`,
     inputSchema: cutterListInputSchema,
     outputSchema: cutterDiscoverySchema,
     examples: [{ title: "List open Cutter instances", input: {} }],

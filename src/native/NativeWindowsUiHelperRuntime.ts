@@ -31,6 +31,7 @@ import type { NativeUiHelperRuntime } from "./NativeUiHelperRuntime.js";
 import type { NativeUiHelper } from "./NativeUiObservation.js";
 import { NATIVE_UI_HELPER_MAX_BUFFER } from "./NativeUiOutputBudget.js";
 import { NATIVE_UI_PROVIDER_IDENTITY } from "./NativeUiProviderIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MAX_WORKER_STDERR_BYTES = 64 * 1024;
 const WORKER_SCRIPT = fileURLToPath(
@@ -97,8 +98,7 @@ const resolveAuthority = (
       {
         userMessage:
           "Windows native UI observation is unavailable in the loaded Windows native controls.",
-        remediationAction:
-          "Install or build the matching Windows x64 REA native controls with nativeUi support on a host where UI Automation and WIC are available.",
+        remediationAction: `Install or build the matching Windows x64 ${BRAND.shortName} native controls with nativeUi support on a host where UI Automation and WIC are available.`,
       },
     );
   if (authority.inspection.protocolStdin !== true)
@@ -109,8 +109,7 @@ const resolveAuthority = (
       {
         userMessage:
           "Windows native UI observation requires protocolStdin support in the bundled Windows native controls.",
-        remediationAction:
-          "Install or build the matching current Windows x64 REA native controls.",
+        remediationAction: `Install or build the matching current Windows x64 ${BRAND.shortName} native controls.`,
       },
     );
   return authority;

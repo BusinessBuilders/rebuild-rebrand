@@ -18,13 +18,14 @@ import {
   DEFAULT_MANAGED_REPRESENTATION_BYTES,
   managedRepresentationLimit,
 } from "./managedInspectionLimits.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export class ManagedRepresentationFailure extends ManagedReaderFailure {
   constructor(offset: number | null, maximumBytes: number) {
     super({
       code: "resource-limit",
       scope: "metadata.representation",
-      detail: `Managed metadata exceeds max_metadata_representation_bytes=${String(maximumBytes)} bytes. Increase max_metadata_representation_bytes on the next inspection (the issue's limit records the control), or select fewer type_names for member inspection. No REA restart is required; snapshot, transport and host memory limits are independent.`,
+      detail: `Managed metadata exceeds max_metadata_representation_bytes=${String(maximumBytes)} bytes. Increase max_metadata_representation_bytes on the next inspection (the issue's limit records the control), or select fewer type_names for member inspection. No ${BRAND.shortName} restart is required; snapshot, transport and host memory limits are independent.`,
       offset,
       limit: managedRepresentationLimit(maximumBytes),
     });

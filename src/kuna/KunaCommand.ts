@@ -62,6 +62,7 @@ import {
 } from "./KunaSpecIdentity.js";
 import type { ProviderFailureDialect } from "../providers/classifyProviderFailure.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const KUNA_INVENTORY_OUTPUT_BYTES = 128 * 1024 * 1024;
 
@@ -330,7 +331,7 @@ export const runKunaCommand = async (
       return {
         kind: "failed",
         error: new ProviderAdapterError(KUNA_PROVIDER_ID, request.operation, {
-          userMessage: `${installation.executable} changed after this target was opened; reopen the target so REA probes the current Kuna executable.`,
+          userMessage: `${installation.executable} changed after this target was opened; reopen the target so ${BRAND.shortName} probes the current Kuna executable.`,
           diagnostics: {
             expected_sha256: installation.sha256,
             observed_sha256: changed,

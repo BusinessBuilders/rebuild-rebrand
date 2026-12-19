@@ -18,6 +18,7 @@ import {
 } from "../../domain/javascript/javascriptSemanticGraph.js";
 import { JAVASCRIPT_SEMANTIC_RELATION_FAMILIES } from "../../domain/javascript/javascriptSemanticGraphSchemas.js";
 import { javascriptApplicationAnalysisResultSchema } from "../../domain/javascript/javascriptApplicationAnalysis.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const captures = {
   count: {
@@ -215,7 +216,7 @@ const exampleEvidence = (property: "count" | "total") => {
     },
     {
       id: "rea-javascript-application",
-      name: "REA JavaScript application analyzer",
+      name: `${BRAND.shortName} JavaScript application analyzer`,
       version: "1",
     },
     {

@@ -1,6 +1,7 @@
 import { equalJsonValues } from "../jsonValue.js";
 import type { DesktopTask, DesktopTaskCheck } from "./appTask.js";
 import type { TaskCheckOutcome, TaskFileView } from "./appTaskChecks.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const DEFAULT_JUDGE_MODEL = "anthropic/claude-sonnet-5-5";
 export const SCREEN_SETTLE_MS = 1000;
@@ -161,7 +162,7 @@ export const renderScreenVerifier = (
   app: string,
   examples: ScreenExamples,
 ): string =>
-  `"""Checks of the task ${task.name} against the ${app} app's screen, exported by REA from a desktop application capture.
+  `"""Checks of the task ${task.name} against the ${app} app's screen, exported by ${BRAND.shortName} from a desktop application capture.
 
 It takes a screenshot of the computer's display through its MCP tools and asks a model, the judge, each check's
 yes-or-no question about it VOTES times, after two labelled examples from the build: the screen at the seed, where the

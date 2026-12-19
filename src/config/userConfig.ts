@@ -3,6 +3,7 @@ import { isAbsolute } from "node:path";
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { parseEnvironmentValues } from "./environment.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const USER_CONFIG_FILE_NAME = "rea.json";
 
@@ -34,7 +35,7 @@ export const parseUserConfig = (
 ): Result<UserSettings, ConfigurationError> => {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     return err(
-      new ConfigurationError("Invalid REA user configuration", {
+      new ConfigurationError(`Invalid ${BRAND.shortName} user configuration`, {
         settings: [
           {
             setting: USER_CONFIG_FILE_NAME,
@@ -51,7 +52,7 @@ export const parseUserConfig = (
       settings.push({
         setting: key,
         constraint:
-          "is not a persistable REA setting; supported: " +
+          `is not a persistable ${BRAND.shortName} setting; supported: ` +
           PERSISTED_SETTINGS.join(", "),
       });
       continue;
@@ -67,7 +68,9 @@ export const parseUserConfig = (
   }
   if (settings.length > 0) {
     return err(
-      new ConfigurationError("Invalid REA user configuration", { settings }),
+      new ConfigurationError(`Invalid ${BRAND.shortName} user configuration`, {
+        settings,
+      }),
     );
   }
   const native = parseEnvironmentValues(parsed);
@@ -78,7 +81,7 @@ export const parseUserConfig = (
   });
   if (relative.length > 0)
     return err(
-      new ConfigurationError("Invalid REA user configuration", {
+      new ConfigurationError(`Invalid ${BRAND.shortName} user configuration`, {
         settings: relative.map((setting) => ({
           setting,
           constraint: "must be absolute",
@@ -118,7 +121,7 @@ export const parseUserConfigText = (
     raw = JSON.parse(contents);
   } catch (cause) {
     return err(
-      new ConfigurationError("Invalid REA user configuration", {
+      new ConfigurationError(`Invalid ${BRAND.shortName} user configuration`, {
         cause,
         settings: [
           {

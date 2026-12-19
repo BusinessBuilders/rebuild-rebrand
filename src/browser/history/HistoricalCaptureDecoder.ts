@@ -80,6 +80,7 @@ import { redactExplicitFailure } from "../../domain/explicitSensitiveFailure.js"
 import { projectAnalysisError } from "../../domain/analysisErrorProjection.js";
 import { readHistoricalCaptureReply } from "./HistoricalCaptureReply.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "inspect_web_network_capture";
 
@@ -382,7 +383,7 @@ export class HistoricalCaptureDecoder {
               "This is retained producer evidence, without live browser transaction IDs, scenario provenance, execution attribution or deployment authenticity. Recorded URLs are never fetched.",
               "Every record is decoded before selection; no partial success is returned on malformed input or a resource limit.",
               "Known authentication headers/cookies and explicitly marked literal values are excluded. Unknown extension names do not establish sensitivity.",
-              `Complete evidence is bounded by a ${String(captureBudgets().inputBytes)}-byte input budget, a ${String(captureBudgets().outputBytes)}-byte reply budget, and a ${String(captureBudgets().depth)}-level nesting cap. Set max_input_bytes, max_reply_bytes or max_nesting_depth explicitly for the next call to change those budgets without restarting REA. capture_timeout_ms is ${String(selectedWebNetworkCaptureTimeoutMs(input.capture_timeout_ms))} ms (omitted means ${String(WEB_NETWORK_CAPTURE_LIMITS.timeoutMs)}). ${nodeMemoryLimitation(reportedHeap)} Mitmproxy decoding uses a 768 MiB Linux address-space limit.`,
+              `Complete evidence is bounded by a ${String(captureBudgets().inputBytes)}-byte input budget, a ${String(captureBudgets().outputBytes)}-byte reply budget, and a ${String(captureBudgets().depth)}-level nesting cap. Set max_input_bytes, max_reply_bytes or max_nesting_depth explicitly for the next call to change those budgets without restarting ${BRAND.shortName}. capture_timeout_ms is ${String(selectedWebNetworkCaptureTimeoutMs(input.capture_timeout_ms))} ms (omitted means ${String(WEB_NETWORK_CAPTURE_LIMITS.timeoutMs)}). ${nodeMemoryLimitation(reportedHeap)} Mitmproxy decoding uses a 768 MiB Linux address-space limit.`,
             ],
           };
           if (input.format === "qlog") {
@@ -609,6 +610,6 @@ const nodeMemoryLimitation = (heap: CaptureDecoderHeap): string => {
     return `HAR/SAZ/qlog use a ${String(heap.oldGenerationMiB)} MiB Node old-generation heap (source ${heap.source}). ${recovery}`;
   const commitLimit = javaScriptWorkerMemoryLimitBytes(heap.oldGenerationMiB);
   return commitLimit === null
-    ? `HAR/SAZ/qlog run on Bun, which does not enforce REA's V8 heap flags. ${recovery}`
-    : `HAR/SAZ/qlog run on Bun, which does not enforce REA's V8 heap flags, under a ${String(commitLimit)}-byte Windows Job Object commit limit. ${recovery}`;
+    ? `HAR/SAZ/qlog run on Bun, which does not enforce ${BRAND.shortName}'s V8 heap flags. ${recovery}`
+    : `HAR/SAZ/qlog run on Bun, which does not enforce ${BRAND.shortName}'s V8 heap flags, under a ${String(commitLimit)}-byte Windows Job Object commit limit. ${recovery}`;
 };

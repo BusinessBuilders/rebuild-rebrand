@@ -63,6 +63,7 @@ import {
   buildCapturedObservation,
   remoteSecrets,
 } from "./FridaMessageCapture.js";
+import { BRAND } from "../generatedBrand.js";
 
 const DEVICE_LOOKUP_TIMEOUT_MS = 1_000;
 
@@ -1177,7 +1178,7 @@ export class FridaInstrumentationManager implements FridaInstrumentationPort {
         {
           cause,
           userMessage: `Frida device lookup reached its ${String(DEVICE_LOOKUP_TIMEOUT_MS)} ms deadline (deadlineExpired). This release has no runtime override.`,
-          remediationAction: `The ${String(DEVICE_LOOKUP_TIMEOUT_MS)} ms Frida device lookup has no runtime override. Confirm the selected device is attached, then retry. Another REA timeout does not raise this lookup.`,
+          remediationAction: `The ${String(DEVICE_LOOKUP_TIMEOUT_MS)} ms Frida device lookup has no runtime override. Confirm the selected device is attached, then retry. Another ${BRAND.shortName} timeout does not raise this lookup.`,
         },
       );
     }
@@ -1393,8 +1394,7 @@ const providerFailureGuidance = (
     return {
       userMessage:
         "Frida could not start tracing the target because its ptrace seize request was refused.",
-      remediationAction:
-        "The operating system refused Frida's PTRACE_SEIZE request (see details.reason). Either the host does not implement it, as emulated environments such as PRoot-Distro on Android do, so no target can be injected although device and process discovery still succeed, or ptrace permissions refused this target alone. If other targets fail the same way, run REA on a host with native ptrace support, or select a Frida server running on one with the remote options. Otherwise check the ptrace permissions that apply to this target. Then retry.",
+      remediationAction: `The operating system refused Frida's PTRACE_SEIZE request (see details.reason). Either the host does not implement it, as emulated environments such as PRoot-Distro on Android do, so no target can be injected although device and process discovery still succeed, or ptrace permissions refused this target alone. If other targets fail the same way, run ${BRAND.shortName} on a host with native ptrace support, or select a Frida server running on one with the remote options. Otherwise check the ptrace permissions that apply to this target. Then retry.`,
     };
   return {};
 };

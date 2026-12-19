@@ -35,6 +35,7 @@ import {
   type HopperStartupFailureCode,
   type HopperStartupFailureDiagnostic,
 } from "./HopperStartupFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 const HOPPER_CLASSIFICATIONS = {
   timeout: {
@@ -97,24 +98,22 @@ export type HopperLauncherOutcome = {
   readonly diagnostic_truncated: boolean;
 };
 
-export const HOPPER_STARTUP_TIMEOUT_REMEDIATION =
-  'Review details.launcher and inspect Hopper for ongoing initial analysis or a pending loader, demo, or license dialog. On macOS, if Hopper logged "Cannot execute Python script" or shows "Python is Unavailable", it could not load a Python framework for REA\'s bridge bootstrap; run rea doctor --provider hopper to check its PythonPath default and installed frameworks. For a large target, set REA_HOPPER_STARTUP_TIMEOUT_MS higher in the environment of a new REA invocation, then rerun the command; that invocation starts Hopper again. Resolve retained cleanup before rerunning.';
+export const HOPPER_STARTUP_TIMEOUT_REMEDIATION = `Review details.launcher and inspect Hopper for ongoing initial analysis or a pending loader, demo, or license dialog. On macOS, if Hopper logged "Cannot execute Python script" or shows "Python is Unavailable", it could not load a Python framework for ${BRAND.shortName}'s bridge bootstrap; run rea doctor --provider hopper to check its PythonPath default and installed frameworks. For a large target, set REA_HOPPER_STARTUP_TIMEOUT_MS higher in the environment of a new ${BRAND.shortName} invocation, then rerun the command; that invocation starts Hopper again. Resolve retained cleanup before rerunning.`;
 
-const HOPPER_STARTUP_TIMEOUT_CONTINUING_REMEDIATION =
-  'Review details.launcher and inspect Hopper for ongoing initial analysis or a pending loader, demo, or license dialog. On macOS, if Hopper logged "Cannot execute Python script" or shows "Python is Unavailable", it could not load a Python framework for REA\'s bridge bootstrap; run rea doctor --provider hopper to check its PythonPath default and installed frameworks. For a large target, use update_analysis_settings with setting hopper.startup_timeout_ms and action set for the next startup attempt without restarting REA, or increase REA_HOPPER_STARTUP_TIMEOUT_MS for future REA processes. Allow at least that long in the MCP client. Resolve retained cleanup before reopening.';
+const HOPPER_STARTUP_TIMEOUT_CONTINUING_REMEDIATION = `Review details.launcher and inspect Hopper for ongoing initial analysis or a pending loader, demo, or license dialog. On macOS, if Hopper logged "Cannot execute Python script" or shows "Python is Unavailable", it could not load a Python framework for ${BRAND.shortName}'s bridge bootstrap; run rea doctor --provider hopper to check its PythonPath default and installed frameworks. For a large target, use update_analysis_settings with setting hopper.startup_timeout_ms and action set for the next startup attempt without restarting ${BRAND.shortName}, or increase REA_HOPPER_STARTUP_TIMEOUT_MS for future ${BRAND.shortName} processes. Allow at least that long in the MCP client. Resolve retained cleanup before reopening.`;
 
 const RESTART_OWNED_PROVIDER =
   "Restart the owned provider by calling close_binary, then open the target again and retry.";
-const RESTART_UNREACHABLE_HOPPER = `${RESTART_OWNED_PROVIDER} close_binary preserves retained Evidence and Unknown history on this connection; export_evidence_bundle before ending the REA process if you need to resume later.`;
+const RESTART_UNREACHABLE_HOPPER = `${RESTART_OWNED_PROVIDER} close_binary preserves retained Evidence and Unknown history on this connection; export_evidence_bundle before ending the ${BRAND.shortName} process if you need to resume later.`;
 const RERUN_HOPPER_INVOCATION =
   "Review the reported Hopper state and resolve any incomplete cleanup before rerunning the command.";
 
 const HOPPER_APPLE_EVENTS_ENTITLEMENT_ID =
   "com.apple.security.automation.apple-events" as const;
 
-const HOPPER_APPLE_EVENTS_AUTHORIZATION_MESSAGE = `macOS denied permission to send Apple Events to Hopper. A hardened-runtime application starting REA requires the ${HOPPER_APPLE_EVENTS_ENTITLEMENT_ID} entitlement before macOS will prompt for permission.`;
+const HOPPER_APPLE_EVENTS_AUTHORIZATION_MESSAGE = `macOS denied permission to send Apple Events to Hopper. A hardened-runtime application starting ${BRAND.shortName} requires the ${HOPPER_APPLE_EVENTS_ENTITLEMENT_ID} entitlement before macOS will prompt for permission.`;
 
-const HOPPER_APPLE_EVENTS_AUTHORIZATION_REMEDIATION = `Allow the application that macOS identifies as responsible for REA under System Settings > Privacy & Security > Automation. Some MCP clients, including Claude Desktop, disclaim responsibility so macOS attributes the request to the REA runtime (such as node), which cannot be authorized by changing the client's Automation setting. In that case start REA from a client macOS can authorize, such as Claude Code or Terminal. If the responsible client lacks the ${HOPPER_APPLE_EVENTS_ENTITLEMENT_ID} entitlement, ask its developer to add it. Retrying from the same unauthorized client will not succeed until authorization changes.`;
+const HOPPER_APPLE_EVENTS_AUTHORIZATION_REMEDIATION = `Allow the application that macOS identifies as responsible for ${BRAND.shortName} under System Settings > Privacy & Security > Automation. Some MCP clients, including Claude Desktop, disclaim responsibility so macOS attributes the request to the ${BRAND.shortName} runtime (such as node), which cannot be authorized by changing the client's Automation setting. In that case start ${BRAND.shortName} from a client macOS can authorize, such as Claude Code or Terminal. If the responsible client lacks the ${HOPPER_APPLE_EVENTS_ENTITLEMENT_ID} entitlement, ask its developer to add it. Retrying from the same unauthorized client will not succeed until authorization changes.`;
 
 export class HopperTimeoutError extends HopperError {
   readonly _tag = providerErrorTag("HopperTimeoutError");
@@ -171,7 +170,7 @@ export class HopperTimeoutError extends HopperError {
       ...HOPPER_CLASSIFICATIONS.timeout,
       message:
         operation === undefined
-          ? 'REA timed out waiting for Hopper bridge readiness, which includes initial analysis. Hopper may still be analyzing the target or waiting for a loader, demo, or license dialog. On macOS, Hopper also cannot start the bridge without a usable Python framework ("Cannot execute Python script"); run rea doctor --provider hopper to check it. Review the captured launcher outcome and resolve retained cleanup before retrying.'
+          ? `${BRAND.shortName} timed out waiting for Hopper bridge readiness, which includes initial analysis. Hopper may still be analyzing the target or waiting for a loader, demo, or license dialog. On macOS, Hopper also cannot start the bridge without a usable Python framework ("Cannot execute Python script"); run rea doctor --provider hopper to check it. Review the captured launcher outcome and resolve retained cleanup before retrying.`
           : this.providerState === "busy"
             ? `Hopper timed out during ${operation} while the provider remained busy.`
             : `Hopper timed out during ${operation} before it started.`,
@@ -624,7 +623,7 @@ export class HopperProcessError extends HopperError {
     }
     if (this.providerState === "unreachable")
       return `Hopper became unreachable during ${where}; its process exit was not observed.${startup}${request}`;
-    return `Hopper failed during ${where} and REA could not determine whether the provider is busy, exited, or unreachable.${startup}${request}`;
+    return `Hopper failed during ${where} and ${BRAND.shortName} could not determine whether the provider is busy, exited, or unreachable.${startup}${request}`;
   }
 
   #continuing(): AnalysisContinuingCallerGuidance | undefined {
@@ -729,7 +728,7 @@ export class HopperStartError extends HopperError {
         ? HOPPER_APPLE_EVENTS_AUTHORIZATION_REMEDIATION
         : this.ownerRunId === undefined
           ? "Check the Hopper launcher and target details, then retry opening the target."
-          : `Use the active REA session ${this.ownerRunId} or close it before opening this target again.`,
+          : `Use the active ${BRAND.shortName} session ${this.ownerRunId} or close it before opening this target again.`,
       ...(denied || unencodable || this.ownerRunId !== undefined
         ? { retry: "change_first" as const }
         : {}),
@@ -794,7 +793,7 @@ export const hopperErrorCatalogue =
     ),
     catalogueRow(
       providerErrorTag("HopperStartError"),
-      "Apple Events authorization denied, launch arguments not encodable, or another REA session owns the target",
+      `Apple Events authorization denied, launch arguments not encodable, or another ${BRAND.shortName} session owns the target`,
       { ...HOPPER_CLASSIFICATIONS.unavailable, retry: "change_first" },
     ),
   ];

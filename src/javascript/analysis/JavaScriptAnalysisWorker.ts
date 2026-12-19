@@ -114,6 +114,7 @@ import {
 } from "./JavaScriptAnalysisWorkerProtocol.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "analyze_javascript_application";
 const PROVIDER = "javascript-static-analysis";
@@ -1606,8 +1607,7 @@ export class JavaScriptAnalysisWorker {
       return new ProviderAdapterError(PROVIDER, OPERATION, {
         capturedOutput: this.#captured(),
         userMessage: `Owned JavaScript worker storage failed for ${path} during ${phase}. Retained observations and cleanup status are reported separately.`,
-        remediationAction:
-          "Check the availability and permissions of REA's private temporary storage, correct the reported I/O failure, and retry. Changing the selected source is not required by this storage failure.",
+        remediationAction: `Check the availability and permissions of ${BRAND.shortName}'s private temporary storage, correct the reported I/O failure, and retry. Changing the selected source is not required by this storage failure.`,
         diagnostics: {
           source_path: path,
           phase,

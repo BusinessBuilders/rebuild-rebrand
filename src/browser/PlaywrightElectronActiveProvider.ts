@@ -60,6 +60,7 @@ import {
 import { projectElectronActiveCapture } from "./PlaywrightElectronActiveProjection.js";
 import { readElectronFuseImage } from "../electron/ElectronFuseReader.js";
 import { assertNodeCliInspectArgumentsSupported } from "./PlaywrightElectronActiveFuses.js";
+import { BRAND } from "../generatedBrand.js";
 
 const OPERATION = "capture_electron_scenario" as const;
 const STARTUP_TIMEOUT_MS = 60_000;
@@ -393,8 +394,7 @@ const refuseHandedOffInstance = (snapshot: ElectronHookSnapshot): void => {
       OPERATION,
       "application_already_running",
       {
-        detail:
-          "The application is already running: the launched instance did not obtain the app's single-instance lock, so Electron handed this launch and its arguments to the running instance. REA stopped the launched instance at that call and failed the capture; it did not observe or drive the running instance.",
+        detail: `The application is already running: the launched instance did not obtain the app's single-instance lock, so Electron handed this launch and its arguments to the running instance. ${BRAND.shortName} stopped the launched instance at that call and failed the capture; it did not observe or drive the running instance.`,
         remediationAction:
           "Close the running application, or wait for another capture of the same application to finish, then retry.",
       },

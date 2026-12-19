@@ -65,6 +65,7 @@ import {
   runMcpToolRequest,
 } from "./McpToolRequest.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 const currentRequestSignal = new AsyncLocalStorage<AbortSignal>();
 
@@ -560,7 +561,7 @@ export class ErrorEvidenceTransport extends ForwardingTransport {
       ? "Export the retained original error through export_evidence_bundle to a caller-selected path. The connection remains usable."
       : encoded.constraint === "string-length"
         ? "The original error could not be retained by this server, and repeating the unchanged call fails the same way. Narrow the request so its failure reports less."
-        : "The original error could not be retained by this server. Restart REA with a larger REA_MCP_MAX_RESPONSE_BYTES and a matching client receive buffer, then retry.";
+        : `The original error could not be retained by this server. Restart ${BRAND.shortName} with a larger REA_MCP_MAX_RESPONSE_BYTES and a matching client receive buffer, then retry.`;
     const projected = mcpResponseOverflowProjection({
       completed: false,
       constraint: encoded.constraint,
@@ -693,10 +694,10 @@ export class ErrorEvidenceTransport extends ForwardingTransport {
         {
           remediationAction:
             tool === "inspect_analysis_view"
-              ? 'If using inline Evidence, save the Evidence record as a local JSON file and use source {"kind":"evidence-file","path":"..."}; if it is retained, use its retained-evidence ID. Otherwise reduce the combined array elements and object members, or restart REA with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance.'
+              ? `If using inline Evidence, save the Evidence record as a local JSON file and use source {"kind":"evidence-file","path":"..."}; if it is retained, use its retained-evidence ID. Otherwise reduce the combined array elements and object members, or restart ${BRAND.shortName} with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance.`
               : this.evidenceReferenceAlternatives.has(tool)
-                ? 'If the source Evidence is retained, use {"kind":"retained-evidence","evidence_id":"ev_..."} for declared Evidence fields; use a summary\'s parent_evidence_id for its complete source. Otherwise import the originating Evidence bundle when available. Reduce the arguments, or restart REA with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance.'
-                : "Reduce the combined array elements and object members in the arguments, or restart REA with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance for this workload.",
+                ? `If the source Evidence is retained, use {"kind":"retained-evidence","evidence_id":"ev_..."} for declared Evidence fields; use a summary's parent_evidence_id for its complete source. Otherwise import the originating Evidence bundle when available. Reduce the arguments, or restart ${BRAND.shortName} with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance.`
+                : `Reduce the combined array elements and object members in the arguments, or restart ${BRAND.shortName} with a larger REA_MCP_MAX_INPUT_ELEMENTS allowance for this workload.`,
           limit: mcpInputElementLimit(this.maximumInputElements),
         },
       );

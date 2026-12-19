@@ -10,6 +10,7 @@ import {
   type WindowsNativeAuthority,
 } from "./WindowsNativeLoader.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const launchSchema = z.strictObject({
   pid: z.int().positive().max(0xffff_ffff),
@@ -52,10 +53,9 @@ export class WindowsNativeControlUnavailableError extends RuntimeControlUnavaila
 
   constructor(readonly control: WindowsNativeControl) {
     super(
-      `The bundled Windows native artifact does not support ${NATIVE_CONTROL_NAMES[control]}; use a matching current Windows x64 REA package.`,
+      `The bundled Windows native artifact does not support ${NATIVE_CONTROL_NAMES[control]}; use a matching current Windows x64 ${BRAND.shortName} package.`,
       {
-        remediationAction:
-          "Install the matching current Windows x64 REA package; its native inspection must prove this control. REA does not launch without it, so retrying the unchanged installation will not succeed.",
+        remediationAction: `Install the matching current Windows x64 ${BRAND.shortName} package; its native inspection must prove this control. ${BRAND.shortName} does not launch without it, so retrying the unchanged installation will not succeed.`,
       },
     );
     this.name = "WindowsNativeControlUnavailableError";

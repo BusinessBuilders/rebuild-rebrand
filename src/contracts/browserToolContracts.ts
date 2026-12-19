@@ -54,6 +54,7 @@ import {
 } from "./toolEffects.js";
 import { evidenceResultOf } from "./toolOutputSchemaPrimitives.js";
 import { presentRootDiscriminator } from "../domain/schemaAnnotations.js";
+import { BRAND } from "../generatedBrand.js";
 
 const listOutputSchema = evidenceResultOf(browserTargetListSchema);
 const inspectWebPageRequestSchema = inspectWebPageShapeSchema
@@ -183,7 +184,7 @@ const exampleScenarioCapture = () => ({
   limitations: [
     "CDP attachment cannot recover pre-attach events or guarantee launch-time context options.",
     "Attached locale en-US applies to Intl formatting only; navigator.language(s) and Accept-Language remain caller-controlled. Use launch mode for matching page and request languages.",
-    "Detaching a CDP page session may clear caller-owned navigator.platform emulation. REA cannot snapshot the caller's complete user-agent/client-hint state before attachment; use launch mode to avoid mutating that external browser.",
+    `Detaching a CDP page session may clear caller-owned navigator.platform emulation. ${BRAND.shortName} cannot snapshot the caller's complete user-agent/client-hint state before attachment; use launch mode to avoid mutating that external browser.`,
   ],
 });
 
@@ -280,8 +281,7 @@ export const BROWSER_TOOL_CONTRACTS = [
     name: "discover_webmcp_tools",
     cli: true,
     ...toolContractMetadata("discover_webmcp_tools", browserEvidenceEffects),
-    description:
-      "Passively inventory every page-registered WebMCP tool and its complete structural input-schema summary using the experimental CDP WebMCP domain. Metadata is page-declared-untrusted; REA never registers or invokes discovered tools.",
+    description: `Passively inventory every page-registered WebMCP tool and its complete structural input-schema summary using the experimental CDP WebMCP domain. Metadata is page-declared-untrusted; ${BRAND.shortName} never registers or invokes discovered tools.`,
     kind: "browser-provider",
     inputSchema: discoverWebMcpToolsInputSchema,
     outputSchema: webMcpOutputSchema,

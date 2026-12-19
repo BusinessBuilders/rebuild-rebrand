@@ -15,7 +15,7 @@ const units = (layer, names) => names.map((name) => [name, layer]);
 
 export const UNIT_LAYERS = Object.freeze(
   Object.fromEntries([
-    ...units("kernel", ["kernel"]),
+    ...units("kernel", ["kernel", "generatedBrand.ts"]),
     ...units("domain", ["domain"]),
     ...units("contracts", ["contracts"]),
     ...units("foundation", [

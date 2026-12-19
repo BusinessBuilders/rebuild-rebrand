@@ -72,6 +72,7 @@ import {
 import { DEFAULT_BRIDGE_MAX_REQUEST_BYTES } from "../domain/analysisResourceLimits.js";
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { currentAnalysisOperationSnapshot } from "../domain/analysisOperationSnapshot.js";
+import { BRAND } from "../generatedBrand.js";
 
 const descriptorSchema = z.object({
   ...cutterSessionSchema.omit({ bridge_source: true }).shape,
@@ -121,7 +122,7 @@ const modifiedPluginRefusal = (): AnalysisCapabilityUnavailableError => {
   return new AnalysisCapabilityUnavailableError(
     "cutter",
     "cutter_command",
-    "The Cutter session runs a REA plugin whose source differs from the packaged plugin, so its protocol cannot be trusted to match this REA release.",
+    `The Cutter session runs a ${BRAND.shortName} plugin whose source differs from the packaged plugin, so its protocol cannot be trusted to match this ${BRAND.shortName} release.`,
     { remediationAction: remediation, userMessage: remediation },
   );
 };
@@ -357,7 +358,9 @@ export class CutterBridgeClient {
     if (this.#launchRequestBytes === undefined)
       throw (
         this.#launchRequestError ??
-        new ConfigurationError("Invalid REA environment configuration")
+        new ConfigurationError(
+          `Invalid ${BRAND.shortName} environment configuration`,
+        )
       );
     return this.#launchRequestBytes;
   }

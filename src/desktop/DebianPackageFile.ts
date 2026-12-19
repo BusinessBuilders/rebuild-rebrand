@@ -31,6 +31,7 @@ import {
 } from "./HostFileRead.js";
 import { queryUtf8Text, type QueryRunner } from "./HostQuery.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 type PackageFileFacts = Pick<
   DesktopPackage,
@@ -67,7 +68,9 @@ const dependencyProviders = async (
     return unknown("dpkg-query could not list the installed packages");
   const providers = parseDependencyProviders(outcome.text, fields);
   return providers === undefined
-    ? unknown("dpkg-query listed installed packages REA could not read")
+    ? unknown(
+        `dpkg-query listed installed packages ${BRAND.shortName} could not read`,
+      )
     : { dependency_providers: providers };
 };
 

@@ -64,6 +64,7 @@ import type { ArtifactInventorySnapshot } from "../../domain/artifactInventorySn
 import { scanArtifactInventoryForExtractionInScope } from "../inventory/ArtifactInventory.js";
 import type { TransferredArtifactInventorySource } from "../inventory/scanCanonical.js";
 import type { ArtifactIntegrityPolicyName } from "../../domain/artifactIntegrityPolicy.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface ArtifactExtractionInput {
   readonly readerLimits?: ArtifactReaderLimits;
@@ -262,7 +263,7 @@ export const materializeArtifactInventoryInScope = async (
         "extract_artifact",
         input.selectedPath ?? input.inputPath,
         snapshot.manifest.root_format,
-        `Archive entry ${occurrence.logical_path} is encrypted; REA does not decrypt archive entries, so the archive cannot be extracted completely`,
+        `Archive entry ${occurrence.logical_path} is encrypted; ${BRAND.shortName} does not decrypt archive entries, so the archive cannot be extracted completely`,
       );
     if (
       occurrence.entry_kind === "file" &&

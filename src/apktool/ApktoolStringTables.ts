@@ -17,6 +17,7 @@ import {
   type DecodedStringEntry,
 } from "./ApktoolDecodeOutput.js";
 import type { ApktoolWorkspace } from "./ApktoolWorkspace.js";
+import { BRAND } from "../generatedBrand.js";
 
 type Selection = Pick<
   Extract<ApktoolRequest, { operation: "decode_android_resources" }>["input"],
@@ -104,7 +105,7 @@ const unavailableTableLimitation = (
       (input.locales === undefined || locale === null
         ? `strings.xml exceeds the ${String(fact.byteBudget)}-byte projection budget`
         : `strings.xml for locale ${locale} exceeds the ${String(fact.byteBudget)}-byte projection budget`) +
-      "; raise max_string_table_bytes and max_total_string_table_bytes as needed on the next decode, or select fewer locales. No REA restart is required; decode_timeout_ms does not raise these read budgets."
+      `; raise max_string_table_bytes and max_total_string_table_bytes as needed on the next decode, or select fewer locales. No ${BRAND.shortName} restart is required; decode_timeout_ms does not raise these read budgets.`
     );
   return `String table ${JSON.stringify(`res/${directory}/strings.xml`)} could not be projected: ${fact.message}; entry counts are unknown`;
 };
@@ -170,7 +171,7 @@ export const projectApktoolStringTables = async (
           : "XML source bytes";
       const source = input[setting] === undefined ? "default" : "request";
       limitations.add(
-        `Aggregate string table projection reached ${setting}=${String(value)} ${unit} (source ${source}). Raise ${setting} or select fewer locales for the next decode. ${setting === "max_total_strings" ? "string_tables_only avoids a duplicate primary copy. " : "max_string_table_bytes independently bounds each XML source read. "}No REA restart is required.`,
+        `Aggregate string table projection reached ${setting}=${String(value)} ${unit} (source ${source}). Raise ${setting} or select fewer locales for the next decode. ${setting === "max_total_strings" ? "string_tables_only avoids a duplicate primary copy. " : "max_string_table_bytes independently bounds each XML source read. "}No ${BRAND.shortName} restart is required.`,
       );
     }
     return {

@@ -4,6 +4,7 @@ import { jsonValueSchema } from "../jsonValue.js";
 import { READER_TIMEOUT_S, type DesktopTaskReader } from "./appTask.js";
 import { PYTHON_EXACT_JSON_NUMBER } from "./pythonExactJsonNumber.js";
 import type { TaskFileView } from "./appTaskChecks.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface ReaderCommandResult {
   readonly exit_code: number | null;
@@ -307,7 +308,7 @@ export const readerAnswerView = (stdout: string): TaskFileView | undefined => {
   const answer = answerSchema.safeParse(parsed);
   if (!answer.success)
     throw new Error(
-      `REA's reader runner did not answer; it printed: ${stdout.slice(-512)}`,
+      `${BRAND.shortName}'s reader runner did not answer; it printed: ${stdout.slice(-512)}`,
     );
   const { data } = answer;
   if ("absent" in data) return undefined;
@@ -476,7 +477,7 @@ export const renderReaderConstants = (
 ): string => `#: The computer route the readers run through, and how long past a reader's own timeout its runner may take.
 EXEC = "urn:agentenv:computer-exec/v1"
 RUNNER_SLACK_S = ${String(READER_RUNNER_SLACK_S)}
-#: REA's reader runner, which runs each reader on a private copy of its file in a fresh home.
+#: ${BRAND.shortName}'s reader runner, which runs each reader on a private copy of its file in a fresh home.
 READER_RUNNER = ${JSON.stringify(PYTHON_READER_RUNNER)}
 READER_CLEANUP = ${JSON.stringify(PYTHON_READER_CLEANUP)}
 READERS = [

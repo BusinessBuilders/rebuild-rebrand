@@ -30,6 +30,7 @@ import {
   fridaDeviceListSchema,
   fridaProcessListSchema,
 } from "../domain/fridaDiscovery.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const FRIDA_KEEPALIVE_INTERVAL_DESCRIPTION =
   "Remote keepalive interval in seconds";
@@ -330,8 +331,7 @@ export const FRIDA_TOOL_CONTRACTS = [
       }),
     ),
     kind: "native-provider",
-    description:
-      "Unload session scripts and attempt to detach REA's Frida session. Then resume a still-paused spawned process if script cleanup or session detach confirms instrumentation was released. Cleanup failures are reported. REA never kills the target; its final state is reported as unknown.",
+    description: `Unload session scripts and attempt to detach ${BRAND.shortName}'s Frida session. Then resume a still-paused spawned process if script cleanup or session detach confirms instrumentation was released. Cleanup failures are reported. ${BRAND.shortName} never kills the target; its final state is reported as unknown.`,
     inputSchema: z.strictObject({ session_id: sessionId }),
     outputSchema: z.strictObject({ target_state: z.literal("unknown") }),
     examples: [

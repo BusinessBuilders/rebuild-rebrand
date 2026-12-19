@@ -35,6 +35,7 @@ import {
 import { RegularFileChangedError } from "../filesystem/RegularFile.js";
 import { xdgBase } from "./XdgBase.js";
 import { decodeStrictUtf8 } from "../domain/strictUtf8.js";
+import { BRAND } from "../generatedBrand.js";
 
 const maxFileBytes = (characters: number) => characters * 4 + 2;
 
@@ -194,7 +195,7 @@ export const readBuildSecretFile = async (
     if (cause instanceof RegularFileCapacityError)
       return err(`${path} is larger than one secret.`);
     if (cause instanceof RegularFileChangedError)
-      return err(`${path} changed while REA read it.`);
+      return err(`${path} changed while ${BRAND.shortName} read it.`);
     throw cause;
   }
   if (result === undefined)

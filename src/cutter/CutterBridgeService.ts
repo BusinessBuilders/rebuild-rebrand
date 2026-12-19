@@ -22,6 +22,7 @@ import { CUTTER_PROVIDER_IDENTITY } from "./CutterProviderIdentity.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import type { z } from "zod";
 import { AbortedWait, waitForAbortable } from "../process/AbortablePromise.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface CutterBridgePort {
   listSessions(
@@ -226,7 +227,7 @@ export class CutterBridgeService {
             "Cutter exposes no verified stable identity for the active unsaved document or tab.",
             "Document identity is partial: the bridge uses a plugin instance UUID and observed generation; a same-path tab switch or reload may not be distinguishable.",
             "Cutter command effects depend on the Rizin command and active plugins.",
-            "The local IPC protocol is implemented by REA and is not an upstream Cutter API.",
+            `The local IPC protocol is implemented by ${BRAND.shortName} and is not an upstream Cutter API.`,
             ...(input.json
               ? [
                   "JSON integer literals outside JavaScript's safe integer range are retained as decimal strings.",

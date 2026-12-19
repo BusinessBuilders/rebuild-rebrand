@@ -20,6 +20,7 @@ import type {
   ControlledComputer,
 } from "../ports/BuildComputerControl.js";
 import { AGENTENV_BRIDGE_SOURCES } from "./AgentEnvBridgeSources.js";
+import { BRAND } from "../generatedBrand.js";
 
 const CONTROLLER = fileURLToPath(AGENTENV_BRIDGE_SOURCES.capture);
 const FETCH_BATCH_BYTES = 8 * 1024 * 1024;
@@ -100,8 +101,7 @@ export const runBuildController = async (
         {
           limit: LINUX_SINGLE_ARGUMENT_BYTES,
           unit: "bytes",
-          narrowing:
-            "Use a REA runtime whose controller source fits in one Linux argument.",
+          narrowing: `Use a ${BRAND.shortName} runtime whose controller source fits in one Linux argument.`,
         },
       ),
     );
@@ -143,7 +143,7 @@ export const runBuildController = async (
     // Reported below with what the command wrote.
   }
   throw new Error(
-    `REA's build controller (${command}) ${result.timed_out ? "timed out" : `exited ${String(result.exit_code)}`} without answering: ${result.stderr.slice(-2048) || result.stdout.slice(-2048)}`,
+    `${BRAND.shortName}'s build controller (${command}) ${result.timed_out ? "timed out" : `exited ${String(result.exit_code)}`} without answering: ${result.stderr.slice(-2048) || result.stdout.slice(-2048)}`,
   );
 };
 

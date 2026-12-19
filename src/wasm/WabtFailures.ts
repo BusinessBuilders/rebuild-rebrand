@@ -40,6 +40,7 @@ import {
 } from "../domain/wasm/wasmArtifact.js";
 import { WABT_PROVIDER_IDENTITY } from "./WabtRelease.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 const OUTPUT_LIMIT_EXCERPT_BYTES = 4096;
 const OPERATION = "inspect_wasm_artifact";
 
@@ -55,7 +56,7 @@ const byteBudgetRecovery = (
   value: number,
 ): string => {
   const maximum = WASM_RESOURCE_MAXIMUMS[WASM_BYTE_BUDGETS[parameter]];
-  return `${parameter} is ${String(value)} bytes. ${value < maximum ? `Raise ${parameter} above ${String(value)} bytes (positive integer, maximum ${String(maximum)}), then retry the same complete input after cleanup settles.` : `This is already the runtime representation maximum of ${String(maximum)} bytes; use a suitable smaller complete input or report this blocker.`} The new value applies to the next inspection without restarting REA. command_timeout_ms, other byte budgets and client delivery settings do not raise this allowance. Do not truncate required bytes. Repeating the unchanged request fails the same way.`;
+  return `${parameter} is ${String(value)} bytes. ${value < maximum ? `Raise ${parameter} above ${String(value)} bytes (positive integer, maximum ${String(maximum)}), then retry the same complete input after cleanup settles.` : `This is already the runtime representation maximum of ${String(maximum)} bytes; use a suitable smaller complete input or report this blocker.`} The new value applies to the next inspection without restarting ${BRAND.shortName}. command_timeout_ms, other byte budgets and client delivery settings do not raise this allowance. Do not truncate required bytes. Repeating the unchanged request fails the same way.`;
 };
 
 const byteBudgetLimit = (
@@ -107,7 +108,7 @@ export const wabtConfigurationRecoveryAction = (cause?: unknown): string => {
     cause instanceof Error && "code" in cause ? cause.code : undefined;
   const action =
     code === "EACCES" || code === "EPERM"
-      ? "Check this REA process has read and execute access to the reported caller-supplied tools, or select an accessible trusted copy. "
+      ? `Check this ${BRAND.shortName} process has read and execute access to the reported caller-supplied tools, or select an accessible trusted copy. `
       : code === "ENOTDIR"
         ? "Select the tools' containing directory, not an individual executable. "
         : code === "ENOENT"

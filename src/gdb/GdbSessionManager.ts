@@ -112,6 +112,7 @@ import {
 import { utf8HeadExcerpt } from "../domain/utf8HeadExcerpt.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { RetryableClose } from "../kernel/RetryableClose.js";
+import { BRAND } from "../generatedBrand.js";
 
 const STARTUP_TIMEOUT_MS = 10_000;
 
@@ -500,7 +501,7 @@ export class GdbSessionManager {
           "start_gdb_session",
           this.#platform === "win32"
             ? "Persistent Windows GDB sessions are unavailable because owned Job Object cleanup can terminate debugger inferiors."
-            : "Persistent GDB sessions are available only on Linux because REA verifies live inferior output descriptors through /proc.",
+            : `Persistent GDB sessions are available only on Linux because ${BRAND.shortName} verifies live inferior output descriptors through /proc.`,
         ),
       );
     const files = await this.#retryStartupFileCleanup();
@@ -1253,7 +1254,7 @@ export class GdbSessionManager {
     if (this.#closing)
       return {
         code: "server-shutdown",
-        reason: "REA is shutting down and closing every GDB session.",
+        reason: `${BRAND.shortName} is shutting down and closing every GDB session.`,
       };
     if (session.closeRequested)
       return {
@@ -1267,7 +1268,10 @@ export class GdbSessionManager {
         reason: `The GDB process exited (exit code ${String(session.exitCode)}, signal ${String(session.exitSignal)}); a command such as quit, or a crash, can end it.`,
       };
     if (session.cleanupStarted || !session.ready)
-      return { code: "stopped", reason: "REA stopped this GDB session." };
+      return {
+        code: "stopped",
+        reason: `${BRAND.shortName} stopped this GDB session.`,
+      };
     return undefined;
   }
 

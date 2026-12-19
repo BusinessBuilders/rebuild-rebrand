@@ -5,6 +5,7 @@ import { isPathWithinRoot } from "../domain/localPath.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { isMissingPathError } from "../filesystem/isMissingPathError.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface MsixPackageView {
   readonly packageFamilyName: string;
@@ -65,7 +66,7 @@ export const packagePrivateLauncherBlocker = (
     }
     const family = packagePrivateStorageFamily(resolved, packages);
     if (family !== undefined)
-      return `The REA launcher ${part} is stored at ${resolved}, inside the private storage of MSIX package ${family}. Only processes started by that app can see it at ${part}, and Windows removes it with the package, so other clients could not start this registration. Install REA from a terminal that the app did not start (for example with \`npm install -g rea-agents\`), then retry the registration from that terminal.`;
+      return `The ${BRAND.shortName} launcher ${part} is stored at ${resolved}, inside the private storage of MSIX package ${family}. Only processes started by that app can see it at ${part}, and Windows removes it with the package, so other clients could not start this registration. Install ${BRAND.shortName} from a terminal that the app did not start (for example with \`npm install -g rea-agents\`), then retry the registration from that terminal.`;
   }
   return undefined;
 };

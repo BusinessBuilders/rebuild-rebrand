@@ -62,6 +62,7 @@ import {
 } from "../filesystem/OwnedRegularFile.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const KUNA_EXPORT_OPERATION = "kuna:decompile-project";
 
@@ -216,7 +217,7 @@ const verifyKunaExecutable = async (
   if (changed === undefined) return ok(null);
   return err(
     new ProviderAdapterError(KUNA_PROVIDER_ID, KUNA_EXPORT_OPERATION, {
-      userMessage: `${installation.executable} changed after readiness inspection; reopen the target so REA probes the current Kuna executable.`,
+      userMessage: `${installation.executable} changed after readiness inspection; reopen the target so ${BRAND.shortName} probes the current Kuna executable.`,
       diagnostics: {
         expected_sha256: installation.sha256,
         observed_sha256: changed,

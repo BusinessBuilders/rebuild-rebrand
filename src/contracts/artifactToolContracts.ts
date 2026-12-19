@@ -22,6 +22,7 @@ import { keyedArchiveInputSchema } from "../domain/apple/keyedArchive.js";
 import { absoluteLocalPathStringSchema } from "../domain/localPath.js";
 import { analysisDetailSchema } from "./analysisDetail.js";
 import { artifactReaderLimitsInputSchema } from "../domain/artifactReaderLimits.js";
+import { BRAND } from "../generatedBrand.js";
 export const artifactInventoryInputSchema = z.strictObject({
   integrity_policy: artifactIntegrityPolicySchema,
   artifact_limits: artifactReaderLimitsInputSchema
@@ -52,7 +53,7 @@ export const artifactExtractionInputSchema = z.strictObject({
   output_root: absoluteLocalPathStringSchema
     .exactOptional()
     .describe(
-      "Absolute destination path on the REA host. It must not exist and its parent must exist. Omit to use a fresh temporary directory. Successful output persists after the call.",
+      `Absolute destination path on the ${BRAND.shortName} host. It must not exist and its parent must exist. Omit to use a fresh temporary directory. Successful output persists after the call.`,
     ),
   occurrence_ids: distinctItems(
     z.array(artifactOccurrenceSchema.shape.occurrence_id).min(1),

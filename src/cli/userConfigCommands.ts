@@ -15,6 +15,7 @@ import {
 import { userConfigFilePath } from "../application/UserConfigurationLocation.js";
 import { registerCliCommand } from "./commandRegistry.js";
 import type { CliInstance } from "./types.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const registerUserConfigCommands = (
   cli: CliInstance,
@@ -43,7 +44,7 @@ export const registerUserConfigCommands = (
     run: async ({ options }) =>
       logCliCommand(logger, CLI_COMMANDS.config, async () => {
         const persistable = PERSISTED_SETTINGS as readonly string[];
-        const supported = `is not a persistable REA setting; supported: ${persistable.join(", ")}`;
+        const supported = `is not a persistable ${BRAND.shortName} setting; supported: ${persistable.join(", ")}`;
         const rejectSetting = (setting: string, constraint: string): never => {
           throw invalidUserConfigRequest([{ setting, constraint }]);
         };

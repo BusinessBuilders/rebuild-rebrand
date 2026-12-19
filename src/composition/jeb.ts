@@ -7,6 +7,7 @@ import { currentAnalysisOperationSnapshot } from "../domain/analysisOperationSna
 import { err } from "../domain/result.js";
 import type { JebMcpConnectionFactory } from "../jeb/JebMcpConnection.js";
 import { JebProvider } from "../jeb/JebProvider.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const createJebAnalysisProvider = (
   environment: Readonly<Record<string, string | undefined>> = process.env,
@@ -32,10 +33,13 @@ export const createJebAnalysisProvider = (
       const constraint =
         typeof cause.cause === "string" ? cause.cause : cause.message;
       return unconfiguredJebProvider(
-        new ConfigurationError("Invalid REA environment configuration", {
-          cause,
-          settings: [{ setting: "REA_JEB_MCP_URL", constraint }],
-        }),
+        new ConfigurationError(
+          `Invalid ${BRAND.shortName} environment configuration`,
+          {
+            cause,
+            settings: [{ setting: "REA_JEB_MCP_URL", constraint }],
+          },
+        ),
       );
     }
   };

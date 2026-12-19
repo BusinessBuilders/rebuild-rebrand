@@ -1,6 +1,7 @@
 import { enhancedInputSchemas } from "./enhancedInputs.js";
 import { createEvidence } from "../domain/evidence.js";
 import { jsonValueSchema } from "../domain/jsonValue.js";
+import { BRAND } from "../generatedBrand.js";
 
 const dossier = (text: string) =>
   jsonValueSchema.parse({
@@ -56,7 +57,7 @@ const observe = (digit: string, text: string) =>
     },
     {
       id: "rea-workflow",
-      name: "REA composed investigation workflow",
+      name: `${BRAND.shortName} composed investigation workflow`,
       version: "1",
     },
     {

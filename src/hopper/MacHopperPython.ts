@@ -34,6 +34,7 @@ import {
   execFileOutputFailure,
   type execFileOutput,
 } from "../process/ExecFileOutput.js";
+import { BRAND } from "../generatedBrand.js";
 
 const frameworkRoots = (developerDirectory: string | undefined) => [
   { root: "/Library/Frameworks/Python.framework", library: "Python" },
@@ -687,7 +688,7 @@ const projectCheck = (
             image.state === "missing"
               ? `PythonPath does not name an existing file: ${path}`
               : `PythonPath does not name a loadable image: ${path} (${image.reason})`,
-          remediation: `Hopper loads no Python from this setting and does not fall back, so REA's bridge bootstrap will not run ("Cannot execute Python script"). ${setPythonPath} To let Hopper choose a framework instead, run: defaults delete ${domain} PythonPath.`,
+          remediation: `Hopper loads no Python from this setting and does not fall back, so ${BRAND.shortName}'s bridge bootstrap will not run ("Cannot execute Python script"). ${setPythonPath} To let Hopper choose a framework instead, run: defaults delete ${domain} PythonPath.`,
         });
       case "unknown":
         return check({
@@ -712,6 +713,6 @@ const projectCheck = (
     ok: false,
     classification: "unknown",
     detail: `PythonPath unset; no compatible Python framework found under ${facts.searchedRoots.join(", ")}${unchecked}`,
-    remediation: `Hopper embeds no Python and may then fail to run REA's bridge bootstrap ("Cannot execute Python script" or "Python is Unavailable"). Hopper's own search beyond these roots is not observed. ${setPythonPath}`,
+    remediation: `Hopper embeds no Python and may then fail to run ${BRAND.shortName}'s bridge bootstrap ("Cannot execute Python script" or "Python is Unavailable"). Hopper's own search beyond these roots is not observed. ${setPythonPath}`,
   });
 };

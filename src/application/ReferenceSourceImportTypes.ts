@@ -13,6 +13,7 @@ import type {
 } from "../domain/analysisErrorBase.js";
 import type { ReferenceSourcePolicy } from "../domain/referenceSourcePolicy.js";
 import type { ReferenceSourceReaderError } from "../reference/ReferenceSourceReaderTypes.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface ReferenceSourceImportError extends Omit<
   ReferenceSourceReaderError,
@@ -48,8 +49,7 @@ const IMPORT_FAILURE_GUIDANCE = {
     "Reference source import was cancelled. Start it again when ready.",
   "invalid-root":
     "Reference source directory could not be opened. Check that the path exists, is readable, and points to a directory.",
-  unsupported:
-    "Safe no-follow file opens are unavailable on this host. Import the source tree with REA on Linux (including WSL) or macOS.",
+  unsupported: `Safe no-follow file opens are unavailable on this host. Import the source tree with ${BRAND.shortName} on Linux (including WSL) or macOS.`,
   io: "Reference source files could not be read. Check directory permissions and try again.",
   parse:
     "Reference source could not be indexed. Check that the source tree is readable, then try again.",

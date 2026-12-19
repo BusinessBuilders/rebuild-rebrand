@@ -10,6 +10,7 @@ import {
 import { currentAnalysisSettingOverride } from "./analysisOperationSnapshot.js";
 import type { JsonValue } from "./jsonValue.js";
 import { jsonValueByteLength } from "./jsonValueByteLength.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const AGENT_RESULT_BUDGET_SETTING =
   "delivery.agent_result_budget_bytes" as const;
@@ -205,8 +206,8 @@ const recoveryNote = (recovery: AgentBudgetRecovery): string => {
     return "It is in the --evidence_output bundle: rea inspect-analysis-view with next.arguments pages its exact JSON. Pass --detail complete for all of it inline.";
   if (recovery.kind === "cache-file")
     return recovery.reason === undefined
-      ? `It was saved to REA's private retained-Evidence cache, named by its Evidence ID: rea inspect-analysis-view with next.arguments pages its exact JSON. The cache keeps at most ${CLI_RETAINED_EVIDENCE_SETTING} bytes in total and removes records unused for 7 days. Pass --detail complete for all of it inline, --evidence_output <path> to save it elsewhere, or --no-retain to write nothing.`
-      : `The saved bundle exceeded ${CLI_RETAINED_EVIDENCE_SETTING} and could not be removed (see retention_failure), so it remains in REA's private retained-Evidence cache: rea inspect-analysis-view with next.arguments pages its exact JSON.`;
+      ? `It was saved to ${BRAND.shortName}'s private retained-Evidence cache, named by its Evidence ID: rea inspect-analysis-view with next.arguments pages its exact JSON. The cache keeps at most ${CLI_RETAINED_EVIDENCE_SETTING} bytes in total and removes records unused for 7 days. Pass --detail complete for all of it inline, --evidence_output <path> to save it elsewhere, or --no-retain to write nothing.`
+      : `The saved bundle exceeded ${CLI_RETAINED_EVIDENCE_SETTING} and could not be removed (see retention_failure), so it remains in ${BRAND.shortName}'s private retained-Evidence cache: rea inspect-analysis-view with next.arguments pages its exact JSON.`;
   return `This invocation retained nothing and wrote nothing (no --evidence_output, and --no-retain, ${CLI_RETAINED_EVIDENCE_SETTING} 0, or a failed save named by retention_failure): rerun the same command with rerun.complete (--detail complete) for all of it inline, or with rerun.retained (--evidence_output ${EVIDENCE_OUTPUT_PLACEHOLDER}) to save it for inspect-analysis-view.`;
 };
 

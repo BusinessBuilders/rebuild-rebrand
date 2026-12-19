@@ -41,6 +41,7 @@ import {
   type LipoArchitecture,
 } from "../domain/apple/lipo.js";
 import { RetryableClose } from "../kernel/RetryableClose.js";
+import { BRAND } from "../generatedBrand.js";
 
 type FatPlacedSlice = Parameters<typeof fatUnaccountedBytes>[2][number];
 
@@ -266,7 +267,7 @@ export class MachOSliceArtifactReader implements ArtifactReader {
       this.#coverage = {
         status: "unknown",
         limitations: [
-          `Integrity limitation: lipo slice metadata disagrees with the Mach-O FAT table (${disagreements.join("; ")}). Slices were enumerated from REA's FAT table parse; lipo's ranges were not used.`,
+          `Integrity limitation: lipo slice metadata disagrees with the Mach-O FAT table (${disagreements.join("; ")}). Slices were enumerated from ${BRAND.shortName}'s FAT table parse; lipo's ranges were not used.`,
           ...unmatchedRowLimitations,
         ],
       };

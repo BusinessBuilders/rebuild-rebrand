@@ -3,6 +3,7 @@ import { positiveDecimalIntegerSchema } from "../domain/positiveDecimalInteger.j
 import { MAXIMUM_PWNTOOLS_MAX_INPUT_BYTES } from "../domain/analysisResourceLimits.js";
 import { currentAnalysisOperationSnapshot } from "../domain/analysisOperationSnapshot.js";
 import { PWNTOOLS_LIMITS } from "../domain/native/pwntoolsResourceLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const pwntoolsInputBytesSchema = positiveDecimalIntegerSchema(
   1,
@@ -12,7 +13,7 @@ export const pwntoolsInputBytesSchema = positiveDecimalIntegerSchema(
 
 const CONSTRAINT =
   `REA_PWNTOOLS_MAX_INPUT_BYTES must be a decimal integer from 1 to ` +
-  `${String(MAXIMUM_PWNTOOLS_MAX_INPUT_BYTES)} bytes, and REA never installs Python or packages.`;
+  `${String(MAXIMUM_PWNTOOLS_MAX_INPUT_BYTES)} bytes, and ${BRAND.shortName} never installs Python or packages.`;
 
 export type PwntoolsInputBytes =
   | {

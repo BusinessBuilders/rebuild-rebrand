@@ -34,6 +34,7 @@ import {
 } from "../ports/DoctorProviderInspection.js";
 import type { HopperSetupSupport } from "./LinuxHopper.js";
 import { settleConcurrent } from "./settleConcurrent.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface DoctorDiagnostics {
   readonly checks: readonly DoctorCheck[];
@@ -293,7 +294,7 @@ const observeHost = async (host: DoctorHost): Promise<HostObservation> => {
   return {
     hopper,
     check: check("host", supported, detail, {
-      remediation: `REA supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires ${LINUX_HOPPER_SETUP_HOSTS}.`,
+      remediation: `${BRAND.shortName} supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires ${LINUX_HOPPER_SETUP_HOSTS}.`,
       classification: "unsupported_host",
     }),
   };
@@ -428,7 +429,7 @@ const runtimeConfigurationChecks = (
         .join("; "),
       {
         classification: "config_drift",
-        remediation: `Correct ${setting} in the environment that starts REA (your shell or the MCP client's registration), then rerun.`,
+        remediation: `Correct ${setting} in the environment that starts ${BRAND.shortName} (your shell or the MCP client's registration), then rerun.`,
       },
     ),
     details: { setting },
@@ -558,7 +559,7 @@ const providerDoctorChecks = (
 
 const unsupportedHopperRemediation = (configured: boolean): string =>
   configured
-    ? "The configured HOPPER_LAUNCHER_PATH binary does not match the current official Linux demo or any retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH in the environment that starts REA, then run rea setup --yes --install-hopper to install and retain the current authenticated build."
+    ? `The configured HOPPER_LAUNCHER_PATH binary does not match the current official Linux demo or any retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH in the environment that starts ${BRAND.shortName}, then run rea setup --yes --install-hopper to install and retain the current authenticated build.`
     : "Run rea setup --yes --install-hopper to install and retain an authenticated official Hopper package for offline use.";
 
 const hopperVerificationRemediation = (

@@ -1,10 +1,11 @@
 import { createEvidence } from "../domain/evidence.js";
 import { jsonValueSchema } from "../domain/jsonValue.js";
 import { rootArtifactInventoryExample } from "./rootArtifactInventoryExample.js";
+import { BRAND } from "../generatedBrand.js";
 
 const provider = {
   id: "rea-artifact",
-  name: "REA artifact graph",
+  name: `${BRAND.shortName} artifact graph`,
   version: "1",
 } as const;
 

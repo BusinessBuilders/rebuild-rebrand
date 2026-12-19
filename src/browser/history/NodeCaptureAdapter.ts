@@ -14,6 +14,7 @@ import {
   SAZ_CAPTURE_PROVIDER_IDENTITY,
 } from "./CaptureProviderIdentities.js";
 import { AnalysisCapabilityUnavailableError } from "../../domain/analysisErrorCore.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export class NodeCaptureAdapter implements HistoricalCaptureFormatAdapter {
   readonly identity;
@@ -57,7 +58,7 @@ export class NodeCaptureAdapter implements HistoricalCaptureFormatAdapter {
       throw new AnalysisCapabilityUnavailableError(
         this.identity.id,
         "inspect_web_network_capture",
-        `${this.format} decoding requires an enforced decoder memory limit. Run REA with Node.js on this host.`,
+        `${this.format} decoding requires an enforced decoder memory limit. Run ${BRAND.shortName} with Node.js on this host.`,
       );
     return {
       command: process.execPath,

@@ -17,6 +17,7 @@ import {
   readerTimeout,
   type ReaderCommandResult,
 } from "../../domain/desktop/appTaskReaders.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export type ReaderCommandRun = (
   argv: readonly string[],
@@ -66,7 +67,7 @@ export const readerViewsOfBytes = async (
       );
       if (result.exit_code !== 0 || result.timed_out)
         throw new Error(
-          `REA's reader runner for ${reader.id} ${result.timed_out ? "timed out" : `exited ${String(result.exit_code)}`}: ${result.stderr.slice(-1024) || result.stdout.slice(-1024)}`,
+          `${BRAND.shortName}'s reader runner for ${reader.id} ${result.timed_out ? "timed out" : `exited ${String(result.exit_code)}`}: ${result.stderr.slice(-1024) || result.stdout.slice(-1024)}`,
         );
       const view = readerAnswerView(result.stdout);
       if (view === undefined) absent.push(reader.id);

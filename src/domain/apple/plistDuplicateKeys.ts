@@ -1,4 +1,5 @@
 import { quotedExcerpt } from "../excerpt.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface PlistDuplicateKeys {
   readonly dictionaries: number;
@@ -52,5 +53,5 @@ export const plistDuplicateKeyLimitations = (
   duplicates.replaced === 0
     ? []
     : [
-        `${String(duplicates.dictionaries)} dictionary(ies) declare a key more than once (${duplicates.names.map(shownKey).join(", ")}${duplicates.namesOmitted ? ", ..." : ""}). REA kept the last value for each key; ${String(duplicates.replaced)} earlier value(s) are not reported, and other plist readers may keep a different one.`,
+        `${String(duplicates.dictionaries)} dictionary(ies) declare a key more than once (${duplicates.names.map(shownKey).join(", ")}${duplicates.namesOmitted ? ", ..." : ""}). ${BRAND.shortName} kept the last value for each key; ${String(duplicates.replaced)} earlier value(s) are not reported, and other plist readers may keep a different one.`,
       ];

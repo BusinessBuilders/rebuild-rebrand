@@ -33,6 +33,7 @@ import {
   kunaCacheLocationSettings,
   isConfiguredKunaCommand,
 } from "./KunaConfiguration.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const KUNA_REGISTRATION_SETTINGS = [
   "REA_KUNA_COMMAND",
@@ -170,7 +171,7 @@ const versionCheck = async (
       detail: `${value.executable} reports Kuna ${value.version} (sha256 ${value.sha256})${
         value.verified
           ? "."
-          : `; REA verified ${KUNA_VERIFIED_VERSION}, so this release's project layout is unverified. ${versionGuidance}`
+          : `; ${BRAND.shortName} verified ${KUNA_VERIFIED_VERSION}, so this release's project layout is unverified. ${versionGuidance}`
       }`,
       remediation: versionGuidance,
       classification: "healthy",
@@ -295,8 +296,7 @@ const cacheCheck = async (
         ok: false,
         code: "open_options_invalid",
         detail: `The Kuna cache root ${cacheRoot} exists but is not a directory.`,
-        remediation:
-          "Set REA_KUNA_CACHE_DIR to a directory REA may own, or remove the conflicting file.",
+        remediation: `Set REA_KUNA_CACHE_DIR to a directory ${BRAND.shortName} may own, or remove the conflicting file.`,
         classification: "config_drift",
         details,
       };
@@ -309,7 +309,7 @@ const cacheCheck = async (
             name: "cache",
             ok: true,
             code: null,
-            detail: `REA creates the Kuna project cache at ${cacheRoot} on first use.`,
+            detail: `${BRAND.shortName} creates the Kuna project cache at ${cacheRoot} on first use.`,
             remediation: null,
             classification: "healthy",
             details,
@@ -318,9 +318,8 @@ const cacheCheck = async (
             name: "cache",
             ok: false,
             code: "open_options_invalid",
-            detail: `REA cannot create the Kuna cache root ${cacheRoot}: ${creatable.reason}`,
-            remediation:
-              "Set REA_KUNA_CACHE_DIR to a directory the REA process user can create or write.",
+            detail: `${BRAND.shortName} cannot create the Kuna cache root ${cacheRoot}: ${creatable.reason}`,
+            remediation: `Set REA_KUNA_CACHE_DIR to a directory the ${BRAND.shortName} process user can create or write.`,
             classification: "config_drift",
             details,
           };
@@ -329,9 +328,8 @@ const cacheCheck = async (
       name: "cache",
       ok: false,
       code: "open_options_invalid",
-      detail: `REA cannot write the Kuna cache root ${cacheRoot}: ${errorMessage(cause)}`,
-      remediation:
-        "Set REA_KUNA_CACHE_DIR to a directory the REA process user can write.",
+      detail: `${BRAND.shortName} cannot write the Kuna cache root ${cacheRoot}: ${errorMessage(cause)}`,
+      remediation: `Set REA_KUNA_CACHE_DIR to a directory the ${BRAND.shortName} process user can write.`,
       classification: "config_drift",
       details,
     };

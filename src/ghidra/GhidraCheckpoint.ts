@@ -44,6 +44,7 @@ import {
 } from "./GhidraFileArtifacts.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const sourceSchema = z
@@ -116,8 +117,8 @@ export class GhidraCheckpointBusyError extends Error {
   ) {
     const holder =
       owner === undefined
-        ? "another REA session"
-        : `another REA session (run ${owner.runId}, process ${String(owner.processId)})`;
+        ? `another ${BRAND.shortName} session`
+        : `another ${BRAND.shortName} session (run ${owner.runId}, process ${String(owner.processId)})`;
     super(
       `Ghidra checkpoint at ${JSON.stringify(directory)} is being saved by ${holder}, and that save did not finish within this session's save wait: ${ghidraCheckpointSaveWaitFacts(wait)}`,
     );
@@ -134,8 +135,8 @@ export class GhidraCheckpointSupersededError extends Error {
   ) {
     super(
       stage === "restore"
-        ? `Ghidra checkpoint at ${JSON.stringify(directory)} changed after this session selected it, normally because another REA session saved Program edits; reopen the target to restore the current checkpoint`
-        : `Ghidra checkpoint at ${JSON.stringify(directory)} changed after this session restored it, normally because another REA session saved Program edits first; this session's Program edits were not saved and the current checkpoint is unchanged. Closing the target again discards them; reopen the target and reapply them to the current checkpoint`,
+        ? `Ghidra checkpoint at ${JSON.stringify(directory)} changed after this session selected it, normally because another ${BRAND.shortName} session saved Program edits; reopen the target to restore the current checkpoint`
+        : `Ghidra checkpoint at ${JSON.stringify(directory)} changed after this session restored it, normally because another ${BRAND.shortName} session saved Program edits first; this session's Program edits were not saved and the current checkpoint is unchanged. Closing the target again discards them; reopen the target and reapply them to the current checkpoint`,
     );
     this.name = "GhidraCheckpointSupersededError";
     this.refusesEdits = stage === "save";

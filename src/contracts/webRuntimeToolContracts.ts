@@ -19,6 +19,7 @@ import {
   inspectWebEventListenersInputSchema,
   webEventListenersSchema,
 } from "../domain/webEventListeners.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const WEB_RUNTIME_TOOL_CONTRACTS = [
   {
@@ -67,8 +68,7 @@ export const WEB_RUNTIME_TOOL_CONTRACTS = [
       "inspect_web_event_listeners",
       browserEvidenceEffects,
     ),
-    description:
-      "Inspect listeners registered directly on the first main-document CSS match in one selected CDP page. Returns event flags, native callback locations, source ownership and exact script text/digests inline. Does not dispatch events, evaluate JavaScript or invoke handlers. Delegated ancestor/framework listeners and execution history remain unknown. Releases REA's object group and transport, preserving the external page.",
+    description: `Inspect listeners registered directly on the first main-document CSS match in one selected CDP page. Returns event flags, native callback locations, source ownership and exact script text/digests inline. Does not dispatch events, evaluate JavaScript or invoke handlers. Delegated ancestor/framework listeners and execution history remain unknown. Releases ${BRAND.shortName}'s object group and transport, preserving the external page.`,
     kind: "browser-provider",
     inputSchema: inspectWebEventListenersInputSchema,
     outputSchema: evidenceResultOf(webEventListenersSchema),

@@ -1,5 +1,6 @@
 import { constants } from "node:fs";
 import { access } from "node:fs/promises";
+import { BRAND } from "../generatedBrand.js";
 
 export const LINUX_SYSTEM_PS_LOCATIONS = [
   "/bin/ps",
@@ -19,7 +20,7 @@ export type SystemPs =
 export const describeSystemPs = (ps: SystemPs): string =>
   ps.source === "system"
     ? `ps at ${ps.command}`
-    : `ps from REA's PATH (none of ${LINUX_SYSTEM_PS_LOCATIONS.join(", ")} is executable)`;
+    : `ps from ${BRAND.shortName}'s PATH (none of ${LINUX_SYSTEM_PS_LOCATIONS.join(", ")} is executable)`;
 
 const executableFile = async (path: string): Promise<boolean> => {
   try {

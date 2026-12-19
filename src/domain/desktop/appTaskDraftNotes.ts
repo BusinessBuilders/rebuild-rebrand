@@ -10,6 +10,7 @@ import {
   type StateEnds,
 } from "./desktopState.js";
 import { diffStateViews } from "./stateChanges.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const EMPTY_DRAFT_CODES = [
   "no_change",
@@ -48,7 +49,9 @@ export const draftNoteSchema = z.strictObject({
   error: z
     .string()
     .exactOptional()
-    .describe("unreadable_changes: why REA could not read the dconf database."),
+    .describe(
+      `unreadable_changes: why ${BRAND.shortName} could not read the dconf database.`,
+    ),
   elements: z
     .array(z.string())
     .exactOptional()
@@ -205,7 +208,7 @@ export const draftNotes = (
     const error = [...new Set(unread.map((entry) => entry.error))].join("; ");
     notes.push({
       code: "unreadable_changes",
-      message: `${homeList(unread.map(({ file }) => file))} changed between ${seed} and ${end}, but REA could not read it (${error}), so whether the app's keys there changed is unknown. When dconf-cli is missing, install it or set REA_DCONF_COMMAND, and draft again.`,
+      message: `${homeList(unread.map(({ file }) => file))} changed between ${seed} and ${end}, but ${BRAND.shortName} could not read it (${error}), so whether the app's keys there changed is unknown. When dconf-cli is missing, install it or set REA_DCONF_COMMAND, and draft again.`,
       files: unread.map(({ file, role }) => ({ file, role })),
       error,
     });
@@ -213,7 +216,7 @@ export const draftNotes = (
   if (![...files.values()].some((path) => path.role === "document"))
     notes.push({
       code: "no_document",
-      message: `REA recognized no file as the app's document: no app window's title showed a file's name or ~/ path, and no state path named one. When the app saves a document, name it with ${STATE_PATH_INPUTS}.`,
+      message: `${BRAND.shortName} recognized no file as the app's document: no app window's title showed a file's name or ~/ path, and no state path named one. When the app saves a document, name it with ${STATE_PATH_INPUTS}.`,
     });
   return notes;
 };

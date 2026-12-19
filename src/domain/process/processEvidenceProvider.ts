@@ -1,8 +1,9 @@
 import type { EvidenceProvider } from "../evidence.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const PROCESS_PROVIDER = {
   id: "rea-process",
-  name: "REA process capture",
+  name: `${BRAND.shortName} process capture`,
   version: "3",
 } as const;
 

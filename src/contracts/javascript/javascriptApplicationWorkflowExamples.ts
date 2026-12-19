@@ -11,6 +11,7 @@ import {
 } from "./javascriptRuntimeReconciliationExample.js";
 import { createHistoricalSourceGraph } from "../../domain/referenceSourceGraph.js";
 import { reconcileJavaScriptRuntimeInputSchema } from "../../domain/javascript/javascriptRuntimeReconciliationSchemas.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const reconciliationInput = readRuntimeReconciliationInput(
   reconcileJavaScriptRuntimeInputSchema.parse(
@@ -27,7 +28,7 @@ const reconciliationEvidence = createEvidence(
   unknownTarget("derived-from-linked-evidence"),
   {
     id: "rea-javascript-runtime-reconciliation",
-    name: "REA JavaScript runtime reconciliation",
+    name: `${BRAND.shortName} JavaScript runtime reconciliation`,
     version: "1",
   },
   {

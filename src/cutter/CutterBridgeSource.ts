@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { AnalysisCapabilityUnavailableError } from "../domain/analysisErrorCore.js";
 import type { CutterBridgeSource } from "../domain/cutterDiscovery.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PACKAGED_PLUGIN = fileURLToPath(
   new URL("../../bridge/cutter/rea_bridge.py", import.meta.url),
@@ -27,11 +28,11 @@ const packagedCutterPluginDigest = (operation: string): string => {
   try {
     bytes = readFileSync(PACKAGED_PLUGIN);
   } catch (cause: unknown) {
-    const remediation = `Reinstall REA so ${PACKAGED_PLUGIN} is present and readable, then retry. REA could not compare the running Cutter plugin with it, and no command was sent.`;
+    const remediation = `Reinstall ${BRAND.shortName} so ${PACKAGED_PLUGIN} is present and readable, then retry. ${BRAND.shortName} could not compare the running Cutter plugin with it, and no command was sent.`;
     throw new AnalysisCapabilityUnavailableError(
       "cutter",
       operation,
-      "REA's packaged Cutter plugin could not be read, so the running plugin's source cannot be identified.",
+      `${BRAND.shortName}'s packaged Cutter plugin could not be read, so the running plugin's source cannot be identified.`,
       { cause, remediationAction: remediation, userMessage: remediation },
     );
   }

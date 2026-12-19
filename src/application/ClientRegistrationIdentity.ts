@@ -135,7 +135,7 @@ export const defaultClientRegistrationBlocker = (
   environment: Readonly<NodeJS.ProcessEnv>,
 ): string | undefined => {
   if (command.length === 0)
-    return "REA could not determine persistent paths for the current runtime and REA entrypoint. Run the installed REA CLI from outside the session directory, then retry.";
+    return `${PRODUCT_IDENTITY.displayName} could not determine persistent paths for the current runtime and ${PRODUCT_IDENTITY.displayName} entrypoint. Run the installed ${PRODUCT_IDENTITY.displayName} CLI from outside the session directory, then retry.`;
   if (platform === "win32")
     return packagePrivateLauncherBlocker(
       command,

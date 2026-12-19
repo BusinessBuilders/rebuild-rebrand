@@ -57,6 +57,7 @@ import {
   type StoppedCapture,
 } from "./DesktopBuildSummary.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const START = "start_build_capture";
 const MARK = "mark_build_checkpoint";
@@ -115,11 +116,10 @@ export interface CaptureInput {
 const exportOptionsSchema = z.object({
   options: z.object({ properties: z.record(z.string(), z.unknown()) }),
 });
-const repackRuntime =
-  "Run npm run pack:build-computer-runtime -- /absolute/path/rea-prod.tar.xz in a current REA checkout, set REA_BUILD_COMPUTER_REA_ARCHIVE to that archive, restart the REA MCP server, and start a new build computer.";
+const repackRuntime = `Run npm run pack:build-computer-runtime -- /absolute/path/rea-prod.tar.xz in a current ${BRAND.shortName} checkout, set REA_BUILD_COMPUTER_REA_ARCHIVE to that archive, restart the ${BRAND.shortName} MCP server, and start a new build computer.`;
 const schemaCommandError = (exitCode: number | null, detail: string) =>
   new ProviderAdapterError(AGENTENV_PROVIDER, START, {
-    userMessage: `The build computer's REA export schema command ${exitCode === null ? "ended without an exit status" : `exited ${String(exitCode)}`}: ${detail}`,
+    userMessage: `The build computer's ${BRAND.shortName} export schema command ${exitCode === null ? "ended without an exit status" : `exited ${String(exitCode)}`}: ${detail}`,
     remediationAction: `Inspect the command error. If the runtime is outdated, ${repackRuntime}`,
   });
 
@@ -147,7 +147,7 @@ const checkExportRuntime = async (
       return err(
         adapterError(
           START,
-          "The build computer's REA export schema exceeds 1 MiB.",
+          `The build computer's ${BRAND.shortName} export schema exceeds 1 MiB.`,
         ),
       );
     const content = (
@@ -157,7 +157,7 @@ const checkExportRuntime = async (
       return err(
         adapterError(
           START,
-          "The build computer did not return its REA export schema.",
+          `The build computer did not return its ${BRAND.shortName} export schema.`,
         ),
       );
     if (command.exitCode !== 0)
@@ -169,12 +169,15 @@ const checkExportRuntime = async (
       );
     let rawSchema: unknown;
     try {
-      rawSchema = parseBuildComputerJson(content, "REA export schema");
+      rawSchema = parseBuildComputerJson(
+        content,
+        `${BRAND.shortName} export schema`,
+      );
     } catch {
       return err(
         adapterError(
           START,
-          "The build computer's REA export schema is invalid JSON.",
+          `The build computer's ${BRAND.shortName} export schema is invalid JSON.`,
         ),
       );
     }
@@ -183,7 +186,7 @@ const checkExportRuntime = async (
       return err(
         adapterError(
           START,
-          "The build computer's REA returned an invalid export schema.",
+          `The build computer's ${BRAND.shortName} returned an invalid export schema.`,
         ),
       );
     const unsupported = Object.entries(BUILD_EXPORT_OPTIONS)
@@ -193,7 +196,7 @@ const checkExportRuntime = async (
       return err(
         refused(
           START,
-          `The REA runtime in this build computer does not support ${unsupported.join(" or ")} required by build export.`,
+          `The ${BRAND.shortName} runtime in this build computer does not support ${unsupported.join(" or ")} required by build export.`,
           repackRuntime,
         ),
       );
@@ -205,7 +208,7 @@ const checkExportRuntime = async (
     return err(
       adapterError(
         START,
-        `Could not read the build computer's REA export schema: ${redacted}`,
+        `Could not read the build computer's ${BRAND.shortName} export schema: ${redacted}`,
         redacted === message ? cause : undefined,
       ),
     );
@@ -237,7 +240,7 @@ const unreleasedError = (
   cause: AnalysisError | undefined,
 ) =>
   new ProviderAdapterError(AGENTENV_PROVIDER, operation, {
-    userMessage: `The capture REA began in ~/${run.folder} could not be confirmed stopped${cause === undefined ? "" : ` after: ${cause.message}`}.`,
+    userMessage: `The capture ${BRAND.shortName} began in ~/${run.folder} could not be confirmed stopped${cause === undefined ? "" : ` after: ${cause.message}`}.`,
     remediationAction:
       "Call start_build_capture again, which retries its stop first, or close the computer.",
     cleanup: {
@@ -302,7 +305,7 @@ export class DesktopBuildCapture {
       return err(
         refused(
           START,
-          "This computer was started from a bundle folder; REA captures the app of a computer started from a request, which installs REA inside it.",
+          `This computer was started from a bundle folder; ${BRAND.shortName} captures the app of a computer started from a request, which installs ${BRAND.shortName} inside it.`,
           "Start a computer from a request with start_build_computer and capture its app there.",
         ),
       );
@@ -626,7 +629,7 @@ export class DesktopBuildCapture {
       return err(
         refused(
           EXPORT,
-          `The capture has ${signIn.join("")} but not ${signIn[0] === SIGN_IN_START ? SIGN_IN_END : SIGN_IN_START}, so REA cannot tell which files the sign-in wrote.`,
+          `The capture has ${signIn.join("")} but not ${signIn[0] === SIGN_IN_START ? SIGN_IN_END : SIGN_IN_START}, so ${BRAND.shortName} cannot tell which files the sign-in wrote.`,
           `Capture again on a new build computer, marking ${SIGN_IN_START} before the sign-in and ${SIGN_IN_END} after it.`,
         ),
       );

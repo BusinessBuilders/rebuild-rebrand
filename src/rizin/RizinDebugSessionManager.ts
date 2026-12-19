@@ -105,6 +105,7 @@ import { utf8HeadExcerpt } from "../domain/utf8HeadExcerpt.js";
 import { HOST_PLATFORM } from "../platform/HostPlatform.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { FifoQueue } from "../kernel/FifoQueue.js";
+import { BRAND } from "../generatedBrand.js";
 
 const CLEANUP_SYNCHRONIZATION_PROBE_TIMEOUT_MS = 500;
 const STARTUP_TIMEOUT_MS = 30_000;
@@ -1089,7 +1090,7 @@ export class RizinDebugSessionManager {
     if (this.#closingAll)
       return {
         code: "server-shutdown",
-        reason: "REA is shutting down and closing every Rizin debug session.",
+        reason: `${BRAND.shortName} is shutting down and closing every Rizin debug session.`,
       };
     if (session.closeRequested)
       return {
@@ -1107,7 +1108,7 @@ export class RizinDebugSessionManager {
     if (session.closing || !session.ready)
       return {
         code: "stopped",
-        reason: "REA stopped this Rizin debug session.",
+        reason: `${BRAND.shortName} stopped this Rizin debug session.`,
       };
     return undefined;
   }

@@ -53,6 +53,7 @@ import { KunaRunSlots } from "./KunaRunSlots.js";
 import { KunaSessionClient } from "./KunaSessionClient.js";
 import { kunaExternalSpecParameter } from "./KunaSpecIdentity.js";
 import { kunaUnavailable } from "./KunaUnavailable.js";
+import { BRAND } from "../generatedBrand.js";
 
 const KUNA_ARCHITECTURE_LABELS = {
   x86: null,
@@ -158,7 +159,7 @@ export class KunaProvider implements AnalysisProviderCandidate {
       return {
         status: "unsupported",
         code: "architecture_unsupported",
-        reason: `REA verified the Kuna provider on x86-64 PE; ${target.architecture} PE is not admitted yet.`,
+        reason: `${BRAND.shortName} verified the Kuna provider on x86-64 PE; ${target.architecture} PE is not admitted yet.`,
         diagnostics: { ...diagnostics, architecture: target.architecture },
       };
     if (
@@ -171,15 +172,15 @@ export class KunaProvider implements AnalysisProviderCandidate {
         code: "target_format_unsupported",
         reason:
           target.format === "mach-o-universal"
-            ? "REA's Kuna provider has no verified universal Mach-O slice selection yet; open a thin slice or use another provider."
-            : `REA verified the Kuna provider on ELF, thin Mach-O and PE images; ${target.format} is not admitted yet.`,
+            ? `${BRAND.shortName}'s Kuna provider has no verified universal Mach-O slice selection yet; open a thin slice or use another provider.`
+            : `${BRAND.shortName} verified the Kuna provider on ELF, thin Mach-O and PE images; ${target.format} is not admitted yet.`,
         diagnostics,
       };
     if (KUNA_ARCHITECTURE_LABELS[target.architecture] === null)
       return {
         status: "unsupported",
         code: "architecture_unsupported",
-        reason: `REA verified the Kuna provider on ${kunaArchitectureLabels}; ${target.architecture} is not admitted yet.`,
+        reason: `${BRAND.shortName} verified the Kuna provider on ${kunaArchitectureLabels}; ${target.architecture} is not admitted yet.`,
         diagnostics: { ...diagnostics, architecture: target.architecture },
       };
     return { status: "supported", code: null, reason: null, diagnostics };

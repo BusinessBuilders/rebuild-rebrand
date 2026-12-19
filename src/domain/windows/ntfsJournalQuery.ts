@@ -7,11 +7,12 @@ import type { AnalysisParameterLimit } from "../analysisSettings.js";
 import { digestSchema } from "../digests.js";
 import { absoluteLocalPathStringSchema } from "../localPath.js";
 import { parameterBudgetLimit } from "../parameterBudget.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const NTFS_JOURNAL_OPERATION = "inspect_ntfs_journal" as const;
 export const NTFS_JOURNAL_PROVIDER = {
   id: "rea-ntfs-journal",
-  name: "REA offline NTFS change journal",
+  name: `${BRAND.shortName} offline NTFS change journal`,
   version: "1",
 } as const;
 

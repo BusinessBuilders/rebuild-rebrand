@@ -2,11 +2,11 @@ import { z } from "zod";
 
 import { isRecord } from "../kernel/isRecord.js";
 import { ParseFailureError, unsupportedInput } from "./parseFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const EVIDENCE_FORMAT_REVISION = 2;
 
-export const RECREATE_EVIDENCE_GUIDANCE =
-  "Recreate observations with the current REA release; re-exporting an earlier bundle does not update its format or identities.";
+export const RECREATE_EVIDENCE_GUIDANCE = `Recreate observations with the current ${BRAND.shortName} release; re-exporting an earlier bundle does not update its format or identities.`;
 
 export const evidenceFormatSchema = z.literal(EVIDENCE_FORMAT_REVISION, {
   error: `evidence_format must be ${String(EVIDENCE_FORMAT_REVISION)}. ${RECREATE_EVIDENCE_GUIDANCE}`,
@@ -38,7 +38,7 @@ const admitFormat = (
       found === undefined
         ? `This ${noun} predates format revision ${String(EVIDENCE_FORMAT_REVISION)}`
         : `${noun} format ${JSON.stringify(found)} is not format ${String(EVIDENCE_FORMAT_REVISION)}`
-    }, which this REA release reads. ${RECREATE_EVIDENCE_GUIDANCE}`,
+    }, which this ${BRAND.shortName} release reads. ${RECREATE_EVIDENCE_GUIDANCE}`,
     { field: "evidence_format", undecodedContent: true },
   );
 };

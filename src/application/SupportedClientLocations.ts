@@ -45,6 +45,7 @@ import type {
   PiProjectSettings,
   SetupClient,
 } from "./SupportedClients.js";
+import { BRAND } from "../generatedBrand.js";
 
 const OMP_PROFILE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/u;
 const OMP_RESERVED_PROFILE =
@@ -686,7 +687,7 @@ export const zedLocation = ({
     ? ok(at(native))
     : err({
         path: sandboxed,
-        message: `Both ${native} and the Flatpak Zed folder ${sandboxed} exist, so REA cannot tell which Zed you use. Remove the configuration of the Zed you no longer use, then configure Zed again.`,
+        message: `Both ${native} and the Flatpak Zed folder ${sandboxed} exist, so ${BRAND.shortName} cannot tell which Zed you use. Remove the configuration of the Zed you no longer use, then configure Zed again.`,
       });
 };
 

@@ -101,6 +101,7 @@ import {
   type GhidraAdmission,
 } from "./GhidraAdmission.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const GHIDRA_ARCHITECTURES = {
   x86: true,
@@ -831,8 +832,7 @@ const inspectWindowsP0TargetSupport = (
     return {
       status: "unsupported",
       code: "target_format_unsupported",
-      reason:
-        "Windows Ghidra P0 does not admit ELF targets. For a Linux import, run REA and Ghidra inside WSL2 or on a supported Linux host. See https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md#elf-targets-on-windows.",
+      reason: `Windows Ghidra P0 does not admit ELF targets. For a Linux import, run ${BRAND.shortName} and Ghidra inside WSL2 or on a supported Linux host. See https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md#elf-targets-on-windows.`,
       diagnostics,
     };
   if (target.format === "raw-binary" && target.architecture === "6502")

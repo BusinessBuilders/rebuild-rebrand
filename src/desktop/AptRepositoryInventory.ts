@@ -24,6 +24,7 @@ import {
 } from "./GpgvKeyCheck.js";
 import { hostFileKind, readHostFile } from "./HostFileRead.js";
 import { queryUtf8Text, type QueryRunner } from "./HostQuery.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface AptLocations {
   readonly trustedParts: string;
@@ -224,7 +225,7 @@ const keyCheck = async (
   const selectors = entry.signedBy.filter((value) => !value.startsWith("/"));
   if (selectors.length > 0)
     return {
-      reason: `Signed-By selectors ${selectors.map((value) => JSON.stringify(value)).join(", ")} are not supported; REA cannot verify this repository's fingerprint restrictions, so no signing key is retained`,
+      reason: `Signed-By selectors ${selectors.map((value) => JSON.stringify(value)).join(", ")} are not supported; ${BRAND.shortName} cannot verify this repository's fingerprint restrictions, so no signing key is retained`,
     };
   const release = await signedRelease(target);
   if (release === null)

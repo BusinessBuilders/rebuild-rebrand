@@ -127,6 +127,7 @@ import {
   sameRegularFileState,
 } from "../filesystem/RegularFile.js";
 import { redactExplicitText } from "../domain/explicitSensitiveValues.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type GhidraTargetSnapshot =
   | { readonly kind: "captured"; readonly bytes: Buffer }
@@ -974,8 +975,7 @@ export class GhidraClient {
         cause,
         ...(cause instanceof GhidraCheckpointSupersededError
           ? {
-              remediationAction:
-                "Another REA session saved this target's Ghidra checkpoint first, so this session's Program edits were not saved and the current checkpoint is unchanged. Closing the target again discards those edits and releases the session; then reopen the target and reapply them.",
+              remediationAction: `Another ${BRAND.shortName} session saved this target's Ghidra checkpoint first, so this session's Program edits were not saved and the current checkpoint is unchanged. Closing the target again discards those edits and releases the session; then reopen the target and reapply them.`,
             }
           : cause instanceof GhidraCheckpointBusyError
             ? {

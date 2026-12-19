@@ -32,6 +32,7 @@ import {
   selectStateEnds,
   type CheckpointSelection,
 } from "./DesktopStateVersions.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "describe_desktop_application_task";
 
@@ -88,7 +89,7 @@ const draft = async (
   );
   if (!withheld.ok)
     throw new AnalysisInputError(OPERATION, {
-      userMessage: `REA cannot withhold the sign-in state: ${withheld.error}.`,
+      userMessage: `${BRAND.shortName} cannot withhold the sign-in state: ${withheld.error}.`,
       remediationAction:
         "Take the step the refusal names: mark the missing or misordered sign-in checkpoint, capture again when a walk may have missed a file, or name only captured paths under the app's home directory. Then draft the task again.",
       conformsToInputContract: true,

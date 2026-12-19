@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BRAND } from "../generatedBrand.js";
 
 export const cutterBridgeSourceSchema = z.enum([
   "packaged",
@@ -42,8 +43,7 @@ export type CutterUnlistedDescriptors = {
   readonly unanswered: number;
 };
 
-const NO_LIVE_BRIDGE_LIMITATION =
-  "No REA bridge session in bridge_directory answered. Discovery cannot tell whether Cutter is not running, did not load the REA Python plugin, loaded it but could not publish a session (for example, an unwritable or full bridge directory), or uses another REA_CUTTER_BRIDGE_DIR. Cutter's startup log shows whether the plugin loaded; the bridge does not log a publication failure. Official Cutter 2.5.0 builds have been observed to reject Python plugins, including this one (rizinorg/cutter#3659).";
+const NO_LIVE_BRIDGE_LIMITATION = `No ${BRAND.shortName} bridge session in bridge_directory answered. Discovery cannot tell whether Cutter is not running, did not load the ${BRAND.shortName} Python plugin, loaded it but could not publish a session (for example, an unwritable or full bridge directory), or uses another REA_CUTTER_BRIDGE_DIR. Cutter's startup log shows whether the plugin loaded; the bridge does not log a publication failure. Official Cutter 2.5.0 builds have been observed to reject Python plugins, including this one (rizinorg/cutter#3659).`;
 
 const unlistedLimitations = ({
   unreadable,

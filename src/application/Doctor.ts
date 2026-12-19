@@ -583,7 +583,9 @@ const registrationEnvironmentDetail = (
       : [`It records other values for ${differing.join(", ")}.`]),
     ...(unresolved.length === 0
       ? []
-      : [`REA could not resolve its ${unresolved.join(", ")}.`]),
+      : [
+          `${PRODUCT_IDENTITY.displayName} could not resolve its ${unresolved.join(", ")}.`,
+        ]),
   ].join(" ");
 
 const registrationEnvironmentChecks = (
@@ -799,7 +801,7 @@ const skillIdentityRemediation = (
         return `${detail} (${path}). ${repair}`;
       })
       .join(" ");
-  return "Run rea setup to update the installed REA skill.";
+  return `Run rea setup to update the installed ${PRODUCT_IDENTITY.displayName} skill.`;
 };
 
 const skillIdentityCheck = (
@@ -816,8 +818,8 @@ const skillIdentityCheck = (
       issues !== undefined && issues.length > 0
         ? `Selected skill identity is ${state}: ${issues.map(({ path }) => path).join(", ")}.`
         : identity === undefined
-          ? "Installed REA skill identity is missing."
-          : "Installed REA skill identity is stale.",
+          ? `Installed ${PRODUCT_IDENTITY.displayName} skill identity is missing.`
+          : `Installed ${PRODUCT_IDENTITY.displayName} skill identity is stale.`,
     remediation: skillIdentityRemediation(identity),
   };
 };

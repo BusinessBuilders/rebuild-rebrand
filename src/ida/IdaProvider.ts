@@ -56,6 +56,7 @@ import {
 import { ProviderCleanupError } from "../domain/providerCleanupError.js";
 import type { ProviderInspectionScope } from "../ports/ProviderInspectionScope.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const IDA_ARCHITECTURES = {
   x86: "supported",
@@ -307,8 +308,8 @@ export class IdaProvider implements AnalysisProviderCandidate {
         code: "architecture_unsupported",
         reason:
           lane === "ghidra"
-            ? `REA's IDA adapter has no verified ${target.architecture} lane. Select a supported Ghidra profile instead.`
-            : `REA's IDA adapter has no verified ${target.architecture} lane.`,
+            ? `${BRAND.shortName}'s IDA adapter has no verified ${target.architecture} lane. Select a supported Ghidra profile instead.`
+            : `${BRAND.shortName}'s IDA adapter has no verified ${target.architecture} lane.`,
         diagnostics,
       };
     return target.format === "mach-o-universal"
@@ -363,7 +364,7 @@ export class IdaProvider implements AnalysisProviderCandidate {
       return {
         status: "unsupported",
         code: "target_format_unsupported",
-        reason: `Attached IDA records only the whole-file digest of a universal Mach-O, so REA cannot verify that the open database is its ${target.architecture} slice. Extract that slice with lipo -thin and open the thin file in both IDA and REA, or use headless mode.`,
+        reason: `Attached IDA records only the whole-file digest of a universal Mach-O, so ${BRAND.shortName} cannot verify that the open database is its ${target.architecture} slice. Extract that slice with lipo -thin and open the thin file in both IDA and ${BRAND.shortName}, or use headless mode.`,
         diagnostics: { ...base.diagnostics, mode: "attached" },
       };
     return {

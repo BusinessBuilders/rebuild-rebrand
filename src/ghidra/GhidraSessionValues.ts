@@ -18,6 +18,7 @@ import {
 } from "./GhidraRiscvProfile.js";
 import { GHIDRA_XTENSA_CALL0_PROTOTYPE } from "./GhidraXtensaProfile.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GHIDRA_SESSION_CAPABILITIES = [
   "ping",
@@ -208,7 +209,7 @@ export const ghidraPdbLimitations = (
   const state = pdb.loaded === false ? "not loaded" : "load state unknown";
   return [
     ...limitations,
-    `${reference}Ghidra reports ${state}. Original names and types may be missing; an empty name search does not prove a procedure is absent. Use list_procedures and address-based analysis to inspect recovered functions. REA does not admit a caller-selected PDB companion.`,
+    `${reference}Ghidra reports ${state}. Original names and types may be missing; an empty name search does not prove a procedure is absent. Use list_procedures and address-based analysis to inspect recovered functions. ${BRAND.shortName} does not admit a caller-selected PDB companion.`,
   ];
 };
 

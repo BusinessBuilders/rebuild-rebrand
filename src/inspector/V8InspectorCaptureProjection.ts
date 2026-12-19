@@ -14,6 +14,7 @@ import {
 import type { CaptureState, ScriptDraft } from "./V8InspectorProvider.js";
 import type { AuthorizedV8InspectorTarget } from "./V8InspectorEndpoint.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 type ExclusionReason = "unsupported_location";
 
@@ -27,7 +28,7 @@ export const createInspectorExclusionCounts = (): Record<
 export const describeInspectorTargetLimitations = (
   attachmentStateUnknown = false,
 ): string[] => [
-  "REA attaches to an already-running exact target. It does not launch the target, evaluate JavaScript, install breakpoints, or send pause/resume commands.",
+  `${BRAND.shortName} attaches to an already-running exact target. It does not launch the target, evaluate JavaScript, install breakpoints, or send pause/resume commands.`,
   "Enabling Debugger can make target-authored debugger statements pause execution; observation does not suppress or resume these pauses.",
   "Only Runtime.enable and Debugger.enable are sent; source text, object values, EventEmitter activity, and Electron IPC are not inspected.",
   "The selected endpoint and target ID authorize observation; discovery file locations can remain unresolved and do not prove filesystem identity.",

@@ -8,6 +8,7 @@ import {
   execFileOutput,
   execFileOutputFailure,
 } from "../process/ExecFileOutput.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PROBE_TIMEOUT_MS = 10_000;
 const PROBE_OUTPUT_BYTES = 64 * 1024;
@@ -104,8 +105,7 @@ export const fridaBindingReadiness = async (
         status: "unavailable",
         reason: "dependency-absent",
         detail,
-        remediation:
-          "Frida is not installed. Reinstall REA with its owning package manager, including optional dependencies, to use Frida instrumentation; then rerun rea update.",
+        remediation: `Frida is not installed. Reinstall ${BRAND.shortName} with its owning package manager, including optional dependencies, to use Frida instrumentation; then rerun rea update.`,
       };
     const fridaRoot =
       result.manifest === undefined ? undefined : dirname(result.manifest);

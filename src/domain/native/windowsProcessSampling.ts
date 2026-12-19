@@ -2,6 +2,7 @@ import { z } from "zod";
 import { knownCoverageStatusSchema } from "../coverage.js";
 import { CoverageAccumulator } from "../coverageAccumulator.js";
 import { compareUnicodeCodePoints } from "../unicodeCodePointOrder.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const WINDOWS_PROCESS_SAMPLE_MAX_DURATION_MS = 180_000;
 export const WINDOWS_PROCESS_SAMPLE_MIN_INTERVAL_MS = 50;
@@ -659,7 +660,7 @@ export const aggregateWindowsProcessSamples = (args: {
   for (const gap of gaps) coverageAccumulator.recordOmission(gap);
   const coverage = coverageAccumulator.finalizeKnown();
   const limitations = [
-    "Read-only observation of one explicitly selected already-running Windows process bound to the active PE executable target; REA starts no target process, injects no DLL or code, and requests no elevation.",
+    `Read-only observation of one explicitly selected already-running Windows process bound to the active PE executable target; ${BRAND.shortName} starts no target process, injects no DLL or code, and requests no elevation.`,
     "Initial target binding verifies exact PID, process creation time, live MEM_IMAGE backing file identity (NT object path, volume/file ID, PE header metadata), and SHA-256; subsequent samples re-verify PID liveness, creation time, and mapped backing path. Native probes run inside a Job-Object-owned worker process so cancellation stops even stalled file reads.",
     "Per-thread CPU deltas attribute time only across intervals where a thread was observed in both snapshots (keyed by TID and creation time). Short-lived threads that start and exit between intervals are not captured.",
     "Module classification marks paths under Windows (%SystemRoot%) as system, paths under the target executable directory as target-directory, and other loaded modules as third-party; module deltas compare the first and last snapshots.",

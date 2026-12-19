@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const processStartConfigurationSchema = z.object({
   REA_LOG_LEVEL: z
@@ -23,12 +24,15 @@ export const parseLogLevel = (
     processStartConfigurationSchema.shape.REA_LOG_LEVEL.safeParse(value);
   if (parsed.success) return ok(parsed.data);
   return err(
-    new ConfigurationError("Invalid REA environment configuration", {
-      cause: parsed.error,
-      settings: parsed.error.issues.map(({ message }) => ({
-        setting: "REA_LOG_LEVEL",
-        constraint: message,
-      })),
-    }),
+    new ConfigurationError(
+      `Invalid ${BRAND.shortName} environment configuration`,
+      {
+        cause: parsed.error,
+        settings: parsed.error.issues.map(({ message }) => ({
+          setting: "REA_LOG_LEVEL",
+          constraint: message,
+        })),
+      },
+    ),
   );
 };

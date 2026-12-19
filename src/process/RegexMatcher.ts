@@ -36,6 +36,7 @@ import {
   type RegexWorkerHeapRequest,
 } from "../config/regexWorkerHeapRequest.js";
 import { decodeStrictUtf8, strictUtf8Decoder } from "../domain/strictUtf8.js";
+import { BRAND } from "../generatedBrand.js";
 const OLD_SPACE_FLAG = /^--max[-_]old[-_]space[-_]size(?:=(.*))?$/u;
 const OLD_SPACE_PERCENT_FLAG =
   /^--max[-_]old[-_]space[-_]size[-_]percentage(?:=.*)?$/u;
@@ -365,7 +366,7 @@ export const launchRegexMatchingLimitation = (
   );
   return limitation.ok
     ? limitation.value
-    : "Regex mode is unavailable until its invalid launch configuration is corrected with update_analysis_settings or by restarting REA. Inspect analysis settings for the affected value.";
+    : `Regex mode is unavailable until its invalid launch configuration is corrected with update_analysis_settings or by restarting ${BRAND.shortName}. Inspect analysis settings for the affected value.`;
 };
 
 export const REGEX_MATCHING_LIMITATION = launchRegexMatchingLimitation();
@@ -428,7 +429,7 @@ export const regexWorkerHeapError = (
             ),
           }
         : {
-            remediationAction: `${heapBound(heap, request)} Set ${REGEX_WORKER_HEAP_REQUEST_SETTING} in the environment that starts the next REA invocation. Restart REA after changing --max-old-space-size. A launch --max-old-space-size-percentage takes precedence over that flag in either order. Simplify the pattern or use literal mode.`,
+            remediationAction: `${heapBound(heap, request)} Set ${REGEX_WORKER_HEAP_REQUEST_SETTING} in the environment that starts the next ${BRAND.shortName} invocation. Restart ${BRAND.shortName} after changing --max-old-space-size. A launch --max-old-space-size-percentage takes precedence over that flag in either order. Simplify the pattern or use literal mode.`,
           }),
       continuingCallerGuidance: {
         remediationAction: `${heapBound(heap, request, regexWorkerHeapRequestContinuingRecovery(request))} Call update_analysis_settings with setting regex.worker_heap_request_mib to change the request for the next worker in this session. Launch heap flags can still override it. The launch seed remains ${REGEX_WORKER_HEAP_REQUEST_SETTING}. A launch --max-old-space-size-percentage takes precedence over --max-old-space-size in either order. Simplify the pattern or use literal mode.`,

@@ -17,6 +17,7 @@ import type { Result } from "../domain/result.js";
 import type { ArtifactResourceScope } from "../resources/index.js";
 import type { ClientSystemPaths } from "./SupportedClients.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type UnresolvedMaintenanceClient = Pick<
   ClientRegistrationStatus,
@@ -86,7 +87,7 @@ export const unresolvedMaintenanceClients = (
 export const unresolvedMaintenanceRemediation = (
   unresolved: readonly UnresolvedMaintenanceClient[],
 ): string =>
-  `REA did not maintain ${unresolved.length === 1 ? "one client" : `${String(unresolved.length)} clients`} whose registration it cannot update: ${unresolved.map(unresolvedRegistrationDetail).join(" ")}`;
+  `${BRAND.shortName} did not maintain ${unresolved.length === 1 ? "one client" : `${String(unresolved.length)} clients`} whose registration it cannot update: ${unresolved.map(unresolvedRegistrationDetail).join(" ")}`;
 
 const unavailableMaintenance = (
   remediation: string,
@@ -247,7 +248,7 @@ export const planIntegrationMaintenance = async (
       )
     )
       return unavailableMaintenance(
-        "The updated setup plan included an integration outside the existing REA maintenance scope.",
+        `The updated setup plan included an integration outside the existing ${BRAND.shortName} maintenance scope.`,
         scope,
       );
     return {

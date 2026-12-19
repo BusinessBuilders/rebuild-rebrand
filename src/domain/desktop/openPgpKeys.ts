@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { BinaryReader } from "../binaryContainer.js";
 import { err, ok, type Result } from "../result.js";
 import { dearmorPublicKeys, isArmoredKey } from "./aptRepositories.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface TransferablePublicKey {
   readonly bytes: Buffer;
@@ -106,7 +107,9 @@ export const verifyingKey = (
   const keys =
     keyring === undefined ? undefined : transferablePublicKeys(keyring);
   if (keys === undefined)
-    return err("REA could not split the key file into OpenPGP keys");
+    return err(
+      `${BRAND.shortName} could not split the key file into OpenPGP keys`,
+    );
   if (keys.length === 1)
     return ok({ bytes: file, format: armored ? "armored" : "binary" });
   const matching = keys.filter(
@@ -114,7 +117,7 @@ export const verifyingKey = (
   );
   return matching.length === 0
     ? err(
-        `the key file holds ${String(keys.length)} keys and REA found none with the verifying fingerprint ${primaryFingerprint}`,
+        `the key file holds ${String(keys.length)} keys and ${BRAND.shortName} found none with the verifying fingerprint ${primaryFingerprint}`,
       )
     : ok({
         bytes: Buffer.concat(matching.map((key) => key.bytes)),

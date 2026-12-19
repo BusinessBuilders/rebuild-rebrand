@@ -53,6 +53,7 @@ import {
 } from "./DesktopOutputTree.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
 import { artifactReadCancelledBy } from "../../resources/index.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const EXPORT = "export_build_environment";
 const exportResultSchema = z.looseObject({
@@ -137,7 +138,7 @@ const secretsRefusal = (
   const found = secrets.filter(({ handle }) => held.has(handle));
   return refused(
     EXPORT,
-    `The bundle holds the secret ${handles.join(", ")} in ${counted(holding.map(({ path }) => redactSecrets(path, found)))}, so REA wrote none of it to ${directory}: no bundle may hold a secret.`,
+    `The bundle holds the secret ${handles.join(", ")} in ${counted(holding.map(({ path }) => redactSecrets(path, found)))}, so ${BRAND.shortName} wrote none of it to ${directory}: no bundle may hold a secret.`,
     "Keep the secret out of the seed: delete the file that holds it in the app before marking seed, or capture again on a new build computer without it, then export again.",
   );
 };

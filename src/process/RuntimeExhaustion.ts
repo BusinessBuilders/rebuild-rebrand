@@ -1,5 +1,6 @@
 import type { JsonValue } from "../domain/jsonValue.js";
 import type { ProviderProcessOutputToken } from "./ProcessOutputTokenScanner.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type ManagedRuntime = "jvm" | "v8";
 
@@ -52,17 +53,17 @@ export const externalJvmExhaustionRecovery = (
   const heap = jvm.raise("maximum heap (-Xmx)");
   switch (area) {
     case "heap":
-      return `REA does not set ${jvm.program} Java heap. ${heap}, or ${jvm.smaller}.`;
+      return `${BRAND.shortName} does not set ${jvm.program} Java heap. ${heap}, or ${jvm.smaller}.`;
     case "gc-overhead":
-      return `REA does not set ${jvm.program} Java heap. The ${jvm.role} JVM spent nearly all its time collecting garbage; ${lowered(heap)}, or ${jvm.smaller}.`;
+      return `${BRAND.shortName} does not set ${jvm.program} Java heap. The ${jvm.role} JVM spent nearly all its time collecting garbage; ${lowered(heap)}, or ${jvm.smaller}.`;
     case "metaspace":
-      return `REA does not set ${jvm.program} class metadata limit. ${jvm.raise("-XX:MaxMetaspaceSize")}; a larger heap (-Xmx) does not raise it.`;
+      return `${BRAND.shortName} does not set ${jvm.program} class metadata limit. ${jvm.raise("-XX:MaxMetaspaceSize")}; a larger heap (-Xmx) does not raise it.`;
     case "array-size":
       return `The ${jvm.role} requested an array larger than the JVM allows; a larger heap (-Xmx) does not lift this limit. ${capitalized(jvm.smaller)}.`;
     case "native-thread":
       return `The ${jvm.role} JVM could not create a native thread. ${jvm.threads}; a larger heap (-Xmx) does not help.`;
     case undefined:
-      return `REA does not set the memory limits of ${jvm.program} JVM. Review the reported out-of-memory line and ${jvm.settings}, or ${jvm.smaller}.`;
+      return `${BRAND.shortName} does not set the memory limits of ${jvm.program} JVM. Review the reported out-of-memory line and ${jvm.settings}, or ${jvm.smaller}.`;
   }
 };
 

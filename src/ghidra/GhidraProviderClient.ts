@@ -191,6 +191,7 @@ import {
 } from "./GhidraRawBinaryLanguage.js";
 import { ghidraDolLanguage, ghidraDolSectionFile } from "./GhidraDolProfile.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type GhidraProviderClientFactory = (
   options: GhidraClientOptions,
@@ -305,8 +306,7 @@ const emptyReferenceCaveat = (
   return [];
 };
 
-const GHIDRA_PROFILE_CONFLICT_REMEDIATION =
-  "Reopen the target with open_binary after calling close_binary and resolving any cleanup failure, or rerun the CLI command, so REA resolves a fresh Ghidra analysis profile from the current configuration and target. Repeating the request against the committed profile is not expected to succeed.";
+const GHIDRA_PROFILE_CONFLICT_REMEDIATION = `Reopen the target with open_binary after calling close_binary and resolving any cleanup failure, or rerun the CLI command, so ${BRAND.shortName} resolves a fresh Ghidra analysis profile from the current configuration and target. Repeating the request against the committed profile is not expected to succeed.`;
 
 const ghidraProfileConflict = (
   operation: string,
@@ -723,7 +723,7 @@ export const createGhidraProviderClient = (input: {
       ? windowsP0Limitations
       : installation.platform === "darwin"
         ? [
-            "macOS sessions require a matching executable Ghidra native decompiler; REA checks for it but does not build native components or change Gatekeeper quarantine state.",
+            `macOS sessions require a matching executable Ghidra native decompiler; ${BRAND.shortName} checks for it but does not build native components or change Gatekeeper quarantine state.`,
           ]
         : [];
   if (input.signal.aborted)

@@ -99,6 +99,7 @@ import {
   javaScriptStaticParseStatus,
   type JavaScriptStaticCoverage,
 } from "./javascriptStaticCoverage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const memberMutationRefusedJavaScriptStaticAnalysis = (
   source: string,
@@ -355,7 +356,7 @@ const finalizeStaticAnalysis = (
       .sort()
       .map(
         (control) =>
-          `Electron wrapper expansion reached semantic_precision.${control}=${String(bindings.precision[control])}. Increase semantic_precision.${control} on the next analyze_javascript_application call; coverage records the control. No REA restart is required. Worker memory and transfer admission remain independent; cyclic or unsupported paths remain unknown.`,
+          `Electron wrapper expansion reached semantic_precision.${control}=${String(bindings.precision[control])}. Increase semantic_precision.${control} on the next analyze_javascript_application call; coverage records the control. No ${BRAND.shortName} restart is required. Worker memory and transfer admission remain independent; cyclic or unsupported paths remain unknown.`,
       ),
     ...(parserErrors === 0
       ? []

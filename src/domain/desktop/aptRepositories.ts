@@ -5,6 +5,7 @@ import { byteToHex } from "../../kernel/byteToHex.js";
 import { trimEdges, trimTrailing } from "../../kernel/trimEdges.js";
 import { err, ok, type Result } from "../result.js";
 import { isStrictUtf8 } from "../strictUtf8.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface AptSourceStanza {
   readonly file: string;
@@ -724,8 +725,7 @@ const replayUri = (
   )
     return err({
       kind: "credentials",
-      reason:
-        "its sources entry's URI held a user name or password, which REA neither records nor exports",
+      reason: `its sources entry's URI held a user name or password, which ${BRAND.shortName} neither records nor exports`,
     });
   const { uri, repo_uri: observed } = repository;
   if (uri === null)

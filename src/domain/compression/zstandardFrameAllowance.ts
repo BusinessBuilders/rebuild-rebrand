@@ -12,6 +12,7 @@ import { parseLimitConstraint } from "../parseFailureAnalysisError.js";
 import { ParseFailureError } from "../parseFailure.js";
 import type { Result } from "../result.js";
 import { err, ok } from "../result.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const ZSTD_MAX_FRAMES_ENVIRONMENT = "REA_ZSTD_MAX_FRAMES";
 
@@ -34,7 +35,7 @@ export const zstandardMaxFramesSchema = positiveDecimalIntegerSchema(
 
 const invalidSeed = (): ConfigurationError =>
   new ConfigurationError(constraint, {
-    remediationAction: `On a running MCP session, call update_analysis_settings for ${ZSTD_MAX_FRAMES_SETTING}, then retry. For CLI or future REA processes, correct ${ZSTD_MAX_FRAMES_ENVIRONMENT} in the launch environment.`,
+    remediationAction: `On a running MCP session, call update_analysis_settings for ${ZSTD_MAX_FRAMES_SETTING}, then retry. For CLI or future ${BRAND.shortName} processes, correct ${ZSTD_MAX_FRAMES_ENVIRONMENT} in the launch environment.`,
     settings: [
       {
         setting: ZSTD_MAX_FRAMES_ENVIRONMENT,

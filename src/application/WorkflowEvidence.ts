@@ -59,6 +59,7 @@ import {
   sourceLimitationKey,
   type SourceLimitation,
 } from "./SourceLimitations.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface ComposedLimitationBudget {
   readonly perItemOperations: ReadonlySet<AnalysisOperation>;
@@ -243,7 +244,7 @@ export interface WorkflowEvidenceInput {
   readonly upstreamEvidenceLinks?: readonly string[];
 }
 
-const WORKFLOW_DERIVATION_LIMITATION = "Derived by an REA composed workflow.";
+const WORKFLOW_DERIVATION_LIMITATION = `Derived by an ${BRAND.shortName} composed workflow.`;
 
 const workflowLimitations = (operation: AnalysisOperation): readonly string[] =>
   operation === "trace_feature"

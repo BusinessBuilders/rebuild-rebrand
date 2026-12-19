@@ -30,6 +30,7 @@ import { DEFAULT_REGEX_MATCHING_DEADLINE } from "./regexMatchingDeadline.js";
 import { DEFAULT_REGEX_WORKER_HEAP_REQUEST } from "./regexWorkerHeapRequest.js";
 import { DEFAULT_MCP_TOOLS_LIST_PAGE_BUDGET } from "./mcpToolsListPageBudget.js";
 import type { AppConfig } from "./types.js";
+import { BRAND } from "../generatedBrand.js";
 /**
  * Environment native analysis admits. JEB validates its own settings during
  * optional provider composition; that setting must not block unrelated
@@ -78,13 +79,16 @@ export const inspectNativeAnalysisConfiguration = (
     configuredHopperStartupTimeout: timeout.success
       ? ok(timeout.data)
       : err(
-          new ConfigurationError("Invalid REA environment configuration", {
-            cause: timeout.error,
-            settings: timeout.error.issues.map(({ message }) => ({
-              setting: "REA_HOPPER_STARTUP_TIMEOUT_MS",
-              constraint: message,
-            })),
-          }),
+          new ConfigurationError(
+            `Invalid ${BRAND.shortName} environment configuration`,
+            {
+              cause: timeout.error,
+              settings: timeout.error.issues.map(({ message }) => ({
+                setting: "REA_HOPPER_STARTUP_TIMEOUT_MS",
+                constraint: message,
+              })),
+            },
+          ),
         ),
   };
 };

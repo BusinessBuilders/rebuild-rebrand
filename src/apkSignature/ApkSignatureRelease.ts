@@ -1,6 +1,7 @@
+import { BRAND } from "../generatedBrand.js";
 export const APK_SIGNATURE_PROVIDER_IDENTITY = {
   id: "apk-signature",
-  name: "REA APK signature reader",
+  name: `${BRAND.shortName} APK signature reader`,
   version: null,
 } as const;
 

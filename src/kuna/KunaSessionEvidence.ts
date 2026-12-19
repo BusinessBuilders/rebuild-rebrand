@@ -33,6 +33,7 @@ import type { KunaInstallation } from "./KunaInstallation.js";
 import { KUNA_PROVIDER_ID, KUNA_VERIFIED_VERSION } from "./KunaRelease.js";
 import type { KunaProject } from "./KunaCacheManifest.js";
 import type { KunaProjectFileSpan } from "./KunaProjectReader.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type KunaAnswerSource =
   | { readonly kind: "project-export"; readonly project: KunaProject }
@@ -107,8 +108,7 @@ export const descriptorCleanupError = (
   return error;
 };
 
-export const FAILED_PROJECT_RECORDS_GUIDANCE =
-  "REA does not expose per-function records from a failed project export.";
+export const FAILED_PROJECT_RECORDS_GUIDANCE = `${BRAND.shortName} does not expose per-function records from a failed project export.`;
 
 const KUNA_PROJECT_DEPENDENT_OPERATIONS = Object.freeze([
   "procedure_assembly",
@@ -130,8 +130,7 @@ export const exportUnavailable = (
     return failure;
   const reason = failure.userMessage ?? failure.message;
   const exported = projectAnalysisError(failure);
-  const restart =
-    "REA reads Kuna settings when it starts, so restart REA, then reopen the target.";
+  const restart = `${BRAND.shortName} reads Kuna settings when it starts, so restart ${BRAND.shortName}, then reopen the target.`;
   const next =
     failure instanceof AnalysisTimeoutError
       ? `To retry, set kuna.project_timeout_ms above ${String(failure.timeoutMs)} ms with update_analysis_settings. It can be changed at runtime. The launch seed is REA_KUNA_PROJECT_TIMEOUT_MS. Then reopen the target so the export runs again.`
@@ -179,7 +178,7 @@ export const kunaVerificationLimitations = (
   installation.verified
     ? []
     : [
-        `Kuna ${installation.version} is not REA's verified ${KUNA_VERIFIED_VERSION} release; its project layout is unverified. Version matching does not authenticate the executable.`,
+        `Kuna ${installation.version} is not ${BRAND.shortName}'s verified ${KUNA_VERIFIED_VERSION} release; its project layout is unverified. Version matching does not authenticate the executable.`,
       ];
 
 export const buildKunaExecution = (

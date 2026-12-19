@@ -15,6 +15,7 @@ import {
 } from "./peSectionHeader.js";
 import { err, ok, type Result } from "./result.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const WINDOWS_NATIVE_ARTIFACT = {
   ...WINDOWS_NATIVE_HOST,
@@ -86,7 +87,7 @@ export const parseWindowsNativeManifest = (
   if (manifest.packageVersion !== packageVersion)
     return err(
       new WindowsNativeArtifactError(
-        `Windows native artifact belongs to another REA version: its manifest declares packageVersion ${JSON.stringify(manifest.packageVersion)} and this REA package is ${JSON.stringify(packageVersion)}`,
+        `Windows native artifact belongs to another ${BRAND.shortName} version: its manifest declares packageVersion ${JSON.stringify(manifest.packageVersion)} and this ${BRAND.shortName} package is ${JSON.stringify(packageVersion)}`,
       ),
     );
   return ok({

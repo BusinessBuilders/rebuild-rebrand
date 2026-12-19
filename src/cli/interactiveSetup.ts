@@ -24,6 +24,7 @@ import {
   type SetupNextStep,
 } from "../application/SetupNextStep.js";
 import { invokingPackageRunner } from "../application/ClientRegistrationIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 const promptStreams = {
   input: process.stdin,
@@ -46,9 +47,9 @@ export const confirmInteractiveSetup = async (
 ): Promise<SetupConfirmationDecision> => {
   if (!journey.introduced) {
     journey.introduced = true;
-    intro("REA setup", promptStreams);
+    intro(`${BRAND.shortName} setup`, promptStreams);
     writeLine(
-      "│  REA can inspect files on its own. For deeper analysis of compiled programs, it uses a separate tool such as Ghidra.",
+      `│  ${BRAND.shortName} can inspect files on its own. For deeper analysis of compiled programs, it uses a separate tool such as Ghidra.`,
     );
     renderDetectedSummary(context?.clientStates ?? []);
     renderKeyboardHelp(accessible);
@@ -104,7 +105,7 @@ export const renderSetupPlan = (
   remediation: string | undefined,
   closing: string,
 ): void => {
-  intro("REA setup plan", promptStreams);
+  intro(`${BRAND.shortName} setup plan`, promptStreams);
   renderPreflight(actions);
   if (remediation !== undefined) {
     writeLine("│");
@@ -121,7 +122,7 @@ export const renderInteractiveSetupResult = (
   if (result.status === "planned" || result.status === "cancelled") return;
   if (journey !== undefined && !journey.introduced) {
     journey.introduced = true;
-    intro("REA setup", promptStreams);
+    intro(`${BRAND.shortName} setup`, promptStreams);
   }
   if (result.status === "ready") {
     const { nextStep } = result;
@@ -159,8 +160,7 @@ const selectSetupActions = async (
     const proceed = await confirm({
       ...promptStreams,
       ...(signal === undefined ? {} : { signal }),
-      message:
-        "No agent selected, so your AI agent won't be able to use REA. Continue anyway?",
+      message: `No agent selected, so your AI agent won't be able to use ${BRAND.shortName}. Continue anyway?`,
       initialValue: false,
       active: "Yes, continue",
       inactive: "No, choose an agent",
@@ -179,8 +179,7 @@ const selectSetupActions = async (
       const included = await confirm({
         ...promptStreams,
         ...(signal === undefined ? {} : { signal }),
-        message:
-          "Add REA's guide for AI agents that run REA from the terminal?",
+        message: `Add ${BRAND.shortName}'s guide for AI agents that run ${BRAND.shortName} from the terminal?`,
         initialValue: false,
         vertical: accessible,
       });
@@ -205,7 +204,7 @@ const selectSetupActions = async (
 
 const clientHint = (state: SetupClientState): string =>
   state.configured
-    ? "REA already configured · selected from existing configuration"
+    ? `${BRAND.shortName} already configured · selected from existing configuration`
     : state.client.configPathError !== undefined
       ? state.client.configPathError
       : state.status === "invalid"
@@ -225,7 +224,7 @@ const selectClients = async (
   const selection = await multiselect({
     ...promptStreams,
     ...(signal === undefined ? {} : { signal }),
-    message: "Which agents should use REA?",
+    message: `Which agents should use ${BRAND.shortName}?`,
     options: states.map((state) => ({
       value: state.client.name,
       label: clientDisplayName(state.client.name),
@@ -296,8 +295,8 @@ const renderReadyCapabilities = (
   const readyClients = readySetupClients(result.clients, result.doctor);
   writeLine(
     readyClients.length > 0
-      ? `│  Agents that can use REA: ${humanList(readyClients.map(clientDisplayName))}`
-      : "│  No AI agent is connected to REA yet.",
+      ? `│  Agents that can use ${BRAND.shortName}: ${humanList(readyClients.map(clientDisplayName))}`
+      : `│  No AI agent is connected to ${BRAND.shortName} yet.`,
   );
   const providers = readyProviders(result);
   if (providers.length > 0)
@@ -318,7 +317,7 @@ const readyNextStep = (
   environment: Readonly<NodeJS.ProcessEnv>,
 ): string =>
   nextStep.action === "connect_client"
-    ? `Next: to use REA from your AI agent, run \`${cliInvocation(environment)} setup\` again, make sure your agent is selected, then press Enter.`
+    ? `Next: to use ${BRAND.shortName} from your AI agent, run \`${cliInvocation(environment)} setup\` again, make sure your agent is selected, then press Enter.`
     : `Next: ${nextStep.message}`;
 
 const readyProviders = (result: SetupResult): readonly string[] =>
@@ -356,17 +355,17 @@ const renderPreflight = (actions: readonly SetupAction[]): void => {
 const reviewTitle = (action: SetupAction): string => {
   switch (action.kind) {
     case "configure_client":
-      return `Connect REA to ${action.label}`;
+      return `Connect ${BRAND.shortName} to ${action.label}`;
     case "install_skill":
       return action.id === "install_skill:claude_code"
-        ? "Add REA's guide for Claude Code"
-        : "Add REA's guide for your AI agents";
+        ? `Add ${BRAND.shortName}'s guide for Claude Code`
+        : `Add ${BRAND.shortName}'s guide for your AI agents`;
     case "install_hopper":
       return "Install Hopper, a tool for analyzing compiled programs";
     case "install_agentenv":
       return `Install ${action.label}`;
     case "pack_build_runtime":
-      return "Create REA's build-computer archive";
+      return `Create ${BRAND.shortName}'s build-computer archive`;
   }
 };
 

@@ -28,6 +28,7 @@ import {
   type ClientDeadline,
 } from "./ClientDeadlines.js";
 import type { McpToolTimeoutInputs } from "../config/mcpStartupPolicy.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const DSH_ENTRY_ID = "rea-mcp";
 export const DSH_CLIENT_PACKAGE = "@deepseek-ai/dsh-mcp-client";
@@ -138,7 +139,7 @@ export class DshCordisDocument {
           )
         : groupOwnership !== undefined
           ? new CordisDocumentError(
-              `Cordis REA insertion ${groupOwnership}; use a direct insertion before setup`,
+              `Cordis ${BRAND.shortName} insertion ${groupOwnership}; use a direct insertion before setup`,
             )
           : this.#unknownSelector
             ? new CordisDocumentError(
@@ -284,14 +285,17 @@ export class DshCordisDocument {
       );
     if (config !== undefined && !isPatchRecord(config))
       return err(
-        new ConfigurationError("Cordis REA config must be a mapping", {
-          settings: [
-            {
-              setting: "config",
-              constraint: "Use a literal mapping before setup",
-            },
-          ],
-        }),
+        new ConfigurationError(
+          `Cordis ${BRAND.shortName} config must be a mapping`,
+          {
+            settings: [
+              {
+                setting: "config",
+                constraint: "Use a literal mapping before setup",
+              },
+            ],
+          },
+        ),
       );
     const raw = this.config?.env;
     if (raw !== undefined && !isPatchRecord(raw))

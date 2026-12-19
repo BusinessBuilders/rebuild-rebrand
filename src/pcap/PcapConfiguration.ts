@@ -19,6 +19,7 @@ import {
 } from "../domain/analysisErrorCore.js";
 import type { JsonValue } from "../domain/jsonValue.js";
 import { isQualifiedCallerPath } from "../filesystem/callerPath.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface WiresharkExecutableIdentity {
   readonly bytes: number;
@@ -55,7 +56,7 @@ export const assertWiresharkExecutableIdentity = (
 export const TSHARK_COMMAND_ENV = "REA_TSHARK_COMMAND";
 export const CAPINFOS_COMMAND_ENV = "REA_CAPINFOS_COMMAND";
 
-const PCAP_TOOL_STEPS = `Supply Wireshark 4.x or 5.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
+const PCAP_TOOL_STEPS = `Supply Wireshark 4.x or 5.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; ${BRAND.shortName} does not install them.`;
 export const PCAP_TOOL_REMEDIATION = toolSetupRemediation(
   "tshark",
   PCAP_TOOL_STEPS,

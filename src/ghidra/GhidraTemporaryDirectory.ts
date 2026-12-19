@@ -12,9 +12,9 @@ import {
 } from "../resources/index.js";
 import { ghidraSessionRoot } from "./GhidraSessionRoot.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
-export const GHIDRA_RESTRICTED_TEMP_REMEDIATION =
-  "REA places each Ghidra session's private runtime under the Ghidra session root: os.tmpdir(), which follows TMP/TEMP on Windows, or, when that path has a dot-prefixed element that Ghidra rejects, its nearest ancestor without one. On a restricted or sandboxed host that denies child-process writes outside an allowed tree, set TMP and TEMP to a directory inside that allowed tree whose path has no dot-prefixed element, in the environment that starts REA (your shell or the MCP client's registration), restart REA, and retry. Ghidra's LaunchSupport rewrites java_home.save, so creating that file in advance does not help.";
+export const GHIDRA_RESTRICTED_TEMP_REMEDIATION = `${BRAND.shortName} places each Ghidra session's private runtime under the Ghidra session root: os.tmpdir(), which follows TMP/TEMP on Windows, or, when that path has a dot-prefixed element that Ghidra rejects, its nearest ancestor without one. On a restricted or sandboxed host that denies child-process writes outside an allowed tree, set TMP and TEMP to a directory inside that allowed tree whose path has no dot-prefixed element, in the environment that starts ${BRAND.shortName} (your shell or the MCP client's registration), restart ${BRAND.shortName}, and retry. Ghidra's LaunchSupport rewrites java_home.save, so creating that file in advance does not help.`;
 
 export type GhidraTemporaryDirectoryProbe =
   | { readonly ok: true; readonly directory: string }

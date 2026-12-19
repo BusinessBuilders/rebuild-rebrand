@@ -92,6 +92,7 @@ import {
   parseManifestPackage,
 } from "./ApktoolDecodeOutput.js";
 import { RetryableClose } from "../kernel/RetryableClose.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MANIFEST_MAX_BYTES = 512 * 1024;
 const MAX_DECODED_ENTRIES_VISITED = 100_000;
@@ -173,7 +174,7 @@ const runApktool = async (
     return err(
       apktoolBatchConfigurationError(
         cause,
-        `The apktool batch launcher ${selection.command} cannot receive REA's decode paths through cmd.exe: ${cause.message}`,
+        `The apktool batch launcher ${selection.command} cannot receive ${BRAND.shortName}'s decode paths through cmd.exe: ${cause.message}`,
       ),
     );
   }

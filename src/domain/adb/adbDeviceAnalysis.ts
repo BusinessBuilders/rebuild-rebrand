@@ -7,6 +7,7 @@ import { knownCoverageStatusSchema } from "../coverage.js";
 import { localPathStringSchema } from "../localPath.js";
 import { IDENTIFIER_PATTERN } from "../stringPatterns.js";
 import type { EvidenceAuthority } from "../evidence.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const ADB_DEVICE_OBSERVATION_AUTHORITY: EvidenceAuthority =
   "external-service";
@@ -219,7 +220,7 @@ export const adbInputSchemas = {
       "Installed package name whose APK set is pulled",
     ),
     output_directory: localPathStringSchema.describe(
-      "Local directory for the pulled APK set; REA creates a package-named subdirectory inside it",
+      `Local directory for the pulled APK set; ${BRAND.shortName} creates a package-named subdirectory inside it`,
     ),
   }),
   read_adb_logcat: z.strictObject({
@@ -317,7 +318,7 @@ export const adbInputSchemas = {
   collect_adb_bugreport: z.strictObject({
     serial: deviceSerialSchema.describe(deviceSerialInputDescription),
     output_directory: localPathStringSchema.describe(
-      "Local directory for the bugreport archive; REA writes exactly one new zip into it",
+      `Local directory for the bugreport archive; ${BRAND.shortName} writes exactly one new zip into it`,
     ),
   }),
   resolve_adb_packages: z.strictObject({

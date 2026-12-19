@@ -58,6 +58,7 @@ import {
   ProviderOwnedAnalysisError,
 } from "./analysisErrorBase.js";
 import type { AnalysisErrorProjection } from "./analysisErrorProjection.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface InputSchemaRemediationSpelling {
   readonly subject: (operation: string) => string;
@@ -161,7 +162,7 @@ export const analysisErrorRemediationAction = (
     error instanceof BrowserObservationError &&
     error.reason === "service_worker_blocked"
   )
-    return "Set environment.service_workers to allow to permit this capture, or remove the service worker registration through the browser. REA never removes existing registrations.";
+    return `Set environment.service_workers to allow to permit this capture, or remove the service worker registration through the browser. ${BRAND.shortName} never removes existing registrations.`;
   if (error instanceof AnalysisCapabilityUnavailableError && error.retryable)
     return "Review details.reason, then retry the same analysis after the condition clears.";
   if (
@@ -284,19 +285,19 @@ export const analysisErrorRemediationAction = (
     error instanceof BinaryTargetError &&
     error.constraint === "wasm_requires_static_inspection"
   )
-    return `For static inspection, call inspect_wasm_artifact with ${JSON.stringify({ path: error.path })}. This separate lane requires caller-supplied ${WABT_RELEASE_LINE} via absolute REA_WABT_BIN_DIRECTORY; check its availability in binary_session. REA does not execute WASM or install tools, and the header alone does not establish that the complete module is valid.`;
+    return `For static inspection, call inspect_wasm_artifact with ${JSON.stringify({ path: error.path })}. This separate lane requires caller-supplied ${WABT_RELEASE_LINE} via absolute REA_WABT_BIN_DIRECTORY; check its availability in binary_session. ${BRAND.shortName} does not execute WASM or install tools, and the header alone does not establish that the complete module is valid.`;
   if (
     error instanceof AnalysisAccessDeniedError ||
     (error instanceof BinaryTargetError && error.systemCode !== undefined)
   )
     return "Check the current process's read access to the selected path. Retry with a readable local file.";
   if (error instanceof AnalysisArtifactChangedError)
-    return "Wait until the selected file is stable. For an active binary session, reopen the target with open_binary before retrying so REA acquires its current identity; for a CLI command or target-free tool, rerun the operation.";
+    return `Wait until the selected file is stable. For an active binary session, reopen the target with open_binary before retrying so ${BRAND.shortName} acquires its current identity; for a CLI command or target-free tool, rerun the operation.`;
   if (error instanceof ConfigurationError)
     return (
       error.remediationAction ??
       (error.settings.length > 0
-        ? `Correct ${[...new Set(error.settings.map(({ setting }) => setting))].join(", ")} in the environment that starts REA (your shell or the MCP client's registration), then rerun.`
+        ? `Correct ${[...new Set(error.settings.map(({ setting }) => setting))].join(", ")} in the environment that starts ${BRAND.shortName} (your shell or the MCP client's registration), then rerun.`
         : analysisErrorUserMessage(error))
     );
   if (error instanceof AnalysisInputError) {
@@ -392,11 +393,11 @@ const measuredResourceRemediation = (
     case "transport":
       return MCP_TRANSPORT_EVIDENCE_DISCOVERY;
     case "cpu":
-      return "Review the reported worker CPU limits and observed signal. Retry with sufficient CPU time or a smaller artifact; REA retains tighter inherited limits.";
+      return `Review the reported worker CPU limits and observed signal. Retry with sufficient CPU time or a smaller artifact; ${BRAND.shortName} retains tighter inherited limits.`;
     case "file-size":
-      return "Review the reported worker file-size limits and write failure. Retry with a sufficient file-size allowance for the evidence reply; REA retains tighter inherited limits.";
+      return `Review the reported worker file-size limits and write failure. Retry with a sufficient file-size allowance for the evidence reply; ${BRAND.shortName} retains tighter inherited limits.`;
     case "memory":
-      return "Review the reported worker memory limits and available host memory. Retry with sufficient memory or a smaller artifact; REA retains tighter inherited limits.";
+      return `Review the reported worker memory limits and available host memory. Retry with sufficient memory or a smaller artifact; ${BRAND.shortName} retains tighter inherited limits.`;
   }
 };
 
@@ -534,7 +535,7 @@ const outcomeUserMessage = (error: AnalysisError): string => {
   if (error instanceof AnalysisCapabilityUnavailableError && error.retryable)
     return "Required runtime controls are unavailable for this attempt.";
   if (error instanceof ProviderAdapterError)
-    return `The ${error.providerId} provider could not complete ${error.operation}, and REA did not classify the failure. Any reason the provider reported is in details.diagnostics.`;
+    return `The ${error.providerId} provider could not complete ${error.operation}, and ${BRAND.shortName} did not classify the failure. Any reason the provider reported is in details.diagnostics.`;
   const standardMessage = standardErrorMessage(error);
   if (standardMessage !== undefined) return standardMessage;
   if (error instanceof ArtifactOperationError) return artifactMessage(error);
@@ -559,13 +560,13 @@ const outcomeUserMessage = (error: AnalysisError): string => {
         ? "The unknown's stored revision does not match expected_revision."
         : `The unknown's stored revision is ${String(error.facts.currentRevision)}, which does not match expected_revision.`;
     if (error.reason === "invalid-transition")
-      return "REA derived a residual unknown from this workflow's result that does not satisfy the unknown record schema, so it was not recorded.";
+      return `${BRAND.shortName} derived a residual unknown from this workflow's result that does not satisfy the unknown record schema, so it was not recorded.`;
     return "The unknown revision conflicts with the session's stored unknown history, so the Evidence ledger did not apply the change.";
   }
   if (error instanceof ConfigurationError)
     return error.settings.length === 0
-      ? "REA configuration is invalid. Run `rea doctor` and fix the reported setting."
-      : `REA configuration is invalid: ${error.settings
+      ? `${BRAND.shortName} configuration is invalid. Run \`rea doctor\` and fix the reported setting.`
+      : `${BRAND.shortName} configuration is invalid: ${error.settings
           .map(({ setting, constraint }) =>
             constraint.includes(setting)
               ? constraint.replace(/\.$/u, "")
@@ -589,19 +590,19 @@ const outcomeUserMessage = (error: AnalysisError): string => {
       error.userMessage ??
       "Process capture could not complete. Review the reported details and capture policy, then try again."
     );
-  return "Analysis could not complete, and REA did not classify the failure. Review the reported details.";
+  return `Analysis could not complete, and ${BRAND.shortName} did not classify the failure. Review the reported details.`;
 };
 
 const unclassifiedProviderRemediation = (providerId: string): string =>
   isDoctorProviderId(providerId)
     ? `Review the reported details. If the ${providerId} installation or configuration may be at fault, run \`rea doctor --provider ${providerId}\` and apply its fixes. Repeating the unchanged request is not expected to succeed.`
-    : "Review the reported details for the provider's reason; REA has no specific recovery for this unclassified failure. Repeating the unchanged request is not expected to succeed.";
+    : `Review the reported details for the provider's reason; ${BRAND.shortName} has no specific recovery for this unclassified failure. Repeating the unchanged request is not expected to succeed.`;
 
 const standardErrorMessage = (error: AnalysisError): string | undefined => {
   const tag = error._tag;
   const code = error.ownPresentation()?.code;
   if (UNREADABLE_OUTPUT_TAGS.has(tag) || code === "unreadable_output")
-    return "Analysis returned a result REA could not read. Review the reported details; repeating the unchanged request is not expected to succeed.";
+    return `Analysis returned a result ${BRAND.shortName} could not read. Review the reported details; repeating the unchanged request is not expected to succeed.`;
   if (UNSUPPORTED_PROVIDER_TAGS.has(tag))
     return "This analysis is unavailable for the current target.";
   if (CANCELLED_TAGS.has(tag) || code === "cancelled")
@@ -610,7 +611,7 @@ const standardErrorMessage = (error: AnalysisError): string | undefined => {
 };
 
 const timeoutUserMessage = (error: AnalysisTimeoutError): string =>
-  `REA's ${error.operation} operation reached its ${String(error.timeoutMs)}ms server/provider deadline. This is not a client-side timeout; extending only the MCP client's deadline does not change this budget.`;
+  `${BRAND.shortName}'s ${error.operation} operation reached its ${String(error.timeoutMs)}ms server/provider deadline. This is not a client-side timeout; extending only the MCP client's deadline does not change this budget.`;
 
 const timeoutRemediation = (error: AnalysisTimeoutError): string =>
   `Inspect any partial Evidence, provider diagnostics and reported session/provider cleanup state for ${error.operation}. Reduce the request if supported, or resolve the reported provider condition before retrying. Do not repeat the unchanged call or retry while work or cleanup may still be active.`;
@@ -797,7 +798,7 @@ const evidenceFileMessage = ({
   if (reason === "exists")
     return "Evidence file already exists. Choose another path or allow overwrite.";
   if (reason === "destination-changed")
-    return "The output destination changed while REA prepared the export. REA left the destination as it was.";
+    return `The output destination changed while ${BRAND.shortName} prepared the export. ${BRAND.shortName} left the destination as it was.`;
   if (reason === "invalid-json")
     return "Evidence file is not valid JSON. Repair or recreate the file and try again.";
   return "Evidence file could not be accessed. Check file permissions and try again.";

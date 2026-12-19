@@ -9,6 +9,7 @@ import type {
 import { nodeCheck } from "./DoctorDiagnostics.js";
 import { DESKTOP_BUILD_PROVIDER_ID } from "../domain/doctorProviderIds.js";
 import type { DoctorScopeReport } from "./DoctorScope.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const DESKTOP_BUILD_MIN_FREE_BYTES = 20 * 1000 ** 3;
 
@@ -80,7 +81,7 @@ export const desktopBuildChecks = (
     classification: "missing_dependency",
     remediation: toolSetupRemediation(
       "procps",
-      "Install procps, whose ps REA's process supervisor runs from /bin/ps or /usr/bin/ps: sudo apt install procps.",
+      `Install procps, whose ps ${BRAND.shortName}'s process supervisor runs from /bin/ps or /usr/bin/ps: sudo apt install procps.`,
     ),
   }),
   dockerCheck(facts.docker),
@@ -102,8 +103,7 @@ const hostCheck = (host: DesktopBuildContext["host"]): DoctorCheck =>
     `${host.platform} ${host.architecture}`,
     {
       classification: "unsupported_host",
-      remediation:
-        "Builds run on a Linux host on amd64 or arm64 and target its own architecture; run REA on such a host.",
+      remediation: `Builds run on a Linux host on amd64 or arm64 and target its own architecture; run ${BRAND.shortName} on such a host.`,
     },
   );
 
@@ -246,7 +246,7 @@ const archiveCheck = (
     archive.status === "current",
     archive.detail ??
       (archive.status === "current"
-        ? `${archive.path} holds this REA version.`
+        ? `${archive.path} holds this ${BRAND.shortName} version.`
         : `${archive.path} is missing.`),
     {
       classification: archive.status === "unknown" ? "unknown" : "config_drift",
@@ -299,15 +299,15 @@ const registrationCheck = (
   const remediation = failing.some(
     ({ differing }) => (differing?.length ?? 0) > 0,
   )
-    ? "Correct or remove the failed settings in the client's REA registration, then restart the client and run doctor again."
+    ? `Correct or remove the failed settings in the client's ${BRAND.shortName} registration, then restart the client and run doctor again.`
     : unknown.length > 0
-      ? "Check the unverified settings in the client's REA registration, then restart the client and run doctor again."
+      ? `Check the unverified settings in the client's ${BRAND.shortName} registration, then restart the client and run doctor again.`
       : `Run ${setupCommand(repair === undefined ? clients : [repair])}, then restart the client.`;
   return result(
     "registration",
     gaps.length > 0 && failing.length === 0 && unknown.length === 0,
     gaps.length === 0
-      ? "No REA registration was found."
+      ? `No ${BRAND.shortName} registration was found.`
       : gaps.map(registrationDetail).join(" "),
     {
       classification:
@@ -326,7 +326,8 @@ const registrationDetail = (gap: {
   readonly differing?: readonly string[];
   readonly unchecked?: readonly string[];
 }): string => {
-  if (!gap.registered) return `${gap.client} does not register REA.`;
+  if (!gap.registered)
+    return `${gap.client} does not register ${BRAND.shortName}.`;
   const details = [
     ...(gap.missing.length === 0
       ? []
@@ -335,7 +336,9 @@ const registrationDetail = (gap: {
         ]),
     ...(gap.unresolved.length === 0
       ? []
-      : [`REA could not read ${gap.client}'s ${gap.unresolved.join(", ")}.`]),
+      : [
+          `${BRAND.shortName} could not read ${gap.client}'s ${gap.unresolved.join(", ")}.`,
+        ]),
     ...(gap.differing === undefined
       ? []
       : [
@@ -344,7 +347,7 @@ const registrationDetail = (gap: {
     ...(gap.unchecked === undefined
       ? []
       : [
-          `REA could not verify ${gap.client}'s recorded ${gap.unchecked.join(", ")}.`,
+          `${BRAND.shortName} could not verify ${gap.client}'s recorded ${gap.unchecked.join(", ")}.`,
         ]),
   ];
   return details.length > 0
@@ -356,11 +359,12 @@ const skillCheck = (skill: DesktopBuildContext["skill"]): DoctorCheck =>
   result(
     "skill",
     skill.state === "aligned",
-    `The installed REA skill, with its desktop-build reference, is ${skill.state}.`,
+    `The installed ${BRAND.shortName} skill, with its desktop-build reference, is ${skill.state}.`,
     {
       classification: skill.state === "unknown" ? "unknown" : "config_drift",
       remediation:
-        skill.remediation ?? "Run rea setup --skill to update the REA skill.",
+        skill.remediation ??
+        `Run rea setup --skill to update the ${BRAND.shortName} skill.`,
     },
   );
 
@@ -369,7 +373,7 @@ const solveEndpointCheck = (where: string | null | undefined): DoctorCheck =>
     "solve-endpoint",
     where !== undefined && where !== null,
     where === null
-      ? "REA could not determine whether agentenv has a model endpoint configured."
+      ? `${BRAND.shortName} could not determine whether agentenv has a model endpoint configured.`
       : where === undefined
         ? "No model endpoint is configured for solver runs."
         : `A model endpoint is configured in ${where}; its availability was not checked.`,

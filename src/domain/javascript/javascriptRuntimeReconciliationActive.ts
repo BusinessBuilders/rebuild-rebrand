@@ -16,6 +16,7 @@ import {
 } from "./electronActiveObservation.js";
 import type { Evidence } from "../evidence.js";
 import type { ParsedRuntimeCapture } from "./javascriptRuntimeReconciliationCaptureParsing.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const parseActiveElectronCapture = (
   evidence: Evidence,
@@ -27,7 +28,7 @@ export const parseActiveElectronCapture = (
       operation: "capture_electron_scenario",
       predicate: "rea.electron-active-scenario",
       providerId: "rea-playwright-electron-active",
-      providerName: "REA Playwright active Electron observation provider",
+      providerName: `${BRAND.shortName} Playwright active Electron observation provider`,
       providerVersion: "1",
       authority: "controlled-replay",
       confidence: "observed",

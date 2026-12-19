@@ -10,6 +10,7 @@ import { coverageStatusSchema } from "../coverage.js";
 import { artifactReportSourceSchema } from "../artifactReportSource.js";
 import { digestSchema } from "../digests.js";
 import { absoluteLocalPathStringSchema } from "../localPath.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const uint = z.number().int().min(0).max(0xffffffff);
 
@@ -186,7 +187,7 @@ export const kernelBuildConfigSchema = z.strictObject({
       operation: z
         .literal("external_decompression")
         .describe(
-          "External decompression with a codec utility, not a REA tool",
+          `External decompression with a codec utility, not a ${BRAND.shortName} tool`,
         ),
       rationale: z.string().min(1),
     })

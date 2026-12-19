@@ -4,6 +4,7 @@ import { err, ok } from "../../domain/result.js";
 import { isRecord } from "../../kernel/isRecord.js";
 import { HOST_PLATFORM } from "../../platform/HostPlatform.js";
 import { prepareProcessOwnershipInspection } from "../ProcessOwnershipObservation.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export type ProcessCaptureCapability =
   | { readonly available: true; readonly backend: "node-pty" }
@@ -13,8 +14,7 @@ export type ProcessCaptureCapability =
       readonly reason: string;
     };
 
-const linuxPtyRecovery =
-  "Run REA on a glibc-based Linux distribution or on macOS.";
+const linuxPtyRecovery = `Run ${BRAND.shortName} on a glibc-based Linux distribution or on macOS.`;
 
 const reportsGlibcRuntime = (readReport: () => object): boolean => {
   try {
@@ -99,16 +99,16 @@ const processCaptureProbeFailureReason = (cause: unknown): string => {
       error.cause.code === "MODULE_NOT_FOUND") ||
     /cannot find module|cannot find package/iu.test(diagnostic)
   )
-    return `the native PTY module is missing (${diagnostic}); reinstall REA for this host with optional dependencies enabled (for a source checkout, run npm ci)`;
+    return `the native PTY module is missing (${diagnostic}); reinstall ${BRAND.shortName} for this host with optional dependencies enabled (for a source checkout, run npm ci)`;
   if (
     /NODE_MODULE_VERSION|compiled against a different Node\.js version|module version mismatch/iu.test(
       diagnostic,
     )
   )
-    return `the native PTY module is incompatible with this Node.js runtime (${diagnostic}); reinstall REA for this host and active Node.js version with optional dependencies enabled (for a source checkout, run npm ci after selecting that Node.js version)`;
+    return `the native PTY module is incompatible with this Node.js runtime (${diagnostic}); reinstall ${BRAND.shortName} for this host and active Node.js version with optional dependencies enabled (for a source checkout, run npm ci after selecting that Node.js version)`;
   if (code === "ERR_DLOPEN_FAILED")
-    return `the native PTY library failed to load (${diagnostic}); check the loader error, then reinstall REA for this host with optional dependencies enabled (for a source checkout, run npm ci)`;
-  return `the native PTY probe failed (${diagnostic}); check the reported operating-system or process-startup error and reinstall REA for this host with optional dependencies enabled if the native binary is missing`;
+    return `the native PTY library failed to load (${diagnostic}); check the loader error, then reinstall ${BRAND.shortName} for this host with optional dependencies enabled (for a source checkout, run npm ci)`;
+  return `the native PTY probe failed (${diagnostic}); check the reported operating-system or process-startup error and reinstall ${BRAND.shortName} for this host with optional dependencies enabled if the native binary is missing`;
 };
 
 export const loadProcessCapturePty = async (
@@ -127,8 +127,7 @@ export const loadProcessCapturePty = async (
         {
           cause,
           userMessage: reason,
-          remediationAction:
-            "Reinstall REA for this platform, architecture and Node.js version with optional dependencies enabled, then restart REA.",
+          remediationAction: `Reinstall ${BRAND.shortName} for this platform, architecture and Node.js version with optional dependencies enabled, then restart ${BRAND.shortName}.`,
           retry: "change_first",
         },
       ),

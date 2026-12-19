@@ -66,6 +66,7 @@ import {
 } from "../domain/agentBudgetFailure.js";
 import { jsonValueByteLength } from "../domain/jsonValueByteLength.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const mcpResponseOverflowProjection = (input: {
   readonly completed: boolean;
@@ -87,8 +88,8 @@ export const mcpResponseOverflowProjection = (input: {
   const summary =
     input.constraint === "string-length"
       ? input.completed
-        ? "The operation completed, but its complete MCP response exceeds REA's reserved single-string limit."
-        : "The tool failed, but its complete error response exceeds REA's reserved single-string limit."
+        ? `The operation completed, but its complete MCP response exceeds ${BRAND.shortName}'s reserved single-string limit.`
+        : `The tool failed, but its complete error response exceeds ${BRAND.shortName}'s reserved single-string limit.`
       : input.completed
         ? "The operation completed, but its complete MCP response exceeds the stdio response budget. The analysis result was not truncated."
         : "The tool failed, but its complete error response exceeds the MCP response budget.";

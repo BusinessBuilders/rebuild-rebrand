@@ -166,8 +166,7 @@ const guidanceCleanupFailure = (
       operation,
       cause,
       cleanup: observation,
-      remediationAction:
-        "Close REA so it can retry releasing the retained guidance file handle. Do not repeat the request until cleanup completes.",
+      remediationAction: `Close ${PRODUCT_IDENTITY.displayName} so it can retry releasing the retained guidance file handle. Do not repeat the request until cleanup completes.`,
     },
   );
   bindRegularFileCleanup(cause, error);
@@ -195,7 +194,7 @@ const readBundle = async (
       bundleBytes += Buffer.byteLength(content, "utf8");
       if (bundleBytes > MAX_GUIDE_BUNDLE_BYTES)
         return unavailableBundle(
-          "Installed REA guidance exceeds the 4 MiB bundle allowance; no partial bundle was indexed.",
+          `Installed ${PRODUCT_IDENTITY.displayName} guidance exceeds the 4 MiB bundle allowance; no partial bundle was indexed.`,
         );
       files.set(relativePath, content.replaceAll("\r\n", "\n"));
     }
@@ -208,10 +207,10 @@ const readBundle = async (
         }
       : cause instanceof SkillFileTooLargeError
         ? unavailableBundle(
-            "An installed REA guidance file exceeds the 1 MiB per-file allowance; no partial bundle was indexed.",
+            `An installed ${PRODUCT_IDENTITY.displayName} guidance file exceeds the 1 MiB per-file allowance; no partial bundle was indexed.`,
           )
         : unavailableBundle(
-            "Installed REA guidance is missing or unreadable; no complete bundle could be indexed.",
+            `Installed ${PRODUCT_IDENTITY.displayName} guidance is missing or unreadable; no complete bundle could be indexed.`,
           );
   }
   const digest = sha256Hex(
@@ -222,7 +221,7 @@ const readBundle = async (
   const sections = parseGuidanceSections(files);
   if (sections === undefined)
     return unavailableBundle(
-      "Installed REA guidance exceeds the 4,096-section or 25,165,824 expanded UTF-16-code-unit index allowance; no partial index was used.",
+      `Installed ${PRODUCT_IDENTITY.displayName} guidance exceeds the 4,096-section or 25,165,824 expanded UTF-16-code-unit index allowance; no partial index was used.`,
     );
   const ownWordsBySection = new Map<GuideSection, ReadonlySet<string>>();
   const headingWordsBySection = new Map<GuideSection, ReadonlySet<string>>();

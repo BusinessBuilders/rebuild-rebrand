@@ -11,6 +11,7 @@ import { jsonValueSchema, type JsonValue } from "../jsonValue.js";
 import { err, ok, type Result } from "../result.js";
 import { describeValidationFailure } from "../validationFailure.js";
 import { selectorOf } from "./viewSelector.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const DRAFT_PROMPT =
   "REPLACE: what the user asks to have done in the app, in their own words.";
@@ -177,7 +178,7 @@ export const desktopTaskSchema = z.strictObject({
     .max(8)
     .optional()
     .describe(
-      "Commands that read a file REA cannot read itself, such as a binary document, with the app's own headless mode; a check reads one's view by naming it in reader.",
+      `Commands that read a file ${BRAND.shortName} cannot read itself, such as a binary document, with the app's own headless mode; a check reads one's view by naming it in reader.`,
     ),
 });
 

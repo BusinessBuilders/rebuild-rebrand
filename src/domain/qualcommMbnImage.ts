@@ -11,6 +11,7 @@ import {
 } from "./elfProgramHeader.js";
 import { readElfRawTableDeclarations } from "./elfRawTableDeclarations.js";
 import { CoverageAccumulator } from "./coverageAccumulator.js";
+import { BRAND } from "../generatedBrand.js";
 
 const HEADER_BYTES = { 3: 40, 5: 40, 6: 48 } as const;
 export const QUALCOMM_MBN_MAX_HEADER_BYTES = HEADER_BYTES[6];
@@ -514,7 +515,7 @@ const selectElfHashSegment = (
       furtherHashSegments: rest.map((row) => row.index),
       limitations: rest.map(
         (row) =>
-          `program header ${String(row.index)} is also a hash segment; REA reports program header ${String(first.index)}`,
+          `program header ${String(row.index)} is also a hash segment; ${BRAND.shortName} reports program header ${String(first.index)}`,
       ),
     },
   };

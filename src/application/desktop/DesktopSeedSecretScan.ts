@@ -16,6 +16,7 @@ import {
   hasZipSignature,
 } from "../../domain/zipPackageFormat.js";
 import { readZipMemberBytes, type ZipMemberBytes } from "./DesktopZipView.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export type UncheckedSeed =
   | { readonly kind: "gzip-too-large" }
@@ -204,10 +205,10 @@ export const uncheckedSeedText = (
   const sentences = [
     gzipPaths.length === 0
       ? undefined
-      : `REA could not check inside ${counted(gzipPaths)}: each is a gzip file that expands past ${String(GZIP_LIMIT_MIB)} MiB, the most REA decompresses to look for known secrets, so REA wrote none of the bundle to ${directory}.`,
+      : `${BRAND.shortName} could not check inside ${counted(gzipPaths)}: each is a gzip file that expands past ${String(GZIP_LIMIT_MIB)} MiB, the most ${BRAND.shortName} decompresses to look for known secrets, so ${BRAND.shortName} wrote none of the bundle to ${directory}.`,
     closed.length === 0
       ? undefined
-      : `REA could not check inside ${counted(closed)}. REA wrote none of the bundle to ${directory}.`,
+      : `${BRAND.shortName} could not check inside ${counted(closed)}. ${BRAND.shortName} wrote none of the bundle to ${directory}.`,
   ].filter((sentence): sentence is string => sentence !== undefined);
   return redactSecrets(sentences.join(" "), secrets);
 };

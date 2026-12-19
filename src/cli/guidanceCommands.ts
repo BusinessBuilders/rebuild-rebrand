@@ -16,6 +16,7 @@ import { registerCliCommand } from "./commandRegistry.js";
 import type { CliInstance } from "./types.js";
 import { cliDecimalField } from "./options.js";
 import { ownCliProcessResource } from "./cliResources.js";
+import { BRAND } from "../generatedBrand.js";
 
 let retainedResources: ArtifactResourceScope | undefined;
 
@@ -34,7 +35,7 @@ export const registerGuidanceCommands = (
     cli,
     CLI_COMMANDS.guidance,
     {
-      description: "Search or read the installed REA workflow guidance",
+      description: `Search or read the installed ${BRAND.shortName} workflow guidance`,
       args: z.object({}),
       options: z
         .object({

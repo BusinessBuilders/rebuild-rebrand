@@ -29,6 +29,7 @@ import {
   type NativeCallPartialObservation,
 } from "../domain/native/nativeCallPartialObservation.js";
 import type { NativeCallTrace, NativeCallTracer } from "./LldbCallTracer.js";
+import { BRAND } from "../generatedBrand.js";
 
 const OPERATION = "observe_native_calls";
 
@@ -37,7 +38,7 @@ const NATIVE_CALL_OBSERVATION_LIMITATIONS = [
   "Registers are the raw integer argument registers at entry. For Objective-C methods the first two hold the receiver and the selector.",
   "Receiver classes come from LLDB's Objective-C runtime reader without running target code; they are null for class methods and for receivers LLDB cannot classify.",
   "Calls that never reach a symbol's entry, such as inlined code or objc_direct methods called directly, are not observed.",
-  "Source locations come from LLDB line-table metadata; REA does not read or verify the named source-file contents.",
+  `Source locations come from LLDB line-table metadata; ${BRAND.shortName} does not read or verify the named source-file contents.`,
   "The target is launched directly under LLDB, not through LaunchServices; LLDB disables ASLR for it, so load addresses can equal file addresses.",
   "The observation window is checked about once a second, and recording pauses the process at every entry, which slows it.",
 ] as const;
@@ -229,7 +230,7 @@ const nativeCallFacts = (
         : []),
       ...(unattributedStops > 0
         ? [
-            `${String(unattributedStops)} stop(s) in process.other_stops were breakpoint traps or stops on a requested breakpoint location that REA could not attribute to a recorded hit, so calls may be missing from events.`,
+            `${String(unattributedStops)} stop(s) in process.other_stops were breakpoint traps or stops on a requested breakpoint location that ${BRAND.shortName} could not attribute to a recorded hit, so calls may be missing from events.`,
           ]
         : []),
       ...(unresolved.length === 0
@@ -262,7 +263,7 @@ const nativeCallFacts = (
       ...(run.terminated && trace.terminated
         ? []
         : [
-            `REA could not confirm that process ${run.pid} exited; check for it before relying on host state.`,
+            `${BRAND.shortName} could not confirm that process ${run.pid} exited; check for it before relying on host state.`,
           ]),
     ],
   };

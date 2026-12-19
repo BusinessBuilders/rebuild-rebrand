@@ -40,6 +40,7 @@ import {
   safeParseOwnedWebNetworkCapture,
   type WebNetworkCaptureRecord,
 } from "../../domain/webNetworkCapture.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const ENVIRONMENT_SERVE_OPERATION = "environment-serve";
 
@@ -136,7 +137,7 @@ export const parseEvidenceFile = (
     schemaInputError(
       operation,
       { prefix: [role], cause: parsed.error, value },
-      `The ${role} file is not authenticated REA Evidence JSON.`,
+      `The ${role} file is not authenticated ${BRAND.shortName} Evidence JSON.`,
     ),
   );
 };

@@ -57,6 +57,7 @@ import {
   type SnapshotReplayBinding,
 } from "./AnalysisSnapshotReplayBinding.js";
 import { createInvestigationEvidenceClosureChecker } from "../investigation/InvestigationEvidence.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const RELATIONSHIP_OPERATIONS: ReadonlySet<AnalysisOperation> = new Set([
   "procedure_callers",
@@ -211,8 +212,7 @@ const executionReplayRefusal = (
     ? "the snapshot format cannot keep this result's reference truncation or classifications"
     : undefined;
 
-const SNAPSHOT_REPLAY_LIMITATION =
-  "Loaded from a local REA analysis snapshot; this call did not re-run the provider.";
+const SNAPSHOT_REPLAY_LIMITATION = `Loaded from a local ${BRAND.shortName} analysis snapshot; this call did not re-run the provider.`;
 
 export const requiresNativeSourceAdmissionBeforeReplay = (
   providerId: string | undefined,

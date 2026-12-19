@@ -4,10 +4,11 @@ import {
   WABT_RELEASE_LINE,
   WABT_VERSION,
 } from "../domain/wasm/wasmArtifact.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const WABT_PROVIDER_IDENTITY = {
   id: "wabt-artifact",
-  name: "REA WABT artifact adapter",
+  name: `${BRAND.shortName} WABT artifact adapter`,
   version: `wabt@${WABT_VERSION}`,
 } as const;
 
@@ -21,7 +22,7 @@ export type WabtVersionAdmission =
   | { readonly status: "unsupported"; readonly message: string };
 
 export const wabtReleaseLimitation = (version: string): string =>
-  `This inspection uses caller-supplied WABT ${version}. REA verified the tool arguments and output parsing against ${WABT_VERSION}; other releases in ${WABT_ACCEPTED_RANGE} are admitted and the observed banner is reported.`;
+  `This inspection uses caller-supplied WABT ${version}. ${BRAND.shortName} verified the tool arguments and output parsing against ${WABT_VERSION}; other releases in ${WABT_ACCEPTED_RANGE} are admitted and the observed banner is reported.`;
 
 export const admitWabtVersion = (banner: string): WabtVersionAdmission => {
   const token = banner.trim();

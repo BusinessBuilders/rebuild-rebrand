@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { rewriteAppImageDesktop } from "./appDownloadDesktop.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const COMPUTER_ARCHITECTURES = ["amd64", "arm64"] as const;
 
@@ -54,7 +55,7 @@ export const tarballFields = {
     )
     .optional()
     .describe(
-      "The name the menu entry REA writes shows; the desktop entry's last part when omitted.",
+      `The name the menu entry ${BRAND.shortName} writes shows; the desktop entry's last part when omitted.`,
     ),
 };
 
@@ -141,7 +142,7 @@ const tarballScript = (
   [
     ...scriptHead(
       install,
-      "unpack the archive under its folder and install the desktop entry REA wrote for its program.",
+      `unpack the archive under its folder and install the desktop entry ${BRAND.shortName} wrote for its program.`,
     ),
     `program=${word(install.program)}`,
     'python3 - "$download" "$prefix" <<\'PY\'',

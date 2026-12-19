@@ -4,6 +4,7 @@ import { GUIDED_WORKFLOWS_TOOL_CONTRACT } from "../contracts/guidedWorkflowToolC
 import { projectAnalysisError } from "../domain/analysisErrorProjection.js";
 import { registerContractCommand } from "./contractCommand.js";
 import type { CliInstance } from "./types.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const registerGuidedWorkflowCommands = (
   cli: CliInstance,
@@ -14,7 +15,7 @@ export const registerGuidedWorkflowCommands = (
     logger,
     GUIDED_WORKFLOWS_TOOL_CONTRACT,
     {
-      description: "List or render REA's existing guided workflows",
+      description: `List or render ${BRAND.shortName}'s existing guided workflows`,
       runtimeJson: {
         arguments:
           "--arguments-json must contain a valid JSON object of string values.",

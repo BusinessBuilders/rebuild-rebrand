@@ -1,6 +1,7 @@
 import { downloadPrefix, type DownloadInstall } from "./appDownloadInstall.js";
 import type { ExportInstall, ExportPackageFile } from "./appExportInstall.js";
 import type { DesktopPackage } from "./desktopCapture.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const unmappedLibraries = (
   installed: DesktopPackage,
@@ -33,7 +34,7 @@ const packageFileLimitations = (
   ...(file.unreadDependencies.length === 0
     ? []
     : [
-        `REA could not read a package name from these dependencies, so the computer does not install them: ${file.unreadDependencies.join(", ")}.`,
+        `${BRAND.shortName} could not read a package name from these dependencies, so the computer does not install them: ${file.unreadDependencies.join(", ")}.`,
       ]),
   ...providerLimitations(installed.package_file),
 ];

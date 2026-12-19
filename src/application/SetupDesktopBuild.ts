@@ -12,6 +12,7 @@ import type {
   DesktopBuildSetupFacts,
   DesktopBuildSetupHost,
 } from "../ports/DesktopBuildHost.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface DesktopBuildSetup {
   readonly selected: boolean;
@@ -148,7 +149,7 @@ const applyActions = async (
     failures.push(
       kind === "install_agentenv"
         ? `Installing agentenv failed: ${failure} Run ${AGENTENV_INSTALL_COMMAND} yourself, then rerun setup.`
-        : `Packing REA's build-computer runtime failed: ${failure} Fix the reported problem, then rerun setup with --desktop-build.`,
+        : `Packing ${BRAND.shortName}'s build-computer runtime failed: ${failure} Fix the reported problem, then rerun setup with --desktop-build.`,
     );
   }
   return failures.length === 0 ? undefined : failures.join(" ");
@@ -159,8 +160,7 @@ const installAction = (agentEnv: string): SetupAction => ({
   kind: "install_agentenv",
   label: `agentenv-framework ${DESKTOP_EXPORT_FRAMEWORK_VERSION}`,
   target: agentEnv,
-  detail:
-    "Install the agentenv-framework release that desktop bundles target as a uv tool; REA runs its agent-env program for build computers.",
+  detail: `Install the agentenv-framework release that desktop bundles target as a uv tool; ${BRAND.shortName} runs its agent-env program for build computers.`,
   external: true,
   operation: "install",
   networkOrigins: ["https://pypi.org", "https://files.pythonhosted.org"],
@@ -170,10 +170,9 @@ const installAction = (agentEnv: string): SetupAction => ({
 const packAction = (archive: string): SetupAction => ({
   id: "pack_build_runtime",
   kind: "pack_build_runtime",
-  label: "REA build-computer runtime",
+  label: `${BRAND.shortName} build-computer runtime`,
   target: archive,
-  detail:
-    "Pack this REA checkout as the runtime a build computer installs: npm pack, its production dependencies from npm ci --omit=dev --omit=optional, then a .tar.xz named by this REA version, packed again when the version changes.",
+  detail: `Pack this ${BRAND.shortName} checkout as the runtime a build computer installs: npm pack, its production dependencies from npm ci --omit=dev --omit=optional, then a .tar.xz named by this ${BRAND.shortName} version, packed again when the version changes.`,
   external: true,
   operation: "create",
   networkOrigins: ["https://registry.npmjs.org"],

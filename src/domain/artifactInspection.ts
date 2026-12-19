@@ -40,6 +40,7 @@ import type { EspImageMetadata } from "./formatMetadata/firmwareMetadata.js";
 import { jsonValueSchema } from "./jsonValue.js";
 import { prefixedDigestSchema } from "./../domain/digests.js";
 import { nonEmptyTextSchema } from "./textSchemas.js";
+import { BRAND } from "../generatedBrand.js";
 
 const evidenceIdSchema = prefixedDigestSchema("ev");
 const artifactIdSchema = prefixedDigestSchema("art");
@@ -742,8 +743,7 @@ const directoryMemberProbes = (
     ? [
         {
           operation: "analyze_javascript_application",
-          rationale:
-            "Recover the application's JavaScript graph. Hermes bytecode bundles are reported as present but unanalyzed; REA recognizes them and does not decompile them.",
+          rationale: `Recover the application's JavaScript graph. Hermes bytecode bundles are reported as present but unanalyzed; ${BRAND.shortName} recognizes them and does not decompile them.`,
           authority: "ast-static-analysis",
         },
       ]

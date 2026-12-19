@@ -1,10 +1,11 @@
 import { accessSync, constants, statSync } from "node:fs";
+import { BRAND } from "../generatedBrand.js";
 
 export class PackagedDarwinHelperError extends Error {
   constructor(
     readonly path: string,
     cause: unknown,
-    readonly remediation = "Reinstall REA for this host.",
+    readonly remediation = `Reinstall ${BRAND.shortName} for this host.`,
   ) {
     super(`Cannot use the packaged macOS helper at ${path}. ${remediation}`, {
       cause,

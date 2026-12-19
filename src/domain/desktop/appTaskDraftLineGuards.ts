@@ -7,6 +7,7 @@ import {
   isVolatileValue,
 } from "./appTaskDraftNoise.js";
 import { textOpensXml, type FileNote } from "./appTaskDraftFileNotes.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const MAX_GUARD_LINES = 2;
 const NEIGHBOURHOOD = 6;
@@ -222,7 +223,7 @@ export const addedLineChecks = (
             {
               code: "read_as_text" as const,
               file,
-              message: `REA could not locate XML attributes in ${String(unexamined.size)} added line(s) of ~/${file}, so no checks are suggested for them; inspect the changed text and add checks manually.`,
+              message: `${BRAND.shortName} could not locate XML attributes in ${String(unexamined.size)} added line(s) of ~/${file}, so no checks are suggested for them; inspect the changed text and add checks manually.`,
             },
           ]),
       ...(unnamed === 0

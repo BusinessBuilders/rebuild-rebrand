@@ -9,6 +9,7 @@ import type { ElfSectionHeader } from "./elfSectionHeader.js";
 import { elfSectionOverlapCollector } from "./elfSectionOverlap.js";
 import { visitElfSectionHeaders } from "./elfSectionTable.js";
 import { err, ok, type Result } from "./result.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const RISCV_FLOAT_ABIS = ["soft", "single", "double", "quad"] as const;
 export type RiscvFloatAbi = (typeof RISCV_FLOAT_ABIS)[number];
@@ -81,7 +82,7 @@ export const parseRiscvAttributes = (
       return err("unterminated RISC-V attribute vendor name");
     if (vendor.value !== "riscv")
       return err(
-        "RISC-V ELF declares non-riscv vendor attributes that REA does not inspect",
+        `RISC-V ELF declares non-riscv vendor attributes that ${BRAND.shortName} does not inspect`,
       );
     if (vendorSeen) return err("duplicate riscv vendor attribute subsections");
     vendorSeen = true;
@@ -95,7 +96,7 @@ export const parseRiscvAttributes = (
       if (scope.value !== TAG_FILE)
         return err(
           scope.value === TAG_SECTION || scope.value === TAG_SYMBOL
-            ? "RISC-V attributes scoped to sections or symbols are not inspected by REA"
+            ? `RISC-V attributes scoped to sections or symbols are not inspected by ${BRAND.shortName}`
             : `unknown RISC-V attribute scope tag ${scope.value}`,
         );
       if (end - scope.next < 4)
@@ -200,7 +201,7 @@ const riscvIsaCollector = () => {
         attributes.size > BigInt(RISCV_ATTRIBUTES_MAX_BYTES)
       )
         return unavailable(
-          `RISC-V attribute section size ${String(attributes.size)} is outside REA's inspected bound of ${RISCV_ATTRIBUTES_MAX_BYTES} bytes`,
+          `RISC-V attribute section size ${String(attributes.size)} is outside ${BRAND.shortName}'s inspected bound of ${RISCV_ATTRIBUTES_MAX_BYTES} bytes`,
         );
       if (attributes.offset > BigInt(fileSize) - attributes.size)
         return unavailable("RISC-V attribute section lies outside the file");

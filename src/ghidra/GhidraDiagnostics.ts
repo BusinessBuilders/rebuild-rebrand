@@ -13,6 +13,7 @@ import type {
 import { runtimeExhaustion } from "../process/RuntimeExhaustion.js";
 import type { GhidraLaunch } from "./GhidraLauncher.js";
 import type { GhidraTransportKind } from "./GhidraTransport.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GHIDRA_PROCESS_DIAGNOSTIC_BYTES = 8 * 1024 * 1024;
 
@@ -166,7 +167,7 @@ const GHIDRA_PROJECT_NOT_OWNED = "NotOwnerException: Project is owned by ";
 
 const GHIDRA_LOG_SOURCE_SUFFIX = /\s+\([A-Za-z_$][\w$]*\)\s*$/u;
 
-const GHIDRA_SETTING_REJECTED = "REA setting rejected: ";
+const GHIDRA_SETTING_REJECTED = `${BRAND.shortName} setting rejected: `;
 
 export const GHIDRA_PRE_SCRIPT_SETTINGS = [
   "REA_GHIDRA_DISABLED_ANALYZERS",

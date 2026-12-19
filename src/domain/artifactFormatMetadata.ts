@@ -132,6 +132,7 @@ import {
   luaBytecodeMetadataSchema,
 } from "./luaBytecode.js";
 import { ndsEntryMetadataSchema, ndsMetadataSchema } from "./ndsRom.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const artifactFormatMetadataSchema = z.discriminatedUnion("kind", [
   godotPckMetadataSchema,
@@ -416,9 +417,8 @@ const declarationsByKind: {
   "esp-image-segment": declaredFields("load_addr", "data_len"),
   "esp-image-signature-block":
     "Its fields come from the block's own bytes, which content comparison covers, and image_digest_matches follows the image's content.",
-  uf2: "Its counts come from the file's own blocks, which content comparison covers, and family_name_registry names REA's label registry.",
-  "uf2-region":
-    "Its familyID and addresses are in its path, family_name is REA's label for the familyID, and its block counts and positions are layout; content comparison covers its bytes.",
+  uf2: `Its counts come from the file's own blocks, which content comparison covers, and family_name_registry names ${BRAND.shortName}'s label registry.`,
+  "uf2-region": `Its familyID and addresses are in its path, family_name is ${BRAND.shortName}'s label for the familyID, and its block counts and positions are layout; content comparison covers its bytes.`,
   "ntfs-mft":
     "Its fields come from the file's own FILE record headers and resident file-name attributes, which content comparison covers.",
   "windows-prefetch":

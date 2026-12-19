@@ -24,6 +24,7 @@ import {
 import { AGENTENV_PROVIDER } from "./AgentEnvProviderIdentity.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { AGENTENV_BRIDGE_SOURCES } from "./AgentEnvBridgeSources.js";
+import { BRAND } from "../generatedBrand.js";
 
 const HELPER = fileURLToPath(AGENTENV_BRIDGE_SOURCES.solve);
 const REPORT_BYTES = 256 * 1024;
@@ -94,8 +95,8 @@ export class SolveCleanupError extends ProviderCleanupError {
       {
         operation,
         remediationAction: unknown
-          ? "REA could not verify cleanup of every sandbox under this solve's private root. Closing REA retries cleanup of the retained root; inspect its agentenv records and Docker containers for anything still running."
-          : "Closing REA retries this cleanup; check that no agentenv run of the bundle is still up with docker ps.",
+          ? `${BRAND.shortName} could not verify cleanup of every sandbox under this solve's private root. Closing ${BRAND.shortName} retries cleanup of the retained root; inspect its agentenv records and Docker containers for anything still running.`
+          : `Closing ${BRAND.shortName} retries this cleanup; check that no agentenv run of the bundle is still up with docker ps.`,
       },
     );
   }
@@ -122,7 +123,7 @@ const parseReport = (line: string): SolveReport => {
     // Reported below as a line that is not a report.
   }
   return {
-    error: "REA's solve helper wrote something other than its report",
+    error: `${BRAND.shortName}'s solve helper wrote something other than its report`,
     cleanup: { unknown: true, sandboxes: [] },
   };
 };
@@ -225,8 +226,8 @@ export const runSolveHelper = async (options: {
         : {
             error:
               line.error._tag === "ControlLineMalformedUtf8"
-                ? "REA's solve helper's report is not valid UTF-8"
-                : "REA's solve helper's report is too long",
+                ? `${BRAND.shortName}'s solve helper's report is not valid UTF-8`
+                : `${BRAND.shortName}'s solve helper's report is too long`,
             cleanup: { unknown: true, sandboxes: [] },
           };
   })().catch(() => undefined);
@@ -309,7 +310,7 @@ export const runSolveHelper = async (options: {
     const reason =
       cleanup.status === "incomplete"
         ? cleanup.reason
-        : "The helper ended before identifying every sandbox, and REA could not empty its sandbox root.";
+        : `The helper ended before identifying every sandbox, and ${BRAND.shortName} could not empty its sandbox root.`;
     const cleanupError = new SolveCleanupError(
       report,
       resources(),
@@ -344,11 +345,11 @@ export const runSolveHelper = async (options: {
       turns: null,
       usd: null,
       agentenv: null,
-      error: `REA's solve helper was stopped (${exit.signal}) without a report: ${stderr}`,
+      error: `${BRAND.shortName}'s solve helper was stopped (${exit.signal}) without a report: ${stderr}`,
       cleanup: { unknown, sandboxes: [] },
     };
   return {
-    error: `REA's solve helper ended (exit ${String(exit?.code)}) without a report: ${stderr}`,
+    error: `${BRAND.shortName}'s solve helper ended (exit ${String(exit?.code)}) without a report: ${stderr}`,
     cleanup: { unknown, sandboxes: [] },
   };
 };

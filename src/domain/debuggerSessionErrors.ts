@@ -3,6 +3,7 @@ import {
   AnalysisCapabilityUnavailableError,
   AnalysisInputError,
 } from "./analysisErrorCore.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface DebuggerSessionTools {
   readonly providerId: string;
@@ -19,14 +20,14 @@ export const unknownDebuggerSessionError = (
     operation,
     {
       conformsToInputContract: true,
-      userMessage: `No ${tools.name} debug session has this session_id in this REA server.`,
+      userMessage: `No ${tools.name} debug session has this session_id in this ${BRAND.shortName} server.`,
       remediationAction: `Use a session_id that ${tools.start} returned in this server process; ${tools.close} releases a session's ID. Call ${tools.start} to begin a new session.`,
     },
     [
       {
         path: ["session_id"],
         reason: "invalid_value",
-        message: `No ${tools.name} debug session has this session_id in this REA server.`,
+        message: `No ${tools.name} debug session has this session_id in this ${BRAND.shortName} server.`,
       },
     ],
   );

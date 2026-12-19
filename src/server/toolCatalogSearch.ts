@@ -1,4 +1,5 @@
 import { compareUtf16Strings } from "../domain/canonicalOrdering.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface AdvertisedToolDescriptor {
   readonly name: string;
@@ -132,5 +133,5 @@ export const formatUnknownMcpToolMessage = (
       ? "Call tools/list, select an advertised tool, and retry"
       : "Select an advertised tool or call tools/list, and retry";
 
-  return `The requested MCP tool is not advertised by this REA server. ${suggestionClause}${guidance}; do not repeat the unknown tool name.`;
+  return `The requested MCP tool is not advertised by this ${BRAND.shortName} server. ${suggestionClause}${guidance}; do not repeat the unknown tool name.`;
 };

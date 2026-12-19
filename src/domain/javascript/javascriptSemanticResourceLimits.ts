@@ -8,6 +8,7 @@ import {
   JAVASCRIPT_SEMANTIC_PRECISION_DEFAULTS,
   type JavaScriptSemanticPrecision,
 } from "./javascriptSemanticPrecision.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const resourceControls = {
   "primitive-candidates": ["primitive_candidates", "items", "alternatives"],
@@ -81,7 +82,7 @@ export const semanticResourceLimitReason = (
     "getter-expansion": `Getter expansion was conservatively bounded (maximum ${String(precision.getter_expansions)} scheduled states or a growing receiver cycle).`,
     "alias-selections": `Alias selection expansion was conservatively bounded (maximum ${String(precision.alias_selections)} additional selector states); selected paths remain unknown.`,
   };
-  return `${prefixes[resourceLimit]} Semantic ${resourceLimit} budget reached: semantic_precision.${control}=${String(value)} ${displayUnit} (default ${String(defaultValue)}). Increase semantic_precision.${control} on the next analysis call (analyze_javascript_application or analyze_web_bundle); no REA restart is required. Worker memory, transfer and graph-retention limits remain independent. Cyclic or unsupported evaluations remain unknown regardless of budget.`;
+  return `${prefixes[resourceLimit]} Semantic ${resourceLimit} budget reached: semantic_precision.${control}=${String(value)} ${displayUnit} (default ${String(defaultValue)}). Increase semantic_precision.${control} on the next analysis call (analyze_javascript_application or analyze_web_bundle); no ${BRAND.shortName} restart is required. Worker memory, transfer and graph-retention limits remain independent. Cyclic or unsupported evaluations remain unknown regardless of budget.`;
 };
 
 const jsonStringBytesFromLength = (codeUnits: number): number =>

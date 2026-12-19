@@ -7,6 +7,7 @@ import {
   ghidraPdbLimitations,
   type GhidraSessionInfo,
 } from "./GhidraSessionValues.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PDB_LOCATOR_INLINE_BYTE_BUDGET = 1024;
 
@@ -95,6 +96,6 @@ export const ghidraPePdbLimitations = (
     [pdb.file, pdb.guid, pdb.age].some((value) => value !== null)
       ? " Reported and declared PDB observations are retained separately; equivalence is not established."
       : "";
-  const declared = `The PE CodeView record references PDB ${locator} (${identity}); ${state}.${comparison} Original PDB names and types may be missing. Use list_procedures and address-based analysis to inspect recovered functions. REA does not admit a caller-selected PDB companion.`;
+  const declared = `The PE CodeView record references PDB ${locator} (${identity}); ${state}.${comparison} Original PDB names and types may be missing. Use list_procedures and address-based analysis to inspect recovered functions. ${BRAND.shortName} does not admit a caller-selected PDB companion.`;
   return pdb === undefined ? [declared] : [...reported, declared];
 };

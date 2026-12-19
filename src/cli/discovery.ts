@@ -298,7 +298,7 @@ const retiredMcpAnswer = (
     {
       code: "MCP_MODE_REMOVED",
       message: text(
-        `Per-command --mcp has been removed. Use '${cli.name} mcp' to start REA's MCP server.`,
+        `Per-command --mcp has been removed. Use '${cli.name} mcp' to start ${PRODUCT_IDENTITY.displayName}'s MCP server.`,
       ),
     },
     {

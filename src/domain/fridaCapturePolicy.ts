@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { MAX_JSON_DEPTH } from "./jsonValue.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const FRIDA_CAPTURE_MAX_JSON_DEPTH = MAX_JSON_DEPTH - 8;
 
-const CAPTURE_POLICY_DESCRIPTION =
-  "Retention budgets selected before attaching or spawning, fixed for this session. Defaults: 16 MiB session, 4 KiB type, 32 KiB error text, 250000 JSON nodes and depth64. Session bytes include JSON/base64 expansion and capture metadata; a budget too small for one event retains no event. Raising these cannot recover already discarded observations or raise MCP/client delivery limits. Select larger budgets before a new explicitly chosen experiment; no REA restart is required.";
+const CAPTURE_POLICY_DESCRIPTION = `Retention budgets selected before attaching or spawning, fixed for this session. Defaults: 16 MiB session, 4 KiB type, 32 KiB error text, 250000 JSON nodes and depth64. Session bytes include JSON/base64 expansion and capture metadata; a budget too small for one event retains no event. Raising these cannot recover already discarded observations or raise MCP/client delivery limits. Select larger budgets before a new explicitly chosen experiment; no ${BRAND.shortName} restart is required.`;
 
 const sessionCapturePolicySchema = z
   .strictObject({

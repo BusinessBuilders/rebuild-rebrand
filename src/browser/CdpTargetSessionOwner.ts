@@ -23,6 +23,7 @@ import { CdpConnection } from "./CdpConnection.js";
 import type { ExecutionOptions } from "../ports/AnalysisProvider.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { RetryableClose } from "../kernel/RetryableClose.js";
+import { BRAND } from "../generatedBrand.js";
 
 class CdpTransportCleanupFailure extends ProviderCleanupError {
   readonly transportCause: unknown;
@@ -732,7 +733,7 @@ const aggregateCleanupFailures = (
       operation: "close_cdp_transports",
       cause: new AggregateError(
         failures,
-        "One or more REA-owned CDP transports remain open.",
+        `One or more ${BRAND.shortName}-owned CDP transports remain open.`,
       ),
       diagnostics: {
         failures: failures.map(({ message, diagnostics }) => ({

@@ -12,6 +12,7 @@ import {
 } from "../../process/OwnedWorkerRuntime.js";
 import { DESKTOP_PROVIDER } from "./DesktopCaptureRefusals.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "export_desktop_application";
 
@@ -123,8 +124,7 @@ export const retainReaderCleanup = (
       operation: OPERATION,
       cause,
       ...(original === undefined ? {} : { cleanupPrimary: original }),
-      remediationAction:
-        "Retry cleanup in this REA process before starting another reader; if it exits first, inspect the reported local resources.",
+      remediationAction: `Retry cleanup in this ${BRAND.shortName} process before starting another reader; if it exits first, inspect the reported local resources.`,
     },
   );
   processWorkerCleanup.add(new ReaderCleanup(owner, failure));

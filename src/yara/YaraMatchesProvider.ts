@@ -113,6 +113,7 @@ import type {
   ProviderIdentity,
 } from "../ports/AnalysisProvider.js";
 import { HOST_PLATFORM } from "../platform/HostPlatform.js";
+import { BRAND } from "../generatedBrand.js";
 
 const OPERATION = INSPECT_YARA_MATCHES_OPERATION;
 const PROVIDER_ID = YARA_PROVIDER_IDENTITY.id;
@@ -216,8 +217,7 @@ const YARA_DIALECTS: Readonly<Record<YaraImplementation, YaraDialect>> = {
       ),
       reportedErrors: [],
     }),
-    implementationLimitation:
-      "REA ran the selected command as YARA 4.x (yara), chosen by its file name; its version is not observed.",
+    implementationLimitation: `${BRAND.shortName} ran the selected command as YARA 4.x (yara), chosen by its file name; its version is not observed.`,
     dataLimitation:
       "String data is yara's display text of at most the first 512 matched bytes, and yara 4.x reports a longer match's length as 512; read file_offset and length from the artifact for the bytes yara kept.",
   },
@@ -240,8 +240,7 @@ const YARA_DIALECTS: Readonly<Record<YaraImplementation, YaraDialect>> = {
       new YaraXMatchOutputParser(scannedPath, maxListed),
     diagnostics: (stderr, staged) =>
       parseYaraXDiagnostics(stderr, staged.target.snapshotPath),
-    implementationLimitation:
-      "REA ran the selected command as YARA-X (yr), chosen by its file name; its version is not observed.",
+    implementationLimitation: `${BRAND.shortName} ran the selected command as YARA-X (yr), chosen by its file name; its version is not observed.`,
     dataLimitation: `String data is yr's display text of at most the first ${String(YARA_X_PRINTED_MATCH_BYTES)} matched bytes, followed by " ... N more bytes" when longer; length is the full match length, so read file_offset and length from the artifact for the exact bytes.`,
   },
 };

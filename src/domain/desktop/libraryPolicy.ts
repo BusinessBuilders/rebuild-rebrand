@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BRAND } from "../../generatedBrand.js";
 
 const DESKTOP_LIBRARY_DEFAULTS = {
   libraries: 512,
@@ -40,4 +41,4 @@ export const desktopLibraryLimit = (
   key: keyof DesktopLibraryPolicy,
   boundary: string,
 ): string =>
-  `${boundary} reached library-policy.${key}=${String(policy[key])}${key.endsWith("bytes") ? " bytes" : " entries"}. For a new capture, increase ${key} in --library-policy JSON; no REA restart is required. Capture content limits and worker heaps do not raise this allowance.`;
+  `${boundary} reached library-policy.${key}=${String(policy[key])}${key.endsWith("bytes") ? " bytes" : " entries"}. For a new capture, increase ${key} in --library-policy JSON; no ${BRAND.shortName} restart is required. Capture content limits and worker heaps do not raise this allowance.`;

@@ -43,6 +43,7 @@ import { webModuleResolutionSchema } from "../../domain/webModuleTrace.js";
 import { ProviderStartupDeadline } from "../../process/ProviderDeadline.js";
 import { importMapForTrustedResolver } from "./importMapForTrustedResolver.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "trace_web_module_imports";
 const TIMEOUT_MS = 20000;
@@ -137,8 +138,7 @@ export class NativeModuleResolver implements WebModuleResolutionPort {
             ? "missing_browser_executable"
             : "invalid_browser_executable",
           {
-            userMessage:
-              "Provide an absolute REA_BROWSER_EXECUTABLE for a caller-supplied Chromium browser supporting import.meta.resolve. REA installs no browser.",
+            userMessage: `Provide an absolute REA_BROWSER_EXECUTABLE for a caller-supplied Chromium browser supporting import.meta.resolve. ${BRAND.shortName} installs no browser.`,
             remediationAction: toolSetupRemediation(
               "chromium",
               "Set REA_BROWSER_EXECUTABLE to the absolute path of a Chromium-based browser that supports import.meta.resolve.",

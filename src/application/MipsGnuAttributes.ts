@@ -2,6 +2,7 @@ import { BinaryReader } from "../domain/binaryContainer.js";
 import { readElfAttributeUleb } from "../domain/elfAttributeUleb.js";
 import type { MipsGnuAttributes } from "../domain/binaryTargetTypes.js";
 import { err, ok, type Result } from "../domain/result.js";
+import { BRAND } from "../generatedBrand.js";
 
 const FORMAT_VERSION = 0x41;
 const TAG_FILE = 1;
@@ -35,7 +36,7 @@ export const parseMipsGnuAttributes = (
       return err("unterminated MIPS GNU attribute vendor name");
     if (bytes.toString("latin1", position + 4, vendorEnd) !== "gnu")
       return err(
-        "MIPS ELF declares non-GNU vendor attributes that REA does not inspect",
+        `MIPS ELF declares non-GNU vendor attributes that ${BRAND.shortName} does not inspect`,
       );
     if (vendorSeen)
       return err("duplicate MIPS GNU attribute vendor subsections");
@@ -49,7 +50,7 @@ export const parseMipsGnuAttributes = (
         return err("malformed MIPS GNU attribute scope tag");
       if (scope.value !== TAG_FILE)
         return err(
-          "MIPS GNU attributes scoped to sections or symbols are not inspected by REA",
+          `MIPS GNU attributes scoped to sections or symbols are not inspected by ${BRAND.shortName}`,
         );
       if (end - scope.next < 4)
         return err("truncated MIPS GNU attribute scope length");
@@ -71,7 +72,7 @@ export const parseMipsGnuAttributes = (
           tag.value !== TAG_GNU_MIPS_ABI_MSA
         )
           return err(
-            `MIPS ELF declares GNU attribute tag ${tag.value}, which REA does not inspect`,
+            `MIPS ELF declares GNU attribute tag ${tag.value}, which ${BRAND.shortName} does not inspect`,
           );
         const value = readElfAttributeUleb(bytes, tag.next, scopeEnd);
         if (value === undefined)

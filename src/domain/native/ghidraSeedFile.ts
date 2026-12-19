@@ -1,5 +1,6 @@
 import { ConfigurationError } from "../configurationErrors.js";
 import { err, ok, type Result } from "../result.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const MAX_GHIDRA_SEED_BYTES = 32 * 1024 * 1024;
 export const MAX_GHIDRA_SEED_ENTRIES = 1_000_000;
@@ -13,14 +14,17 @@ export interface GhidraSeedEntry {
 }
 
 export const ghidraSeedLineError = (line: number, constraint: string) =>
-  new ConfigurationError("Invalid REA environment configuration", {
-    settings: [
-      {
-        setting: "REA_GHIDRA_SEED_FILE",
-        constraint: `line ${line}: ${constraint}`,
-      },
-    ],
-  });
+  new ConfigurationError(
+    `Invalid ${BRAND.shortName} environment configuration`,
+    {
+      settings: [
+        {
+          setting: "REA_GHIDRA_SEED_FILE",
+          constraint: `line ${line}: ${constraint}`,
+        },
+      ],
+    },
+  );
 
 export const parseGhidraSeeds = (
   text: string,

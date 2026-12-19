@@ -1,3 +1,4 @@
+import { BRAND } from "../../generatedBrand.js";
 export type SolveOutcome =
   | "passed"
   | "scored below 1"
@@ -158,7 +159,7 @@ export const difficultySection = (
 ): string =>
   `${DIFFICULTY_HEADING}
 
-\`difficulty.json\` records each task's solves in fresh computers, by REA's \`measure_build_task\`: 3 solves, 2 more
+\`difficulty.json\` records each task's solves in fresh computers, by ${BRAND.shortName}'s \`measure_build_task\`: 3 solves, 2 more
 unless they pass none or all, and a task is in the band when it passes 1 to 3 of 5.
 
 ${Object.entries(records)

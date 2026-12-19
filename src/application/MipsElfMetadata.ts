@@ -28,6 +28,7 @@ import {
   type MipsElfRelocationSection,
 } from "./MipsElfSharedLoad.js";
 import { parseMipsGnuAttributes } from "./MipsGnuAttributes.js";
+import { BRAND } from "../generatedBrand.js";
 
 const SHT_GNU_ATTRIBUTES = 0x6ffffff5;
 const MIPS_GNU_ATTRIBUTES_MAX_BYTES = 4096;
@@ -60,7 +61,7 @@ const createMipsRegionReader = (
       return err(`MIPS ${label} lies outside the file`);
     if (maxBytes !== undefined && (length === 0 || length > maxBytes))
       return err(
-        `MIPS ${label} size ${length} is outside REA's inspected bound of ${maxBytes} bytes`,
+        `MIPS ${label} size ${length} is outside ${BRAND.shortName}'s inspected bound of ${maxBytes} bytes`,
       );
     const bytes = Buffer.alloc(length);
     let total = 0;

@@ -33,6 +33,7 @@ import {
   invalidInput,
   parseInputAtPath,
 } from "./javascriptRuntimeReconciliationInputValidation.js";
+import { BRAND } from "../../generatedBrand.js";
 
 interface RuntimeCaptureBase {
   readonly evidence: Evidence;
@@ -134,7 +135,7 @@ const parseBrowserCapture = (
       operation: "inspect_web_page",
       predicate: "rea.web-page-inspection",
       providerId: "rea-cdp-browser",
-      providerName: "REA Chrome DevTools Protocol observation provider",
+      providerName: `${BRAND.shortName} Chrome DevTools Protocol observation provider`,
       providerVersion: "2",
       authority: "external-service",
       confidence: "observed",
@@ -180,7 +181,7 @@ const parseElectronCapture = (
       operation: "inspect_electron_page",
       predicate: "rea.electron-page-inspection",
       providerId: "rea-cdp-electron",
-      providerName: "REA Electron file-page CDP observation provider",
+      providerName: `${BRAND.shortName} Electron file-page CDP observation provider`,
       providerVersion: "1",
       authority: "external-service",
       confidence: "observed",
@@ -225,7 +226,7 @@ const parseV8Capture = (
       operation: "observe_javascript_runtime",
       predicate: "rea.javascript-runtime-observation",
       providerId: "rea-v8-inspector",
-      providerName: "REA passive Node/Electron V8 Inspector provider",
+      providerName: `${BRAND.shortName} passive Node/Electron V8 Inspector provider`,
       providerVersion: "1",
       authority: "external-service",
       confidence: "observed",
