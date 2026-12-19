@@ -2,6 +2,7 @@ import { defineConfig } from "vitepress";
 import { readFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBrand } from "../../scripts/lib/brand.mjs";
 import { BRAND } from "../../src/generatedBrand.js";
 import {
   documentationRewrites,
@@ -14,18 +15,38 @@ const rewrites: Record<string, string> = {
   "README.md": "documentation.md",
 };
 
-const brandMark = (file: string): string =>
+const svgDataUri = (repositoryPath: string): string =>
   `data:image/svg+xml;base64,${readFileSync(
-    new URL(`../../brand/assets/${file}`, import.meta.url),
+    new URL(`../../${repositoryPath}`, import.meta.url),
   ).toString("base64")}`;
+const brandMark = (file: string): string => svgDataUri(`brand/assets/${file}`);
+
+const { colors } = readBrand();
+const brandPalette = Object.entries(colors)
+  .map(([name, value]) => `--rr-${name}:${value}`)
+  .join(";");
 
 export default defineConfig({
   title: BRAND.fullName,
   description: BRAND.description,
   lang: "en-US",
   base: "/rea/",
+  appearance: "dark",
+  head: [
+    ["meta", { name: "theme-color", content: colors.primary }],
+    [
+      "link",
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: svgDataUri("website/public/assets/favicon.svg"),
+      },
+    ],
+    ["style", {}, `:root{${brandPalette}}`],
+  ],
   rewrites,
   markdown: {
+    theme: { light: "github-light-default", dark: "github-dark-default" },
     config(md) {
       md.core.ruler.after("inline", "documentation-source-links", (state) => {
         const physicalPath =
