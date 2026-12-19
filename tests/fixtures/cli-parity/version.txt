@@ -1,4 +1,4 @@
-$ rea --version
+$ rebuild-rebrand --version
 exit: 0
 --- stdout
 <version>

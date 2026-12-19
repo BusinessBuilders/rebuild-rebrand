@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy <workspace>/sample.bin --filter-output normalized_result.window --timings
+$ rebuild-rebrand inspect-byte-entropy <workspace>/sample.bin --filter-output normalized_result.window --timings
 exit: 0
 --- stdout
 normalized_result:

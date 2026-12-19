@@ -1,4 +1,4 @@
-$ COMPLETE=zsh rea -- rea inspect-byte-entropy --format ""
+$ COMPLETE=zsh rebuild-rebrand -- rea inspect-byte-entropy --format ""
 exit: 0
 --- stdout
 toon

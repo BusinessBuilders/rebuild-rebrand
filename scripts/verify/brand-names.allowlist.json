@@ -128,6 +128,11 @@
     },
     {
       "rule": "new-name",
+      "path": "tests/fixtures/cli-parity/",
+      "reason": "Recorded CLI output. Record it again with REA_RECORD_CLI_PARITY=1 npm run test:focused -- tests/boundary/cli/cliParityGoldens.test.ts."
+    },
+    {
+      "rule": "new-name",
       "path": "install.sh",
       "text": "PRODUCT_NAME='",
       "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."

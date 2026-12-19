@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy <workspace>/sample.bin --filter-output normalized_result.window  # stdout is a terminal
+$ rebuild-rebrand inspect-byte-entropy <workspace>/sample.bin --filter-output normalized_result.window  # stdout is a terminal
 exit: 0
 --- stdout
 normalized_result:

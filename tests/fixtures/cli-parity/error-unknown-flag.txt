@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy <workspace>/sample.bin --no-such-flag
+$ rebuild-rebrand inspect-byte-entropy <workspace>/sample.bin --no-such-flag
 exit: 1
 --- stdout
 code: PARSE_ERROR

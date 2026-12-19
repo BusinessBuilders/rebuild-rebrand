@@ -1,4 +1,4 @@
-$ COMPLETE=bash rea -- rea inspect-byte-entropy --json ""
+$ COMPLETE=bash rebuild-rebrand -- rea inspect-byte-entropy --json ""
 exit: 0
 --- stdout
 <end>

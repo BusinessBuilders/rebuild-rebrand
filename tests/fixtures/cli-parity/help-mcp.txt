@@ -1,9 +1,9 @@
-$ rea mcp --help
+$ rebuild-rebrand mcp --help
 exit: 0
 --- stdout
-rea mcp — Register as MCP server
+rebuild-rebrand mcp — Register as MCP server
 
-Usage: rea mcp <command>
+Usage: rebuild-rebrand mcp <command>
 
 Commands:
   add     Register as MCP server

@@ -1,4 +1,4 @@
-$ COMPLETE=bash rea -- rea inspect-byte-entropy --bl
+$ COMPLETE=bash rebuild-rebrand -- rea inspect-byte-entropy --bl
 exit: 0
 --- stdout
 --block-size<end>

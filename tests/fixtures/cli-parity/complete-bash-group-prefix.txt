@@ -1,4 +1,4 @@
-$ COMPLETE=bash rea -- rea mc
+$ COMPLETE=bash rebuild-rebrand -- rea mc
 exit: 0
 --- stdout
 mcp<0x01><end>

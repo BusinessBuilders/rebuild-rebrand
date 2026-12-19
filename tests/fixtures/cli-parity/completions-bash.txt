@@ -1,7 +1,7 @@
-$ rea completions bash
+$ rebuild-rebrand completions bash
 exit: 0
 --- stdout
-_incur_complete_rea() {
+_incur_complete_rebuild_rebrand() {
     local IFS=$'\013'
     local _COMPLETE_INDEX=${COMP_CWORD}
     local _line=${COMP_LINE-}
@@ -11,7 +11,7 @@ _incur_complete_rea() {
         export _COMPLETE_INDEX="$_COMPLETE_INDEX"
         export _COMPLETE_BASH_LINE="${_line:0:${COMP_POINT:-0}}"
         export _COMPLETE_BASH_FRAGMENT="${2-}"
-        'rea' -- "${COMP_WORDS[@]}"
+        'rebuild-rebrand' -- "${COMP_WORDS[@]}"
     ); then
         unset COMPREPLY
         return
@@ -35,8 +35,8 @@ _incur_complete_rea() {
     fi
     return 0
 }
-complete -o default -o bashdefault -o nosort -F _incur_complete_rea 'rea' 2>/dev/null ||
-    complete -o default -o bashdefault -F _incur_complete_rea 'rea'
+complete -o default -o bashdefault -o nosort -F _incur_complete_rebuild_rebrand 'rebuild-rebrand' 2>/dev/null ||
+    complete -o default -o bashdefault -F _incur_complete_rebuild_rebrand 'rebuild-rebrand'
 <end>
 --- stderr
 <end>

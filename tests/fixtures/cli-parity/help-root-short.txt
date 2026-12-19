@@ -1,9 +1,11 @@
-$ rea -h
+$ rebuild-rebrand -h
 exit: 0
 --- stdout
-rea@<version> — Reverse engineer anything from your terminal or agent.
+rebuild-rebrand@<version> — Rebuild & Rebrand. Understand. Reimagine. Rebuild.
 
-Usage: rea <command>
+Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.
+
+Usage: rebuild-rebrand <command>
 
 Commands:
   address-to-file-offset  Map one analysis address to a file offset; memory bytes may differ and ranges may not be contiguous

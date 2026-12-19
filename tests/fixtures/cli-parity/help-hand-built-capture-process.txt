@@ -1,9 +1,9 @@
-$ rea capture-process --help
+$ rebuild-rebrand capture-process --help
 exit: 0
 --- stdout
-rea capture-process — Capture one caller-selected process scenario
+rebuild-rebrand capture-process — Capture one caller-selected process scenario
 
-Usage: rea capture-process <scenario>
+Usage: rebuild-rebrand capture-process <scenario>
 
 Arguments:
   scenario  Scenario JSON path

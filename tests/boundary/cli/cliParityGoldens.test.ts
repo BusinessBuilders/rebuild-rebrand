@@ -413,8 +413,8 @@ const normalize = (text: string, workspace: TestWorkspace): string =>
     text
       .split(workspace.root)
       .join("<workspace>")
-      .split(`rea@${PRODUCT_IDENTITY.packageVersion}`)
-      .join("rea@<version>")
+      .split(`${PRODUCT_IDENTITY.cliBinary}@${PRODUCT_IDENTITY.packageVersion}`)
+      .join(`${PRODUCT_IDENTITY.cliBinary}@<version>`)
       .replace(/^\d+\.\d+\.\d+(?:-[\w.]+)?\n$/u, (line) =>
         line === `${PRODUCT_IDENTITY.packageVersion}\n` ? "<version>\n" : line,
       )
@@ -437,12 +437,12 @@ const render = (
         : argument,
     );
   const stdout = result.stdout.startsWith(
-    `rea@${PRODUCT_IDENTITY.packageVersion} `,
+    `${PRODUCT_IDENTITY.cliBinary}@${PRODUCT_IDENTITY.packageVersion} `,
   )
     ? elideRootCommandRows(result.stdout)
     : result.stdout;
   return [
-    `$ ${testCase.complete === undefined ? "" : `COMPLETE=${testCase.complete} `}rea ${command.join(" ")}`.trimEnd() +
+    `$ ${testCase.complete === undefined ? "" : `COMPLETE=${testCase.complete} `}${PRODUCT_IDENTITY.cliBinary} ${command.join(" ")}`.trimEnd() +
       (testCase.terminal === true ? "  # stdout is a terminal" : ""),
     `exit: ${result.exitCode}`,
     "--- stdout",
