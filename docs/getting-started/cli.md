@@ -8,7 +8,7 @@ For a pinned, noninteractive workflow with retained reports, see
 
 ## Run a command
 
-Use the flag spellings shown by `rea COMMAND --help`. For example,
+Use the flag spellings shown by `rebuild-rebrand COMMAND --help`. For example,
 `inspect-desktop-application` shows `--max-entries`. Older scripts can still
 use `--max_entries`. Evidence export uses `--evidence_output`.
 
@@ -63,7 +63,7 @@ relative inputs, auxiliary files or output destinations. An empty string never
 selects the working directory; use an explicit `.` when selecting that directory
 is supported by the command.
 
-Command options use the kebab-case spelling that `rea <command> --help`
+Command options use the kebab-case spelling that `rebuild-rebrand <command> --help`
 lists, such as `--max-rows`. The camelCase spelling of an option, such as
 `--maxRows`, fails with `PARSE_ERROR` and names the documented flag:
 `Unknown flag: --maxRows. Did you mean --max-rows?` Other unknown flags,
@@ -234,10 +234,11 @@ For future interactive non-login Bash sessions, add the command to
 `~/.bashrc`. Interactive login Bash sessions read the first available file in
 `~/.bash_profile`, `~/.bash_login`, and `~/.profile`; add the command to the
 file your shell reads, or have that file source `~/.bashrc`. Remove the command
-from the startup file to stop loading completion, and run `complete -r rea` to
-remove the registration from the current shell. These are manual, opt-in
-steps.
-Completion is a discovery aid; use `rea COMMAND --help` to confirm the
+from the startup file to stop loading completion, and run
+`complete -r rebuild-rebrand` to remove the registration from the current
+shell. These are manual, opt-in steps. Completion covers the `rebuild-rebrand`
+command; the `rea` and `rea-agents` compatibility names do not get it.
+Completion is a discovery aid; use `rebuild-rebrand COMMAND --help` to confirm the
 available options and subcommands.
 
 ## Managed assemblies (.NET)
@@ -1703,7 +1704,7 @@ user permissions; consult the chosen guide for host requirements and effects.
 ## Start the MCP server
 
 Start R&R's MCP server with `rebuild-rebrand mcp` (or `rebuild-rebrand --mcp`). The per-command
-`rea <command> --mcp` form returns `MCP_MODE_REMOVED` and points to
+`rebuild-rebrand <command> --mcp` form returns `MCP_MODE_REMOVED` and points to
 `rebuild-rebrand mcp`.
 
 ## Serve MCP over streamable HTTP
@@ -1908,14 +1909,14 @@ rebuild-rebrand --version --json
 }
 ```
 
-| Field                                | Meaning                                                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `name`, `version`                    | Published package name and version; `version` matches plain `--version`.                                       |
-| `runtime.id`                         | `node` or `bun`.                                                                                               |
-| `runtime.version`                    | Version of that runtime.                                                                                       |
-| `runtime.node_compatibility_version` | Bun only: the Node.js version it reports compatibility with.                                                   |
-| `platform`, `architecture`           | Node.js `process.platform` and `process.arch`, such as `linux` and `x64`.                                      |
-| `supported_runtime.range`            | Supported Node.js range.                                                                                       |
+| Field                                | Meaning                                                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `version`                    | Published package name and version; `version` matches plain `--version`.                                                   |
+| `runtime.id`                         | `node` or `bun`.                                                                                                           |
+| `runtime.version`                    | Version of that runtime.                                                                                                   |
+| `runtime.node_compatibility_version` | Bun only: the Node.js version it reports compatibility with.                                                               |
+| `platform`, `architecture`           | Node.js `process.platform` and `process.arch`, such as `linux` and `x64`.                                                  |
+| `supported_runtime.range`            | Supported Node.js range.                                                                                                   |
 | `supported_runtime.satisfied`        | Whether this runtime is supported, judged as `rebuild-rebrand doctor` judges it; Bun by its Node.js compatibility version. |
 
 The field names are stable. The report contains no paths, environment values,
@@ -1940,7 +1941,7 @@ and `rebuild-rebrand --version --json --full-output` print the plain version.
 ## Output and exit status
 
 Commands reject surplus positional arguments before execution, including commands
-that accept no positionals. Use `rea <command> --help` for the declared argument
+that accept no positionals. Use `rebuild-rebrand <command> --help` for the declared argument
 shape; a final variadic argument continues to accept multiple values.
 `rebuild-rebrand mcp add` accepts options only and rejects unknown options before reading or
 backing up client settings or starting registration. Its `--agent` and
@@ -2076,7 +2077,7 @@ rebuild-rebrand inspect-analysis-view request.json --format csv \
   --filter-output normalized_result.items --columns logical_path,artifact_id
 ```
 
-The first line is a R&R metadata record,
+The first line is an R&R metadata record,
 `# rea-delimited-v1 <JSON>`. It carries the selected path, view request, limitations and unknowns,
 coverage, source coverage and completeness, command, and duration. A metadata
 value of `null` means that the selected row collection did not provide that
@@ -2194,7 +2195,7 @@ successful run, and a later cancellation reports `cancelled` in
 `--evidence_output`, and for cancellation before publication or raw provider
 observations, the failure output is unchanged.
 
-When the reader of piped output closes early, as `rea ... | head` does, the
+When the reader of piped output closes early, as `rebuild-rebrand ... | head` does, the
 CLI stops writing, prints no error and exits `141` (`128 + 13`, the status of a
 SIGPIPE-terminated writer). The operation itself may have completed; only its
 output was declined.

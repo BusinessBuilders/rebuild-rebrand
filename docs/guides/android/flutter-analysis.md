@@ -260,7 +260,7 @@ counts remain lower bounds when that capacity is reached. A run exceeding
 `run_bytes` is omitted whole, rather than reported as a fabricated prefix.
 The result names the budget reached, and `string_pool.policy` records the
 selected filter and effective values. A larger budget or a narrower selection
-applies to the next call without a R&R restart; explicit choices stay in Evidence.
+applies to the next call without an R&R restart; explicit choices stay in Evidence.
 
 For a larger package-URI inventory, select the category and its relevant budget:
 

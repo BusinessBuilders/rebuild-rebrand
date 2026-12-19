@@ -55,8 +55,8 @@ satisfy. A plan without execution does not establish runtime behavior.
 
 Before defining a new provider-backed tool, state the analyst's question, what
 they already have, the intended result and authority, and what must stay
-unknown. Try the nearest R&R workflow, then the native provider or a plain
-script. Name the gap and what a new or extended contract adds. An upstream
+unknown. Run the nearest R&R workflow first, then the native provider or a
+plain script. Name the gap and what a new or extended contract adds. An upstream
 capability alone does not justify a new tool or equal support on every
 provider.
 

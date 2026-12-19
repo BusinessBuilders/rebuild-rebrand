@@ -703,8 +703,8 @@ where it reported one, else `observed_at`, which trails it by up to tens of
 milliseconds while R&R reads other responses. A duration is retained only from a
 unique terminal event that reports it; missing or ambiguous durations stay
 omitted, while an explicitly reported zero remains zero. Captures made before these fields existed lack them and
-are read in record order. R&R versions before them refuse captures that carry
-them. Scenario comparisons ignore all three (`ignore_network_request_timing`).
+are read in record order. Earlier REA versions that predate these fields
+refuse captures that carry them. Scenario comparisons ignore all three (`ignore_network_request_timing`).
 Requests sharing a URL remain distinct. Redirects link to the preceding
 transaction only when it was observed; a null predecessor does not establish
 that no earlier hop existed. Request events require both transaction fields;
@@ -736,8 +736,8 @@ the duplicate-preserving header read and carry `media_type_source` set to
 Conflicting, unavailable or redacted declarations leave the type null.
 Selecting a body allows that lookup even when full header values are omitted
 from Evidence. Views use any retained type declarations to interpret captures
-that predate `media_type_source`. Earlier R&R versions can reject captures
-that include the new field.
+that predate `media_type_source`. Earlier REA versions without it can reject
+captures that include the new field.
 Headers preserve producer order and duplicates. Authorization,
 Proxy-Authorization, Cookie, and Set-Cookie values are null with
 `redacted: true`; ordinary values remain intact. Declared UTF-8 secret values

@@ -161,7 +161,7 @@ For MCP, register the resolved Node entry point and the same provider settings:
   "mcpServers": {
     "rebuild-rebrand": {
       "command": "C:\\tools\\node\\node.exe",
-      "args": ["C:\\tools\\rea\\scripts\\rea.mjs", "mcp"],
+      "args": ["C:\\tools\\rebuild-rebrand\\scripts\\rea.mjs", "mcp"],
       "env": {
         "REA_ANALYSIS_PROVIDER": "ghidra",
         "GHIDRA_INSTALL_DIR": "C:\\tools\\ghidra_12.2_PUBLIC",

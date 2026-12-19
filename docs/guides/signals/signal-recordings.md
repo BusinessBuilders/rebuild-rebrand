@@ -144,7 +144,7 @@ npm run build:cached
 REA_SIGROK_COMMAND=/absolute/path/to/sigrok-cli node scripts/verify-signal-recording.mjs
 ```
 
-The verifier synthesizes a 9600-baud 8N1 UART VCD carrying `R&R`, then checks
+The verifier synthesizes a 9600-baud 8N1 UART VCD carrying `REA`, then checks
 actual CLI/MCP parity, advertised schemas, stored Evidence, source hashes,
 annotation filtering/autodetection, invalid decoder/input failures, missing
 channel rejection with retained partial output, and cleanup.

@@ -615,7 +615,7 @@ versions 10.0–10.2 from raw super images and metadata-only templates such as
 image reader's `extract-artifact` workflow and then inspect `image.raw`.
 
 R&R reads the 52-byte geometry structure at offset 4096 in a raw image
-and tries the backup at 8192 if the primary fails. A metadata-only template
+and reads the backup at 8192 if the primary fails. A metadata-only template
 has one geometry structure at offset 0. If a raw capture ends just after
 the four-byte primary geometry magic, inspection fails before it can list
 partitions. The error describes both failed copies. Its `details` identify

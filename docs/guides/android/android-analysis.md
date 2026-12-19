@@ -202,8 +202,7 @@ service or an emulator. Set `REA_JADX_MCP_JAR` in the shell or MCP server
 environment, as above. To select an existing JDK rather than `java` on `PATH`,
 also set `JAVA_HOME=/absolute/path/existing-jdk`.
 
-On Windows x64, use a R&R package (upstream REA 6.2.0 or later; every
-`rebuild-rebrand` release qualifies) with its matching bundled
+On Windows x64, use an R&R package with its matching bundled
 Windows native controls **including owned protocol stdin support**. PowerShell
 accepts paths containing spaces without additional escaping inside these
 environment values:

@@ -25,23 +25,33 @@ features:
     link: /mcp-contracts
 ---
 
-## Start with one command
+## Start from source
+
+The `rebuild-rebrand` npm package is not published yet, so build R&R from a
+checkout and link its command:
 
 ```bash
-npx rebuild-rebrand setup
+git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
+cd rebuild-rebrand
+npm ci --include=dev
+npm run build:cached
+npm link
 ```
 
-Choose your agent, review the planned changes, and approve setup. Native binary
-analysis can use an existing Hopper, Ghidra, or IDA installation; static
-JavaScript analysis needs no native analysis engine.
+Then run `rebuild-rebrand setup` from a trusted folder outside the project you
+plan to analyze. Choose your agent, review the planned changes, and approve
+setup. Native binary analysis can use an existing Hopper, Ghidra, or IDA
+installation; static JavaScript analysis needs no native analysis engine.
 
 For a first result from an extracted JavaScript application or ASAR:
 
 ```bash
-npx -y rebuild-rebrand@latest analyze-javascript-application /absolute/path/to/app --json
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app --json
 ```
 
-See [installation and setup](getting-started/installation.md) for requirements and configuration.
+See [installation and setup](getting-started/installation.md#run-rr-from-a-checkout)
+for requirements and configuration. Once the package is published,
+`npx rebuild-rebrand setup` will be the one-command start.
 
 For runtime instrumentation, see the [Frida guide](guides/runtime/frida-instrumentation.md).
 

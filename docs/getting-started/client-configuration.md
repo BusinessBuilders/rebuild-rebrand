@@ -142,7 +142,7 @@ know them.
 `update_analysis_settings` changes curated defaults inside the running R&R
 server. It does not edit the client registration, extend the client's tool-call
 deadline, or recompute timeout values previously derived by `rebuild-rebrand setup`. When
-raising a R&R startup or operation deadline, separately ensure the client allows
+raising an R&R startup or operation deadline, separately ensure the client allows
 enough time for the full request. Use `inspect_analysis_settings` for the running
 server's defaults; `rebuild-rebrand doctor` checks launch configuration and cannot observe
 another process's runtime overrides. See the
@@ -602,7 +602,7 @@ For Muse Code, setup writes `mcpServers.rebuild-rebrand` into
 `$XDG_CONFIG_HOME/muse/settings.json`, defaulting to
 `~/.config/muse/settings.json`. Muse Code documents only that location, so setup
 does not look for a second one. The entry setup writes is
-`{"type":"stdio","command":"rea","args":["mcp"]}`. Existing rows can also
+`{"type":"stdio","command":"rebuild-rebrand","args":["mcp"]}`. Existing rows can also
 select stdio through `command` alone or the legacy `transport:"stdio"`
 selector. A row with both selectors, or with both `command` and `url`, is
 ambiguous and is not reported as aligned. Rewriting a legacy stdio row uses
@@ -1173,7 +1173,7 @@ separately.
 
 Amp's managed settings, `amp.mcpPermissions` and workspace-server approval can
 block a server. Doctor reports workspace approval as unknown. Run
-`amp mcp doctor rea` from the project to check approval and startup. When a
+`amp mcp doctor rebuild-rebrand` from the project to check approval and startup. When a
 workspace has both settings files, Amp uses `settings.json`. At user scope,
 R&R asks you to consolidate the two files before editing either one.
 On Linux, `FLATPAK_XDG_CONFIG_HOME` selects Zed's folder as Zed itself does,
@@ -1251,7 +1251,7 @@ startup; restart it after setup.
 ## Kilo Code
 
 For [Kilo Code](https://kilo.ai/docs/automate/mcp/using-in-kilo-code), setup
-and `rebuild-rebrand mcp add` write `mcp.rea` into the last user-scope file Kilo loads.
+and `rebuild-rebrand mcp add` write `mcp.rebuild-rebrand` into the last user-scope file Kilo loads.
 Kilo's config root is `$XDG_CONFIG_HOME/kilo` when `XDG_CONFIG_HOME` is set,
 otherwise `~/.config/kilo`, on every OS including Windows. Kilo reads that
 root's `config.json`, `kilo.json`, `kilo.jsonc`, `opencode.json` and
@@ -1274,7 +1274,7 @@ there by hand stays in effect after uninstall.
 ## Mistral Vibe CLI
 
 For [Mistral Vibe CLI](https://docs.mistral.ai/vibe/code/cli/mcp-servers),
-`rebuild-rebrand setup --client vibe` writes a named `[[mcp_servers]]` stdio entry (`name = "rea"`,
+`rebuild-rebrand setup --client vibe` writes a named `[[mcp_servers]]` stdio entry (`name = "rebuild-rebrand"`,
 `transport = "stdio"`, `command`, `args`, and `[mcp_servers.env]` when provider
 overrides are set) into `~/.vibe/config.toml`, or `$VIBE_HOME/config.toml` when
 `VIBE_HOME` is set. Leading `~` in `VIBE_HOME` expands to the user's home; a
@@ -1284,7 +1284,7 @@ and is refused until made absolute.
 Setup and `rebuild-rebrand uninstall` preserve sibling `[[mcp_servers]]` entries (including
 nested tables such as `[mcp_servers.env]` and `[mcp_servers.auth]`), unrelated
 TOML settings, and comments. Re-running setup keeps a single R&R entry. A
-user-owned `name = "rea"` entry (or duplicate `rebuild-rebrand` rows where any entry is not
+user-owned `name = "rebuild-rebrand"` entry (or duplicate `rebuild-rebrand` rows where any entry is not
 R&R-owned) is reported as a collision and left unchanged. Malformed TOML or a
 non-array `mcp_servers` value blocks setup and uninstall before any write.
 
@@ -1414,10 +1414,10 @@ The written entry is:
     - id: rea-mcp
       name: "@deepseek-ai/dsh-mcp-client"
       config:
-        serverName: rea
+        serverName: rebuild-rebrand
         transport: stdio
         command: /absolute/path/to/node
-        args: ["/absolute/path/to/rea/scripts/rea.mjs", mcp]
+        args: ["/absolute/path/to/rebuild-rebrand/scripts/rea.mjs", mcp]
         toolCallTimeoutMs: 450000
 ```
 
@@ -1509,7 +1509,7 @@ Use a llama.cpp build whose `llama-server --help` lists
 The configuration below uses an already installed R&R package, so tool discovery
 does not depend on downloading an npm package during server startup.
 
-Save a JSON file, for example `rea-mcp.json`:
+Save a JSON file, for example `rebuild-rebrand-mcp.json`:
 
 ```json
 {
@@ -1523,7 +1523,8 @@ Save a JSON file, for example `rea-mcp.json`:
 }
 ```
 
-Replace both paths with your installation's actual paths. For a project-local npm
+Replace both paths with your installation's actual paths. For a source
+checkout, the script is the checkout's `scripts/rea.mjs`. For a project-local npm
 installation, run `npm root` in that project; the script is under
 `$(npm root)/rebuild-rebrand/scripts/rea.mjs`. For a global installation, use
 `$(npm root -g)/rebuild-rebrand/scripts/rea.mjs` instead. Write the resulting absolute
@@ -1546,15 +1547,18 @@ Start the server with your own tool-capable GGUF model:
 ```bash
 llama-server -m /absolute/path/to/model.gguf \
   --host 127.0.0.1 --port 8080 --parallel 1 --ctx-size 16384 \
-  --mcp-servers-config /absolute/path/to/rea-mcp.json
+  --mcp-servers-config /absolute/path/to/rebuild-rebrand-mcp.json
 ```
 
-Open `http://127.0.0.1:8080`. R&R tools appear with a `rea_` prefix, such as
-`rea_analyze_javascript_application`. Select only the tools needed for the
+Open `http://127.0.0.1:8080`. R&R tools appear with the server name from the
+JSON file as a prefix. The upstream REA check, whose server was named `rea`,
+listed tools such as `rea_analyze_javascript_application`; with the
+`rebuild-rebrand` name above, look for
+`rebuild-rebrand_analyze_javascript_application`. Select only the tools needed for the
 conversation in the Web UI's tool settings: discovery of R&R's complete catalog
 does not mean that its schemas and results fit the selected model's context.
 Choose a context size your model and machine support. For a first check, enable
-`rea_analyze_javascript_application` and ask it to inspect a small JavaScript
+the `analyze_javascript_application` tool and ask it to inspect a small JavaScript
 directory you own. This task needs no native analysis engine. Inspect the
 returned Evidence and limitations rather than relying only on the model's summary.
 
@@ -1579,10 +1583,10 @@ checks from model behavior and lists the tested versions.
 
 ## Other client settings
 
-For OpenCode, setup writes the V1 `mcp.rea` entry, which OpenCode V1 and V2
+For OpenCode, setup writes the V1 `mcp.rebuild-rebrand` entry, which OpenCode V1 and V2
 both load. If the configuration already uses OpenCode V2's native
 `mcp.servers` table, setup registers R&R there instead and replaces any earlier
-`mcp.rea` entry from R&R. Setup honors `OPENCODE_CONFIG_DIR` and
+`mcp.rebuild-rebrand` entry from R&R. Setup honors `OPENCODE_CONFIG_DIR` and
 `OPENCODE_CONFIG`, preferring the later-loaded JSONC file when both JSON and
 JSONC exist. The ordinary XDG global configuration still participates when a
 custom directory is selected. OpenCode V2 discovers project configuration

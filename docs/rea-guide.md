@@ -1,13 +1,13 @@
 # Rebuild & Rebrand (R&R) — Guide
 
-Official sources only: the [BusinessBuilders/rebuild-rebrand](https://github.com/BusinessBuilders/rebuild-rebrand) repository, the [Rebuild & Rebrand website](https://businessbuilders.github.io/rebuild-rebrand), and the `rebuild-rebrand` npm package, maintained by Business Builders. Rebuild & Rebrand is an independent distribution based on [REA](https://github.com/morluto/rea) by morluto.
+Official sources only: the [BusinessBuilders/rebuild-rebrand](https://github.com/BusinessBuilders/rebuild-rebrand) repository, the [Rebuild & Rebrand website](https://businessbuilders.github.io/rebuild-rebrand), and, once it is published, the `rebuild-rebrand` npm package, all maintained by Business Builders. Rebuild & Rebrand is an independent distribution based on [REA](https://github.com/morluto/rea) by morluto.
 
 There is no separate "R&R agent" process. R&R = **MCP server + CLI + `rebuild-rebrand` skill**, which turns your existing coding agent (Claude Code, Codex, Cursor, Gemini CLI, Grok Build, ...) into an evidence-aware software-analysis agent.
 
-| Piece                             | What it does                                                                                                                                                | Where it goes                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| MCP server (`rebuild-rebrand mcp`)            | Gives the agent tools (`analyze_javascript_application`, `decompile`, `xrefs`, process capture, ...)                                                        | Agent config (e.g. `~/.cursor/mcp.json`, `~/.claude.json`)            |
-| Skill `rebuild-rebrand` | `SKILL.md` + references (native, JS, Android, runtime, evidence workflows) telling the agent when/how to use the tools, handle Evidence, page large results | Agent skills dir (e.g. `~/.agents/skills/rebuild-rebrand/`) |
+| Piece                              | What it does                                                                                                                                                | Where it goes                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| MCP server (`rebuild-rebrand mcp`) | Gives the agent tools (`analyze_javascript_application`, `decompile`, `xrefs`, process capture, ...)                                                        | Agent config (e.g. `~/.cursor/mcp.json`, `~/.claude.json`)  |
+| Skill `rebuild-rebrand`            | `SKILL.md` + references (native, JS, Android, runtime, evidence workflows) telling the agent when/how to use the tools, handle Evidence, page large results | Agent skills dir (e.g. `~/.agents/skills/rebuild-rebrand/`) |
 
 Without the skill the tools exist but get used poorly.
 
@@ -47,7 +47,7 @@ Requirements, supported agents, and engine configuration are in [Installation an
 
 ### Best way to use R&R (agent-driven)
 
-1. Run setup once (`npx rebuild-rebrand setup` or `rebuild-rebrand setup`), pick your agent, review proposed changes, approve.
+1. Run setup once (`rebuild-rebrand setup` after [installing from source](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/INSTALL.md), or `npx rebuild-rebrand setup` once the package is published), pick your agent, review proposed changes, approve.
 2. Restart the agent so the MCP server and skill load.
 3. Prompt with a **narrow, concrete question plus an acceptance criterion**, e.g.:
    - "Understand how search works in the Notes app, show me the evidence, and build a similar feature for my project."
@@ -61,6 +61,7 @@ Requirements, supported agents, and engine configuration are in [Installation an
 - Ask the agent to cite Evidence IDs and label observation / inference / unknown, and list limitations.
 - Only software you own or are authorized to examine.
 - Update the installation your agent uses, then restart the affected agent.
+  - For a [source checkout](getting-started/installation.md#run-rr-from-a-checkout), run `git pull`, `npm ci --include=dev` and `npm run build:cached` in the checkout.
   - For [npx setup](getting-started/installation.md#package-runners-and-global-installation), run `npx rebuild-rebrand@latest setup` and review the registration changes before approving them.
   - For a [global npm or Bun installation](getting-started/installation.md#update-the-owning-installation), run `rebuild-rebrand update`. Review any integration maintenance it proposes.
 - For large targets use summaries / paged views instead of loading everything.
@@ -284,7 +285,7 @@ Overall, the design favors auditability and honesty over speed of assertion. It'
 | 6.1–6.4 | Android device/ADB workflows, JEB integration, better large-analysis handling, more native architectures                                                                                   |
 | 6.5     | Improved JS source selection & cross-bundle recovery, retained Evidence paging, SQLite snapshots, packet/signal/HAR/QUIC analysis, WASM, Rust metadata, Electron fuses, more agent clients |
 
-The table above is historical. It is not the current Evidence or ledger contract. Current commands and tools are in the [generated catalog](reference/mcp-contracts.md#generated-catalog).
+The table above is historical: these are upstream REA versions, before Rebuild & Rebrand. It is not the current Evidence or ledger contract. Current commands and tools are in the [generated catalog](reference/mcp-contracts.md#generated-catalog).
 
 #### Beta observations (October 2026)
 

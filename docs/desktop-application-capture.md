@@ -74,7 +74,7 @@ identify the app's processes after the launcher exits.
 
 A nested desktop file uses a dashed ID: `vendor/app.desktop` has ID
 `vendor-app`. R&R checks path spellings that can encode that ID within each
-XDG root before trying the next root. Unrelated directories do not affect
+XDG root before it moves to the next root. Unrelated directories do not affect
 selection. If an applicable path cannot be examined or the bounded search
 cannot establish absence, capture reports an incomplete desktop-entry search
 rather than selecting a different application from a later root.

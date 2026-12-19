@@ -1,7 +1,7 @@
 # Runtime analysis settings verification
 
 Historical report added in
-[commit f3ed1657f82188fb90914f745a08849537342a23](https://github.com/BusinessBuilders/rebuild-rebrand/commit/f3ed1657f82188fb90914f745a08849537342a23)
+[commit f3ed1657f82188fb90914f745a08849537342a23](https://github.com/morluto/rea/commit/f3ed1657f82188fb90914f745a08849537342a23)
 on 2026-10-25. The exact source revisions used for the initial checks and
 measurements were not recorded here. Those results do not establish current
 verification. The initial checks describe the runtime-settings introduction;

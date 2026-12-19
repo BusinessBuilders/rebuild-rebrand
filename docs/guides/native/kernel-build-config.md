@@ -112,7 +112,7 @@ Recover the complete image before checking for an embedded config.
 
 xz, lz4, lzma, zstd, bzip2, and lzo payloads are `unsupported`. The result
 names the codec and `external_decompression` as the next probe. This is an
-external step, not a R&R operation: decompress the payload with the matching
+external step, not an R&R operation: decompress the payload with the matching
 utility into a separate file, then call `inspect_kernel_build_config` on that
 file. A file that is itself a compressed stream, including a whole-file gzip
 such as `Image.gz`, is reported as `unsupported` with its codec and is not

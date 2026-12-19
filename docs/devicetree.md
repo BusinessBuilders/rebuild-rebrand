@@ -143,7 +143,7 @@ R&R's node paths against `dtc -I dtb -O dts`, and checks the derived report.
 `REA_DTC_PATH` selects the verification executable; it is not runtime setup.
 
 The dtc 1.8.1 lane ran on macOS arm64 with Node 26.5.0. Its seven node paths
-matched the decompiled tree. The report included `model: "R&R DTB verification"`,
+matched the decompiled tree. The report included `model: "REA DTB verification"`,
 `bootargs: "console=ttyS0"`, alias `serial0 -> /serial@1000`, reservation
 `0x80000000 + 0x1000`, and a resolved reference from `/consumer` to
 `/serial@1000`. The deliberately minimal remote-endpoint fixture produces dtc

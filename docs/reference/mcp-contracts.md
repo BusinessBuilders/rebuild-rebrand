@@ -890,7 +890,7 @@ first is optional. Explicit per-call values override runtime defaults, so fix
 the selected argument when remediation identifies it. Runtime updates apply to
 new work and cannot release retained cleanup resources.
 
-A host timeout without a R&R result is different: execution and cleanup remain
+A host timeout without an R&R result is different: execution and cleanup remain
 unknown. Increasing an advertised `analysis_timeout_ms` cannot fix a shorter
 client deadline. Configure the client's tool timeout with execution, cleanup
 and delivery headroom, or report that change is needed when not authorized.

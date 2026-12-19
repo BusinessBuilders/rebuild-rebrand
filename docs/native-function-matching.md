@@ -218,8 +218,8 @@ The allowance defaults to 96 MiB and is the runtime setting
 `native.matching_representation_bytes`, from 1 byte to 1 GiB. On MCP, call
 `update_analysis_settings` with that setting and retry; it applies to the next
 operation without restarting R&R. For CLI or future R&R processes, set
-`REA_NATIVE_MATCHING_REPRESENTATION_BYTES` in the launch environment; `rea
-setup` copies it into client registrations. An invalid launch value is refused
+`REA_NATIVE_MATCHING_REPRESENTATION_BYTES` in the launch environment;
+`rebuild-rebrand setup` copies it into client registrations. An invalid launch value is refused
 by matching only, and a runtime value repairs it. A refusal carries
 `details.limit` with the effective value, its source and bounds. Raising the
 allowance lets matching retain more in the R&R process. The 1 GiB maximum is

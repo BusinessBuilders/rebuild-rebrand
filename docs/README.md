@@ -1,7 +1,13 @@
 # Documentation directory
 
 Find an installation step, investigation guide, or contributor reference by task.
-The [R&R website](https://businessbuilders.github.io/rebuild-rebrand/) has worked examples and product pages.
+The [Rebuild & Rebrand website](https://businessbuilders.github.io/rebuild-rebrand/) has worked examples and product pages.
+
+Rebuild & Rebrand (R&R) is based on the upstream [REA](https://github.com/morluto/rea)
+project. Issue, pull request, commit and CI links to `github.com/morluto/rea` in
+these documents point to the upstream work and verification they describe.
+The release contribution records in `releases/` and the
+[6.1 to 6.2 migration guide](migrations/migration-6.2.md) are REA's history.
 
 ## Getting started
 

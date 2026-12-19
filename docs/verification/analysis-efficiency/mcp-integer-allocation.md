@@ -116,7 +116,7 @@ Question, explicit recipe, server instructions, one complete name/description/in
 - All 84 measured tasks and four warm priming tasks pass independent oracles, canonical refusal, parent/directory identity and owned cleanup checks. This does not verify external Hopper/Ghidra/IDA, Android devices, all providers or foreign OS behavior. The earlier macOS numbers in #4360 describe a different revision/platform and are not combined with these results.
 
 The historical cohort commands below use the retired experiment layout. Run them
-from the matching recorded producer checkout; the [archived source tree](https://github.com/BusinessBuilders/rebuild-rebrand/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency)
+from the matching recorded producer checkout; the [archived source tree](https://github.com/morluto/rea/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency)
 provides the former files for reference. Current checkouts retain the report and
 its conformance producer, rather than the full measurement suite. Moving these
 files does not requalify the historical measurements against current R&R.

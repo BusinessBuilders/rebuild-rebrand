@@ -234,7 +234,7 @@ analysis profile commits to the R&R release and its packaged bridge scripts, so
 a snapshot that an earlier R&R release saved is refused after an upgrade, with
 or without these inputs. Open the target again and save a fresh snapshot. A
 snapshot of a load that uses these inputs also has a different analysis profile,
-so R&R versions without these inputs cannot replay it.
+so earlier REA versions without these inputs cannot replay it.
 
 ## NMOS 6502
 

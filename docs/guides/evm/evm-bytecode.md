@@ -135,7 +135,7 @@ Omission keeps 4 MiB input, 16 MiB reply/file, 1 MiB diagnostics, 3 GiB address
 space and 30 CPU seconds. Omitted `file_bytes` follows the selected
 `output_bytes`, so raising the reply allowance does not silently meet the old
 file-write allowance. Explicit file limits remain independent. These fields
-accept positive safe integers; changes apply to the next call without a R&R
+accept positive safe integers; changes apply to the next call without an R&R
 restart. The CLI accepts the same exact policy as JSON, for example:
 
 ```sh

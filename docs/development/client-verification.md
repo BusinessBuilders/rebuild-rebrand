@@ -173,7 +173,7 @@ does not write in this release.
 
 The [manual stdio connection](../getting-started/client-configuration.md#llamacpp) was checked on
 macOS arm64 with Node.js 24.18.0, llama-server b11715 (`9d1878a43`), and the
-upstream `rea-agents@6.5.0` package. `GET /tools` exposed R&R tools without
+upstream `rea-agents@6.5.0` package. `GET /tools` exposed the package's tools without
 enabling llama.cpp's built-in tools. With the source checkout at `9e372c6`, all
 forwarded names, descriptions and input schemas matched a direct MCP client.
 
@@ -382,7 +382,7 @@ skill discovery remain unverified.
 sessions use the actual OS home, so provision a disposable POSIX account rather
 than overriding `HOME`. Set `REA_VERIFY_COMMANDCODE_ACCOUNT_HOME` to that account's
 actual home and create `.rea-client-verification` there with exactly
-`Disposable R&R client verification account` followed by a newline. The lane
+`Disposable REA client verification account` followed by a newline. The lane
 owns that account's `.commandcode` configuration and shared R&R skill. Build the
 runtime as the checkout owner, then run `node scripts/verify-commandcode-client.mjs`
 as the disposable account; the npm shortcut also needs a writable checkout.

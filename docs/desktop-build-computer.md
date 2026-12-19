@@ -20,7 +20,7 @@ skill for doing all of it from a request is
 
 ## Set up a build host
 
-On a Linux host with Node.js and Docker, from a R&R
+On a Linux host with Node.js and Docker, from an R&R
 [checkout](getting-started/installation.md#run-rr-from-a-checkout):
 
 ```bash
@@ -124,7 +124,7 @@ setup wrote, such as in `~/.claude.json`:
   "mcpServers": {
     "rebuild-rebrand": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/rea/scripts/rea.mjs", "mcp"],
+      "args": ["/absolute/path/to/rebuild-rebrand/scripts/rea.mjs", "mcp"],
       "env": {
         "REA_AGENT_ENV_COMMAND": "/home/ada/.local/bin/agent-env",
         "REA_DOCKER_COMMAND": "/usr/bin/docker",

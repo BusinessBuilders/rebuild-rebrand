@@ -460,12 +460,17 @@ marketplaces (`.claude-plugin/marketplace.json` and
 (`examples/github-actions/rea-analysis.yml`), and the versioned documentation
 examples. Run `npm run docs:generate`, `npm run docs:check`, and the release configuration
 tests against the combined tree. After the merge, verify that the released
-tag is an ancestor of main:
+tag is an ancestor of main. Release Please names each release tag after the
+package, without a `v`: `rebuild-rebrand-<version>`. Replace `<version>` with
+the version you released, for example `rebuild-rebrand-7.1.0` for 7.1.0:
 
 ```bash
 git fetch origin main --tags
-git merge-base --is-ancestor rebuild-rebrand-7.2.0 origin/main
+git merge-base --is-ancestor rebuild-rebrand-<version> origin/main
 ```
+
+Tags from before Rebuild & Rebrand, such as `rea-agents-7.1.0`, belong to the
+upstream REA project.
 
 Close the superseded main proposal before merging the synchronization PR.
 That merge's main push opens a proposal for the following release using the

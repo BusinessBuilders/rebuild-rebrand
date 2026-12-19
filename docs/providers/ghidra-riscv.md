@@ -430,7 +430,7 @@ llvm-objcopy --remove-section=.ext_ram.dummy app.elf app-no-ext-ram-dummy.elf
 ```
 
 The copy has the prepared shape. R&R admitted and prepared such a copy of a
-v5.5.2 C5 `hello_world` build; C61 copies were not tried. Evidence identifies
+v5.5.2 C5 `hello_world` build; C61 copies were not tested. Evidence identifies
 the copy, not the original image.
 
 ## Evidence

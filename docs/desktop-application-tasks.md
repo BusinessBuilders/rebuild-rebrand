@@ -602,7 +602,7 @@ the runner replaces it with the path of a private copy of that file.
 The command must be installed where the export runs and in the exported
 computer where the task will be graded.
 
-The command prints its answer in lines starting with `R&R `; other stdout
+The command prints its answer in lines starting with `REA `; other stdout
 is ignored. With `output: "json"`, those marked lines join into one JSON
 value for `value_equals`, `value_absent` and `member_count`. With
 `output: "lines"`, they supply the lines for `lines_present`, `lines_absent`

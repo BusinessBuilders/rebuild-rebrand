@@ -16,7 +16,7 @@ describes; the package-based commands below apply once the package is released.
 | Run R&R without registering MCP       | [One-off CLI use](#one-off-cli-use)                                                                                 |
 | Install a Claude Code/Codex plugin    | [Agent plugins and marketplaces](#agent-plugins-and-marketplaces)                                                   |
 | Install the Cursor Marketplace plugin | [Cursor Marketplace](#cursor-marketplace)                                                                           |
-| Run unreleased code                   | [Run R&R from a checkout](#run-rr-from-a-checkout)                                                                 |
+| Run unreleased code                   | [Run R&R from a checkout](#run-rr-from-a-checkout)                                                                  |
 | Diagnose one task                     | [Scoped readiness checks](#check-readiness-for-your-task)                                                           |
 | Configure an analysis engine          | [Hopper](#hopper), [Ghidra](#ghidra), the [IDA guide](../providers/ida-provider.md), or [Kuna](../kuna-provider.md) |
 | Update or remove R&R                  | [Maintenance](#diagnose-update-and-remove)                                                                          |
@@ -453,8 +453,8 @@ a particular caller-supplied input will be valid. See
 
 Select the part you want to check:
 
-| Task                                | Readiness check                                                            |
-| ----------------------------------- | -------------------------------------------------------------------------- |
+| Task                                | Readiness check                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
 | Static JavaScript/Electron analysis | Run `rebuild-rebrand analyze-javascript-application PATH --json` directly.             |
 | One analysis engine                 | `rebuild-rebrand doctor --provider ghidra --json` (or `hopper`, `ida`, `jadx`, `kuna`) |
 | One agent registration              | `rebuild-rebrand doctor --client codex --json` (see [client IDs](#supported-agents))   |
@@ -731,11 +731,14 @@ does not establish that its bytes match the npm tarball. Update a registration
 through a reviewed, scoped setup plan, then restart/reconnect the agent.
 
 <a id="run-rr-from-a-checkout"></a>
+<a id="run-rea-from-a-checkout"></a>
 
 ### Run R&R from a checkout
 
-To run code that is not released yet, build a checkout with the Node.js
-version in `.nvmrc`:
+Until the `rebuild-rebrand` npm package is published, this is how you install
+R&R; [INSTALL.md](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/INSTALL.md)
+walks through it step by step. After a release, use it to run code that is not
+released yet. Build a checkout with the Node.js version in `.nvmrc`:
 
 ```bash
 git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
@@ -754,9 +757,10 @@ See [FreeBSD and other non-Turborepo source checkouts](https://github.com/Busine
 for the produced artifacts and available checks.
 
 Then run `npm link` once in the checkout to put its `rebuild-rebrand` on your `PATH`, or,
-wherever these docs say `rea …`, run
+wherever these docs say `rebuild-rebrand …`, run
 `node /absolute/path/to/rebuild-rebrand/scripts/rea.mjs …`. Setup run this way registers
-the checkout's `scripts/rea.mjs` with your agents.
+the checkout's `scripts/rea.mjs` with your agents. The linked package also
+provides `rea` and `rea-agents` as compatibility names for the same CLI.
 
 Avoid `npx rebuild-rebrand` from inside this checkout. Its package name is
 `rebuild-rebrand`, so npm can select the checkout, including when the requested
@@ -985,7 +989,7 @@ document. While another live R&R session owns the same target and loader
 profile, a second session reports the owning run ID instead of opening a
 duplicate document. On macOS, normal MCP server shutdown leaves the Hopper
 document open and releases this guard if cleanup is confirmed. A document backed
-by a R&R-prepared image closes with that image. Explicitly closing or switching
+by an R&R-prepared image closes with that image. Explicitly closing or switching
 the target also closes its bound document. If a document remains open after
 shutdown, a later R&R session can open another document for the same target.
 The supported launcher exposes no action to attach to, focus, or reuse the
@@ -1118,7 +1122,7 @@ stops those children, without relying on a reusable PID or a process-name scan.
 A later session recovers the dead owner's stale lease after child cleanup;
 private runtime files can remain when R&R itself was killed. This does not attach to
 or claim ownership of manually opened Hopper applications. An application left
-running by an older R&R version must still be closed before starting a new session.
+running by an older version, including an REA version, must still be closed before starting a new session.
 
 Stale lease recovery is serialized. If an interrupted recovery leaves its
 reservation directory, the diagnostic identifies that exact path. Stop R&R
@@ -1294,8 +1298,8 @@ does not guess.
 Set `HOPPER_LOADER_ARGS_JSON` in R&R's launch environment to a JSON array of
 strings to override the derived Hopper loader arguments, for example
 `["-l","Mach-O"]`. Empty string elements are preserved; NUL bytes are not
-accepted. An omitted setting or empty array uses the derived arguments. `rea
-setup` forwards an explicitly selected setting to supported registrations;
+accepted. An omitted setting or empty array uses the derived arguments.
+`rebuild-rebrand setup` forwards an explicitly selected setting to supported registrations;
 restart the MCP server to apply a change. These arguments are Hopper-specific.
 FAT64 is distinct from the CPU architecture: FAT32 containers can contain 64-bit
 executable images. This preparation avoids the Raw Binary loader dialog observed
@@ -2429,7 +2433,7 @@ engine from a terminal, as shown above.
 A Marketplace install gives you:
 
 - the `rebuild-rebrand` skill and its references
-- an `rebuild-rebrand` MCP server launched with `npx -y rebuild-rebrand@<pinned version> mcp`
+- a `rebuild-rebrand` MCP server launched with `npx -y rebuild-rebrand@<pinned version> mcp`
   (Cursor shows it as `plugin-rebuild-rebrand-rebuild-rebrand`)
 - the shared plugin logo at `assets/rebuild-rebrand-plugin.png`
 
