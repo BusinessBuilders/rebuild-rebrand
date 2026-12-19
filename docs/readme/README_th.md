@@ -146,6 +146,9 @@ Rebuild & Rebrand เป็นดิสทริบิวชันอิสร�
 
 Rebuild & Rebrand ดูแลโดย [Business Builders](https://github.com/BusinessBuilders) และไม่ได้เกี่ยวข้องหรือได้รับการรับรองจากโปรเจกต์ REA
 
+- [UPSTREAM.md](../../UPSTREAM.md): โปรเจกต์ต้นฉบับ commit ที่ใช้เป็นฐาน และวิธีรวมการเปลี่ยนแปลงที่ REA ทำภายหลัง
+- [REBRANDING.md](../../REBRANDING.md): สิ่งที่เปลี่ยนไปจาก REA สิ่งที่คงไว้เหมือนเดิมเพื่อความเข้ากันได้ และวิธีเปลี่ยนชื่อผลิตภัณฑ์อีกครั้ง
+
 ## ร่วมพัฒนา
 
 เรายินดีมากที่คุณจะช่วยพัฒนา R&R! [เปิด issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) เพื่อรายงานบั๊กหรือเสนอฟีเจอร์ หรือ[ส่ง pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) เพื่อปรับปรุงโค้ดหรือเอกสาร ดูการตั้งค่าสำหรับพัฒนาและการตรวจสอบได้ที่ [CONTRIBUTING.md](../../CONTRIBUTING.md) และขั้นตอนการตรวจยืนยันใน[คู่มือการทดสอบ](../development/testing.md)

@@ -206,6 +206,9 @@ Rebuild & Rebrand este întreținut de
 [Business Builders](https://github.com/BusinessBuilders). Nu este afiliat cu
 proiectul REA și nici susținut de acesta.
 
+- [UPSTREAM.md](../../UPSTREAM.md): proiectul original, commitul de bază exact și cum integrezi modificările ulterioare din REA.
+- [REBRANDING.md](../../REBRANDING.md): ce s-a schimbat față de REA, ce a rămas la fel pentru compatibilitate și cum redenumești din nou produsul.
+
 ## Contribuții
 
 Ne-ar bucura ajutorul tău la R&R! [Deschide un issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues)

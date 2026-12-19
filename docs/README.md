@@ -8,6 +8,10 @@ project. Issue, pull request, commit and CI links to `github.com/morluto/rea` in
 these documents point to the upstream work and verification they describe.
 The release contribution records in `releases/` and the
 [6.1 to 6.2 migration guide](migrations/migration-6.2.md) are REA's history.
+[UPSTREAM.md](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/UPSTREAM.md)
+records the upstream project and how to merge its later changes, and
+[REBRANDING.md](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/REBRANDING.md)
+records what the rebrand changed and what it kept for compatibility.
 
 ## Getting started
 

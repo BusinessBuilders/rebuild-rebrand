@@ -199,6 +199,9 @@ Rebuild & Rebrand wordt onderhouden door
 [Business Builders](https://github.com/BusinessBuilders). Het is niet verbonden
 aan het REA-project en wordt er niet door onderschreven.
 
+- [UPSTREAM.md](../../UPSTREAM.md): het oorspronkelijke project, de exacte basiscommit en hoe je latere wijzigingen van REA samenvoegt.
+- [REBRANDING.md](../../REBRANDING.md): wat er ten opzichte van REA is veranderd, wat voor de compatibiliteit hetzelfde is gebleven en hoe je het product opnieuw hernoemt.
+
 ## Bijdragen
 
 We stellen je hulp bij R&R erg op prijs! [Open een issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues)

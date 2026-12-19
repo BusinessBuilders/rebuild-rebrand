@@ -202,6 +202,9 @@ Rebuild & Rebrand підтримує
 [Business Builders](https://github.com/BusinessBuilders). Проєкт не пов’язаний
 із проєктом REA і не схвалений ним.
 
+- [UPSTREAM.md](../../UPSTREAM.md): оригінальний проєкт, точний базовий коміт і як переносити подальші зміни REA.
+- [REBRANDING.md](../../REBRANDING.md): що змінилося порівняно з REA, що лишилося незмінним заради сумісності і як знову перейменувати продукт.
+
 ## Участь у проєкті
 
 Будемо раді вашій допомозі з R&R! [Створіть issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues),

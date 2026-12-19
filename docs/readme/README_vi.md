@@ -146,6 +146,9 @@ Rebuild & Rebrand là một bản phân phối độc lập được xây dựng
 
 Rebuild & Rebrand do [Business Builders](https://github.com/BusinessBuilders) duy trì. Dự án không liên kết với dự án REA và không được dự án REA xác nhận.
 
+- [UPSTREAM.md](../../UPSTREAM.md): dự án gốc, commit gốc chính xác và cách hợp nhất các thay đổi sau này của REA.
+- [REBRANDING.md](../../REBRANDING.md): những gì đã thay đổi so với REA, những gì giữ nguyên để tương thích và cách đổi tên sản phẩm một lần nữa.
+
 ## Đóng góp
 
 Chúng tôi rất mong bạn cùng góp sức cho R&R! [Mở một issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) để báo lỗi hoặc đề xuất tính năng, hoặc [gửi pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) để cải thiện mã hoặc tài liệu. Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) để biết cách thiết lập môi trường phát triển và các bước kiểm tra, và [hướng dẫn kiểm thử](../development/testing.md) cho các luồng xác minh.

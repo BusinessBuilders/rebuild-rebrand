@@ -213,6 +213,9 @@ MIT. Βασίζεται στο commit του REA `a8cfec48ca3761c1a8f73f336d2f78
 [Business Builders](https://github.com/BusinessBuilders). Δεν συνδέεται με το
 έργο REA ούτε έχει την έγκρισή του.
 
+- [UPSTREAM.md](../../UPSTREAM.md): το αρχικό έργο, το ακριβές commit βάσης και πώς συγχωνεύεις τις μεταγενέστερες αλλαγές του REA.
+- [REBRANDING.md](../../REBRANDING.md): τι άλλαξε σε σχέση με το REA, τι έμεινε ίδιο για λόγους συμβατότητας και πώς μετονομάζεις ξανά το προϊόν.
+
 ## Συνεισφορά
 
 Θα χαρούμε να βοηθήσεις στο R&R! [Άνοιξε ένα issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues)

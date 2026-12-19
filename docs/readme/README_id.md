@@ -146,6 +146,9 @@ Rebuild & Rebrand adalah distribusi independen yang dibangun dari [REA](https://
 
 Rebuild & Rebrand dikelola oleh [Business Builders](https://github.com/BusinessBuilders). Proyek ini tidak berafiliasi dengan dan tidak didukung oleh proyek REA.
 
+- [UPSTREAM.md](../../UPSTREAM.md): proyek asli, commit dasar yang tepat, dan cara menggabungkan perubahan REA berikutnya.
+- [REBRANDING.md](../../REBRANDING.md): apa yang berubah dari REA, apa yang tetap sama demi kompatibilitas, dan cara mengganti nama produk lagi.
+
 ## Berkontribusi
 
 Kami senang sekali jika Anda mau membantu R&R! [Buka issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) untuk melaporkan bug atau mengusulkan fitur, atau [kirim pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) untuk memperbaiki kode atau dokumentasi. Lihat [CONTRIBUTING.md](../../CONTRIBUTING.md) untuk penyiapan pengembangan dan pemeriksaan, serta [panduan pengujian](../development/testing.md) untuk jalur verifikasi.
