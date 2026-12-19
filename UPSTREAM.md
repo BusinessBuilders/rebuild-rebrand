@@ -153,18 +153,20 @@ of `install.sh` and `examples/github-actions/rea-analysis.yml`.
 read the brand, keep upstream's change and name the product through `BRAND` or
 `PRODUCT_IDENTITY` (TypeScript) or `readBrand()` (scripts). New upstream text
 that types "REA" or the old wording merges without a conflict;
-`npm run brand:check` points at each one in `src/` and `scripts/`, though it
-misses lower-case names such as `rea-agents` and `mcp__rea__`, regular
-expressions and workflows ([REBRANDING.md](REBRANDING.md#open-findings-from-the-code-review)),
-so search for those by hand. The formatter re-wrapped some converted calls over
+`npm run brand:check` points at each one: the name `REA` in strings and
+regular expressions in `src/` and `scripts/`, and the upstream identifiers
+listed in `upstream.identifiers` of `brand/brand.json` (`rea-agents`,
+`mcp__rea__`, `rea.tools` and others) in code, tests, scripts, workflows and
+examples ([REBRANDING.md](REBRANDING.md#commands)). If upstream introduces a new
+identifier of that kind, add it to the list. The formatter re-wrapped some converted calls over
 several lines, so a conflict can be wider than the name it contains. Keep every
 compatibility identifier exactly as upstream writes it (`REA_*`, `rea.json`,
 provider ids, tool names; see [REBRANDING.md](REBRANDING.md#identifiers-kept-on-purpose)).
 
 **Tests.** Keep upstream's test logic and use the brand constants where a test
-expects the command, server key, package or skill name. The brand check does
-not read `tests/`, so failing expectations are what show new upstream tests that
-type `rea` for the command or server key. Record the CLI golden files again with
+expects the command, server key, package or skill name. The brand check finds
+the upstream identifiers in `tests/`, but not a bare `rea` used as the command
+or server key, so failing expectations are what show those. Record the CLI golden files again with
 `REA_RECORD_CLI_PARITY=1 npm run test:focused -- tests/boundary/cli/cliParityGoldens.test.ts`
 and read the diff before committing it.
 
