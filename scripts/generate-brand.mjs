@@ -132,6 +132,7 @@ const brandModule = [
   ["repositoryUrl", brand.repositoryUrl],
   ["homepageUrl", brand.homepageUrl],
   ["issuesUrl", brand.issuesUrl],
+  ["websiteUrl", brand.websiteUrl],
   ["upstreamName", brand.upstream.name],
   ["upstreamRepositoryUrl", brand.upstream.repository],
   ["configFileName", brand.compatibility.configFileName],

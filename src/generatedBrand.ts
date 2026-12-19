@@ -13,6 +13,7 @@ export const BRAND = {
   repositoryUrl: "https://github.com/BusinessBuilders/rebuild-rebrand",
   homepageUrl: "https://github.com/BusinessBuilders/rebuild-rebrand",
   issuesUrl: "https://github.com/BusinessBuilders/rebuild-rebrand/issues",
+  websiteUrl: "https://businessbuilders.github.io/rebuild-rebrand",
   upstreamName: "REA",
   upstreamRepositoryUrl: "https://github.com/morluto/rea",
   configFileName: "rea.json",

@@ -95,6 +95,7 @@ export const parseBrand = (raw) => {
     repositoryUrl: url(links.repository, "links.repository"),
     homepageUrl: url(links.homepage, "links.homepage"),
     issuesUrl: url(links.issues, "links.issues"),
+    websiteUrl: url(links.website, "links.website"),
     colors: {
       primary: color(colors.primary, "colors.primary"),
       secondary: color(colors.secondary, "colors.secondary"),

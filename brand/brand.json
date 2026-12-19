@@ -55,7 +55,8 @@
   "links": {
     "repository": "https://github.com/BusinessBuilders/rebuild-rebrand",
     "homepage": "https://github.com/BusinessBuilders/rebuild-rebrand",
-    "issues": "https://github.com/BusinessBuilders/rebuild-rebrand/issues"
+    "issues": "https://github.com/BusinessBuilders/rebuild-rebrand/issues",
+    "website": "https://businessbuilders.github.io/rebuild-rebrand"
   },
   "colors": {
     "primary": "#101114",
