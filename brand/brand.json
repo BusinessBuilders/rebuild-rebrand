@@ -1,0 +1,79 @@
+{
+  "$comment": "The one file that names this product. Edit it, then run `npm run metadata:generate` to apply the name to the package, plugins, MCP manifests, installer and code. `npm run brand:check` fails when a name is typed anywhere else. See brand/README.md.",
+  "name": {
+    "full": "Rebuild & Rebrand",
+    "short": "R&R",
+    "technical": "rebuild-rebrand"
+  },
+  "tagline": "Understand. Reimagine. Rebuild.",
+  "description": "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",
+  "pluginDescription": "Understand how any app works with agents, from app behavior down to native binaries.",
+  "shortDescription": "Understand how any app works",
+  "keywords": [
+    "binary-analysis",
+    "software-analysis",
+    "decompiler",
+    "disassembler",
+    "agents",
+    "agent-skills",
+    "cli",
+    "mcp-server",
+    "model-context-protocol",
+    "static-analysis",
+    "mcp",
+    "hopper",
+    "electron",
+    "javascript-analysis",
+    "ghidra",
+    "ida"
+  ],
+  "pluginKeywords": [
+    "binary-analysis",
+    "software-analysis",
+    "decompiler",
+    "mcp-server"
+  ],
+  "defaultPrompts": [
+    "Use {short} to explain how this binary implements a feature.",
+    "Use {short} to compare two versions of this application.",
+    "Use {short} to recover the sources from this JavaScript bundle."
+  ],
+  "package": {
+    "npmName": "rebuild-rebrand",
+    "cliCommand": "rebuild-rebrand",
+    "cliAliases": ["rea", "rea-agents"],
+    "mcpServerKey": "rebuild-rebrand",
+    "mcpRegistryName": "io.github.BusinessBuilders/rebuild-rebrand",
+    "skillName": "rebuild-rebrand",
+    "pluginName": "rebuild-rebrand",
+    "pluginIcon": "assets/rebuild-rebrand-plugin.png"
+  },
+  "publisher": {
+    "name": "Business Builders",
+    "url": "https://github.com/BusinessBuilders"
+  },
+  "links": {
+    "repository": "https://github.com/BusinessBuilders/rebuild-rebrand",
+    "homepage": "https://github.com/BusinessBuilders/rebuild-rebrand",
+    "issues": "https://github.com/BusinessBuilders/rebuild-rebrand/issues"
+  },
+  "colors": {
+    "primary": "#101114",
+    "secondary": "#23262D",
+    "accent": "#4F8CFF",
+    "text": "#F5F5F5"
+  },
+  "upstream": {
+    "name": "REA",
+    "repository": "https://github.com/morluto/rea",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 morluto",
+    "baseCommit": "a8cfec48ca3761c1a8f73f336d2f784d07032c6e",
+    "baseVersion": "7.1.0"
+  },
+  "compatibility": {
+    "$comment": "Identifiers kept from upstream so existing configuration, environment variables, saved Evidence and integrations keep working. Changing them breaks compatibility; see REBRANDING.md.",
+    "configFileName": "rea.json",
+    "environmentPrefix": "REA_"
+  }
+}

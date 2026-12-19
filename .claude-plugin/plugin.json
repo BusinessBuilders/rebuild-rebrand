@@ -1,23 +1,23 @@
 {
-  "name": "rea",
+  "name": "rebuild-rebrand",
   "version": "7.1.0",
-  "description": "Reverse engineer anything with agents, from app behavior down to native binaries.",
+  "description": "Understand how any app works with agents, from app behavior down to native binaries.",
   "author": {
-    "name": "morluto",
-    "url": "https://github.com/morluto"
+    "name": "Business Builders",
+    "url": "https://github.com/BusinessBuilders"
   },
-  "homepage": "https://rea.tools/",
-  "repository": "https://github.com/morluto/rea",
+  "homepage": "https://github.com/BusinessBuilders/rebuild-rebrand",
+  "repository": "https://github.com/BusinessBuilders/rebuild-rebrand",
   "license": "MIT",
   "keywords": [
-    "reverse-engineering",
     "binary-analysis",
+    "software-analysis",
     "decompiler",
     "mcp-server"
   ],
   "skills": "./skills",
   "mcpServers": {
-    "rea": {
+    "rebuild-rebrand": {
       "command": "node",
       "args": [
         "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",
@@ -25,5 +25,5 @@
       ]
     }
   },
-  "icon": "./assets/rea-plugin.png"
+  "icon": "./assets/rebuild-rebrand-plugin.png"
 }

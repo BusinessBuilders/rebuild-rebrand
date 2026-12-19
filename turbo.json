@@ -63,13 +63,26 @@
       "inputs": [
         "package.json",
         "package-lock.json",
+        "brand/brand.json",
+        "scripts/generate-brand.mjs",
+        "scripts/lib/brand.mjs",
+        "src/generatedBrand.ts",
+        "install.sh",
+        "server.json",
+        "mcp.json",
+        "release-please-config.json",
+        ".claude-plugin/*.json",
+        ".codex-plugin/*.json",
+        ".cursor-plugin/plugin.json",
+        ".agents/plugins/marketplace.json",
+        "assets/**",
         "scripts/generate-package-metadata.mjs",
         "scripts/lib/generated-file.mjs",
         "scripts/lib/verifier-source-loader.mjs",
         "src/domain/skillManifest.ts",
         "src/domain/safeNonNegativeInteger.ts",
         "src/domain/result.ts",
-        ".agents/skills/reverse-engineer-anything/SKILL.md",
+        ".agents/skills/rebuild-rebrand/SKILL.md",
         "src/generatedPackageMetadata.ts"
       ]
     },
@@ -204,7 +217,7 @@
         "scripts/generate-skill-metadata.mjs",
         "scripts/lib/generated-file.mjs",
         "scripts/lib/verifier-source-loader.mjs",
-        ".agents/skills/reverse-engineer-anything/**"
+        ".agents/skills/rebuild-rebrand/**"
       ],
       "outputs": ["skills/**"]
     },

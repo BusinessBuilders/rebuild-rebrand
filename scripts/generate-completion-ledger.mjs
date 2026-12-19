@@ -11,6 +11,7 @@ import {
   regularFilePaths,
 } from "./lib/generated-file.mjs";
 import { importVerifierSource } from "./lib/verifier-source-loader.mjs";
+import { readBrand } from "./lib/brand.mjs";
 
 const exec = promisify(execFile);
 const check = checkOnly("completion ledger");
@@ -44,11 +45,10 @@ const { createCompletionLedgerArtifacts } = await importVerifierSource(
   "./lib/completion-ledger-generation.mts",
   import.meta.url,
 );
-const skillDigest = await directoryDigest(
-  join(root, "skills/reverse-engineer-anything"),
-);
+const { skillName } = readBrand();
+const skillDigest = await directoryDigest(join(root, "skills", skillName));
 const generated = createCompletionLedgerArtifacts(portableCompletionReport, [
-  { skill_id: "reverse-engineer-anything", sha256: skillDigest },
+  { skill_id: skillName, sha256: skillDigest },
 ]);
 
 if (!check) await mkdir(outputRoot, { recursive: true });

@@ -1,14 +1,14 @@
 {
-  "name": "rea",
+  "name": "rebuild-rebrand",
   "interface": {
-    "displayName": "REA"
+    "displayName": "Rebuild & Rebrand"
   },
   "plugins": [
     {
-      "name": "rea",
+      "name": "rebuild-rebrand",
       "source": {
         "source": "npm",
-        "package": "rea-agents",
+        "package": "rebuild-rebrand",
         "version": "7.1.0"
       },
       "policy": {

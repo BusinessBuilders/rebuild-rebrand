@@ -1,28 +1,28 @@
 {
-  "name": "rea-agents",
-  "mcpName": "io.github.morluto/rea",
+  "name": "rebuild-rebrand",
+  "mcpName": "io.github.BusinessBuilders/rebuild-rebrand",
   "version": "7.1.0",
-  "description": "Reverse engineer anything from your terminal or agent with one CLI and MCP server.",
+  "description": "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/morluto/rea.git"
+    "url": "git+https://github.com/BusinessBuilders/rebuild-rebrand.git"
   },
-  "homepage": "https://rea.tools",
+  "homepage": "https://github.com/BusinessBuilders/rebuild-rebrand",
   "bugs": {
-    "url": "https://github.com/morluto/rea/issues"
+    "url": "https://github.com/BusinessBuilders/rebuild-rebrand/issues"
   },
   "keywords": [
-    "reverse-engineering",
     "binary-analysis",
+    "software-analysis",
+    "decompiler",
+    "disassembler",
     "agents",
     "agent-skills",
     "cli",
     "mcp-server",
     "model-context-protocol",
     "static-analysis",
-    "rea",
-    "decompiler",
     "mcp",
     "hopper",
     "electron",
@@ -40,6 +40,7 @@
     "#web-bundle-analysis-worker": "./dist/composition/webBundleAnalysisWorkerProcess.js"
   },
   "bin": {
+    "rebuild-rebrand": "scripts/rea.mjs",
     "rea": "scripts/rea.mjs",
     "rea-agents": "scripts/rea.mjs"
   },
@@ -129,8 +130,8 @@
     "release:notes": "node scripts/release-notes.mjs",
     "deps:check": "node scripts/check-dependency-install.mjs",
     "pack:build-computer-runtime": "node scripts/pack-build-computer-runtime.mjs",
-    "metadata:generate": "node scripts/run-exclusive.mjs artifacts node scripts/generate-package-metadata.mjs",
-    "metadata:check": "node scripts/generate-package-metadata.mjs --check",
+    "metadata:generate": "node scripts/generate-brand.mjs && node scripts/run-exclusive.mjs artifacts node scripts/generate-package-metadata.mjs",
+    "metadata:check": "node scripts/generate-brand.mjs --check && node scripts/generate-package-metadata.mjs --check",
     "mcp-registry:check": "node scripts/verify-mcp-registry-metadata.mjs",
     "prebuild": "npm run deps:check",
     "build": "node scripts/run-exclusive.mjs artifacts node scripts/run-turbo.mjs run artifacts:skills --force",

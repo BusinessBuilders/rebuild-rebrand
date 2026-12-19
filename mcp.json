@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "rea": {
+    "rebuild-rebrand": {
       "command": "npx",
       "args": [
         "-y",
-        "rea-agents@7.1.0",
+        "rebuild-rebrand@7.1.0",
         "mcp"
       ]
     }

@@ -16,7 +16,7 @@
   ],
   "packages": {
     ".": {
-      "package-name": "rea-agents",
+      "package-name": "rebuild-rebrand",
       "extra-files": [
         { "type": "generic", "path": "docs/getting-started/installation.md" },
         {
@@ -45,7 +45,7 @@
         {
           "type": "json",
           "path": ".claude-plugin/plugin.json",
-          "jsonpath": "$.mcpServers.rea.args[1]"
+          "jsonpath": "$.mcpServers['rebuild-rebrand'].args[1]"
         },
         {
           "type": "json",
@@ -55,11 +55,11 @@
         {
           "type": "json",
           "path": ".codex-plugin/mcp.json",
-          "jsonpath": "$.mcpServers.rea.args[1]"
+          "jsonpath": "$.mcpServers['rebuild-rebrand'].args[1]"
         },
         {
           "type": "generic",
-          "path": ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md"
+          "path": ".cursor-plugin/skills/rebuild-rebrand/SKILL.md"
         },
         {
           "type": "json",
@@ -69,7 +69,7 @@
         {
           "type": "json",
           "path": "mcp.json",
-          "jsonpath": "$.mcpServers.rea.args[1]"
+          "jsonpath": "$.mcpServers['rebuild-rebrand'].args[1]"
         },
         {
           "type": "json",

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { checkOnly, ensureGeneratedFile } from "./lib/generated-file.mjs";
 import { importVerifierSource } from "./lib/verifier-source-loader.mjs";
+import { readBrand } from "./lib/brand.mjs";
 
 const { parseAuthoredSkillManifest } = await importVerifierSource(
   new URL("../src/domain/skillManifest.ts", import.meta.url).href,
@@ -25,7 +26,7 @@ if (
 )
   throw new Error(".nvmrc must pin an exact major.minor.patch Node.js version");
 const skill = await readFile(
-  join(root, ".agents/skills/reverse-engineer-anything/SKILL.md"),
+  join(root, ".agents/skills", readBrand().skillName, "SKILL.md"),
   "utf8",
 );
 const skillMetadata = parseAuthoredSkillManifest(skill);

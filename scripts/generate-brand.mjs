@@ -1,0 +1,315 @@
+import { access, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { applyEdits, modify } from "jsonc-parser";
+
+import { formatBrand, readBrand } from "./lib/brand.mjs";
+import { checkOnly, ensureGeneratedFile } from "./lib/generated-file.mjs";
+
+// Applies brand/brand.json to every file that names the product but cannot
+// read the brand file itself: the TypeScript brand module, package and plugin
+// manifests, MCP registry metadata, release configuration and the installer.
+// With --check it changes nothing and fails when any of them has drifted.
+
+const check = checkOnly("brand");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const brand = readBrand();
+const GENERATE = "npm run metadata:generate";
+const stale = [];
+
+const readJson = async (path) =>
+  JSON.parse(await readFile(join(root, path), "utf8"));
+
+const isRecord = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const sameKeys = (left, right) =>
+  JSON.stringify(Object.keys(left)) === JSON.stringify(Object.keys(right));
+
+// Lists the smallest JSON paths whose values differ, so only those values are
+// rewritten and the rest of each file keeps its upstream layout. Fewer changed
+// lines mean fewer conflicts when upstream updates are merged.
+const changedPaths = (current, desired, path = []) => {
+  if (JSON.stringify(current) === JSON.stringify(desired)) return [];
+  if (isRecord(current) && isRecord(desired) && sameKeys(current, desired))
+    return Object.keys(desired).flatMap((key) =>
+      changedPaths(current[key], desired[key], [...path, key]),
+    );
+  if (
+    Array.isArray(current) &&
+    Array.isArray(desired) &&
+    current.length === desired.length &&
+    desired.every((item) => isRecord(item))
+  )
+    return desired.flatMap((item, index) =>
+      changedPaths(current[index], item, [...path, index]),
+    );
+  return [{ path, value: desired }];
+};
+
+// JSON files are compared by content, so the repository formatter may lay
+// them out without making the brand check fail.
+const ensureJson = async (path, update) => {
+  const text = await readFile(join(root, path), "utf8");
+  const current = JSON.parse(text);
+  const desired = update(structuredClone(current));
+  const changes = changedPaths(current, desired);
+  if (changes.length === 0) return;
+  if (check) {
+    stale.push(path);
+    return;
+  }
+  const formattingOptions = { insertSpaces: true, tabSize: 2, eol: "\n" };
+  let source = text;
+  for (const change of changes)
+    source = applyEdits(
+      source,
+      modify(source, change.path, change.value, { formattingOptions }),
+    );
+  if (JSON.stringify(JSON.parse(source)) !== JSON.stringify(desired))
+    throw new Error(`${path} could not be updated in place`);
+  await ensureGeneratedFile({
+    path: join(root, path),
+    source,
+    check: false,
+    generateCommand: GENERATE,
+  });
+};
+
+const ensureText = async (path, source) => {
+  try {
+    await ensureGeneratedFile({
+      path: join(root, path),
+      source,
+      check,
+      generateCommand: GENERATE,
+    });
+  } catch (cause) {
+    if (!check) throw cause;
+    stale.push(path);
+  }
+};
+
+const renameKey = (object, key) => {
+  const entries = Object.entries(object);
+  if (entries.length !== 1)
+    throw new Error(
+      `expected exactly one MCP server entry, found ${String(entries.length)}`,
+    );
+  return { [key]: entries[0][1] };
+};
+
+const packageJson = await readJson("package.json");
+const version = packageJson.version;
+const bin = Object.fromEntries(
+  [brand.cliCommand, ...brand.cliAliases].map((name) => [
+    name,
+    "scripts/rea.mjs",
+  ]),
+);
+const author = { name: brand.publisherName, url: brand.publisherUrl };
+const prompts = brand.defaultPrompts.map((prompt) =>
+  formatBrand(brand, prompt),
+);
+
+// Lays a property out the way the repository formatter does, so the generated
+// module passes the format check unchanged.
+const property = (key, value) => {
+  const line = `  ${key}: ${value},`;
+  return line.length <= 80 ? line : `  ${key}:\n    ${value},`;
+};
+const brandModule = [
+  ["fullName", brand.fullName],
+  ["shortName", brand.shortName],
+  ["technicalName", brand.technicalName],
+  ["tagline", brand.tagline],
+  ["description", brand.description],
+  ["cliCommand", brand.cliCommand],
+  ["cliAliases", brand.cliAliases],
+  ["mcpServerKey", brand.mcpServerKey],
+  ["skillName", brand.skillName],
+  ["repositoryUrl", brand.repositoryUrl],
+  ["homepageUrl", brand.homepageUrl],
+  ["issuesUrl", brand.issuesUrl],
+  ["upstreamName", brand.upstream.name],
+  ["upstreamRepositoryUrl", brand.upstream.repository],
+  ["configFileName", brand.compatibility.configFileName],
+].map(([key, value]) =>
+  property(
+    key,
+    Array.isArray(value)
+      ? `[${value.map((item) => JSON.stringify(item)).join(", ")}]`
+      : JSON.stringify(value),
+  ),
+);
+await ensureText(
+  "src/generatedBrand.ts",
+  `/** Generated by scripts/generate-brand.mjs from brand/brand.json; do not edit. */
+export const BRAND = {
+${brandModule.join("\n")}
+} as const;
+`,
+);
+
+await ensureJson("package.json", (value) => ({
+  ...value,
+  name: brand.npmName,
+  mcpName: brand.mcpRegistryName,
+  description: brand.description,
+  repository: { ...value.repository, url: `git+${brand.repositoryUrl}.git` },
+  homepage: brand.homepageUrl,
+  bugs: { ...value.bugs, url: brand.issuesUrl },
+  keywords: brand.keywords,
+  bin,
+}));
+
+await ensureJson("package-lock.json", (value) => {
+  value.name = brand.npmName;
+  value.packages[""].name = brand.npmName;
+  value.packages[""].bin = bin;
+  return value;
+});
+
+await ensureJson("server.json", (value) => {
+  value.name = brand.mcpRegistryName;
+  value.title = brand.fullName;
+  value.description = brand.description;
+  value.websiteUrl = brand.homepageUrl;
+  value.repository = { ...value.repository, url: brand.repositoryUrl };
+  value.packages[0].identifier = brand.npmName;
+  return value;
+});
+
+await ensureJson("mcp.json", (value) => {
+  const servers = renameKey(value.mcpServers, brand.mcpServerKey);
+  servers[brand.mcpServerKey].args = servers[brand.mcpServerKey].args.map(
+    (argument) =>
+      /@\d+\.\d+\.\d+/u.test(argument)
+        ? `${brand.npmName}@${version}`
+        : argument,
+  );
+  return { ...value, mcpServers: servers };
+});
+
+await ensureJson(".claude-plugin/marketplace.json", (value) => {
+  value.name = brand.pluginName;
+  value.description = brand.pluginDescription;
+  value.owner = author;
+  value.plugins[0].name = brand.pluginName;
+  value.plugins[0].description = brand.pluginDescription;
+  value.plugins[0].source.package = brand.npmName;
+  return value;
+});
+
+await ensureJson(".claude-plugin/plugin.json", (value) => ({
+  ...value,
+  name: brand.pluginName,
+  description: brand.pluginDescription,
+  author,
+  homepage: brand.homepageUrl,
+  repository: brand.repositoryUrl,
+  keywords: brand.pluginKeywords,
+  mcpServers: renameKey(value.mcpServers, brand.mcpServerKey),
+  icon: `./${brand.pluginIcon}`,
+}));
+
+await ensureJson(".codex-plugin/plugin.json", (value) => ({
+  ...value,
+  name: brand.pluginName,
+  description: brand.pluginDescription,
+  author,
+  homepage: brand.homepageUrl,
+  repository: brand.repositoryUrl,
+  keywords: brand.pluginKeywords,
+  interface: {
+    ...value.interface,
+    displayName: brand.fullName,
+    shortDescription: brand.shortDescription,
+    longDescription: brand.pluginDescription,
+    developerName: brand.publisherName,
+    websiteURL: brand.homepageUrl,
+    defaultPrompt: prompts,
+    composerIcon: `./${brand.pluginIcon}`,
+    logo: `./${brand.pluginIcon}`,
+  },
+}));
+
+await ensureJson(".codex-plugin/mcp.json", (value) => ({
+  ...value,
+  mcpServers: renameKey(value.mcpServers, brand.mcpServerKey),
+}));
+
+await ensureJson(".cursor-plugin/plugin.json", (value) => ({
+  ...value,
+  name: brand.pluginName,
+  description: brand.pluginDescription,
+  author,
+  homepage: brand.homepageUrl,
+  repository: brand.repositoryUrl,
+  keywords: brand.pluginKeywords,
+  logo: brand.pluginIcon,
+}));
+
+await ensureJson(".agents/plugins/marketplace.json", (value) => {
+  value.name = brand.pluginName;
+  value.interface = { ...value.interface, displayName: brand.fullName };
+  value.plugins[0].name = brand.pluginName;
+  value.plugins[0].source.package = brand.npmName;
+  return value;
+});
+
+await ensureJson("release-please-config.json", (value) => {
+  const release = value.packages["."];
+  release["package-name"] = brand.npmName;
+  release["extra-files"] = release["extra-files"].map((file) => {
+    const updated = { ...file };
+    if (
+      typeof updated.jsonpath === "string" &&
+      /^\$\.mcpServers(?:\.[^.[]+|\['[^']+'\])\.args\[1\]$/u.test(
+        updated.jsonpath,
+      )
+    )
+      updated.jsonpath = `$.mcpServers['${brand.mcpServerKey}'].args[1]`;
+    updated.path = updated.path.replace(
+      /^(\.cursor-plugin\/skills\/)[^/]+(\/SKILL\.md)$/u,
+      `$1${brand.skillName}$2`,
+    );
+    return updated;
+  });
+  return value;
+});
+
+// The installer runs from a download where brand/brand.json is not present, so
+// its names live in a generated block that this script keeps in step.
+const installer = await readFile(join(root, "install.sh"), "utf8");
+const block = /# BEGIN GENERATED BRAND[^\n]*\n[\s\S]*?# END GENERATED BRAND\n/u;
+if (!block.test(installer))
+  throw new Error("install.sh is missing its GENERATED BRAND block");
+const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
+await ensureText(
+  "install.sh",
+  installer.replace(
+    block,
+    `# BEGIN GENERATED BRAND (scripts/generate-brand.mjs; edit brand/brand.json)
+PRODUCT_NAME=${quote(brand.shortName)}
+PACKAGE=${quote(brand.npmName)}
+COMMAND=${quote(brand.cliCommand)}
+REPOSITORY=${quote(brand.repositorySlug)}
+# END GENERATED BRAND
+`,
+  ),
+);
+
+// Manifests point agents at the plugin icon, so a missing file is an error.
+await access(join(root, brand.pluginIcon)).catch((cause) => {
+  throw new Error(
+    `brand/brand.json names the plugin icon ${brand.pluginIcon}, which is missing.`,
+    { cause },
+  );
+});
+
+if (stale.length > 0)
+  throw new Error(
+    `These files do not match brand/brand.json: ${stale.join(", ")}. Run \`${GENERATE}\` and commit the result.`,
+  );

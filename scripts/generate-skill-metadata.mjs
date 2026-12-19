@@ -9,6 +9,7 @@ import {
   regularFilePaths,
 } from "./lib/generated-file.mjs";
 import { importVerifierSource } from "./lib/verifier-source-loader.mjs";
+import { readBrand } from "./lib/brand.mjs";
 
 const { addSkillManifestToolCount } = await importVerifierSource(
   new URL("../src/domain/skillManifest.ts", import.meta.url).href,
@@ -18,8 +19,9 @@ const { addSkillManifestToolCount } = await importVerifierSource(
 const check = checkOnly("skill metadata");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const sourceRoot = join(root, ".agents/skills/reverse-engineer-anything");
-const outputRoot = join(root, "skills/reverse-engineer-anything");
+const { skillName } = readBrand();
+const sourceRoot = join(root, ".agents/skills", skillName);
+const outputRoot = join(root, "skills", skillName);
 const current = await readNormalizedText(join(sourceRoot, "SKILL.md"));
 const cacheBust = String(Date.now());
 const { DEFAULT_CATALOG_IDENTITY } = await import(

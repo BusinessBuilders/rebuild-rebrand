@@ -1,11 +1,11 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.morluto/rea",
-  "title": "REA",
-  "description": "Reverse engineer anything from your terminal or agent with one CLI and MCP server.",
-  "websiteUrl": "https://rea.tools",
+  "name": "io.github.BusinessBuilders/rebuild-rebrand",
+  "title": "Rebuild & Rebrand",
+  "description": "Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.",
+  "websiteUrl": "https://github.com/BusinessBuilders/rebuild-rebrand",
   "repository": {
-    "url": "https://github.com/morluto/rea",
+    "url": "https://github.com/BusinessBuilders/rebuild-rebrand",
     "source": "github"
   },
   "version": "7.1.0",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "rea-agents",
+      "identifier": "rebuild-rebrand",
       "version": "7.1.0",
       "runtimeHint": "npx",
       "transport": {

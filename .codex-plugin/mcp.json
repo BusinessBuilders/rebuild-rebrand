@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "rea": {
+    "rebuild-rebrand": {
       "command": "node",
       "args": [
         "./scripts/plugin-mcp-launcher.mjs",
