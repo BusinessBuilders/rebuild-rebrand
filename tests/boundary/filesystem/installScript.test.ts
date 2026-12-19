@@ -106,7 +106,7 @@ describe("curl installer scenarios", () => {
   it("plans the latest REA release without invoking npm", async () => {
     const fixture = await createFixture();
     const result = await runInstaller(fixture, ["--dry-run"], {
-      FAKE_CURL_BODY: '{"tag_name":"rea-agents-0.4.1"}',
+      FAKE_CURL_BODY: `{"tag_name":"${BRAND.packageName}-0.4.1"}`,
     });
     expect(result.stdout).toContain("Version: 0.4.1");
     expect(result.stdout).toContain(`${BRAND.packageName}@0.4.1`);
@@ -163,7 +163,7 @@ describe("curl installer scenarios", () => {
       "missing installed command",
       ["--version", "0.3.0"],
       { FAKE_NPM_SKIP_BINARY: "1" },
-      `${BRAND.shortName} installation failed: npm completed without installing the rea command. Check the npm global bin directory and PATH, then retry.\n`,
+      `${BRAND.shortName} installation failed: npm completed without installing the ${BRAND.cliCommand} command. Check the npm global bin directory and PATH, then retry.\n`,
     ],
     [
       "unreadable installed version",
@@ -227,10 +227,10 @@ describe("installer PATH report", () => {
     );
     expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(result.stdout).toContain(
-      `NOTE: the installed command is not on PATH: ${join(fixture.home, ".local/bin/rea")}\n`,
+      `NOTE: the installed command is not on PATH: ${join(fixture.home, `.local/bin/${BRAND.cliCommand}`)}\n`,
     );
     expect(result.stdout).toContain(
-      `Add ${join(fixture.home, ".local/bin")} to PATH to run rea without a path.\n`,
+      `Add ${join(fixture.home, ".local/bin")} to PATH to run ${BRAND.cliCommand} without a path.\n`,
     );
     expect(result.stderr).toBe("");
   });
@@ -262,7 +262,9 @@ describe("installer PATH report", () => {
       { PATH: [fixture.bin, installDirectory].join(delimiter) },
     );
     expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
-    expect(result.stdout).toContain("NOTE: bare rea resolves to " + oldRea);
+    expect(result.stdout).toContain(
+      `NOTE: bare ${BRAND.cliCommand} resolves to ` + oldRea,
+    );
     expect(result.stderr).toBe("");
   });
 });
@@ -338,7 +340,7 @@ describe("installer TTY fallback", () => {
       expect(output).toContain(
         startsSetup
           ? `Starting ${BRAND.shortName} setup...`
-          : `Run ${join(fixture.home, ".local/bin/rea")} setup to configure Hopper and agents.`,
+          : `Run ${join(fixture.home, `.local/bin/${BRAND.cliCommand}`)} setup to configure Hopper and agents.`,
       );
       expect(await readFile(fixture.reaLog, "utf8")).toBe(
         startsSetup ? "--version\nsetup\n" : "--version\n",
@@ -587,7 +589,7 @@ describe("installer semantic version parsing", () => {
   it("rejects build metadata in the latest release tag before printing a plan", async () => {
     const fixture = await createFixture();
     const failure = await runInstaller(fixture, [], {
-      FAKE_CURL_BODY: '{"tag_name":"rea-agents-1.2.3+build.01"}',
+      FAKE_CURL_BODY: `{"tag_name":"${BRAND.packageName}-1.2.3+build.01"}`,
     }).then(
       () => undefined,
       (cause: unknown) => cause,
@@ -608,7 +610,7 @@ describe("installer semantic version parsing", () => {
     const fixture = await createFixture();
     await expect(
       runInstaller(fixture, [], {
-        FAKE_CURL_BODY: '{"tag_name":"rea-agents-1.2.3-01"}',
+        FAKE_CURL_BODY: `{"tag_name":"${BRAND.packageName}-1.2.3-01"}`,
       }),
     ).rejects.toMatchObject({
       stderr: `${BRAND.shortName} installation failed: the latest release tag was invalid. Retry later or pass --version VERSION.\n`,
@@ -677,15 +679,15 @@ while [ "$#" -gt 0 ]; do
 done
 [ "\${FAKE_NPM_SKIP_BINARY:-}" = "1" ] && exit 0
 mkdir -p "$prefix/bin"
-cp "$FAKE_REA_SOURCE" "$prefix/bin/rea"
-chmod +x "$prefix/bin/rea"
+cp "$FAKE_REA_SOURCE" "$prefix/bin/${BRAND.cliCommand}"
+chmod +x "$prefix/bin/${BRAND.cliCommand}"
 `,
     ),
     executable(
       join(bin, "curl"),
       `#!/bin/sh
 [ "\${FAKE_CURL_FAIL:-}" = "1" ] && exit 1
-if [ -n "\${FAKE_CURL_BODY:-}" ]; then printf '%s' "$FAKE_CURL_BODY"; else printf '%s' '{"tag_name":"rea-agents-0.3.0"}'; fi
+if [ -n "\${FAKE_CURL_BODY:-}" ]; then printf '%s' "$FAKE_CURL_BODY"; else printf '%s' '{"tag_name":"${BRAND.packageName}-0.3.0"}'; fi
 `,
     ),
     executable(

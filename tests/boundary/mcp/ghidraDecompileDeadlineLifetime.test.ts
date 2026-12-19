@@ -18,6 +18,7 @@ import { silentLogger } from "../../../src/logger.js";
 import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarness.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { GhidraFixtureLauncher } from "../providers/ghidra/ghidraClient.fixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const environment = {
   GHIDRA_INSTALL_DIR: "/fixture/ghidra",
@@ -165,7 +166,9 @@ it("keeps same-session and runtime-update guidance for a continuing MCP connecti
     expect(timedOut.remediation.action).toContain(
       "next operation on this Program",
     );
-    expect(timedOut.remediation.action).not.toContain("rea function");
+    expect(timedOut.remediation.action).not.toContain(
+      `${BRAND.cliCommand} function`,
+    );
     expect(timedOut.details?.limit).not.toHaveProperty("environment");
     expect(timedOut.message.startsWith(BRIDGE_MESSAGE)).toBe(true);
     expect(timedOut.message.endsWith(` ${GHIDRA_SESSION_RETAINED}`)).toBe(true);

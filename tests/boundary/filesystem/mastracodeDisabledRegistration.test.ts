@@ -9,7 +9,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { BRAND } from "../../../src/generatedBrand.js";
 
-const MASTRACODE_COMMAND = ["/opt/rea/bin/rea", "mcp"];
+const MASTRACODE_COMMAND = [`/opt/rea/bin/${BRAND.cliCommand}`, "mcp"];
 
 const fixture = async () => {
   const home = await createTestTempDirectory("rea-mastracode-disable-");

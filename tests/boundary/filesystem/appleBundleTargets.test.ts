@@ -8,6 +8,7 @@ import { parseBinaryTarget } from "../../../src/application/BinaryTargetResolver
 import { projectAnalysisError } from "../../../src/domain/analysisErrorProjection.js";
 import { thinMach } from "../../../src/domain/binaryTarget.fixture.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const program = () => thinMach(0xfeedfacf, 0x0100000c);
 const infoPlist = (executable?: string) =>
@@ -227,7 +228,9 @@ describe("Apple bundle directories that fail closed", () => {
     });
     expect(projected.remediation.action).toContain(plist);
     expect(projected.remediation.action).toContain("inspect_plist");
-    expect(projected.remediation.action).not.toContain("rea inspect-plist");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} inspect-plist`,
+    );
   });
 
   it("names the Info.plist when the declared program file is absent", async () => {

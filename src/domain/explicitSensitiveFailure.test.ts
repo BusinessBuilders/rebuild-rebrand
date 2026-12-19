@@ -19,6 +19,7 @@ import { resolvedAnalysisError } from "./analysisErrorBase.js";
 import { createEvidence } from "./evidence.js";
 import { redactExplicitFailure } from "./explicitSensitiveFailure.js";
 import { releaseOwnedCleanup } from "../../tests/support/cleanupRelease.js";
+import { BRAND } from "../generatedBrand.js";
 
 const context = {
   diagnostics: {
@@ -250,8 +251,7 @@ it("keeps a named timeout control through explicit-value redaction", () => {
     {
       userMessage:
         "JavaScript source analysis reached its 300000ms per-source server/provider deadline (analysis_timeout_ms) for explicit-secret, not the MCP client deadline.",
-      remediationAction:
-        "Increase analysis_timeout_ms through MCP for explicit-secret, or use rea analyze-javascript-application <input_path> --analysis-timeout-ms <milliseconds> on the CLI.",
+      remediationAction: `Increase analysis_timeout_ms through MCP for explicit-secret, or use ${BRAND.cliCommand} analyze-javascript-application <input_path> --analysis-timeout-ms <milliseconds> on the CLI.`,
     },
   );
   const redacted = redactExplicitFailure(error, ["explicit-secret"]);

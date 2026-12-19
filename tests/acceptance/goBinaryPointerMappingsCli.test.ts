@@ -11,6 +11,7 @@ import { expectCliMcpEvidenceParity } from "../fixtures/cliMcpEvidenceParity.js"
 import { parseMcpToolError } from "../fixtures/mcpToolError.js";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { cliTest } from "../support/cli/cliFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 cliTest(
   "retains cross-load ELF pointer metadata and rejects a one-byte gap through CLI and MCP",
@@ -67,7 +68,9 @@ cliTest(
       ...cliError,
       remediation: undefined,
     });
-    expect(cliError.remediation.action).toContain("rea inspect-go-binary");
+    expect(cliError.remediation.action).toContain(
+      `${BRAND.cliCommand} inspect-go-binary`,
+    );
     expect(mcpError.remediation.action).toContain("inspect_go_binary");
     await client.ping();
   },

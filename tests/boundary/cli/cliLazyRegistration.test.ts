@@ -25,6 +25,7 @@ import {
   type TestProcesses,
 } from "../../support/process/processFixture.js";
 import { serveInProcessCli } from "../../support/cli/serveInProcessCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const ENVIRONMENT = { PATH: process.env.PATH };
 const COMPLETE_CLI_IMPORT = "REA_TEST_CLI_ENTRY_RESOLVED";
@@ -122,7 +123,9 @@ describe("lazy CLI registration", () => {
       for (const path of topLevelNames(alone)) {
         const page = await help(alone, path);
         expect(page.exitCode, path).toBe(0);
-        expect(page.stdout, path).toContain(`Usage: rea ${path}`);
+        expect(page.stdout, path).toContain(
+          `Usage: ${BRAND.cliCommand} ${path}`,
+        );
         expect(page, path).toEqual(await help(complete, path));
       }
     }
@@ -282,7 +285,9 @@ interface LazyDiscoveryCase {
 }
 
 const assertScopedHelp = (stdout: string): void => {
-  expect(stdout).toContain("Usage: rea list-cutter-sessions");
+  expect(stdout).toContain(
+    `Usage: ${PRODUCT_IDENTITY.cliBinary} list-cutter-sessions`,
+  );
   expect(stdout).not.toContain("\nCommands:\n");
 };
 
@@ -352,7 +357,9 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
     assertOutput: (stdout) => {
       const rows = llmsCommandRows(stdout);
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toContain("`rea list-cutter-sessions`");
+      expect(rows[0]).toContain(
+        `\`${PRODUCT_IDENTITY.cliBinary} list-cutter-sessions\``,
+      );
     },
   },
   {
@@ -362,7 +369,9 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
       const headings = stdout
         .split("\n")
         .filter((line) => line.startsWith("# rea "));
-      expect(headings).toEqual(["# rea list-cutter-sessions"]);
+      expect(headings).toEqual([
+        `# ${PRODUCT_IDENTITY.cliBinary} list-cutter-sessions`,
+      ]);
     },
   },
 ];

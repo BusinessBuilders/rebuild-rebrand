@@ -903,8 +903,7 @@ describe("interactive setup client hints", () => {
       format: "toml",
       status: "foreign",
       configPathError: undefined,
-      expected:
-        "Another program uses the name rea here · rename or remove it first",
+      expected: `Another program uses the name ${BRAND.mcpServerKey} here · rename or remove it first`,
     },
   ] as const)(
     "shows the recovery for $name when setup reports $status",

@@ -357,7 +357,7 @@ for (const [label, root, manifest, identity] of [
 for (const [runtime, launcher] of [
   ["removed", [BRAND.packageName, "scripts", "rea.mjs"]],
   ["current", [BRAND.packageName, "scripts", "rea.mjs"]],
-  ["removed", [".bin", "rea"]],
+  ["removed", [".bin", BRAND.cliCommand]],
 ] as const)
   cliTest(
     `setup refreshes a launcher from a removed npx cache entry (${runtime} runtime, ${launcher.join("/")})`,
@@ -388,7 +388,10 @@ for (const [label, segments] of [
     "a removed global install",
     ["lib", "node_modules", BRAND.packageName, "scripts", "rea.mjs"],
   ],
-  ["a non-npx cache key", ["_npx", "af752b90", "node_modules", ".bin", "rea"]],
+  [
+    "a non-npx cache key",
+    ["_npx", "af752b90", "node_modules", ".bin", BRAND.cliCommand],
+  ],
   [
     "another package in npx",
     [

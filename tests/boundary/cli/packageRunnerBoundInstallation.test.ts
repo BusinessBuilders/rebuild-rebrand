@@ -21,6 +21,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import type { TestProcesses } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const registrationSchema = z.object({
   mcpServers: z.object({
@@ -128,7 +129,7 @@ cliTest.skipIf(process.platform === "win32")(
     );
     await symlink(
       `../${PRODUCT_IDENTITY.packageName}/candidate.cjs`,
-      join(project, "node_modules", ".bin", "rea"),
+      join(project, "node_modules", ".bin", BRAND.cliCommand),
     );
     await writeFile(join(project, ".npmrc"), "registry=http://127.0.0.1:9/\n");
     const clientEnvironment = {

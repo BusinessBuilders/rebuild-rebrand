@@ -186,7 +186,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
         url: "https://api.mistral.ai/mcp",
       },
       {
-        name: "rea",
+        name: BRAND.mcpServerKey,
         transport: "stdio",
         command: launcher[0],
         args: launcher.slice(1),

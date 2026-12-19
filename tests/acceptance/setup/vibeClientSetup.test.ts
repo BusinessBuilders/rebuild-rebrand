@@ -104,7 +104,7 @@ cliTest(
           args: ["mcp-server-fetch"],
         },
         {
-          name: "rea",
+          name: BRAND.mcpServerKey,
           transport: "stdio",
           args: expect.arrayContaining(["mcp"]),
         },

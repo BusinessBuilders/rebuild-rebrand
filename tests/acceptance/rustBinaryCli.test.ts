@@ -23,6 +23,7 @@ import { cliTest, type TestCli } from "../support/cli/cliFixture.js";
 import { lazyLocalToolsMcp } from "../fixtures/localToolsMcp.js";
 import { expectCliMcpEvidenceParity } from "../fixtures/cliMcpEvidenceParity.js";
 import { parseMcpToolError } from "../fixtures/mcpToolError.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 // distinct-adapter: CLI checks control spelling and output envelopes. MCP checks advertised inspection hints and retained package pages.
 
@@ -717,7 +718,7 @@ cliTest(
     const cliRecovery = (result.json as { remediation?: { action?: string } })
       .remediation?.action;
     expect(cliRecovery).toContain("--max-wasm-sections");
-    expect(cliRecovery).toContain("rea inspect-rust-binary");
+    expect(cliRecovery).toContain(`${BRAND.cliCommand} inspect-rust-binary`);
     const admitted = await cli.run({
       arguments: [
         "inspect-rust-binary",

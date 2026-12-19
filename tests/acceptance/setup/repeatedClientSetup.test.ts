@@ -98,10 +98,10 @@ cliTest(
     const [cursor, codex] = configured;
     const launcher = { command: launcherCommand, args: launcherArgs };
     const cursorServers = JSON.parse(cursor ?? "").mcpServers;
-    expect(Object.keys(cursorServers)).toEqual(["rea"]);
+    expect(Object.keys(cursorServers)).toEqual([BRAND.mcpServerKey]);
     expect(cursorServers[BRAND.mcpServerKey]).toMatchObject(launcher);
     const codexServers = parseToml(codex ?? "").mcp_servers;
-    expect(Object.keys(codexServers ?? {})).toEqual(["rea"]);
+    expect(Object.keys(codexServers ?? {})).toEqual([BRAND.mcpServerKey]);
     expect(codexServers).toMatchObject({
       [BRAND.mcpServerKey]: {
         ...launcher,

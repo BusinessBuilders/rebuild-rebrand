@@ -300,7 +300,7 @@ describe("client registration launcher identity", () => {
   it("preserves direct command identity as unknown when the current entrypoint is absent", async () => {
     const home = await createTestTempDirectory("rea-registration-unknown-");
     await mkdir(join(home, ".cursor"));
-    const command = ["/opt/rea/bin/rea", "mcp"];
+    const command = [`/opt/rea/bin/${PRODUCT_IDENTITY.cliBinary}`, "mcp"];
     const config = join(home, ".cursor/mcp.json");
     const original = JSON.stringify({
       mcpServers: {

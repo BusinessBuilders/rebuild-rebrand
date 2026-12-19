@@ -46,12 +46,14 @@ it.each(["unresolved", "symbol"] as const)(
       expect(cli.remediation.action).toContain(
         "Name search_procedures resolves to 0x1234",
       );
-      expect(cli.remediation.action).toContain("rea xrefs");
+      expect(cli.remediation.action).toContain(`${BRAND.cliCommand} xrefs`);
       expect(cli.remediation.action).not.toContain("procedure_callers");
       expect(cli.remediation.action).not.toContain(" and incoming ");
       expect(cli.remediation.action).toContain("Use incoming rea ");
     } else {
-      expect(cli.remediation.action).toContain("rea search --kind procedures");
+      expect(cli.remediation.action).toContain(
+        `${BRAND.cliCommand} search --kind procedures`,
+      );
       expect(cli.remediation.action).toContain(
         `${BRAND.cliCommand} list-procedures`,
       );
@@ -99,7 +101,7 @@ it.each(["redact-first", "attribute-first"])(
       selector: { source: "symbol", address: "0x1234" },
     });
     expect(mcp.remediation.action).toContain("xrefs");
-    expect(cli.remediation.action).toContain("rea xrefs");
+    expect(cli.remediation.action).toContain(`${BRAND.cliCommand} xrefs`);
   },
 );
 
@@ -128,7 +130,9 @@ it("reads selector recovery from the same error after cleanup completes", () => 
     () => projectAnalysisError(composed, "invocation"),
   );
   expect(cli.code).toBe("invalid_request");
-  expect(cli.remediation.action).toContain("rea search --kind procedures");
+  expect(cli.remediation.action).toContain(
+    `${BRAND.cliCommand} search --kind procedures`,
+  );
   expect(projectAnalysisError(composed).remediation.action).toContain(
     "search_procedures",
   );
@@ -158,7 +162,9 @@ it("renders Ghidra selector recovery without losing existing-project caveats", (
     cliRefusalSpelling(commandProjectionContext()),
     () => projectAnalysisError(failure, "invocation"),
   );
-  expect(cli.remediation.action).toContain("rea search --kind procedures");
+  expect(cli.remediation.action).toContain(
+    `${BRAND.cliCommand} search --kind procedures`,
+  );
   expect(cli.remediation.action).not.toContain("search_procedures");
   for (const projected of [original, cli]) {
     expect(projected.remediation.action).toContain(
@@ -211,7 +217,9 @@ it("renders IDA selector misses from the public session client", async () => {
       () => projectAnalysisError(result.error, "invocation"),
     );
     expect(original.remediation.action).toContain("search_procedures");
-    expect(cli.remediation.action).toContain("rea search --kind procedures");
+    expect(cli.remediation.action).toContain(
+      `${BRAND.cliCommand} search --kind procedures`,
+    );
     expect(cli.remediation.action).toContain(
       "presence in the artifact unknown",
     );

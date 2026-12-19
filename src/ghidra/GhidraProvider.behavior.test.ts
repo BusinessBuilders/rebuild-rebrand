@@ -3270,7 +3270,9 @@ describe("Ghidra decompiler failure projection", () => {
     });
     expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
     expect(projected.remediation.action).toContain("analyze_function");
-    expect(projected.remediation.action).not.toContain("rea function");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} function`,
+    );
     expect(projected.remediation.action).toContain(
       "facet_availability.pseudocode",
     );

@@ -1837,73 +1837,73 @@ const PNPM_KEY_64 = "a".repeat(64);
 const PNPM_KEY_32 = "b".repeat(32);
 
 const POSIX_CACHE_SHIMS = [
-  `/__rea_doctor_fixture__/.npm/_npx/${NPX_KEY}/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_64}/pkg/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/pnpm-cache/dlx/${PNPM_KEY_64}/19a0bc1-1c/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/rea`,
-  "/private/tmp/xfs-904b1c07/dlx-74/node_modules/.bin/rea",
-  "/private/tmp/xfs-100000000/dlx-74/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/.npm/_npx/${NPX_KEY}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_64}/pkg/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/pnpm-cache/dlx/${PNPM_KEY_64}/19a0bc1-1c/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/${BRAND.cliCommand}`,
+  `/private/tmp/xfs-904b1c07/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
+  `/private/tmp/xfs-100000000/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
   "/private/tmp/xfs-0a1b2c3d/rea",
   "/private/tmp/xfs-100000000/rea",
-  "/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/rea@1.2.3/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/@scope/rea@1.2.3/node_modules/.bin/rea",
-  "/tmp/bunx-0-rea@1.2.3/node_modules/.bin/rea",
-  "/tmp/bunx-1000-@scope/rea@1.2.3/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/tmp/bunx-0-rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/tmp/bunx-1000-@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
 ] as const;
 
 const POSIX_INSTALLATIONS = [
-  "/__rea_doctor_fixture__/usr/local/bin/rea",
-  "/__rea_doctor_fixture__/opt/_npx/bin/rea",
-  "/__rea_doctor_fixture__/opt/pnpm/dlx/bin/rea",
-  "/__rea_doctor_fixture__/.bun/bin/rea",
-  "/__rea_doctor_fixture__/.yarn/bin/rea",
-  "/__rea_doctor_fixture__/src/rea/node_modules/.bin/rea",
-  `/__rea_doctor_fixture__/cache/_NPX/${NPX_KEY}/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/cache/_npx/${NPX_KEY.toUpperCase()}/node_modules/.bin/rea`,
-  "/__rea_doctor_fixture__/cache/_npx/af752b9a0123456/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/cache/dlx/abcdef0123456789/pkg/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/opt/xfs-904b1c0/dlx-74/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/opt/tools/dlx-74/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/usr/local/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/_npx/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/pnpm/dlx/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.bun/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.yarn/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/src/rea/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_NPX/${NPX_KEY}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_npx/${NPX_KEY.toUpperCase()}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_npx/af752b9a0123456/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/dlx/abcdef0123456789/pkg/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/xfs-904b1c0/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/tools/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
   "/__rea_doctor_fixture__/opt/xfs-904b1c0/rea",
-  "/__rea_doctor_fixture__/opt/xfs-904b1c0/bin/rea",
-  "/__rea_doctor_fixture__/opt/xfs-deadbeef/bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/project/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/dlx-tools/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/cache\\_npx\\af752b9a01234567\\node_modules\\.bin\\rea",
+  `/__rea_doctor_fixture__/opt/xfs-904b1c0/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/xfs-deadbeef/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/project/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/dlx-tools/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache\\_npx\\af752b9a01234567\\node_modules\\.bin\\${BRAND.cliCommand}`,
 ] as const;
 
 const WINDOWS_CACHE_SHIMS = [
-  `C:\\__rea_doctor_fixture__\\npm-cache\\_NPX\\${NPX_KEY.toUpperCase()}\\NODE_MODULES\\.BIN\\rea.cmd`,
-  `C:\\__rea_doctor_fixture__\\pnpm-cache\\DLX\\${PNPM_KEY_64.toUpperCase()}\\PKG\\NODE_MODULES\\.BIN\\rea.cmd`,
-  `C:\\__rea_doctor_fixture__\\custom\\DLX\\${PNPM_KEY_32.toUpperCase()}\\19A0BC1-1C\\NODE_MODULES\\.BIN\\rea.CMD`,
-  "C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\dlx-18596\\node_modules\\.bin\\rea.cmd",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\rea.cmd",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\BUNX-501-Rea@1.2.3\\NODE_MODULES\\.BIN\\rea.CMD",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\bunx-501-@Scope\\rea@1.2.3\\node_modules\\.bin\\rea.exe",
-  "C:\\__rea_doctor_fixture__\\.bun\\install\\cache\\.BUNX-1000\\@scope\\rea@1.2.3\\node_modules\\.bin\\rea.exe",
+  `C:\\__rea_doctor_fixture__\\npm-cache\\_NPX\\${NPX_KEY.toUpperCase()}\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\pnpm-cache\\DLX\\${PNPM_KEY_64.toUpperCase()}\\PKG\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\custom\\DLX\\${PNPM_KEY_32.toUpperCase()}\\19A0BC1-1C\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.CMD`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\dlx-18596\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\${BRAND.cliCommand}.cmd`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\BUNX-501-Rea@1.2.3\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.CMD`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\bunx-501-@Scope\\rea@1.2.3\\node_modules\\.bin\\${BRAND.cliCommand}.exe`,
+  `C:\\__rea_doctor_fixture__\\.bun\\install\\cache\\.BUNX-1000\\@scope\\rea@1.2.3\\node_modules\\.bin\\${BRAND.cliCommand}.exe`,
 ] as const;
 
 const WINDOWS_FORWARD_SLASH_SHIMS = [
-  `C:/__rea_doctor_fixture__/npm-cache/_NPX/${NPX_KEY.toUpperCase()}/NODE_MODULES/.BIN/rea.cmd`,
-  `C:/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/rea.cmd`,
-  "C:/Users/a/AppData/Local/Temp/xfs-904B1C07/dlx-18596/node_modules/.bin/rea.cmd",
-  "C:/Users/a/AppData/Local/Temp/xfs-904B1C07/rea.cmd",
-  "C:/Users/a/AppData/Local/Temp/bunx-501-Rea@1.2.3/node_modules/.bin/rea.exe",
-  "C:/__rea_doctor_fixture__/.bun/install/cache/.BUNX-1000/@scope/rea@1.2.3/node_modules/.bin/rea.exe",
+  `C:/__rea_doctor_fixture__/npm-cache/_NPX/${NPX_KEY.toUpperCase()}/NODE_MODULES/.BIN/${BRAND.cliCommand}.cmd`,
+  `C:/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/xfs-904B1C07/dlx-18596/node_modules/.bin/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/xfs-904B1C07/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/bunx-501-Rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}.exe`,
+  `C:/__rea_doctor_fixture__/.bun/install/cache/.BUNX-1000/@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}.exe`,
 ] as const;
 
 const WINDOWS_INSTALLATIONS = [
-  "C:\\__rea_doctor_fixture__\\nodejs\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\_npx\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\pnpm\\dlx\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\.bun\\bin\\rea.exe",
-  "C:\\__rea_doctor_fixture__\\.yarn\\bin\\rea.cmd",
-  "D:\\__rea_doctor_fixture__\\src\\rea\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\tools\\xfs-DEADBEEF\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\project\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\dlx-tools\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\node_modules\\.bin\\rea.cmd",
+  `C:\\__rea_doctor_fixture__\\nodejs\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\_npx\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\pnpm\\dlx\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\.bun\\bin\\${BRAND.cliCommand}.exe`,
+  `C:\\__rea_doctor_fixture__\\.yarn\\bin\\${BRAND.cliCommand}.cmd`,
+  `D:\\__rea_doctor_fixture__\\src\\rea\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\tools\\xfs-DEADBEEF\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\project\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\dlx-tools\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
 ] as const;
 
 const listedLaunchers = (
@@ -1956,7 +1956,7 @@ describe("doctor installation count", () => {
       host({
         installationLaunchers: () =>
           Promise.resolve(
-            ["rea", "rea.cmd"].map((name) => ({
+            ["rea", `${BRAND.cliCommand}.cmd`].map((name) => ({
               path: `C:\\npm\\${name}`,
               installation: "c:\\npm",
             })),
@@ -1964,7 +1964,7 @@ describe("doctor installation count", () => {
       }),
     );
     expect(result.identity?.installations).toEqual({
-      paths: ["C:\\npm\\rea", "C:\\npm\\rea.cmd"],
+      paths: ["C:\\npm\\rea", `C:\\npm\\${BRAND.cliCommand}.cmd`],
       state: "single",
     });
   });

@@ -870,7 +870,9 @@ describe("unknown MCP subcommand correction", () => {
         expect(timed.json).toMatchObject({
           cta: {
             commands: [
-              { command: `rea ${timing} mcp ${timing} add --format json` },
+              {
+                command: `${BRAND.cliCommand} ${timing} mcp ${timing} add --format json`,
+              },
               {},
             ],
           },

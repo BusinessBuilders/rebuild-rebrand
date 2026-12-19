@@ -8,6 +8,7 @@ import { elf, thinMach } from "../../src/domain/binaryTarget.fixture.js";
 import { buildManagedPeFixture } from "../../src/dotnet/ManagedPe.fixture.js";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { cliTest } from "../support/cli/cliFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 cliTest(
   "returns partial Evidence when managed table declarations conflict",
@@ -108,7 +109,7 @@ cliTest(
     expect(refused.json).toMatchObject({
       remediation: {
         action: expect.stringContaining(
-          "--max-snapshot-bytes on the next rea inspect-managed-artifact run",
+          `--max-snapshot-bytes on the next ${BRAND.cliCommand} inspect-managed-artifact run`,
         ),
       },
     });

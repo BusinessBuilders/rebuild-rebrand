@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { buildGamecubeDol } from "../../../src/domain/gamecubeDol.fixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 // distinct-adapter: CLI checks raw-binary format and architecture selection, headerless-image refusal, entry alignment before provider startup and Hopper display claims. MCP boundary checks lifecycle output contracts, architecture omission errors and canonical entry session replacement.
 
 cliTest(
@@ -281,7 +282,7 @@ cliTest(
         constraint: "wasm_requires_static_inspection",
         related_operations: ["inspect_wasm_artifact"],
         related_cli_commands: {
-          inspect_wasm_artifact: "rea inspect-wasm-artifact",
+          inspect_wasm_artifact: `${BRAND.cliCommand} inspect-wasm-artifact`,
         },
       },
     });
@@ -303,9 +304,9 @@ cliTest(
           "analyze_javascript_application",
         ],
         related_cli_commands: {
-          inspect_desktop_application: "rea inspect-desktop-application",
-          audit_release_exposure: "rea audit-release-exposure",
-          analyze_javascript_application: "rea analyze-javascript-application",
+          inspect_desktop_application: `${BRAND.cliCommand} inspect-desktop-application`,
+          audit_release_exposure: `${BRAND.cliCommand} audit-release-exposure`,
+          analyze_javascript_application: `${BRAND.cliCommand} analyze-javascript-application`,
         },
       },
     });
@@ -327,7 +328,7 @@ cliTest(
         constraint: "bundle_executable_undeclared",
         related_operations: ["inspect_plist"],
         related_cli_commands: {
-          inspect_plist: "rea inspect-plist",
+          inspect_plist: `${BRAND.cliCommand} inspect-plist`,
         },
       },
     });

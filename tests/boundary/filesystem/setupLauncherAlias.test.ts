@@ -44,12 +44,12 @@ it.skipIf(process.platform === "win32")(
       const script = join(version, scriptWithin(tag));
       await mkdir(dirname(script), { recursive: true });
       await writeFile(script, "#!/usr/bin/env node\n", { mode: 0o700 });
-      await symlink(script, join(version, "bin", "rea"));
+      await symlink(script, join(version, "bin", BRAND.cliCommand));
     }
     const latest = join(installs, "latest");
     await symlink(old, latest, "dir");
     const unstable = join(latest, scriptWithin("old"));
-    const alias = join(latest, "bin", "rea");
+    const alias = join(latest, "bin", BRAND.cliCommand);
     const command = currentClientRegistrationCommand({
       platform: "linux",
       entrypointPath: unstable,

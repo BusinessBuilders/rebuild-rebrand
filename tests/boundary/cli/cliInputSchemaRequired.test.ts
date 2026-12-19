@@ -24,6 +24,7 @@ import {
 } from "../../../src/domain/apktool/apktoolResourceAnalysis.js";
 import { presentOmittableDefaults } from "../../../src/cli/omittableDefaults.js";
 import { dataTypeSelectorGuidance } from "../../../src/cli/analysisSelector.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type CliInstance = ReturnType<typeof createCli>;
 
@@ -226,7 +227,7 @@ describe("CLI advertised input schemas", () => {
 
     const help = await serve(cli, ["inspect-keyed-archive", "--help"]);
     expect(help.stdout).toContain(
-      "Usage: rea inspect-keyed-archive <path> [archive] [options]",
+      `Usage: ${BRAND.cliCommand} inspect-keyed-archive <path> [archive] [options]`,
     );
     expect(help.stdout).toContain(
       "archive  Relative archive path (required for bundles; omit for a standalone archive)",

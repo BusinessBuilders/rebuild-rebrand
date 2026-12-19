@@ -247,7 +247,7 @@ it.skipIf(process.platform === "win32")(
   async () => {
     const { home, entrypoint, shim } =
       await createMiseFixture("rea-aube-link-");
-    const link = join(home, "bin", "rea");
+    const link = join(home, "bin", BRAND.cliCommand);
     await mkdir(dirname(link), { recursive: true });
     await symlink(shim, link);
 
@@ -410,7 +410,7 @@ it.skipIf(process.platform === "win32")(
     const aliasParent = join(home, "alias");
     await mkdir(aliasParent);
     await symlink(dirname(shim), join(aliasParent, ".bin"), "dir");
-    const alias = join(aliasParent, ".bin", "rea");
+    const alias = join(aliasParent, ".bin", BRAND.cliCommand);
     expect(classifyClientRegistrationCommand([alias, "mcp"], entrypoint)).toBe(
       "unknown",
     );
@@ -610,7 +610,7 @@ it.skipIf(process.platform === "win32")(
     });
     await symlink(join(nativeBase, "sub"), join(lexicalBin, "..", "helper"));
     await rm(shim);
-    await symlink("../helper/../.bin/rea", shim);
+    await symlink(`../helper/../.bin/${BRAND.cliCommand}`, shim);
     const direct = [shim, "mcp"];
     expect(
       inspectClientRegistrationCommand(direct, entrypoint).installation,
