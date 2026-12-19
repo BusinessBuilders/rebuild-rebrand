@@ -62,7 +62,7 @@ describe("Cursor Marketplace plugin", () => {
         `For setup notes, use \`npx -y ${BRAND.packageName}@latest analyze-javascript-application setup --json\`.`,
         `Run \`npx ${BRAND.packageName}@latest setup\`; then \`npx ${BRAND.packageName}@latest inspect-artifact setup.bin\`.`,
         `Use \`npx -y ${BRAND.packageName}@latest\` when no CLI is installed.`,
-        "Keep other-package@latest and not-rea-agents@latest unrelated.",
+        `Keep other-package@latest and not-${BRAND.packageName}@latest unrelated.`,
         "",
       ].join("\n"),
     });
@@ -84,7 +84,7 @@ describe("Cursor Marketplace plugin", () => {
     );
     expect(shipped).toContain(`npx -y ${BRAND.packageName}@9.9.9\``);
     expect(shipped).toContain("other-package@latest");
-    expect(shipped).toContain("not-rea-agents@latest");
+    expect(shipped).toContain(`not-${BRAND.packageName}@latest`);
     await expect(
       syncCursorPluginSkill({ root, check: true }),
     ).resolves.toBeUndefined();

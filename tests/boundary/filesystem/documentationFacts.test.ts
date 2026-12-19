@@ -26,6 +26,8 @@ describe("literal tool counts", () => {
         "One line.\nThe client saw all 1,024 MCP tools.\nIt registered 0 tools.\n",
       "website/public/index.html": "<p>240 public tools</p>",
       "docs/guides/rea.md": `The client saw 207 ${BRAND.shortName} tools.\n`,
+      "docs/guides/former.md": `Upstream listed 207 ${BRAND.formerShortNames[0]} tools.\n`,
+      "website/public/guide/index.html": `<p>240 ${BRAND.shortName.replaceAll("&", "&amp;")} tools</p>`,
       "docs/.vitepress/dist/verification/run.html": "<p>234 tools</p>",
       "docs/verification/run.md": "The catalog had 240 tools.\n",
       "docs/releases/1.0.md": "Adds 12 tools.\n",
@@ -34,7 +36,9 @@ describe("literal tool counts", () => {
     await expect(literalToolCountIssues(directory)).resolves.toEqual([
       'README.md:1: literal tool count "255 tools"; link the generated catalog instead',
       'docs/guides/a.md:2: literal tool count "1,024 MCP tools"; link the generated catalog instead',
+      `docs/guides/former.md:1: literal tool count "207 ${BRAND.formerShortNames[0]} tools"; link the generated catalog instead`,
       `docs/guides/rea.md:1: literal tool count "207 ${BRAND.shortName} tools"; link the generated catalog instead`,
+      `website/public/guide/index.html:1: literal tool count "240 ${BRAND.shortName.replaceAll("&", "&amp;")} tools"; link the generated catalog instead`,
       'website/public/index.html:1: literal tool count "240 public tools"; link the generated catalog instead',
     ]);
   });
