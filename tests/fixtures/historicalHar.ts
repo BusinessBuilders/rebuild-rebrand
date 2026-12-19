@@ -1,4 +1,3 @@
-import { BRAND } from "../../src/generatedBrand.js";
 export const historicalHar = () => ({
   log: {
     version: "1.2",
@@ -252,7 +251,7 @@ const ENVIRONMENT_MANIFEST_ROWS: readonly ManifestRow[] = [
     "http://grafana.example/api/annotations",
     "application/json",
     '{"id":11,"message":"Annotation added"}',
-    `{"dashboardUID":"acb4v6","panelId":1,"time":1792000000000,"text":"probe","tags":["${BRAND.mcpServerKey}"]}`,
+    `{"dashboardUID":"acb4v6","panelId":1,"time":1792000000000,"text":"probe","tags":["rea"]}`,
   ],
   [
     "PUT",

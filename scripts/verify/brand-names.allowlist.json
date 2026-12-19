@@ -123,6 +123,11 @@
     },
     {
       "rule": "new-name",
+      "path": "examples/github-actions/rea-analysis.yml",
+      "reason": "Lines written by scripts/generate-brand.mjs; a workflow people copy cannot read the brand file."
+    },
+    {
+      "rule": "new-name",
       "path": "install.sh",
       "text": "PRODUCT_NAME='",
       "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."

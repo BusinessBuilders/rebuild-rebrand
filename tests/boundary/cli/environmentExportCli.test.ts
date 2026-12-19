@@ -201,7 +201,7 @@ cliTest(
     expect(lines.indexOf("USER node")).toBeGreaterThan(lines.indexOf(install));
     expect(dockerfile).not.toContain(`${BRAND.packageName}.tgz`);
     expect(lines.at(-1)).toBe(
-      `CMD ["${BRAND.mcpServerKey}","environment-serve","/env/manifest.json","--evidence","/env/evidence.json"]`,
+      `CMD ["${BRAND.cliCommand}","environment-serve","/env/manifest.json","--evidence","/env/evidence.json"]`,
     );
     const verifier = await readFile(
       join(directory, "artifacts/check_grafana-example/verify.py"),

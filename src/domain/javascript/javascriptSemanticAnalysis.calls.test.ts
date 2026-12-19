@@ -6,7 +6,6 @@ import {
   onlyCallable,
   topLevelBinding,
 } from "./javascriptSemanticAnalysis.fixture.js";
-import { BRAND } from "../../generatedBrand.js";
 
 describe("JavaScript semantic call result use", () => {
   it.each([
@@ -71,7 +70,7 @@ describe("JavaScript semantic analysis: calls 1", () => {
 
   it("links exact local calls to parameters, returns, and closure captures", () => {
     const ir = analyzeJavaScriptSemantics(`
-      const prefix = "${BRAND.mcpServerKey}";
+      const prefix = "rea";
       function render(value, { mode }) {
         return prefix + value + mode;
       }

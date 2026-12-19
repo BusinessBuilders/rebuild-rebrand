@@ -8,10 +8,9 @@ import {
   stringifyGooseConfigurationYaml,
 } from "./GooseConfigurationYaml.js";
 import { editYamlConfigurationMember } from "./YamlConfigurationSource.js";
-import { BRAND } from "../generatedBrand.js";
 
 const extension = {
-  name: BRAND.mcpServerKey,
+  name: "rea",
   cmd: "/fixture/server path",
   args: ["", "--mcp", "a'b"],
   envs: { MODE: "off" },
@@ -23,14 +22,13 @@ const extension = {
 const editReaExtension = (
   source: string,
   value: Parameters<typeof editGooseConfigurationYaml>[2],
-) =>
-  editGooseConfigurationYaml(source, ["extensions", BRAND.mcpServerKey], value);
+) => editGooseConfigurationYaml(source, ["extensions", "rea"], value);
 
 const readReaExtension = (source: string) => {
   const parsed = parseGooseConfigurationYaml(source) as {
-    extensions: Record<string, Record<string, unknown>>;
+    extensions: { rea: Record<string, unknown> };
   };
-  return parsed.extensions[BRAND.mcpServerKey];
+  return parsed.extensions.rea;
 };
 
 const setReaExtensionCommand = (source: string, cmd: string) =>
@@ -48,14 +46,14 @@ describe("Goose YAML source key retention", () => {
     const fields = Array.from({ length: 128 }, (_, i) => `field_${i}`);
     const source = [
       "extensions:",
-      `  ${BRAND.mcpServerKey}:`,
+      "  rea:",
       "    cmd: old",
       ...lines,
       ...fields.map((key) => `    ${key}: "value" # ${key}`),
       "",
     ].join("\n");
     const document = parseDocument(source);
-    const path = ["extensions", BRAND.mcpServerKey];
+    const path = ["extensions", "rea"];
     const launcher = document.getIn(path, true);
     if (!isMap(launcher)) throw new Error("Missing launcher mapping");
 
@@ -68,13 +66,11 @@ describe("Goose YAML source key retention", () => {
       },
     });
     editYamlConfigurationMember(document, path, {
-      cmd: BRAND.cliCommand,
+      cmd: "rea",
       ...values,
       ...Object.fromEntries(fields.map((key) => [key, "value"])),
     });
-    expect(document.toString()).toBe(
-      source.replace("cmd: old", `cmd: ${BRAND.cliCommand}`),
-    );
+    expect(document.toString()).toBe(source.replace("cmd: old", "cmd: rea"));
     expect(reads).toBeLessThan(32 * launcher.items.length);
   });
 
@@ -82,31 +78,31 @@ describe("Goose YAML source key retention", () => {
     const source =
       "table: &table extensions\nname: &name rea\n? *table\n:\n  ? *name\n  : {cmd: old, type: stdio}\n";
     const updated = editReaExtension(source, {
-      cmd: BRAND.cliCommand,
+      cmd: "rea",
       type: "stdio",
     });
     expect(updated).toContain("*table");
     expect(updated).toContain("*name");
     expect(parseGooseConfigurationYaml(updated)).toMatchObject({
-      extensions: {
-        [BRAND.mcpServerKey]: { cmd: BRAND.cliCommand, type: "stdio" },
-      },
+      extensions: { rea: { cmd: "rea", type: "stdio" } },
     });
     const removed = editReaExtension(updated, undefined);
     expect(removed).not.toContain("*name");
     expect(parseGooseConfigurationYaml(removed)).toMatchObject({
       extensions: {},
     });
-    const ambiguous = `name: &name rea\nextensions:\n  ? *name\n  : {cmd: first}\n  ${BRAND.mcpServerKey}: {cmd: second}\n`;
+    const ambiguous =
+      "name: &name rea\nextensions:\n  ? *name\n  : {cmd: first}\n  rea: {cmd: second}\n";
     expect(() =>
       editReaExtension(ambiguous, {
-        cmd: BRAND.cliCommand,
+        cmd: "rea",
       }),
     ).toThrow(/more than one key resolving to "rea"/);
   });
 
   it("retains a collection mapping key when an adjacent field changes", () => {
-    const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    ? [one, two]\n    : retained\n`;
+    const source =
+      "extensions:\n  rea:\n    cmd: old\n    ? [one, two]\n    : retained\n";
     const updated = setReaExtensionCommand(source, "rea");
     const document = parseDocument(updated);
     expect(document.errors).toEqual([]);
@@ -114,11 +110,12 @@ describe("Goose YAML source key retention", () => {
     const extensions = native.get("extensions") as Map<string, unknown>;
     const entry = extensions.get("rea") as Map<unknown, unknown>;
     expect([...entry.entries()]).toContainEqual([["one", "two"], "retained"]);
-    expect(entry.get("cmd")).toBe(BRAND.cliCommand);
+    expect(entry.get("cmd")).toBe("rea");
   });
 
   it("retains an aliased mapping key when an adjacent launcher field changes", () => {
-    const source = `label: &label 1\nextensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    ? *label\n    : numeric\n    "1": string\n`;
+    const source =
+      'label: &label 1\nextensions:\n  rea:\n    cmd: old\n    ? *label\n    : numeric\n    "1": string\n';
     const updated = setReaExtensionCommand(source, "rea");
     expect(updated).toContain("*label");
     expect(updated).toContain("numeric");
@@ -126,25 +123,25 @@ describe("Goose YAML source key retention", () => {
   });
 
   it("preserves the order of an anchor and a retained non-string key alias", () => {
-    const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    shared: &seed value\n    1: *seed\n    "1": string\n`;
+    const source =
+      'extensions:\n  rea:\n    cmd: old\n    shared: &seed value\n    1: *seed\n    "1": string\n';
     const updated = setReaExtensionCommand(source, "rea");
     expect(updated.indexOf("&seed")).toBeLessThan(updated.indexOf("*seed"));
     expect(parseGooseConfigurationYaml(updated)).toMatchObject({
-      extensions: {
-        [BRAND.mcpServerKey]: { shared: "value", cmd: BRAND.cliCommand },
-      },
+      extensions: { rea: { shared: "value", cmd: "rea" } },
     });
   });
 
   it("retains distinct keys beside an edited field and rejects an ambiguous edit", () => {
-    const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    1: numeric\n    "1": string\n`;
+    const source =
+      'extensions:\n  rea:\n    cmd: old\n    1: numeric\n    "1": string\n';
     const entry = readReaExtension(source);
     const updated = editReaExtension(source, {
       ...entry,
-      cmd: BRAND.cliCommand,
+      cmd: "rea",
     });
     expect(updated).toContain('    1: numeric\n    "1": string');
-    expect(updated).toContain(`cmd: ${BRAND.cliCommand}`);
+    expect(updated).toContain("cmd: rea");
     expect(() =>
       editReaExtension(source, {
         ...entry,
@@ -154,10 +151,11 @@ describe("Goose YAML source key retention", () => {
   });
 
   it("keeps distinct native mapping keys in unchanged extension settings", () => {
-    const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    metadata:\n      1: numeric\n      "1": string\n`;
+    const source =
+      'extensions:\n  rea:\n    cmd: old\n    metadata:\n      1: numeric\n      "1": string\n';
     const updated = setReaExtensionCommand(source, "rea");
     expect(updated).toContain('      1: numeric\n      "1": string');
-    expect(updated).toContain(`cmd: ${BRAND.cliCommand}`);
+    expect(updated).toContain("cmd: rea");
   });
 });
 
@@ -193,7 +191,7 @@ describe("Goose YAML 1.2 source facts", () => {
     expect(parseGooseConfigurationYaml(source)).toEqual(original);
     expect(
       parseGooseConfigurationYaml(editReaExtension(source, extension)),
-    ).toEqual({ ...original, extensions: { [BRAND.mcpServerKey]: extension } });
+    ).toEqual({ ...original, extensions: { rea: extension } });
   });
 
   it.each(["", "# settings note\n", "---\n# settings note\n"])(
@@ -202,7 +200,7 @@ describe("Goose YAML 1.2 source facts", () => {
       expect(parseGooseConfigurationYaml(source)).toEqual({});
       const updated = editReaExtension(source, extension);
       expect(parseGooseConfigurationYaml(updated)).toEqual({
-        extensions: { [BRAND.mcpServerKey]: extension },
+        extensions: { rea: extension },
       });
       if (source.includes("settings note"))
         expect(updated).toContain("# settings note");
@@ -226,13 +224,13 @@ describe("Goose YAML 1.2 source facts", () => {
 
   it.each([
     [
-      `extensions:\n  ${BRAND.mcpServerKey}: {cmd: first}\n  ${BRAND.mcpServerKey}: {cmd: second}\n`,
-      ["extensions", BRAND.mcpServerKey],
+      "extensions:\n  rea: {cmd: first}\n  rea: {cmd: second}\n",
+      ["extensions", "rea"],
     ],
     ["extensions: {}\nextensions: {}\n", ["extensions"]],
     [
-      `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: first\n    cmd: second\n`,
-      ["extensions", BRAND.mcpServerKey, "cmd"],
+      "extensions:\n  rea:\n    cmd: first\n    cmd: second\n",
+      ["extensions", "rea", "cmd"],
     ],
   ] as const)(
     "reports duplicate source members with their owned key path",
@@ -294,10 +292,7 @@ describe("Goose extension edits", () => {
     expect(parseGooseConfigurationYaml(updated)).toEqual({
       provider: "fixture",
       prompt: "keep this long prompt and formatting\n",
-      extensions: {
-        other: { cmd: "peer", args: ["off"] },
-        [BRAND.mcpServerKey]: extension,
-      },
+      extensions: { other: { cmd: "peer", args: ["off"] }, rea: extension },
     });
     for (const note of [
       "config note",
@@ -318,7 +313,8 @@ describe("Goose extension edits", () => {
   });
 
   it("moves a unique argument's comment with its value without duplicating removed annotations", () => {
-    const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    args:\n      - --mcp # protocol\n      - dropped # removed\n`;
+    const source =
+      "extensions:\n  rea:\n    cmd: old\n    args:\n      - --mcp # protocol\n      - dropped # removed\n";
     const updated = editReaExtension(source, {
       cmd: "new",
       args: ["", "--mcp"],
@@ -326,19 +322,20 @@ describe("Goose extension edits", () => {
     expect(updated).toMatch(/- --mcp # protocol/);
     expect(updated.split("# removed")).toHaveLength(2);
     expect(parseGooseConfigurationYaml(updated)).toEqual({
-      extensions: { [BRAND.mcpServerKey]: { cmd: "new", args: ["", "--mcp"] } },
+      extensions: { rea: { cmd: "new", args: ["", "--mcp"] } },
     });
   });
 
   it.each([undefined, extension])(
     "preserves surviving consumers of a replaced anchored entry: %j",
     (value) => {
-      const source = `defaults: &defaults {MODE: off}\nextensions:\n  ${BRAND.mcpServerKey}: &server\n    cmd: old\n    args: [--old]\n    envs: *defaults\n  other: *server # independent peer\nobserver: *defaults\n`;
+      const source =
+        "defaults: &defaults {MODE: off}\nextensions:\n  rea: &server\n    cmd: old\n    args: [--old]\n    envs: *defaults\n  other: *server # independent peer\nobserver: *defaults\n";
       const updated = editReaExtension(source, value);
       expect(parseGooseConfigurationYaml(updated)).toEqual({
         defaults: { MODE: "off" },
         extensions: {
-          ...(value === undefined ? {} : { [BRAND.mcpServerKey]: value }),
+          ...(value === undefined ? {} : { rea: value }),
           other: { cmd: "old", args: ["--old"], envs: { MODE: "off" } },
         },
         observer: { MODE: "off" },
@@ -353,7 +350,7 @@ describe("Goose extension edits", () => {
     const updated = editReaExtension(source, extension);
     expect(parseGooseConfigurationYaml(updated)).toEqual({
       defaults: { peer: { cmd: "old" } },
-      extensions: { peer: { cmd: "old" }, [BRAND.mcpServerKey]: extension },
+      extensions: { peer: { cmd: "old" }, rea: extension },
     });
     expect(updated).toContain("# extension table");
   });
@@ -366,7 +363,7 @@ describe("Goose extension edits", () => {
   it("serializes fresh values with a YAML 1.2 scalar round trip", () => {
     const document = {
       provider: "off",
-      extensions: { [BRAND.mcpServerKey]: extension },
+      extensions: { rea: extension },
       date: "2026-11-11",
       large: 9007199254740993n,
     };
@@ -468,38 +465,36 @@ describe("pinned Goose serde_yaml scalar resolution", () => {
 });
 
 it("materializes an alias whose sibling anchor the refresh replaces", () => {
-  const source = `extensions:\n  ${BRAND.mcpServerKey}:\n    cmd: &launcher /old/rea\n    envs: {REA_LAUNCHER: *launcher}\n`;
+  const source =
+    "extensions:\n  rea:\n    cmd: &launcher /old/rea\n    envs: {REA_LAUNCHER: *launcher}\n";
   const out = editReaExtension(source, {
     cmd: "/new/rea",
     envs: { REA_LAUNCHER: "/old/rea" },
   });
   expect(parseGooseConfigurationYaml(out)).toMatchObject({
     extensions: {
-      [BRAND.mcpServerKey]: {
-        cmd: "/new/rea",
-        envs: { REA_LAUNCHER: "/old/rea" },
-      },
+      rea: { cmd: "/new/rea", envs: { REA_LAUNCHER: "/old/rea" } },
     },
   });
 });
 
 it("edits a field whose key is an alias to a shared string, keeping the alias", () => {
-  const source = `field: &field envs\nextensions:\n  ${BRAND.mcpServerKey}:\n    cmd: ${BRAND.cliCommand}\n    *field : {A: '1'}\n`;
+  const source =
+    "field: &field envs\nextensions:\n  rea:\n    cmd: rea\n    *field : {A: '1'}\n";
   const out = editReaExtension(source, {
-    cmd: BRAND.cliCommand,
+    cmd: "rea",
     envs: { A: "2" },
   });
   expect(out).toContain("*field");
   expect(parseGooseConfigurationYaml(out)).toMatchObject({
     field: "envs",
-    extensions: {
-      [BRAND.mcpServerKey]: { cmd: BRAND.cliCommand, envs: { A: "2" } },
-    },
+    extensions: { rea: { cmd: "rea", envs: { A: "2" } } },
   });
 });
 
 it("keeps an anchored value with an aliased key ahead of its later aliases", () => {
-  const source = `field: &field envs\nextensions:\n  ${BRAND.mcpServerKey}:\n    cmd: old\n    *field : &settings {A: '1'}\n    1: *settings\n    "1": string\n`;
+  const source =
+    "field: &field envs\nextensions:\n  rea:\n    cmd: old\n    *field : &settings {A: '1'}\n    1: *settings\n    \"1\": string\n";
   const out = editReaExtension(source, {
     cmd: "new",
     envs: { A: "1" },
@@ -507,6 +502,6 @@ it("keeps an anchored value with an aliased key ahead of its later aliases", () 
   });
   expect(out.indexOf("&settings")).toBeLessThan(out.indexOf("*settings"));
   expect(parseGooseConfigurationYaml(out)).toMatchObject({
-    extensions: { [BRAND.mcpServerKey]: { cmd: "new", envs: { A: "1" } } },
+    extensions: { rea: { cmd: "new", envs: { A: "1" } } },
   });
 });

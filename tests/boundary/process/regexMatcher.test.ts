@@ -26,7 +26,6 @@ import {
   readLaunchExecArgv,
   readLaunchNodeOptions,
 } from "../../../src/process/RegexMatcher.js";
-import { BRAND } from "../../../src/generatedBrand.js";
 
 const workerHeapProbe = `
 import { Worker } from "node:worker_threads";
@@ -370,7 +369,7 @@ it("leaves the heap unknown when a preload title overwrites the command line", a
   const reported = spawnCommandLineReport(
     directory,
     ["--max-old-space-size=64"],
-    `process.title = "${BRAND.mcpServerKey}";\n`,
+    `process.title = "rea";\n`,
   );
   const pinned = probeWorkerHeap(["--max-old-space-size=64"], undefined);
   expect(reported.resourceOld).toBe(128);

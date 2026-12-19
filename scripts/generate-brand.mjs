@@ -301,6 +301,41 @@ REPOSITORY=${quote(brand.repositorySlug)}
   ),
 );
 
+const WORKFLOW_EXAMPLE = "examples/github-actions/rea-analysis.yml";
+const workflowExample = await readFile(join(root, WORKFLOW_EXAMPLE), "utf8");
+const workflowLines = [
+  [
+    /^name: .* static analysis example"?$/mu,
+    () =>
+      `name: ${JSON.stringify(`${brand.shortName} static analysis example`)}`,
+  ],
+  [
+    /^(\s*- name: )"?Install pinned .*$/mu,
+    (_line, lead) =>
+      `${lead}${JSON.stringify(`Install pinned ${brand.shortName}`)}`,
+  ],
+  [
+    /--save-exact \S+@(\S+) # x-release-please-version/u,
+    (_line, pinned) =>
+      `--save-exact ${brand.npmName}@${pinned} # x-release-please-version`,
+  ],
+  [
+    /^(\s*)\S+ analyze-javascript-application /mu,
+    (_line, lead) =>
+      `${lead}${brand.cliCommand} analyze-javascript-application `,
+  ],
+];
+await ensureText(
+  WORKFLOW_EXAMPLE,
+  workflowLines.reduce((text, [pattern, replacement]) => {
+    if (!pattern.test(text))
+      throw new Error(
+        `${WORKFLOW_EXAMPLE} no longer holds the line matching ${String(pattern)}`,
+      );
+    return text.replace(pattern, replacement);
+  }, workflowExample),
+);
+
 await access(join(root, brand.pluginIcon)).catch((cause) => {
   throw new Error(
     `brand/brand.json names the plugin icon ${brand.pluginIcon}, which is missing.`,
