@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
 
-const origin = "https://rea.tools";
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
+
+const origin = SITE_ORIGIN;
 const body = `<!doctype html><html lang="en"><head><script src="/assets/page.js" defer></script></head><body><main id="main"><article class="article">${["first", "second", "third"].map((id) => `<section class="article-section" id="${id}"><h2>${id}</h2>${"<p>Body text.</p>".repeat(40)}</section>`).join("")}</article></main></body></html>`;
 
 await test("copying a section link updates the current contents entry", async (t) => {
@@ -115,8 +118,8 @@ await test("a late clipboard result does not replace the latest section link sta
     reader: "saved",
   });
   assert.deepEqual(writes, [
-    "https://rea.tools/?preview=1#first",
-    "https://rea.tools/?preview=1#second",
+    `${SITE_ORIGIN}/?preview=1#first`,
+    `${SITE_ORIGIN}/?preview=1#second`,
   ]);
 
   await page.evaluate(() => window.pendingWrites[1].resolve());

@@ -3,8 +3,24 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
 
-const origin = "https://rea.tools";
+const BRAND = readBrand();
+const SITE_ORIGIN = new URL(BRAND.websiteUrl).origin;
+const DARK = BRAND.colors.primary.toLowerCase();
+const LIGHT = BRAND.colors.text.toLowerCase();
+const THEME_COLOR = `<meta name="theme-color" content="${DARK}" data-theme-dark="${DARK}" data-theme-light="${LIGHT}" />`;
+const themeTemplate = async () =>
+  (
+    await readFile(
+      new URL("templates/theme.html.tmpl", import.meta.url),
+      "utf8",
+    )
+  )
+    .replaceAll("$theme_dark", DARK)
+    .replaceAll("$theme_light", LIGHT);
+
+const origin = SITE_ORIGIN;
 const openThemePage = async (t, translations, body = null) => {
   const browser = await chromium.launch({
     executablePath: process.env.REA_BROWSER_EXECUTABLE,
@@ -20,7 +36,7 @@ const openThemePage = async (t, translations, body = null) => {
         contentType: "text/html",
         body:
           body ??
-          '<!doctype html><html lang="en"><head><meta name="theme-color" content="#0b0e11" /><script defer src="/assets/theme.js"></script><script type="application/json" id="website-messages">{"Switch to dark mode":"Passer au mode sombre"}</script></head><body><button type="button" data-theme-toggle>Theme</button></body></html>',
+          `<!doctype html><html lang="en"><head>${THEME_COLOR}<script defer src="/assets/theme.js"></script><script type="application/json" id="website-messages">{"Switch to dark mode":"Passer au mode sombre"}</script></head><body><button type="button" data-theme-toggle>Theme</button></body></html>`,
       });
     }
     if (url.pathname === "/assets/theme.js") {
@@ -108,12 +124,9 @@ await test("the theme switch stays usable when translated labels fail to load", 
 });
 
 await test("the theme switch works without theme-color metadata", async (t) => {
-  const template = await readFile(
-    new URL("templates/theme.html.tmpl", import.meta.url),
-    "utf8",
-  );
+  const template = await themeTemplate();
   const bootstrap = template
-    .replace(/<meta name="theme-color"[^>]*>/u, "")
+    .replace(/<meta\s+name="theme-color"[^>]*>/u, "")
     .replace("${base}", "/");
   const page = await openThemePage(
     t,
@@ -143,12 +156,9 @@ await test("the theme switch works without theme-color metadata", async (t) => {
 });
 
 await test("mixed-case theme-color metadata follows the saved choice and toggle", async (t) => {
-  const template = await readFile(
-    new URL("templates/theme.html.tmpl", import.meta.url),
-    "utf8",
-  );
+  const template = await themeTemplate();
   const bootstrap = template
-    .replace('<meta name="theme-color"', '<meta name="Theme-Color"')
+    .replace('name="theme-color"', 'name="Theme-Color"')
     .replace("${base}", "/");
   const page = await openThemePage(
     t,
@@ -159,9 +169,9 @@ await test("mixed-case theme-color metadata follows the saved choice and toggle"
   );
   await page.addInitScript(() => localStorage.setItem("rea-theme", "light"));
   await page.goto(origin + "/");
-  assert.equal(await page.evaluate(() => window.initialColor), "#ffffff");
+  assert.equal(await page.evaluate(() => window.initialColor), LIGHT);
   await page.locator("[data-theme-toggle]").click();
-  assert.equal(await page.locator("meta").getAttribute("content"), "#0b0e11");
+  assert.equal(await page.locator("meta").getAttribute("content"), DARK);
 });
 
 await test("the theme switch initializes when the script loads after DOMContentLoaded", async (t) => {
@@ -189,10 +199,8 @@ await test("dark-theme homepage content stays readable when printed", async (t) 
   const body =
     '<!doctype html><html lang="en" data-theme="dark"><head>' +
     '<link rel="stylesheet" href="/assets/styles.css"></head><body>' +
-    '<main class="home-page"><section class="home-intro"><div class="home-art"></div>' +
-    '<h1>REA</h1><p class="lede">Read the guide.</p>' +
-    '<div class="community-links"><a href="/community">Community</a></div></section>' +
-    '<div class="home-announcement"><a href="/news">News</a></div>' +
+    '<main class="home-page"><section class="home-intro">' +
+    '<h1>Guide</h1><p class="lede">Read the guide.</p></section>' +
     '<div class="home-setup">Install</div>' +
     '<div class="showcase-tablist"><button aria-selected="true">Game</button></div>' +
     "</main></body></html>";
@@ -218,13 +226,8 @@ await test("dark-theme homepage content stays readable when printed", async (t) 
       const style = getComputedStyle(document.querySelector(selector));
       return properties.map((property) => style[property]);
     };
-    const color = (selector) =>
-      read(selector, "color", "backgroundColor", "borderColor", "textShadow");
     return {
-      art: read(".home-art", "display")[0],
       lede: read(".home-intro .lede", "color", "textShadow"),
-      community: color(".home-intro .community-links a"),
-      announcement: color(".home-announcement a"),
       setup: read(".home-setup", "backgroundColor")[0],
       tabs: read(".showcase-tablist", "backgroundColor")[0],
       selected: read(
@@ -234,20 +237,11 @@ await test("dark-theme homepage content stays readable when printed", async (t) 
       ),
     };
   });
-  const black = [
-    "rgb(0, 0, 0)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(204, 204, 204)",
-    "none",
-  ];
   assert.deepEqual(styles, {
-    art: "none",
-    lede: ["rgb(0, 0, 0)", "none"],
-    community: black,
-    announcement: black,
-    setup: "rgb(247, 249, 251)",
-    tabs: "rgb(247, 249, 251)",
-    selected: ["rgb(224, 239, 248)", "rgb(0, 0, 0)"],
+    lede: ["rgb(51, 51, 51)", "none"],
+    setup: "rgb(245, 245, 245)",
+    tabs: "rgb(245, 245, 245)",
+    selected: ["rgb(231, 231, 232)", "rgb(0, 0, 0)"],
   });
 });
 
@@ -271,14 +265,10 @@ await test("a cached page picks up theme changes missed while frozen", async (t)
     }, choice);
   assert.deepEqual(await restore("light"), [
     "light",
-    "#ffffff",
+    LIGHT,
     "Switch to dark mode",
   ]);
-  assert.deepEqual(await restore(null), [
-    "dark",
-    "#0b0e11",
-    "Switch to light mode",
-  ]);
+  assert.deepEqual(await restore(null), ["dark", DARK, "Switch to light mode"]);
 });
 
 await test("restoring the same stored choice keeps a page-only theme", async (t) => {

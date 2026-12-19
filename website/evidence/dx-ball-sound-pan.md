@@ -1,5 +1,10 @@
 # DX-Ball sound-pan evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 The website presents one function from the English DX-Ball 1.07 Windows i386
 executable. Project progress and validation claims are pinned to reconstruction
 commit `a55dca27ec0a07018c1b2c95ae2be027f7d8c3c4` (7 October 2026).

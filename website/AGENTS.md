@@ -28,7 +28,10 @@ for asset notes and the source of case-study claims.
   description once; derive sharing fields and canonicals from them. Use
   `new-page` for a reading-page scaffold, then add its index link. Keep a draft's
   visible label and `noindex` until the content is ready.
-- Show what REA returns and how the agent uses it. Preserve source attribution,
+- Name the product only through the `{{brand.*}}` tokens in page text and
+  templates; see [README.md](README.md#brand-tokens). Translations keep tokens
+  as written.
+- Show what R&R returns and how the agent uses it. Preserve source attribution,
   target identity and verification scope.
 - Blog articles teach methods, decisions and workflows through concrete cases.
   Lead with the takeaway. Essays can develop a personal argument through
@@ -38,11 +41,11 @@ for asset notes and the source of case-study claims.
 - Keep personal paths, account data, credentials and raw captures outside the
   public assets. Use generic inputs and label shortened display paths.
 - Follow the same clear writing standard in search titles and descriptions.
-  Give each content page its own absolute `https://rea.tools/` canonical and
+  Give each content page its own absolute canonical below `links.website` and
   matching sharing metadata; keep navigation relative. The sitemap is generated
   from HTML automatically. Mark example applications `noindex` in the head and
   keep them crawlable. Maintain the SVG sharing source, not the generated PNG.
-- Check both local root and `/rea/` paths, mobile layouts, expanded details,
+- Check both local root and `/rebuild-rebrand/` paths, mobile layouts, expanded details,
   copying and downloads. Check light and dark themes, including a manual switch
   to light that persists across pages. Run `python3 scripts/website.py check`,
   using the Python environment described in the README. It rejects drift rather than silently
@@ -51,8 +54,6 @@ for asset notes and the source of case-study claims.
 - Check setup and support statements against the current installation/provider
   guides and released package. Preserve historical case-study checkpoints and
   versions unless a new investigation supplies replacement evidence.
-- Keep `website-pages.yml` as the sole, manual production publisher for
-  Cloudflare and Pages. Default to `both`: both hosts receive the same verified
-  artifact and pass the published-commit check. Use `pages` only when explicitly
-  requested while Cloudflare credentials are being configured. Follow the
-  website README.
+- Keep `website-pages.yml` as the sole, manual publisher. Publishing, the
+  production hostname and deploy credentials are the owner's decisions; never
+  deploy from a working session. Follow the website README.

@@ -86,7 +86,7 @@ function initializeDinoDemo(demo) {
       context.textAlign = "center";
       context.font = "15px system-ui";
       context.fillText(
-        crashed ? t("Hit a cactus. Try another speed.") : t("Space or Jump ↑"),
+        crashed ? t("Hit a cactus. Pick another speed.") : t("Space or Jump ↑"),
         330,
         85,
       );
@@ -228,7 +228,7 @@ function initializeDinoDemo(demo) {
         ? t("Fixed speed: {speed}. Space or Jump clears a cactus.", {
             speed: speed.toFixed(1),
           })
-        : t("Fixed speed: {speed}. Press Play to try it.", {
+        : t("Fixed speed: {speed}. Press Play to use it.", {
             speed: speed.toFixed(1),
           }),
     );

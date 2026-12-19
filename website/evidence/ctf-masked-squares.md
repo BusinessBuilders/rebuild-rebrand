@@ -1,5 +1,10 @@
 # DownUnderCTF masked-squares evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 Fresh inspection and process captures on 8 October 2026, using the published
 REA 4.1.0 package with Ghidra 12.1.4 on Linux x64. The challenge is
 **masked squares flag checker**, by joseph, tagged easy in the

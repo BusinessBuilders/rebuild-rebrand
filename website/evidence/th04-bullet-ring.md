@@ -1,5 +1,10 @@
 # TH04 aimed-ring evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 This case examines one helper in the Japanese PC-98 DOS TH04 (Lotus Land Story)
 reconstruction. Source and historical compiler checks are pinned to
 `0d72e9801a5c14c10384efcbb6734ceccb74ee63` in

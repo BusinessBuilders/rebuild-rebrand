@@ -1,7 +1,7 @@
 """Exercise automatic route discovery and mistakes that break search metadata."""
 
 import contextlib
-from html import unescape
+from html import escape, unescape
 import importlib.util
 import io
 import json
@@ -22,6 +22,16 @@ import xml.etree.ElementTree as ET
 
 import polib
 import website_i18n
+from website import DEFAULT_SOCIAL_CARD, SITE_BASE_PATH, SITE_URL, TOUCH_ICON
+from website_brand import BRAND, render_markup, render_site, token
+
+REPOSITORY_URL = BRAND.repository
+REPOSITORY_SLUG = BRAND.repository_slug
+RAW_REPOSITORY_URL = f"https://raw.githubusercontent.com/{REPOSITORY_SLUG}"
+SOCIAL_CARD_NAME = Path(DEFAULT_SOCIAL_CARD).name
+SITE_NAME = escape(BRAND.full)
+INSTALL_QUESTION = f"How do I install {token('short')}?"
+CHANGED_INSTALL_QUESTION = f"How do I install {token('short')} today?"
 from website_i18n import FALLBACK_NOTICE, SUGGESTION_DISMISS, SUGGESTION_OFFER, Document, language_markup, required_messages, build_translations, checked_catalog, extract_catalogs, languages, prose_units, reading_pages, read_runtime
 
 
@@ -40,6 +50,10 @@ PREPARE = load_script("prepare-website")
 VERIFY = load_script("verify-website")
 WEBSITE = load_script("website")
 AUDIT = load_script("audit-website-links")
+UPSTREAM_PAGES_URL = next(
+    f"https://{host}{route}" for host, route in VERIFY.UPSTREAM_SITE_ROUTES.items() if route != "/"
+)
+UPSTREAM_SITE_HOST = next(host for host, route in VERIFY.UPSTREAM_SITE_ROUTES.items() if route == "/")
 
 
 def audit_fixture_url(url):
@@ -334,7 +348,7 @@ class WebsiteLinkAuditChecks(unittest.TestCase):
             root = Path(directory)
             page = root / html
             page.parent.mkdir(parents=True)
-            page.write_text("".join(f'<a href="{url}">Link</a>' for url in (*invalid, valid, "https://rea.tools/")))
+            page.write_text("".join(f'<a href="{url}">Link</a>' for url in (*invalid, valid, f"{SITE_URL}/")))
             (root / markdown).write_text(f"[Guide]({invalid[0]})")
             opener = build_opener(ProxyHandler({}))
             with (
@@ -468,8 +482,8 @@ class WebsiteSearchChecks(unittest.TestCase):
     def test_head_start_is_implied_by_metadata_before_body(self):
         head = (
             '<title>Guide</title>'
-            '<meta property="og:image" content="https://rea.tools/assets/preview.png">'
-            '<meta property="og:url" content="https://rea.tools/guides/demo/">'
+            f'<meta property="og:image" content="{SITE_URL}/assets/preview.png">'
+            f'<meta property="og:url" content="{SITE_URL}/guides/demo/">'
             '<meta property="og:title" content="Guide">'
             '<meta property="og:type" content="website">'
         )
@@ -507,8 +521,8 @@ class WebsiteSearchChecks(unittest.TestCase):
         head = (
             '<title>Guide</title><style>body{margin:0}</style>'
             '<script>window.guide = true;</script>'
-            '<meta property="og:image" content="https://rea.tools/assets/preview.png">'
-            '<meta property="og:url" content="https://rea.tools/guides/demo/">'
+            f'<meta property="og:image" content="{SITE_URL}/assets/preview.png">'
+            f'<meta property="og:url" content="{SITE_URL}/guides/demo/">'
             '<meta property="og:title" content="Guide">'
             '<meta property="og:type" content="website">'
         )
@@ -540,8 +554,8 @@ class WebsiteSearchChecks(unittest.TestCase):
 
     def test_self_closing_title_and_script_keep_their_browser_content(self):
         head = (
-            '<meta property="og:image" content="https://rea.tools/assets/preview.png">'
-            '<meta property="og:url" content="https://rea.tools/guides/demo/">'
+            f'<meta property="og:image" content="{SITE_URL}/assets/preview.png">'
+            f'<meta property="og:url" content="{SITE_URL}/guides/demo/">'
             '<meta property="og:title" content="Guide">'
             '<meta property="og:type" content="website">'
             '<meta property="og:description" content="Demo guide">'
@@ -647,7 +661,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 self.assertEqual(page.read_text(encoding="utf-8"), source)
 
     def test_breadcrumb_uses_visible_trail_instead_of_hidden_variant(self):
-        url = "https://rea.tools/guide/"
+        url = f"{SITE_URL}/guide/"
         visible = '<p class="breadcrumb"><a href="/">Home</a> / Guide</p>'
         variants = (
             '<p class="breadcrumb" hidden><a href="/old/">Old</a> / Draft</p>',
@@ -664,7 +678,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 self.assertEqual([item["name"] for item in data["itemListElement"]], ["Home", "Guide"])
 
     def test_self_closing_template_does_not_expose_hidden_breadcrumb(self):
-        url = "https://rea.tools/guide/"
+        url = f"{SITE_URL}/guide/"
         draft = '<template class="draft"/><p class="breadcrumb"><a href="/old/">Old</a> / Draft</p></template>'
         visible = '<p class="breadcrumb"><a href="/">Home</a> / Guide</p>'
         for source, names in ((draft, None), (draft + visible, ["Home", "Guide"])):
@@ -676,29 +690,29 @@ class WebsiteSearchChecks(unittest.TestCase):
         self.assertIsNone(PREPARE.breadcrumb_list(upper, url))
 
     def test_breadcrumb_template_detection_preserves_quoted_link_values(self):
-        url = "https://rea.tools/guide/"
+        url = f"{SITE_URL}/guide/"
         href = "/guide/<template/>/page"
         draft = '<template\n class="draft"/><p class="breadcrumb"><a href="/old/">Old</a> / Draft</p></template>'
         visible = f'<p class="breadcrumb"><a href="{href}">Guide</a> / Current</p>'
         data = PREPARE.breadcrumb_list(draft + visible, url)
-        self.assertEqual(data["itemListElement"][0]["item"], f"https://rea.tools{href}")
+        self.assertEqual(data["itemListElement"][0]["item"], f"{BRAND.site_host_origin}{href}")
 
     def test_breadcrumb_current_label_can_follow_a_wrapped_link(self):
         source = ('<p class="breadcrumb"><a href="/">Home</a> / '
                   '<span><strong><a href="../">Guides</a></strong></span>'
                   ' / <span>Quick <em>start</em></span></p><p>Unrelated</p>')
-        data = PREPARE.breadcrumb_list(source, "https://rea.tools/guides/start/")
+        data = PREPARE.breadcrumb_list(source, f"{SITE_URL}/guides/start/")
         items = data["itemListElement"]
         self.assertEqual([item["name"] for item in items], ["Home", "Guides", "Quick start"])
-        self.assertEqual(items[1]["item"], "https://rea.tools/guides/")
+        self.assertEqual(items[1]["item"], f"{SITE_URL}/guides/")
 
     def test_image_only_breadcrumb_links_retain_their_alternative_names(self):
-        source = ('<p class="breadcrumb"><a href="/"><img alt="Home" src="home.png"></a>'
+        source = ('<p class="breadcrumb"><a href="../../"><img alt="Home" src="home.png"></a>'
                   ' / <a href="../"><img hidden alt="Old"><img alt="Guides"></a>'
                   ' / <img alt="Setup"><img alt=""></p>')
-        data = PREPARE.breadcrumb_list(source, "https://rea.tools/guides/setup/")
+        data = PREPARE.breadcrumb_list(source, f"{SITE_URL}/guides/setup/")
         self.assertEqual([item["name"] for item in data["itemListElement"]], ["Home", "Guides", "Setup"])
-        self.assertEqual(data["itemListElement"][0]["item"], "https://rea.tools/")
+        self.assertEqual(data["itemListElement"][0]["item"], f"{SITE_URL}/")
 
     def test_breadcrumb_metadata_follows_visible_inline_labels(self):
         source = ('<p class="breadcrumb"><a href="/decorative"><span aria-hidden="true">Icon</span></a>'
@@ -706,16 +720,16 @@ class WebsiteSearchChecks(unittest.TestCase):
                   '<span aria-hidden="TRUE">Preview</span><template>Draft</template></a>'
                   '<span aria-hidden="true"> → </span><!-- build note --><template>Draft name</template>Start<br>here'
                   '<a href="/other-decoration"><span hidden>Icon</span></a></p>')
-        data = PREPARE.breadcrumb_list(source, "https://rea.tools/guide/")
+        data = PREPARE.breadcrumb_list(source, f"{SITE_URL}/guide/")
         self.assertEqual(data["itemListElement"], [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rea.tools/"},
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
             {"@type": "ListItem", "position": 2, "name": "Start here"},
         ])
 
     def test_generated_images_and_discovery_cannot_replace_authored_files(self):
         for name in (
-            "favicon.ico", "assets/rea-social-card.png", "assets/share/aegis.png",
-            ".well-known/agent-skills/reverse-engineer-anything.zip",
+            "favicon.ico", DEFAULT_SOCIAL_CARD, "assets/share/aegis.png",
+            f".well-known/agent-skills/{BRAND.skill}.zip",
             ".well-known/agent-skills/index.json", ".well-known/ai-catalog.json", ".well-known/ard.json",
         ):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
@@ -839,8 +853,8 @@ class WebsiteSearchChecks(unittest.TestCase):
             site = Path(directory)
             page = site / "index.html"
             source = ('<html lang="en"><head><meta property="og:image" content="card.png">'
-                      '<meta property="og:url" content="https://rea.tools/first/">'
-                      '<meta property="OG:URL" content="https://rea.tools/second/">'
+                      f'<meta property="og:url" content="{SITE_URL}/first/">'
+                      f'<meta property="OG:URL" content="{SITE_URL}/second/">'
                       '<meta property="og:title" content="Guide">'
                       '<meta property="og:type" content="website"></head></html>')
             page.write_text(source)
@@ -857,7 +871,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 page = site / route / "index.html"
                 page.parent.mkdir(parents=True)
                 page.write_text(f'<html lang="en"><head><meta property="OG:Image" content="card.png">'
-                                f'<meta property="og:URL" content="https://rea.tools/{route}/">'
+                                f'<meta property="og:URL" content="{SITE_URL}/{route}/">'
                                 '<meta property="OG:TITLE" content="Guide &amp; reference">'
                                 '<meta property="og:type" content="website">'
                                 '<meta name="Twitter:Card" content="summary">'
@@ -881,15 +895,15 @@ class WebsiteSearchChecks(unittest.TestCase):
             for language, route in (("en", ""), ("fr", "fr")):
                 page = VERIFY.HtmlReferences()
                 page.feed(f'<html lang="{language}"><head>'
-                          '<link rel="alternate" hreflang="en" href="https://rea.tools/">'
-                          '<link rel="alternate" hreflang="fr" href="https://rea.tools/fr/">'
-                          '<link rel="alternate" hreflang="x-default" href="https://rea.tools/fr/">'
+                          f'<link rel="alternate" hreflang="en" href="{SITE_URL}/">'
+                          f'<link rel="alternate" hreflang="fr" href="{SITE_URL}/fr/">'
+                          f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/fr/">'
                           '</head></html>')
                 pages[site / route / "index.html"] = page
             _, errors = VERIFY.check_search_metadata(site, pages)
             self.assertEqual(sum("x-default" in error for error in errors), 2)
             for page in pages.values():
-                page.alternates["x-default"] = "https://rea.tools/"
+                page.alternates["x-default"] = f"{SITE_URL}/"
             _, errors = VERIFY.check_search_metadata(site, pages)
             self.assertFalse(any("hreflang" in error for error in errors))
 
@@ -905,9 +919,9 @@ class WebsiteSearchChecks(unittest.TestCase):
                 page = VERIFY.HtmlReferences()
                 page.feed(
                     f'<html lang="{language}"><head>'
-                    f'<link rel="alternate" hreflang="{codes[0]}" href="https://rea.tools/">'
-                    f'<link rel="alternate" hreflang="{codes[1]}" href="https://rea.tools/zh-CN/">'
-                    f'<link rel="alternate" hreflang="{codes[2]}" href="https://rea.tools/">'
+                    f'<link rel="alternate" hreflang="{codes[0]}" href="{SITE_URL}/">'
+                    f'<link rel="alternate" hreflang="{codes[1]}" href="{SITE_URL}/zh-CN/">'
+                    f'<link rel="alternate" hreflang="{codes[2]}" href="{SITE_URL}/">'
                     '</head></html>'
                 )
                 pages[site / route / "index.html"] = page
@@ -915,8 +929,8 @@ class WebsiteSearchChecks(unittest.TestCase):
             self.assertEqual([error for error in errors if "hreflang" in error], [])
             duplicate = VERIFY.HtmlReferences()
             duplicate.feed(
-                '<link rel="alternate" hreflang="zh-CN" href="https://rea.tools/zh-CN/">'
-                '<link rel="alternate" hreflang="zh-cn" href="https://rea.tools/other/">'
+                f'<link rel="alternate" hreflang="zh-CN" href="{SITE_URL}/zh-CN/">'
+                f'<link rel="alternate" hreflang="zh-cn" href="{SITE_URL}/other/">'
             )
             self.assertIn("hreflang:zh-cn", duplicate.duplicate_ids)
 
@@ -925,17 +939,17 @@ class WebsiteSearchChecks(unittest.TestCase):
             with self.subTest(relations=relations), tempfile.TemporaryDirectory() as directory:
                 page = VERIFY.HtmlReferences()
                 page.feed(f'<html lang="en"><head><link rel="{relations}" hreflang="fr" '
-                          'href="https://rea.tools/fr/"></head></html>')
+                          f'href="{SITE_URL}/fr/"></head></html>')
                 site = Path(directory).resolve()
                 _, errors = VERIFY.check_search_metadata(site, {site / "index.html": page})
-                self.assertIn("index.html: nonreciprocal or nonindexable hreflang: https://rea.tools/fr/", errors)
+                self.assertIn(f"index.html: nonreciprocal or nonindexable hreflang: {SITE_URL}/fr/", errors)
 
     def test_social_preview_requires_an_intact_png(self):
         from PIL import Image
 
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
-            card = site / "assets/rea-social-card.png"
+            card = site / DEFAULT_SOCIAL_CARD
             card.parent.mkdir()
             Image.new("RGB", (1200, 630)).save(card)
             self.assertFalse(any("Social preview" in e for e in VERIFY.check_search_metadata(site, {})[1]))
@@ -943,7 +957,7 @@ class WebsiteSearchChecks(unittest.TestCase):
             for broken in (original[:24], original[:-12], original[:-1]):
                 card.write_bytes(broken)
                 errors = VERIFY.check_search_metadata(site, {})[1]
-                self.assertTrue(any("rea-social-card.png" in e for e in errors))
+                self.assertTrue(any(SOCIAL_CARD_NAME in e for e in errors))
 
     def test_social_preview_requires_decodable_pixels_even_with_valid_checksums(self):
         from struct import pack
@@ -951,7 +965,7 @@ class WebsiteSearchChecks(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
-            card = site / "assets/rea-social-card.png"
+            card = site / DEFAULT_SOCIAL_CARD
             card.parent.mkdir()
             with card.open("wb") as stream:
                 stream.write(b"\x89PNG\r\n\x1a\n")
@@ -961,7 +975,7 @@ class WebsiteSearchChecks(unittest.TestCase):
             with Image.open(card) as image:
                 image.verify()
             errors = VERIFY.check_search_metadata(site, {})[1]
-            self.assertTrue(any("Social preview PNG is invalid: assets/rea-social-card.png" in e for e in errors))
+            self.assertTrue(any(f"Social preview PNG is invalid: {DEFAULT_SOCIAL_CARD}" in e for e in errors))
 
     def test_sitemap_and_verifier_use_active_head_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -973,7 +987,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 guide: '<template><template><title>Sample</title></template>'
                        '<meta name="robots" content="noindex"><link rel="canonical" href="/sample">'
                        '</template><title>Guide &amp; Help</title>'
-                       '<link rel="canonical" href="https://rea.tools/guide.html">',
+                       f'<link rel="canonical" href="{SITE_URL}/guide.html">',
                 draft: '<title>Using <br/> <MARK>HTML</MARK> <template> &amp; examples</title>'
                        '<meta name="robots" content="noindex">',
                 template_draft: '<template><textarea><template> &amp; text</textarea>'
@@ -991,7 +1005,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 parser.feed(source)
                 pages[path] = parser
             self.assertEqual(pages[guide].titles, ["Guide & Help"])
-            self.assertEqual(pages[guide].canonicals, ["https://rea.tools/guide.html"])
+            self.assertEqual(pages[guide].canonicals, [f"{SITE_URL}/guide.html"])
             self.assertEqual(pages[draft].titles, ["Using <br/> <MARK>HTML</MARK> <template> & examples"])
             self.assertTrue(pages[draft].noindex)
             self.assertTrue(pages[template_draft].noindex)
@@ -1003,7 +1017,7 @@ class WebsiteSearchChecks(unittest.TestCase):
             urls = {node.text for node in sitemap.findall(".//{*}loc")}
             indexable, errors = VERIFY.check_search_metadata(site, pages)
             self.assertEqual(indexable, 1)
-            self.assertEqual(urls, {"https://rea.tools/guide.html"})
+            self.assertEqual(urls, {f"{SITE_URL}/guide.html"})
             self.assertFalse(any("sitemap.xml:" in error for error in errors))
 
     def test_publish_scans_html_once_and_keeps_sitemap_only_pages(self):
@@ -1036,7 +1050,7 @@ class WebsiteSearchChecks(unittest.TestCase):
             sitemap = ET.parse(site / "sitemap.xml")
             self.assertEqual(
                 [node.text for node in sitemap.findall(".//{*}loc")],
-                ["https://rea.tools/empty.html", "https://rea.tools/examples/notes-web/", "https://rea.tools/"],
+                [f"{SITE_URL}/empty.html", f"{SITE_URL}/examples/notes-web/", f"{SITE_URL}/"],
             )
             self.assertEqual(list(site.rglob("*.md")), [site / "index.md"])
 
@@ -1070,18 +1084,18 @@ class WebsiteSearchChecks(unittest.TestCase):
             self.assertEqual(
                 urls(),
                 {
-                    "https://rea.tools/",
-                    "https://rea.tools/guides/new/",
-                    "https://rea.tools/code%20%26%20notes.html",
-                    "https://rea.tools/visible/",
+                    f"{SITE_URL}/",
+                    f"{SITE_URL}/guides/new/",
+                    f"{SITE_URL}/code%20%26%20notes.html",
+                    f"{SITE_URL}/visible/",
                 },
             )
             nested.rename(site / "moved.html")
             moved = urls()
-            self.assertIn("https://rea.tools/moved.html", moved)
-            self.assertNotIn("https://rea.tools/guides/new/", moved)
+            self.assertIn(f"{SITE_URL}/moved.html", moved)
+            self.assertNotIn(f"{SITE_URL}/guides/new/", moved)
             (site / "moved.html").unlink()
-            self.assertNotIn("https://rea.tools/moved.html", urls())
+            self.assertNotIn(f"{SITE_URL}/moved.html", urls())
 
     def test_verifier_rejects_wrong_canonicals_stale_sitemaps_and_missing_previews(
         self,
@@ -1089,26 +1103,26 @@ class WebsiteSearchChecks(unittest.TestCase):
         cases = (
             (
                 "index.html",
-                'rel="canonical" href="https://rea.tools/"',
-                'rel="canonical" href="https://morluto.github.io/rea/"',
+                f'rel="canonical" href="{SITE_URL}/"',
+                f'rel="canonical" href="{UPSTREAM_PAGES_URL}"',
                 "needs exactly one head canonical",
             ),
             (
                 "faq/index.html",
-                'hreflang="zh-CN" href="https://rea.tools/zh-CN/faq/"',
-                'hreflang="zh-CN" href="https://[::1/faq/"',
+                f'hreflang="en" href="{SITE_URL}/faq/"',
+                'hreflang="en" href="https://[::1/faq/"',
                 "invalid hreflang URL",
             ),
             (
                 "showcase/aegis/index.html",
-                'rel="canonical" href="https://rea.tools/showcase/aegis/"',
-                'rel="canonical" href="https://rea.tools/"',
+                f'rel="canonical" href="{SITE_URL}/showcase/aegis/"',
+                f'rel="canonical" href="{SITE_URL}/"',
                 "needs exactly one head canonical",
             ),
             (
                 "sitemap.xml",
-                "https://rea.tools/faq/",
-                "https://rea.tools/deleted/",
+                f"{SITE_URL}/faq/",
+                f"{SITE_URL}/deleted/",
                 "must contain each indexable page once",
             ),
             (
@@ -1126,7 +1140,7 @@ class WebsiteSearchChecks(unittest.TestCase):
                 source = path.read_text()
                 self.assertIn(old, source)
                 path.write_text(source.replace(old, new, 1))
-            (site / "assets/rea-social-card.png").unlink()
+            (site / DEFAULT_SOCIAL_CARD).unlink()
             diagnostics = "\n".join(VERIFY.check_site(site)[3])
             for name, _, _, message in cases:
                 with self.subTest(name=name, message=message):
@@ -1358,7 +1372,10 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             self.assertEqual([node.attrs["data-contributor"] for node in cards], ["Amber", "beta", "Zulu"])
             links = [node.attrs["href"] for node in doc.nodes if node.attrs.get("class") == "contributor-card"]
             self.assertCountEqual(links, [person["html_url"] for person in people])
-            avatars = [node.attrs["src"] for node in doc.nodes if node.tag == "img"]
+            avatars = [
+                node.attrs["src"] for node in doc.nodes
+                if node.tag == "img" and node.parent.attrs.get("class") == "contributor-card"
+            ]
             self.assertTrue(avatars)
             self.assertTrue(all(dict(parse_qsl(urlsplit(src).query)).get("s") == "112" for src in avatars))
             self.assertEqual(WEBSITE.sync_pages(root), [])
@@ -1524,19 +1541,39 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     WEBSITE.checked_contributors(data)
 
+    def test_wrapped_titles_supply_single_line_sharing_text(self):
+        with website_project("public", "templates") as root:
+            page = root / "website/public/showcase/aegis/index.html"
+            parsed = WEBSITE.PageMetadata()
+            parsed.feed(page.read_text())
+            title = " ".join(parsed.titles[0].split())
+            source = page.read_text()
+            start, end = source.index("<title>"), source.index("</title>")
+            words = title.split(" ")
+            wrapped = "\n      " + " ".join(words[:3]) + "\n      " + " ".join(words[3:]) + "\n    "
+            page.write_text(source[:start] + "<title>" + wrapped + source[end:])
+            WEBSITE.sync_pages(root)
+            synced = WEBSITE.PageMetadata()
+            synced.feed(page.read_text())
+            self.assertEqual(synced.titles[0], wrapped)
+            for key in ("og:title", "og:image:alt"):
+                self.assertEqual(synced.properties[key], [title])
+            for key in ("twitter:title", "twitter:image:alt"):
+                self.assertEqual(synced.meta[key], [title])
+
     def test_shared_edits_preserve_body_and_catch_drift_before_rewriting(self):
         with website_project("public", "templates") as root:
             page = root / "website/public/blog/touhou-reconstruction/index.html"
             original = page.read_text()
             body = original.split('<main id="main"', 1)[1].split("</main>", 1)[0]
             template = root / "website/templates/header.html.tmpl"
-            template.write_text(template.read_text().replace("Reverse Engineer Anything", "REA test navigation"))
+            template.write_text(template.read_text().replace("{{brand.tagline}}", "Test navigation caption"))
             with self.assertRaisesRegex(ValueError, "Shared HTML is stale"):
                 WEBSITE.sync_pages(root, check=True)
             self.assertEqual(page.read_text(), original)
             WEBSITE.sync_pages(root)
             updated = page.read_text()
-            self.assertIn("REA test navigation", updated)
+            self.assertIn("Test navigation caption", updated)
             self.assertEqual(updated.split('<main id="main"', 1)[1].split("</main>", 1)[0], body)
             self.assertEqual(WEBSITE.sync_pages(root), [])
             page.write_text(updated.replace('    <!-- website:header:end -->', '', 1))
@@ -1814,7 +1851,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
         with website_project("public", "templates") as root:
             site = root / "website/public"
             WEBSITE.sync_pages(root)
-            shutil.copyfile(ROOT / "website/_site/assets/rea-social-card.png", site / "assets/rea-social-card.png")
+            shutil.copyfile(ROOT / f"website/_site/{DEFAULT_SOCIAL_CARD}", site / DEFAULT_SOCIAL_CARD)
             shutil.copytree(ROOT / "website/_site/assets/share", site / "assets/share")
             PREPARE.prepare_notes_example(site)
             page = WEBSITE.new_page(root, "blog/new-example", 'A <test> & "result"', 'Check "quotes" & <markup>.')
@@ -1828,17 +1865,18 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
                 WEBSITE.new_page(root, "../outside", "Title", "Description")
             WEBSITE.sync_pages(root, check=True)
             PREPARE.prepare_sitemap(site)
-            self.assertNotIn("https://rea.tools/blog/new-example/", (site / "sitemap.xml").read_text())
+            self.assertNotIn(f"{SITE_URL}/blog/new-example/", (site / "sitemap.xml").read_text())
             page.write_text(source.replace('    <meta name="robots" content="noindex" />\n', ''))
             PREPARE.prepare_sitemap(site)
-            self.assertIn("https://rea.tools/blog/new-example/", (site / "sitemap.xml").read_text())
+            self.assertIn(f"{SITE_URL}/blog/new-example/", (site / "sitemap.xml").read_text())
+            render_site(site)
             self.assertEqual(VERIFY.check_site(site)[3], [])
 
     def test_breadcrumb_data_follows_the_visible_trail_in_any_html_form(self):
-        url = "https://rea.tools/vi/showcase/ctf/"
+        url = f"{SITE_URL}/vi/showcase/ctf/"
         expected = [
-            {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://rea.tools/vi/"},
-            {"@type": "ListItem", "position": 2, "name": "Nghiên cứu", "item": "https://rea.tools/vi/showcase/"},
+            {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": f"{SITE_URL}/vi/"},
+            {"@type": "ListItem", "position": 2, "name": "Nghiên cứu", "item": f"{SITE_URL}/vi/showcase/"},
             {"@type": "ListItem", "position": 3, "name": "CTF flag checker"},
         ]
         for trail in (
@@ -1859,9 +1897,9 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             page = site / "faq/index.html"
             original = page.read_text()
             cases = (
-                ('<a href="https://rea.tools/deleted/">Broken</a>', "missing local target: https://rea.tools/deleted/"),
-                ('<code>https://rea.tools/guides/native/#deleted</code>', "missing HTML fragment: https://rea.tools/guides/native/#deleted"),
-                ('<code>https://morluto.github.io/rea/examples/notes-web/</code>', "obsolete website URL: https://morluto.github.io/rea/examples/notes-web/"),
+                (f'<a href="{SITE_URL}/deleted/">Broken</a>', f"missing local target: {SITE_URL}/deleted/"),
+                (f'<code>{SITE_URL}/guides/native/#deleted</code>', f"missing HTML fragment: {SITE_URL}/guides/native/#deleted"),
+                (f'<code>{UPSTREAM_PAGES_URL}examples/notes-web/</code>', f"upstream website URL: {UPSTREAM_PAGES_URL}examples/notes-web/"),
                 ('<button data-copy="deleted">Copy</button>', "missing copy target: deleted"),
                 ('<a href="https://[">Malformed</a>', "invalid URL 'https://[':"),
             )
@@ -1877,11 +1915,12 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             root = Path(directory)
             site = root / "website/public"
             site.mkdir(parents=True)
-            missing_sprite = "https://raw.githubusercontent.com/morluto/rea/main/website/public/deleted.svg#icon"
+            missing_sprite = f"{RAW_REPOSITORY_URL}/main/website/public/deleted.svg#icon"
+            insecure_site_url = f"http://{BRAND.site_host}{SITE_BASE_PATH}icons.svg#invalid"
             (site / "index.html").write_text(
                 '<svg><use href="icons.svg#absent"/><use xlink:href="icons.svg#ok"/>'
                 '<use href="icons.svg#ok" xlink:href="icons.svg#ignored"/>'
-                '<use href="http://rea.tools/icons.svg#invalid"/>'
+                f'<use href="{insecure_site_url}"/>'
                 f'<use href="{missing_sprite}"/>'
                 '<foreignObject><use href="icons.svg#not-svg"/></foreignObject></svg>'
                 '<template><svg><use href="icons.svg#inert"/></svg></template>')
@@ -1890,7 +1929,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             self.assertEqual([e for e in errors if "missing SVG fragment" in e],
                              ["index.html: missing SVG fragment: icons.svg#absent"])
             self.assertEqual([e for e in errors if "website URL must use" in e], [
-                "index.html: website URL must use https://rea.tools: http://rea.tools/icons.svg#invalid",
+                f"index.html: website URL must use {SITE_URL}: {insecure_site_url}",
             ])
             self.assertEqual(VERIFY.check_repository_links(root), [
                 f"website/public/index.html: missing repository file: {missing_sprite}",
@@ -1903,20 +1942,20 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             (site / "a.svg").write_text(
                 '<svg xmlns="http://www.w3.org/2000/svg">'
                 '<use href="z.svg#missing"/><use href="z.svg?v=2#ok%2Did"/>'
-                '<use href="https://rea.tools/z.svg#absent"/>'
+                f'<use href="{SITE_URL}/z.svg#absent"/>'
                 '<use href="https://example.org/z.svg#other"/><use href="#local"/>'
                 '<g id="local"/></svg>')
             (site / "z.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><symbol id="ok-id"/></svg>')
             errors = VERIFY.check_site(site)[3]
             self.assertEqual([e for e in errors if "SVG fragment" in e],
                              ["a.svg: missing SVG fragment: z.svg#missing",
-                              "a.svg: missing SVG fragment: https://rea.tools/z.svg#absent"])
+                              f"a.svg: missing SVG fragment: {SITE_URL}/z.svg#absent"])
 
     def test_unknown_xml_encodings_do_not_hide_other_artifact_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
             (site / "index.html").write_text('<a href="missing.png">Missing</a>')
-            for encoding in ("unknown-rea-encoding", "shift_jis"):
+            for encoding in (f"unknown-site-encoding", "shift_jis"):
                 with self.subTest(encoding=encoding):
                     declaration = f'<?xml version="1.0" encoding="{encoding}"?>'
                     (site / "figure.svg").write_text(declaration + "<svg/>", encoding="ascii")
@@ -2070,7 +2109,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
 
     def test_html_breakout_ends_an_unclosed_svg_stylesheet(self):
         source = ('<svg><style>.icon { fill: url(css-missing.svg) }'
-                  '<p>https://rea.tools/page-missing.html</p>')
+                  f'<p>{SITE_URL}/page-missing.html</p>')
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
             (site / "index.html").write_text(source)
@@ -2078,7 +2117,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
         self.assertEqual(
             [error for error in errors if "missing local target" in error],
             [
-                "index.html: missing local target: https://rea.tools/page-missing.html",
+                f"index.html: missing local target: {SITE_URL}/page-missing.html",
                 "index.html: missing local target: css-missing.svg",
             ],
         )
@@ -2309,7 +2348,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
                 "refs/heads/main/docs/gone.txt", "main/docs", "main/../outside.txt",
                 "main/docs/read%20me.md/", "main/docs/read%20me.md%2F", "refs/heads/main/", "main",
             ]
-            for base in ("https://raw.githubusercontent.com/morluto/rea/", "https://github.com/morluto/rea/raw/"):
+            for base in (f"{RAW_REPOSITORY_URL}/", f"{REPOSITORY_URL}/raw/"):
                 with self.subTest(base=base):
                     (root / "website/guide.md").write_text(
                         "\n".join(f"[file]({base}{link})" for link in accepted + rejected)
@@ -2324,7 +2363,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             (root / "website/public").mkdir(parents=True)
             (root / "docs").mkdir()
             (root / "docs/read me.md").write_text("# Read\n", encoding="utf-8")
-            repo = "https://github.com/morluto/rea"
+            repo = REPOSITORY_URL
             (root / "website/guide.md").write_text(
                 f"[File]({repo}/blob/main/docs/read%20me.md)\n"
                 f"[Directory]({repo}/tree/main/docs)\n"
@@ -2382,7 +2421,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             guide = root / "guide.md"
             guide.write_text("# Start")
             (root / "website/read.md").write_text(
-                "[Read](/guide.md#start) [Other](https://github.com/morluto/rea/blob/main/guide.md#end)"
+                f"[Read](/guide.md#start) [Other]({REPOSITORY_URL}/blob/main/guide.md#end)"
             )
             with patch.object(Path, "resolve", autospec=True, side_effect=Path.resolve) as resolve:
                 errors = VERIFY.check_repository_links(root)
@@ -2403,7 +2442,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             )
             (root / "website/README.md").write_text(
                 "[Start](../docs/guide.md#शुरू-करें)\n"
-                "[Repeated heading](https://github.com/morluto/rea/blob/main/docs/guide.md"
+                f"[Repeated heading]({REPOSITORY_URL}/blob/main/docs/guide.md"
                 f"#{quote('शुरू-करें-1')})\n"
                 "[Missing vowel marks](../docs/guide.md#शर-कर)\n",
                 encoding="utf-8",
@@ -2418,7 +2457,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             (root / "website/public").mkdir(parents=True)
             (root / "docs").mkdir()
             (root / "docs/guide.md").write_text("# Guide\n")
-            repo = "https://github.com/morluto/rea"
+            repo = REPOSITORY_URL
             (root / "website/public/index.html").write_text(
                 f'<a href="{repo}/blob/refs/heads/main/docs/guide.md#guide">Guide</a>'
                 f'<a href="{repo}/blob/refs/heads/main/docs/guide.md#old">Old heading</a>'
@@ -2466,13 +2505,13 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             (site / "guide/index.html").write_text("<h1>Guide</h1>")
             (site / "app.js").write_text("")
             (site / "index.html").write_text(
-                '<script src="app.js/"></script><a href="https://rea.tools/app.js/?v=2">Bad</a>'
+                f'<script src="app.js/"></script><a href="{SITE_URL}/app.js/?v=2">Bad</a>'
                 '<a href="guide/">Guide</a><script src="app.js?v=2"></script>'
             )
             errors = VERIFY.check_site(site)[3]
             self.assertEqual([error for error in errors if "missing local target" in error], [
                 "index.html: missing local target: app.js/",
-                "index.html: missing local target: https://rea.tools/app.js/?v=2",
+                f"index.html: missing local target: {SITE_URL}/app.js/?v=2",
             ])
 
     def test_text_fragments_keep_element_and_file_validation(self):
@@ -2571,15 +2610,15 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             page.write_text('<html lang="en"><head><title>Fixture</title><meta name="robots" content="noindex"></head><body><h1>Fixture</h1><a href="guide.html#answer">Guide</a></body></html>')
             (site / "guide.html").write_text('<html lang="en"><head><title>Guide</title><meta name="robots" content="noindex"></head><body><h1 id="answer">Answer</h1></body></html>')
             (site / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>')
-            (site / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://rea.tools/sitemap.xml\n")
+            (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
             alias = Path(directory) / "site-alias"
             alias.symlink_to(site, target_is_directory=True)
-            expected = ["Social preview PNG is missing: assets/rea-social-card.png; run scripts/prepare-website.py"]
+            expected = [f"Social preview PNG is missing: {DEFAULT_SOCIAL_CARD}; run scripts/prepare-website.py"]
             self.assertEqual(VERIFY.check_site(site)[3], expected)
             self.assertEqual(VERIFY.check_site(alias)[3], expected)
             (site.parent / "outside.html").write_text("<p>Outside</p>")
             content = page.read_text()
-            for reference in ("../outside.html", "https://rea.tools/../outside.html"):
+            for reference in ("../outside.html", f"{SITE_URL}/../outside.html"):
                 page.write_text(content.replace("guide.html#answer", reference))
                 for boundary in (site, alias):
                     with self.subTest(boundary=boundary, reference=reference):
@@ -2595,7 +2634,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             comment = b"\xff\x80\r\n"
             archive = bytes.fromhex("504b0506" + "00" * 16) + len(comment).to_bytes(2, "little") + comment
             (site / "download.zip").write_bytes(archive)
-            for prefix in ("/", "/rea/"):
+            for prefix in ("/", SITE_BASE_PATH):
                 with self.subTest(prefix=prefix), ThreadingHTTPServer(("127.0.0.1", 0), WEBSITE.preview_handler(site, prefix)) as server:
                     worker = Thread(target=server.serve_forever, daemon=True)
                     worker.start()
@@ -2772,8 +2811,8 @@ class WebsiteTranslationChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             page = root / "website/public/guide/index.html"
-            source = ('<meta name="Twitter:URL" content="https://rea.tools/guide/">'
-                      '<meta name="twitter:image" content="https://rea.tools/card.png">')
+            source = (f'<meta name="Twitter:URL" content="{SITE_URL}/guide/">'
+                      f'<meta name="twitter:image" content="{SITE_URL}/card.png">')
             for metadata in (None, WEBSITE.PageMetadata()):
                 result = website_i18n.rewrite_edition_tags(root, page, source, {"code": "fr"}, metadata=metadata)
                 self.assertEqual(result, source.replace("/guide/", "/fr/guide/"))
@@ -2781,8 +2820,8 @@ class WebsiteTranslationChecks(unittest.TestCase):
     def test_edition_metadata_matches_head_tokens_case_insensitively(self):
         root = Path("project")
         page = root / "website/public/guide/index.html"
-        source = ('<html lang="en"><head><link rel="external CANONICAL" href="https://rea.tools/guide/">'
-                  '<meta property="OG:URL" content="https://rea.tools/guide/">'
+        source = (f'<html lang="en"><head><link rel="external CANONICAL" href="{SITE_URL}/guide/">'
+                  f'<meta property="OG:URL" content="{SITE_URL}/guide/">'
                   '<meta name="Twitter:Title" content="Original"><title>Guide</title>'
                   '<meta name="Description" content="Original description">'
                   '<meta property="OG:Description" content="Original description">'
@@ -2803,7 +2842,7 @@ class WebsiteTranslationChecks(unittest.TestCase):
                 )
                 parsed = VERIFY.HtmlReferences()
                 parsed.feed(rendered)
-                self.assertEqual(parsed.canonicals, ["https://rea.tools/de/guide/"])
+                self.assertEqual(parsed.canonicals, [f"{SITE_URL}/de/guide/"])
                 self.assertEqual(parsed.properties["og:url"], parsed.canonicals)
                 self.assertEqual(parsed.meta["twitter:title"], ["Guide" if head else "Original"])
                 description = "Beschreibung" if head else "Original description"
@@ -2943,9 +2982,9 @@ class WebsiteTranslationChecks(unittest.TestCase):
             suffix = stored.name.removeprefix("Notes #1?%23 ")
             self.assertIn(suffix, ("café", "cafe\u0301"))
             encoded = "guides/Notes%20%231%3F%2523%20" + quote(suffix, safe="") + "/"
-            self.assertEqual(canonical, "https://rea.tools/" + encoded)
-            self.assertEqual(alternate.attrs["href"], "https://rea.tools/zh-CN/" + encoded)
-            for prefix in ("/", "/rea/"):
+            self.assertEqual(canonical, f"{SITE_URL}/" + encoded)
+            self.assertEqual(alternate.attrs["href"], f"{SITE_URL}/zh-CN/" + encoded)
+            for prefix in ("/", SITE_BASE_PATH):
                 with self.subTest(prefix=prefix):
                     base = "https://example.com" + prefix
                     self.assertEqual(urljoin(base + encoded, picker.attrs["href"]), base + "zh-CN/" + encoded)
@@ -3167,38 +3206,39 @@ class WebsiteTranslationChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory).resolve()
             (site / "assets").mkdir()
-            shutil.copyfile(ROOT / "website/_site/assets/rea-social-card.png", site / "assets/rea-social-card.png")
+            shutil.copyfile(ROOT / f"website/_site/{DEFAULT_SOCIAL_CARD}", site / DEFAULT_SOCIAL_CARD)
             shutil.copyfile(ROOT / "website/public/robots.txt", site / "robots.txt")
+            render_site(site)
             pages = {}
             for code in ("ur-Latn", "ur-Latn-PK"):
                 path = site / code / "index.html"
                 path.parent.mkdir()
-                url = f"https://rea.tools/{code}/"
+                url = f"{SITE_URL}/{code}/"
                 source = dedent(f'''\
                     <!doctype html>
                     <html lang="{code}" dir="ltr">
                     <head>
-                      <title>REA ka ta'aruf</title>
-                      <meta name="description" content="REA ko samjhein." />
+                      <title>{SITE_NAME} ka ta'aruf</title>
+                      <meta name="description" content="{SITE_NAME} ko samjhein." />
                       <link rel="canonical" href="{url}" />
                       <link rel="alternate" hreflang="{code}" href="{url}" />
                       <meta property="og:type" content="website" />
-                      <meta property="og:site_name" content="REA" />
-                      <meta property="og:title" content="REA ka ta'aruf" />
-                      <meta property="og:description" content="REA ko samjhein." />
+                      <meta property="og:site_name" content="{SITE_NAME}" />
+                      <meta property="og:title" content="{SITE_NAME} ka ta'aruf" />
+                      <meta property="og:description" content="{SITE_NAME} ko samjhein." />
                       <meta property="og:url" content="{url}" />
-                      <meta property="og:image" content="https://rea.tools/assets/rea-social-card.png" />
+                      <meta property="og:image" content="{SITE_URL}/{DEFAULT_SOCIAL_CARD}" />
                       <meta property="og:image:type" content="image/png" />
                       <meta property="og:image:width" content="1200" />
                       <meta property="og:image:height" content="630" />
-                      <meta property="og:image:alt" content="REA" />
+                      <meta property="og:image:alt" content="{SITE_NAME}" />
                       <meta name="twitter:card" content="summary_large_image" />
-                      <meta name="twitter:title" content="REA ka ta'aruf" />
-                      <meta name="twitter:description" content="REA ko samjhein." />
-                      <meta name="twitter:image" content="https://rea.tools/assets/rea-social-card.png" />
-                      <meta name="twitter:image:alt" content="REA" />
+                      <meta name="twitter:title" content="{SITE_NAME} ka ta'aruf" />
+                      <meta name="twitter:description" content="{SITE_NAME} ko samjhein." />
+                      <meta name="twitter:image" content="{SITE_URL}/{DEFAULT_SOCIAL_CARD}" />
+                      <meta name="twitter:image:alt" content="{SITE_NAME}" />
                     </head>
-                    <body><h1>REA ka ta'aruf</h1></body>
+                    <body><h1>{SITE_NAME} ka ta'aruf</h1></body>
                     </html>
                 ''')
                 path.write_text(source, encoding="utf-8")
@@ -3231,9 +3271,17 @@ class WebsiteTranslationChecks(unittest.TestCase):
             for item in inventory:
                 destination = root / item["readme"]
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_text("# REA\n")
+                destination.write_text(f"# {BRAND.full}\n")
             WEBSITE.sync_pages(root)
             extract_catalogs(root)
+            for item in inventory[1:]:
+                path = locales / item["code"] / "messages.po"
+                catalog = polib.pofile(path)
+                for entry in catalog:
+                    if not entry.obsolete and (not entry.msgstr.strip() or "fuzzy" in entry.flags):
+                        entry.msgstr = entry.msgid
+                        entry.flags = [flag for flag in entry.flags if flag != "fuzzy"]
+                catalog.save(path)
             yield root
 
     def test_catalog_deduplicates_locations_per_message_in_first_seen_order(self):
@@ -3572,19 +3620,19 @@ class WebsiteTranslationChecks(unittest.TestCase):
         with self.translated_project() as root:
             path = root / "website/locales/zh-CN/messages.po"
             catalog = polib.pofile(path)
-            old = catalog.find("How do I install REA?", msgctxt="page:faq/index.html")
+            old = catalog.find(INSTALL_QUESTION, msgctxt="page:faq/index.html")
             old.tcomment = "Reviewed installation wording."
             old_translation = old.msgstr
             catalog.save(path)
             page = root / "website/public/faq/index.html"
-            page.write_text(page.read_text().replace("How do I install REA?", "How do I install REA today?"))
+            page.write_text(page.read_text().replace(f"<summary>{INSTALL_QUESTION}</summary>", f"<summary>{CHANGED_INSTALL_QUESTION}</summary>"))
             with self.assertRaisesRegex(ValueError, "Translation sources changed"):
                 extract_catalogs(root, check=True)
             extract_catalogs(root)
             updated = polib.pofile(path)
             archived = next(entry for entry in updated if entry.obsolete and entry.msgid == old.msgid)
             self.assertEqual((archived.msgstr, archived.tcomment), (old_translation, old.tcomment))
-            new = updated.find("How do I install REA today?", msgctxt=old.msgctxt)
+            new = updated.find(CHANGED_INSTALL_QUESTION, msgctxt=old.msgctxt)
             self.assertEqual(new.msgstr, "")
             build_translations(root, root / "website/_site")
             site = root / "website/_site"
@@ -3594,9 +3642,9 @@ class WebsiteTranslationChecks(unittest.TestCase):
             self.assertTrue(fallback.translation_fallback)
             self.assertTrue(fallback.noindex)
             self.assertEqual(fallback.lang, "en")
-            self.assertNotIn("https://rea.tools/zh-CN/faq/", (site / "sitemap.xml").read_text())
+            self.assertNotIn(f"{SITE_URL}/zh-CN/faq/", (site / "sitemap.xml").read_text())
             self.assertNotIn('hreflang="zh-CN"', (site / "faq/index.html").read_text())
-            new.msgstr = "现在如何安装 REA？"
+            new.msgstr = f"现在如何安装 {token('short')}？"
             new.flags.append("fuzzy")
             updated.save(path)
             build_translations(root, site)
@@ -3606,11 +3654,11 @@ class WebsiteTranslationChecks(unittest.TestCase):
             build_translations(root, site)
             PREPARE.prepare_sitemap(site)
             result = (site / "zh-CN/faq/index.html").read_text()
-            self.assertIn("现在如何安装 REA？", result)
+            self.assertIn(f"现在如何安装 {escape(BRAND.short)}？", result)
             self.assertNotIn("data-translation-fallback", result)
             self.assertIn('href="../assets/styles.css"', (site / "zh-CN/index.html").read_text())
             self.assertIn('hreflang="zh-CN"', (site / "faq/index.html").read_text())
-            self.assertIn("https://rea.tools/zh-CN/faq/", (site / "sitemap.xml").read_text())
+            self.assertIn(f"{SITE_URL}/zh-CN/faq/", (site / "sitemap.xml").read_text())
 
     def test_readiness_reuses_one_document_for_prose_attributes_and_figures(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -3657,9 +3705,9 @@ class WebsiteTranslationChecks(unittest.TestCase):
             page = site / "guide/index.html"
             page.parent.mkdir()
             page.write_text(
-                '<script src="https://rea.tools/assets/player%20controls.js?v=2#start"></script>'
-                '<script src="https://rea.tools.example.org/assets/other.js"></script>'
-                '<template><script src="https://rea.tools/assets/other.js"></script></template>'
+                f'<script src="{SITE_URL}/assets/player%20controls.js?v=2#start"></script>'
+                f'<script src="{SITE_URL}.example.org/assets/other.js"></script>'
+                f'<template><script src="{SITE_URL}/assets/other.js"></script></template>'
             )
             self.assertEqual(read_runtime(root, page), ["Pause"])
             self.assertEqual(required_messages(root, page, []), {("runtime", "Pause")})
@@ -3757,8 +3805,8 @@ class WebsiteTranslationChecks(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 path.write_text(
                     '<html lang="en"><head>\n<title>Guide</title>' + script +
-                    '<meta property="og:image" content="https://rea.tools/preview.png">'
-                    '<meta property="og:url" content="https://rea.tools/guides/demo/">'
+                    f'<meta property="og:image" content="{SITE_URL}/preview.png">'
+                    f'<meta property="og:url" content="{SITE_URL}/guides/demo/">'
                     '<meta property="og:title" content="Guide"><meta property="og:type" content="website">' +
                     ending + '<body><main><h1>Guide</h1></main></body></html>',
                     encoding="utf-8",
@@ -3837,7 +3885,7 @@ class WebsiteTranslationChecks(unittest.TestCase):
     def test_fallback_notice_direction_follows_its_own_language(self):
         with self.translated_project() as root:
             page = root / "website/public/faq/index.html"
-            page.write_text(page.read_text().replace("How do I install REA?", "How do I install REA today?"))
+            page.write_text(page.read_text().replace(f"<summary>{INSTALL_QUESTION}</summary>", f"<summary>{CHANGED_INSTALL_QUESTION}</summary>"))
             extract_catalogs(root)
             path = root / "website/locales/ar/messages.po"
             catalog = polib.pofile(path)
@@ -4639,7 +4687,7 @@ class WebsiteTranslationChecks(unittest.TestCase):
         inventory = languages(ROOT)
         for original in english_pages:
             relative = original.relative_to(ROOT / "website/public")
-            original_evidence = evidence(Document(original.read_text()))
+            original_evidence = evidence(Document(render_markup(original.read_text())))
             english = VERIFY.HtmlReferences()
             english.feed((site / relative).read_text())
             for language in inventory:
@@ -4673,9 +4721,13 @@ class WebsiteTranslationChecks(unittest.TestCase):
             self.assertEqual((site / fixture).read_bytes(), (ROOT / "website/public" / fixture).read_bytes())
         runtime = "assets/i18n.js"
         self.assertEqual((site / runtime).read_bytes(), (ROOT / "website/public" / runtime).read_bytes())
+        template = website_i18n.source_catalog(ROOT)
+        arabic_catalog, _ = checked_catalog(ROOT, next(item for item in inventory if item["code"] == "ar"), template)
+        complete = required_messages(ROOT, ROOT / "website/public/faq/index.html", template) <= arabic_catalog.keys()
         arabic = VERIFY.HtmlReferences()
         arabic.feed((site / "ar/faq/index.html").read_text())
-        self.assertEqual(arabic.lang, "ar")
+        self.assertEqual(arabic.translation_fallback, not complete)
+        self.assertEqual(arabic.lang, "ar" if complete else "en")
 
     def test_reading_pages_set_the_initial_theme_and_defer_external_scripts(self):
         site = ROOT / "website/_site"
@@ -4689,7 +4741,9 @@ class WebsiteTranslationChecks(unittest.TestCase):
                     doc = Document(path.read_text())
                     colors = [node for node in doc.nodes if node.tag == "meta" and node.attrs.get("name") == "theme-color"]
                     self.assertEqual(len(colors), 1)
-                    self.assertEqual(colors[0].attrs.get("content"), "#0b0e11")
+                    self.assertEqual(colors[0].attrs.get("content"), BRAND.color_primary)
+                    self.assertEqual(colors[0].attrs.get("data-theme-dark"), BRAND.color_primary)
+                    self.assertEqual(colors[0].attrs.get("data-theme-light"), WEBSITE.LIGHT_THEME_COLOR)
                     self.assertNotIn("media", colors[0].attrs)
                     scripts = [node for node in doc.nodes if node.tag == "script"]
                     for node in scripts:

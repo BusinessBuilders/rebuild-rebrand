@@ -5,7 +5,7 @@
 > — N0zoM1z0
 
 The same standard applies in every language. A translation should help someone
-understand the example and try it. Clear, accurate wording matters more than a
+understand the example and run it. Clear, accurate wording matters more than a
 literal imitation of English sentences.
 
 ## Edit a translation
@@ -17,8 +17,8 @@ another gettext editor. Each entry includes its source page and line:
 ```po
 #: website/public/faq/index.html:200
 msgctxt "page:faq/index.html"
-msgid "How do I install REA?"
-msgstr "如何安装 REA？"
+msgid "How do I install {{brand.short}}?"
+msgstr "如何安装 {{brand.short}}？"
 ```
 
 Change `msgstr`. Keep `msgid` and `msgctxt`. Add reviewer notes with `#` comments
@@ -44,11 +44,11 @@ Paragraphs remain complete translation units. Inline emphasis, links, code and
 literal commands use named placeholders:
 
 ```po
-#. {ph0}: <a href="guides/">
+#. {ph0}: <a href="../guides/browser/">
 #. {ph1}: </a>
-msgctxt "page:index.html"
-msgid "Already know RE? {ph0}Skip to analysis guides →{ph1}"
-msgstr "已经了解逆向工程？{ph0}直接看分析指南 →{ph1}"
+msgctxt "page:faq/index.html"
+msgid "{ph0}Browser pages{ph1}: scripts, requests and runtime observations."
+msgstr "{ph0}浏览器页面{ph1}：脚本、请求和运行时观察。"
 ```
 
 Move a linked or emphasized phrase when your language needs a different sentence
@@ -59,9 +59,17 @@ and broken tag nesting. Interaction messages use names such as `{speed}` and
 
 Code blocks, inline code and `translate="no"` spans are copied from the source.
 Commands, filenames, paths, URLs, hashes and observed values must retain their
-meaning. Never translate `npx rea-agents@latest setup` into prose. Preserve product
-names such as REA, Codex, Claude Code, Ghidra and Homebrew. Explain technical terms
-in the surrounding text when needed.
+meaning. Never translate a command such as `npm run build:cached` into prose.
+Preserve product names such as Codex, Claude Code, Ghidra and Homebrew. Explain
+technical terms in the surrounding text when needed.
+
+The product's own name, package, command and addresses appear as brand tokens
+such as `{{brand.short}}` and `{{brand.full}}`. Keep each token exactly as
+written, including both pairs of braces; the build replaces it with the value
+from `brand/brand.json`. Move a token where your sentence needs it and repeat
+it when your language repeats the name. `translations check` rejects a
+translation that drops a token its English message uses or that contains an
+unknown token.
 
 In these articles, an **agent** is the reader's AI coding assistant. A **call** is
 a function call; a **library** is a software library. A **port** means adapting a
@@ -72,7 +80,7 @@ and .NET assemblies from assembly instructions.
 Android names the operating system; C names the programming language. Read the
 whole sentence when a dictionary sense would change what the software does.
 
-Review the question, REA's findings, the agent's reasoning and the verification
+Review the question, R&R's findings, the agent's reasoning and the verification
 result together. Keep recorded versions, milestone counts, unknowns and source
 attribution accurate. Blog essays can use a personal voice. Translated quotes
 should be identifiable as translations and retain a link to the original.

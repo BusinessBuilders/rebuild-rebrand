@@ -2,23 +2,26 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
+
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
 
 async function openFragmentPage(browser, body) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.route("https://rea.tools/", (route) =>
+  await page.route(`${SITE_ORIGIN}/`, (route) =>
     route.fulfill({
       contentType: "text/html",
       body,
     }),
   );
   for (const file of ["main.js", "home.js", "i18n.js", "styles.css"]) {
-    await page.route("https://rea.tools/" + file, (route) =>
+    await page.route(`${SITE_ORIGIN}/` + file, (route) =>
       route.fulfill({
         path: fileURLToPath(new URL("public/assets/" + file, import.meta.url)),
       }),
     );
   }
-  await page.goto("https://rea.tools/");
+  await page.goto(`${SITE_ORIGIN}/`);
   return page;
 }
 
@@ -31,7 +34,7 @@ await test("modified fragment clicks leave the current page in place", async (t)
     browser,
     `<!doctype html><head><link rel="stylesheet" href="styles.css"></head>
       <body id="top" style="height:3000px">
-      <a class="brand" href="/">REA</a>
+      <a class="brand" href="/">Home</a>
       <a href="#entry">Read</a>
       <details><summary>More</summary><p id="entry">Entry</p></details>
       <a class="back-to-top" href="#top">Top</a>
@@ -130,7 +133,7 @@ await test("modified home navigation clicks keep the menu and focus in place", a
   });
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.route("https://rea.tools/", (route) =>
+  await page.route(`${SITE_ORIGIN}/`, (route) =>
     route.fulfill({
       contentType: "text/html",
       body: `<details data-home-nav open>
@@ -138,12 +141,12 @@ await test("modified home navigation clicks keep the menu and focus in place", a
       <section id="entry"><h2>Entry</h2></section><script type="module" src="/assets/home.js"></script>`,
     }),
   );
-  await page.route("https://rea.tools/assets/home.js", (route) =>
+  await page.route(`${SITE_ORIGIN}/assets/home.js`, (route) =>
     route.fulfill({
       path: fileURLToPath(new URL("public/assets/home.js", import.meta.url)),
     }),
   );
-  await page.goto("https://rea.tools/");
+  await page.goto(`${SITE_ORIGIN}/`);
   const outcomes = await page.evaluate(async () => {
     const menu = document.querySelector("[data-home-nav]");
     const heading = document.querySelector("#entry h2");
@@ -364,7 +367,7 @@ await test("new-tab fragment links leave disclosures closed in the current tab",
     <details><summary>More</summary><p id="entry">Entry</p></details>
     <script src="main.js"></script>`,
   );
-  await page.context().route("https://rea.tools/**", (route) =>
+  await page.context().route(`${SITE_ORIGIN}/**`, (route) =>
     route.fulfill({
       contentType: "text/html",
       body: '<p id="entry">Entry</p>',
@@ -432,7 +435,7 @@ for (const [kind, markup] of [
       <section id="entry"><h2>Entry</h2></section>
       <script type="module" src="home.js"></script>`,
     );
-    await page.context().route("https://rea.tools/**", (route) =>
+    await page.context().route(`${SITE_ORIGIN}/**`, (route) =>
       route.fulfill({
         contentType: "text/html",
         body: '<p id="entry">Entry</p>',
@@ -522,7 +525,7 @@ await test("language links honor cancellation and carry the fragment on a middle
   });
   assert.deepEqual(choice, {
     language: "hi",
-    href: "https://rea.tools/hi/#entry",
+    href: `${SITE_ORIGIN}/hi/#entry`,
   });
 });
 
@@ -546,7 +549,7 @@ for (const [kind, base, link] of [
       <section id="entry"><h2>Entry</h2></section>
       <script type="module" src="home.js"></script>`,
     );
-    await page.context().route("https://rea.tools/**", (route) =>
+    await page.context().route(`${SITE_ORIGIN}/**`, (route) =>
       route.fulfill({
         contentType: "text/html",
         body: '<p id="entry">Entry</p>',
@@ -601,14 +604,14 @@ await test("translated labels and manual language links work without Intl.Locale
     location.hash = "entry";
     const { t } = await import(url);
     return t("Copied");
-  }, "https://rea.tools/i18n.js");
+  }, `${SITE_ORIGIN}/i18n.js`);
   assert.equal(label, "Copié");
   const link = page.getByRole("link", { name: "English" });
   await page.evaluate(() =>
     document.addEventListener("click", (event) => event.preventDefault()),
   );
   await link.click();
-  assert.equal(await link.getAttribute("href"), "https://rea.tools/en/#entry");
+  assert.equal(await link.getAttribute("href"), `${SITE_ORIGIN}/en/#entry`);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("rea-language")),
     "en",

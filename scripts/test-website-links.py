@@ -6,6 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from website_brand import BRAND
+
+REPOSITORY_URL = BRAND.repository
+REPOSITORY_SLUG = BRAND.repository_slug
+RAW_REPOSITORY_URL = f"https://raw.githubusercontent.com/{REPOSITORY_SLUG}"
+
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -311,13 +317,13 @@ class WebsiteLinkTransportChecks(unittest.TestCase):
                 "reason": "GitHub UI route; check in a browser",
             })
         with patch.object(AUDIT, "github_api", return_value={}) as lookup:
-            self.assertEqual(AUDIT.probe_url("https://github.com/morluto/rea")["status"], "ok")
-        lookup.assert_called_once_with("repos/morluto/rea")
+            self.assertEqual(AUDIT.probe_url(REPOSITORY_URL)["status"], "ok")
+        lookup.assert_called_once_with(f"repos/{REPOSITORY_SLUG}")
 
     def test_repository_urls_keep_the_repository_lookup(self):
         sha = "a" * 40
         for value, endpoint in (
-            ("https://github.com/morluto/rea", "repos/morluto/rea"),
+            (REPOSITORY_URL, f"repos/{REPOSITORY_SLUG}"),
             ("https://github.com/admin/example", "repos/admin/example"),
             (
                 f"https://raw.githubusercontent.com/example/project/{sha}/README.md",
@@ -332,14 +338,14 @@ class WebsiteLinkTransportChecks(unittest.TestCase):
 
     def test_normalized_raw_github_host_keeps_the_file_check(self):
         sha = "a" * 40
-        value = f"https://ｒａｗ.githubusercontent.com/morluto/rea/{sha}/README.md"
+        value = f"https://ｒａｗ.githubusercontent.com/{REPOSITORY_SLUG}/{sha}/README.md"
         with (
             patch.object(AUDIT, "github_api", return_value={"type": "file"}) as lookup,
             patch.object(AUDIT, "urlopen", side_effect=AssertionError("Unexpected direct HTTP probe")) as probe,
         ):
             reports = AUDIT.audit_links({value: {AUDIT.AuthoredReference("guide.md", value)}})
         probe.assert_not_called()
-        lookup.assert_called_once_with(f"repos/morluto/rea/contents/README.md?ref={sha}")
+        lookup.assert_called_once_with(f"repos/{REPOSITORY_SLUG}/contents/README.md?ref={sha}")
         self.assertEqual(reports[0]["url"], value)
         self.assertEqual(reports[0]["status"], "ok")
 
@@ -426,7 +432,7 @@ class WebsiteLinkTransportChecks(unittest.TestCase):
 
     def test_github_blob_routes_require_a_file_target(self):
         sha = "a" * 40
-        repo = "https://github.com/morluto/rea"
+        repo = REPOSITORY_URL
         cases = (
             (f"{repo}/blob/{sha}/docs", [], "GitHub blob URL points to a directory"),
             (f"{repo}/blob/{sha}", [], "GitHub blob URL needs a file path"),

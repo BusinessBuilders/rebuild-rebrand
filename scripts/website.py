@@ -18,12 +18,20 @@ from textwrap import indent
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 from zipfile import ZIP_DEFLATED, ZipInfo
 
+from website_brand import BRAND, checked_tokens, token
 
-SITE_ORIGIN = "https://rea.tools"
+
+SITE_URL = BRAND.site_url
+SITE_BASE_PATH = BRAND.base_path
+DEFAULT_SOCIAL_CARD = f"assets/{BRAND.technical}-social-card.png"
+DEFAULT_SOCIAL_SOURCE = f"website/artwork/{BRAND.technical}-social-preview.png"
+TOUCH_ICON = f"assets/{BRAND.technical}-icon.png"
+CONTRIBUTORS_REPOSITORY = BRAND.upstream_slug
+LIGHT_THEME_COLOR = BRAND.color_text
 NOTES_FIXTURES = {"examples/notes-electron/index.html", "examples/notes-web/index.html"}
 FIXTURE_REGIONS = {"examples/notes-web/index.html": ("theme",)}
 REDIRECT_ROUTES = {
-    "showcases": ("showcase", "REA showcases"),
+    "showcases": ("showcase", f"{BRAND.short} showcases"),
     "environments": ("guides/rl-environments", "Build RL environments"),
 }
 NAVIGATION = (
@@ -35,9 +43,9 @@ NAVIGATION = (
 )
 
 
-DEFAULT_IMAGE_ALT = "Blue REA lettering beside disassembly, hex data and an agent workflow."
+DEFAULT_IMAGE_ALT = f"{token('full')}. {token('tagline')}"
 SOCIAL_FIGURES = {
-    "showcase/": "docs/assets/rea-showcases.svg",
+    "showcase/": "docs/assets/rea-showcases-dark.svg",
     "showcase/aegis/": "website/artwork/aegis.svg",
     "showcase/ctf/": "website/public/assets/figures/ctf-mask-equation.svg",
     "showcase/dx-ball/": "website/public/assets/figures/dx-ball-sound-pan-investigation.svg",
@@ -62,13 +70,13 @@ def write_download_member(archive, name, contents, *, compresslevel=None):
 
 def social_image_path(route):
     source = SOCIAL_FIGURES.get(route)
-    return f"assets/share/{Path(source).stem}.png" if source else "assets/rea-social-card.png"
+    return f"assets/share/{Path(source).stem}.png" if source else DEFAULT_SOCIAL_CARD
 
 
 def checked_contributors(data):
     """Validate the public snapshot once, before rendering or replacing it."""
-    if not isinstance(data, dict) or data.get("repository") != "morluto/rea":
-        raise ValueError("Contributors must come from morluto/rea")
+    if not isinstance(data, dict) or data.get("repository") != CONTRIBUTORS_REPOSITORY:
+        raise ValueError(f"Contributors must come from {CONTRIBUTORS_REPOSITORY}")
     if not isinstance(data.get("updated"), str):
         raise ValueError("Contributors need an ISO update date")
     date.fromisoformat(data["updated"])
@@ -152,9 +160,9 @@ def github_json(*arguments):
 
 def collect_contributors():
     """Count each GitHub profile once per commit on a fixed revision of main."""
-    revision = github_json("repos/morluto/rea/git/ref/heads/main")["object"]["sha"]
+    revision = github_json(f"repos/{CONTRIBUTORS_REPOSITORY}/git/ref/heads/main")["object"]["sha"]
     commits = subprocess.run(
-        ["gh", "api", "--paginate", f"repos/morluto/rea/commits?sha={revision}&per_page=100",
+        ["gh", "api", "--paginate", f"repos/{CONTRIBUTORS_REPOSITORY}/commits?sha={revision}&per_page=100",
          "--jq", ".[] | {sha, author: (.author | if . then {id,login,type,html_url,avatar_url} else null end)} | @json"],
         capture_output=True, encoding="utf-8", check=True,
     )
@@ -167,8 +175,9 @@ def collect_contributors():
     if revision not in primary:
         raise ValueError("Incomplete GitHub commit history: missing pinned revision")
 
-    query = """query($revision: GitObjectID!, $endCursor: String) {
-      repository(owner: "morluto", name: "rea") {
+    owner, name = CONTRIBUTORS_REPOSITORY.split("/")
+    query = """query($revision: GitObjectID!, $endCursor: String, $owner: String!, $name: String!) {
+      repository(owner: $owner, name: $name) {
         object(oid: $revision) { ... on Commit {
           history(first: 100, after: $endCursor) {
             pageInfo { hasNextPage endCursor }
@@ -179,7 +188,10 @@ def collect_contributors():
         } }
       }
     }"""
-    pages = github_json("graphql", "--paginate", "--slurp", "-F", f"revision={revision}", "-f", f"query={query}")
+    pages = github_json(
+        "graphql", "--paginate", "--slurp", "-F", f"revision={revision}",
+        "-f", f"owner={owner}", "-f", f"name={name}", "-f", f"query={query}",
+    )
     people = {}
     for number, page in enumerate(pages, 1):
         if page.get("errors"):
@@ -204,7 +216,7 @@ def collect_contributors():
     if primary:
         raise ValueError("Incomplete GitHub commit history")
     data = checked_contributors({
-        "repository": "morluto/rea", "revision": revision, "updated": date.today().isoformat(),
+        "repository": CONTRIBUTORS_REPOSITORY, "revision": revision, "updated": date.today().isoformat(),
         "contributors": list(people.values()),
     })
     data["contributors"] = ranked_contributors(data)
@@ -566,7 +578,17 @@ def page_route(site, path):
 
 def page_url(site, path):
     """Return the canonical public URL of an authored HTML file."""
-    return f"{SITE_ORIGIN}/{page_route(site, path)}"
+    return f"{SITE_URL}/{page_route(site, path)}"
+
+
+def site_relative_path(url):
+    """Map an absolute URL of this website to its path below the site root, or None."""
+    if url.scheme != "https" or url.netloc != BRAND.site_host:
+        return None
+    path = url.path or "/"
+    if path + "/" == SITE_BASE_PATH:
+        return ""
+    return path[len(SITE_BASE_PATH):] if path.startswith(SITE_BASE_PATH) else None
 
 
 def shared_blocks(root, path, source, *, templates=None, inventory=None):
@@ -586,15 +608,19 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
         if route.startswith(destination):
             attributes += ' aria-current="page"'
         links.append(f'      <a href="{base}{destination}"{attributes}>{label}</a>')
+    title = " ".join(metadata.titles[0].split())
     values = {
         "base": base,
         "navigation": "\n" + "\n".join(links) + "\n    ",
         "canonical": escape(page_url(site, path), quote=True),
-        "origin": SITE_ORIGIN,
-        "image": f"{SITE_ORIGIN}/{social_image_path(route)}",
-        "image_alt": escape(metadata.titles[0], quote=True) if route in SOCIAL_FIGURES else DEFAULT_IMAGE_ALT,
+        "origin": SITE_URL,
+        "image": f"{SITE_URL}/{social_image_path(route)}",
+        "touch_icon": TOUCH_ICON,
+        "theme_dark": BRAND.color_primary,
+        "theme_light": LIGHT_THEME_COLOR,
+        "image_alt": escape(title, quote=True) if route in SOCIAL_FIGURES else DEFAULT_IMAGE_ALT,
         "og_type": "article" if route.startswith("blog/") and route != "blog/" else "website",
-        "title": escape(metadata.titles[0].strip(), quote=True),
+        "title": escape(title, quote=True),
         "description": escape(metadata.descriptions[0].strip(), quote=True),
     }
     from website_i18n import language_markup
@@ -625,7 +651,7 @@ def sync_pages(root, check=False):
         relative = path.relative_to(site).as_posix()
         if relative in NOTES_FIXTURES and relative not in FIXTURE_REGIONS:
             continue
-        original = path.read_text(encoding="utf-8")
+        original = checked_tokens(path.read_text(encoding="utf-8"), relative)
         source = original
         blocks = shared_blocks(root, path, source, templates=templates, inventory=inventory)
         if relative in FIXTURE_REGIONS:
@@ -752,7 +778,7 @@ def main():
     translations.add_argument("--strict", action="store_true", help="Fail on missing or fuzzy translations")
     serve = commands.add_parser("serve", help="Prepare and preview the static site")
     serve.add_argument("--port", type=int, default=4173)
-    serve.add_argument("--base-path", choices=("/", "/rea/"), default="/")
+    serve.add_argument("--base-path", choices=tuple(dict.fromkeys(("/", SITE_BASE_PATH))), default="/")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     try:
@@ -800,7 +826,6 @@ def main():
                     "node",
                     "--test",
                     "website/worker.test.mjs",
-                    "website/home-art-theme.test.mjs",
                     "website/page-enhancements.test.mjs",
                     "website/language-suggestion.test.mjs",
                     "website/guide-search-casing.test.mjs",
