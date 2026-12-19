@@ -8,6 +8,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { systemDoctorHost } from "../../../src/application/Doctor.js";
 import { AnalysisCancelledError } from "../../../src/domain/analysisErrorCore.js";
 import { ExecFileOutputCancelledError } from "../../../src/process/ExecFileOutput.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("threads the selected host and environment into system diagnostics", async () => {
   const environment = {
@@ -341,7 +342,7 @@ it.skipIf(process.platform === "win32")(
   "resolves POSIX launchers that reach one package through symlinks",
   async () => {
     const root = await createTestTempDirectory("rea-doctor-launchers-");
-    const scripts = join(root, "lib/node_modules/rea-agents/scripts");
+    const scripts = join(root, `lib/node_modules/${BRAND.packageName}/scripts`);
     await mkdir(scripts, { recursive: true });
     await writeFile(join(scripts, "rea.mjs"), "", { mode: 0o755 });
     const launchers = [join(root, "bin/rea"), join(root, "home/bin/rea")];

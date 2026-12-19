@@ -11,6 +11,9 @@ import {
 } from "../../scripts/lib/cursor-plugin-bundle.mjs";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { BRAND } from "../../src/generatedBrand.js";
+import { readBrand } from "../../scripts/lib/brand.mjs";
+
+const brand = readBrand();
 
 const repositoryRoot = process.cwd();
 
@@ -68,7 +71,11 @@ describe("Cursor Marketplace plugin", () => {
       join(root, `.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`),
       "utf8",
     );
-    expect(shipped.match(/rea-agents@latest setup/gu)).toHaveLength(2);
+    expect(
+      shipped.match(
+        new RegExp(String.raw`${BRAND.packageName}@latest setup`, "gu"),
+      ),
+    ).toHaveLength(2);
     expect(shipped).toContain(
       `${BRAND.packageName}@9.9.9 analyze-javascript-application setup`,
     );
@@ -101,15 +108,15 @@ describe("Cursor Marketplace plugin", () => {
   it("reports each drifted manifest field without accepting a partial server", () => {
     const aligned = {
       manifest: {
-        name: "rea",
+        name: brand.pluginName,
         version: "6.8.0",
         description: "Reverse engineer anything",
-        author: { name: "morluto" },
+        author: { name: brand.publisherName },
         repository: `${BRAND.repositoryUrl}`,
         license: "MIT",
-        keywords: ["rea"],
+        keywords: [...brand.pluginKeywords],
         skills: ".cursor-plugin/skills",
-        logo: "assets/rea-plugin.png",
+        logo: brand.pluginIcon,
       },
       mcp: {
         mcpServers: {

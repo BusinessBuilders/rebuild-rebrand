@@ -12,6 +12,9 @@ import { MCP_STARTUP_POLICY } from "../../src/config/mcpStartupPolicy.js";
 import { syncCursorPluginSkill } from "../../scripts/lib/cursor-plugin-bundle.mjs";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { BRAND } from "../../src/generatedBrand.js";
+import { readBrand } from "../../scripts/lib/brand.mjs";
+
+const brand = readBrand();
 
 const readJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
@@ -68,7 +71,7 @@ describe("release configuration", () => {
 
     expect(packageJson).toMatchObject({
       name: BRAND.packageName,
-      mcpName: "io.github.morluto/rea",
+      mcpName: brand.mcpRegistryName,
     });
     expect(serverJson).toMatchObject({
       name: packageJson.mcpName,
@@ -147,7 +150,7 @@ describe("Cursor Marketplace release pin", () => {
     expect(await readJson(cursorPluginManifest)).toMatchObject({
       version: packageJson.version,
       skills: ".cursor-plugin/skills",
-      logo: "assets/rea-plugin.png",
+      logo: brand.pluginIcon,
     });
     expect(await readJson(cursorPluginServer)).toEqual({
       mcpServers: {

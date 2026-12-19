@@ -92,8 +92,7 @@ it("retains inherited YAML settings when updating a registration", () => {
 });
 
 it("preserves annotations on changed registration mappings and scalar fields", () => {
-  const source =
-    "mcp_servers:\n  rea: # registration note\n    command: old # command note\n    env: # environment note\n      MODE: old # mode note\n    args: # arguments note\n      - old # argument note\n";
+  const source = `mcp_servers:\n  ${BRAND.mcpServerKey}: # registration note\n    command: old # command note\n    env: # environment note\n      MODE: old # mode note\n    args: # arguments note\n      - old # argument note\n`;
   const updated = editReaRegistration(source, {
     command: "new",
     env: { MODE: "new" },
@@ -231,29 +230,27 @@ describe("Hermes anchored-entry consumers", () => {
   it.each([undefined, { command: BRAND.cliCommand }])(
     "preserves an anchored registration key when writing %j",
     (entry) => {
-      const source =
-        "mcp_servers:\n  &server_name rea: {command: old}\nobserver: *server_name # Keep registration name\n";
+      const source = `mcp_servers:\n  &server_name ${BRAND.mcpServerKey}: {command: old}\nobserver: *server_name # Keep registration name\n`;
       const updated = editReaRegistration(source, entry);
       expect(parseHermesConfigurationYaml(updated)).toEqual({
         mcp_servers: entry === undefined ? {} : { [BRAND.mcpServerKey]: entry },
-        observer: "rea",
+        observer: BRAND.mcpServerKey,
       });
       expect(updated).toContain("# Keep registration name");
       if (entry !== undefined) {
-        expect(updated).toContain("&server_name rea:");
+        expect(updated).toContain(`&server_name ${BRAND.mcpServerKey}:`);
         expect(updated).toContain("*server_name");
       }
     },
   );
 
   it("preserves both key and value consumers of a removed pair", () => {
-    const source =
-      "mcp_servers:\n  &server_name rea: &server {command: old}\n  other: *server\nobserver: *server_name\nlater: &server_name later\nlater_observer: *server_name\n";
+    const source = `mcp_servers:\n  &server_name ${BRAND.mcpServerKey}: &server {command: old}\n  other: *server\nobserver: *server_name\nlater: &server_name later\nlater_observer: *server_name\n`;
     expect(
       parseHermesConfigurationYaml(editReaRegistration(source, undefined)),
     ).toEqual({
       mcp_servers: { other: { command: "old" } },
-      observer: "rea",
+      observer: BRAND.mcpServerKey,
       later: "later",
       later_observer: "later",
     });

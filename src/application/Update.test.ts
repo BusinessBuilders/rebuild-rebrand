@@ -35,7 +35,7 @@ class FakeUpdateHost implements UpdateHost {
   installationResult: UpdateInstallation | undefined = {
     manager: "npm",
     prefix: "/fixture",
-    packageRoot: "/fixture/lib/node_modules/rea-agents",
+    packageRoot: `/fixture/lib/node_modules/${BRAND.packageName}`,
   };
   installResult: Result<void, string> = ok(undefined);
   verified: Result<string, string> = ok("3.3.0");
@@ -199,7 +199,7 @@ describe(`${BRAND.shortName} update outcomes`, () => {
     host.installationResult = {
       manager: "bun",
       globalDirectory: "/home/user/.bun/install/global",
-      packageRoot: "/home/user/.bun/install/global/node_modules/rea-agents",
+      packageRoot: `/home/user/.bun/install/global/node_modules/${BRAND.packageName}`,
     };
     expect(await runUpdate("3.2.1", host, "structured")).toMatchObject({
       status: "updated",
@@ -463,12 +463,16 @@ describe("update failures and version boundaries", () => {
 
   it("reports actual npm failures and skips verification", async () => {
     const host = new FakeUpdateHost();
-    host.installResult = err("EACCES /fixture/lib/node_modules/rea-agents");
+    host.installResult = err(
+      `EACCES /fixture/lib/node_modules/${BRAND.packageName}`,
+    );
     const result = await runUpdate("3.2.1", host);
     expect(result).toMatchObject({ status: "failed", reason: "install" });
     expect(result).toHaveProperty(
       "remediation",
-      expect.stringContaining("EACCES /fixture/lib/node_modules/rea-agents"),
+      expect.stringContaining(
+        `EACCES /fixture/lib/node_modules/${BRAND.packageName}`,
+      ),
     );
     expect(host.verifiedInstallation).toBeUndefined();
   });
@@ -524,8 +528,8 @@ describe("npm installation ownership", () => {
 
   it.each([
     "/work/rea",
-    "/work/node_modules/rea-agents",
-    "/cache/_npx/abc/node_modules/rea-agents",
+    `/work/node_modules/${BRAND.packageName}`,
+    `/cache/_npx/abc/node_modules/${BRAND.packageName}`,
   ])("rejects unrelated invocation %s", async (packageRoot) => {
     await expect(
       detectNpmInstallation(packageRoot, host("/usr/local/lib/node_modules")),
@@ -539,7 +543,7 @@ describe("npm installation ownership", () => {
     };
     await expect(
       detectNpmInstallation(
-        "/home/.local/lib/node_modules/rea-agents",
+        `/home/.local/lib/node_modules/${BRAND.packageName}`,
         failing,
       ),
     ).resolves.toBeUndefined();
@@ -548,7 +552,7 @@ describe("npm installation ownership", () => {
 
 describe("Bun installation ownership", () => {
   const globalDirectory = "/home/user/.bun/install/global";
-  const packageRoot = `${globalDirectory}/node_modules/rea-agents`;
+  const packageRoot = `${globalDirectory}/node_modules/${BRAND.packageName}`;
   const host = (
     manifests: readonly string[] = [`${globalDirectory}/package.json`],
   ): BunInstallationHost => ({
@@ -621,9 +625,9 @@ describe("Bun installation ownership", () => {
   });
 
   it.each([
-    "/home/user/project/node_modules/rea-agents",
-    "/usr/local/lib/node_modules/rea-agents",
-    "/home/user/.bun/install/cache/rea-agents@6.4.0@@@1",
+    `/home/user/project/node_modules/${BRAND.packageName}`,
+    `/usr/local/lib/node_modules/${BRAND.packageName}`,
+    `/home/user/.bun/install/cache/${BRAND.packageName}@6.4.0@@@1`,
   ])("rejects package root %s outside the global project", async (root) => {
     await expect(
       detectBunInstallation(root, globalDirectory, host()),

@@ -34,7 +34,7 @@ fi
 `;
 
 const storeTarget = (version: string): string =>
-  `../.mise/rea-agents@${version}/node_modules/rea-agents/scripts/rea.mjs`;
+  `../.mise/rea-agents@${version}/node_modules/${BRAND.packageName}/scripts/rea.mjs`;
 
 const installWithMise = async (
   installs: string,

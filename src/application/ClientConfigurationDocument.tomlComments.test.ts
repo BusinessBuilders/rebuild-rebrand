@@ -81,7 +81,7 @@ it.each([
 it(`retains comments from dotted ${BRAND.shortName} assignments and nested inline values`, () => {
   for (const source of [
     `mcp_servers.${BRAND.mcpServerKey}.command = "old # string token" # dotted note\n`,
-    'mcp_servers = { rea = { args = ["old # string token", # inline value note\n] }, other = { command = "other" } }\n',
+    `mcp_servers = { ${BRAND.mcpServerKey} = { args = ["old # string token", # inline value note\n] }, other = { command = "other" } }\n`,
   ]) {
     const parsed = expectResultValue(parseClientConfiguration(source, "toml"));
     const { [BRAND.mcpServerKey]: removed, ...servers } = parsed.servers;

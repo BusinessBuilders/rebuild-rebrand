@@ -27,6 +27,7 @@ import {
   exportEnvironmentBundle,
   readEnvironmentExportInputs,
 } from "./environmentExport.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const publishedBundleReceiptSchema = z.strictObject({
   kind: z.literal("environment-bundle-publication"),
@@ -98,7 +99,7 @@ it.each(["replaced", "missing"] as const)(
       expect(
         Buffer.compare(
           await readFile(
-            join(directory, "envs/grafana-example/rea-agents.tgz"),
+            join(directory, `envs/grafana-example/${BRAND.packageName}.tgz`),
           ),
           originalBytes,
         ),
@@ -151,7 +152,7 @@ it.skipIf(process.platform === "win32")(
       });
       expect(
         await readFile(
-          join(directory, "envs/grafana-example/rea-agents.tgz"),
+          join(directory, `envs/grafana-example/${BRAND.packageName}.tgz`),
           "utf8",
         ),
       ).toBe("package bytes");
@@ -180,7 +181,10 @@ it.each(["new", "existing"] as const)(
         ...args: Parameters<SafeOutputTree["write"]>
       ) {
         const [relative] = args;
-        if (!grown && relative === "envs/grafana-example/rea-agents.tgz") {
+        if (
+          !grown &&
+          relative === `envs/grafana-example/${BRAND.packageName}.tgz`
+        ) {
           grown = true;
           await appendFile(tarball, Buffer.alloc(1024 * 1024, 0x42));
         }
@@ -199,8 +203,7 @@ it.each(["new", "existing"] as const)(
         error: {
           _tag: "AnalysisOutputError",
           operation: "environment-export",
-          reason:
-            "Extracted content exceeds the inventoried size: envs/grafana-example/rea-agents.tgz",
+          reason: `Extracted content exceeds the inventoried size: envs/grafana-example/${BRAND.packageName}.tgz`,
         },
       });
       if (result.ok)
@@ -224,7 +227,9 @@ it.each(["new", "existing"] as const)(
       expect(retry).toMatchObject({ ok: true, value: { status: "exported" } });
       expect(
         (
-          await readFile(join(directory, "envs/grafana-example/rea-agents.tgz"))
+          await readFile(
+            join(directory, `envs/grafana-example/${BRAND.packageName}.tgz`),
+          )
         ).equals(await readFile(tarball)),
       ).toBe(true);
     } finally {

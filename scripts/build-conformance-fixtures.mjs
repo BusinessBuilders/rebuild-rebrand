@@ -24,6 +24,9 @@ import {
   sha256,
   sourceDigest,
 } from "./lib/conformance-fixtures.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const root = process.cwd();
 const sourceRoot = join(root, "tests/conformance");
@@ -84,7 +87,7 @@ async function prepareOutputDirectory() {
   const identity = "REA conformance fixtures\n";
   const unowned = () =>
     new Error(
-      `Cannot identify an existing REA fixture build in ${outputRoot}. Set REA_CONFORMANCE_BUILD to an empty directory.`,
+      `Cannot identify an existing ${brand.shortName} fixture build in ${outputRoot}. Set REA_CONFORMANCE_BUILD to an empty directory.`,
     );
   if (owner) {
     if (!owner.isFile() || (await readFile(markerPath, "utf8")) !== identity)

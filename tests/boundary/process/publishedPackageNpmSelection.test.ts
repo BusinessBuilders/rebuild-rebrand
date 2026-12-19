@@ -47,7 +47,7 @@ appendFileSync(process.env.REA_RELEASE_NPM_LOG, JSON.stringify({ entry: ${JSON.s
 if (args[0] === "view") process.stdout.write(JSON.stringify(["6.8.0"]));
 else if (args[0] === "install") {
   const prefix = args[args.indexOf("--prefix") + 1];
-  const root = join(prefix, "lib/node_modules/rea-agents");
+  const root = join(prefix, "lib/node_modules/${BRAND.packageName}");
   mkdirSync(root, { recursive: true });
   writeFileSync(join(root, "package.json"), JSON.stringify({ version: "6.8.0" }));
   mkdirSync(join(prefix, "bin"), { recursive: true });

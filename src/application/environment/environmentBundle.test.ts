@@ -106,11 +106,13 @@ describe("planEnvironmentBundle", () => {
 
   it("copies and installs the tarball instead of the registry package when one is given", async () => {
     const planned = await plan({ tarball: "/packed/rea-agents-1.2.3.tgz" });
-    expect(planned.copies.tarball).toBe("envs/grafana-example/rea-agents.tgz");
+    expect(planned.copies.tarball).toBe(
+      `envs/grafana-example/${BRAND.packageName}.tgz`,
+    );
     const dockerfile = file(planned, "envs/grafana-example/Dockerfile");
-    expect(dockerfile).toContain("COPY rea-agents.tgz /tmp/\n");
+    expect(dockerfile).toContain(`COPY ${BRAND.packageName}.tgz /tmp/\n`);
     expect(dockerfile).toContain(
-      "RUN npm install -g --ignore-scripts --no-fund --no-audit /tmp/rea-agents.tgz && rm /tmp/rea-agents.tgz\n",
+      `RUN npm install -g --ignore-scripts --no-fund --no-audit /tmp/${BRAND.packageName}.tgz && rm /tmp/${BRAND.packageName}.tgz\n`,
     );
     expect(dockerfile).not.toContain(
       `${BRAND.packageName}@${PACKAGE_METADATA.version}`,

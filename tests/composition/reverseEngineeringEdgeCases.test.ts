@@ -359,9 +359,7 @@ it("rejects new operations after service shutdown begins", async () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error._tag).toBe("AnalysisOutputError");
-      expect(result.error.message).toContain(
-        "Reverse-engineering service is closed.",
-      );
+      expect(result.error.message).toContain("Tool command service is closed.");
     }
     expect(runOwned).not.toHaveBeenCalled();
   } finally {

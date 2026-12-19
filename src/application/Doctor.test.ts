@@ -762,7 +762,9 @@ describe("doctor installation identity", () => {
       skill: {
         installed_version: "10",
         state: "stale",
-        remediation: expect.stringMatching(/rea setup.*update.*skill/i),
+        remediation: expect.stringMatching(
+          new RegExp(String.raw`${BRAND.cliCommand} setup.*update.*skill`, "i"),
+        ),
       },
     });
   });
@@ -775,7 +777,9 @@ describe("doctor installation identity", () => {
     expect(result.healthy).toBe(false);
     expect(result.identity?.skill).toMatchObject({
       state: "missing",
-      remediation: expect.stringMatching(/rea setup.*update.*skill/i),
+      remediation: expect.stringMatching(
+        new RegExp(String.raw`${BRAND.cliCommand} setup.*update.*skill`, "i"),
+      ),
     });
     expect(result.checks).toContainEqual({
       name: "skill:identity",
@@ -1933,8 +1937,9 @@ const installationsFrom = (
       execFileOutput: (command, arguments_) => {
         const listed =
           platform === "win32"
-            ? command === "where" && arguments_.join(" ") === "rea"
-            : command === "which" && arguments_.join(" ") === "-a rea";
+            ? command === "where" && arguments_.join(" ") === BRAND.cliCommand
+            : command === "which" &&
+              arguments_.join(" ") === `-a ${BRAND.cliCommand}`;
         return Promise.resolve(
           listed
             ? { ...silentCommand, stdout: lines.join("\n") }

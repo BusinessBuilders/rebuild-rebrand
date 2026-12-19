@@ -76,8 +76,8 @@ describe("MCP startup policy", () => {
   it("profiles unique file-backed ESM modules without retaining paths", () => {
     const collector = createEsmModuleProfileCollector();
     collector.append(
-      "ESM 1: Storing file:///opt/node_modules/rea-agents/dist/main.js\n" +
-        "ESM 1: Translating StandardModule file:///opt/node_modules/rea-agents/dist/main.js\n" +
+      `ESM 1: Storing file:///opt/node_modules/${BRAND.packageName}/dist/main.js\n` +
+        `ESM 1: Translating StandardModule file:///opt/node_modules/${BRAND.packageName}/dist/main.js\n` +
         "ESM 1: Storing file:///opt/rea/node_modules/zod/index.js",
     );
 
@@ -362,7 +362,7 @@ describe("packaged MCP first-catalog budget while a phase is pending", () => {
 it("keeps complete diagnostic lines in a chunk larger than the line budget", () => {
   const collector = createEsmModuleProfileCollector();
   collector.append(
-    "ESM 1: Storing file:///opt/node_modules/rea-agents/main.js\n" +
+    `ESM 1: Storing file:///opt/node_modules/${BRAND.packageName}/main.js\n` +
       "x".repeat(2 * 1024 * 1024) +
       "\nESM 2: file:///dep.js",
   );
