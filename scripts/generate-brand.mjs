@@ -7,11 +7,6 @@ import { applyEdits, modify } from "jsonc-parser";
 import { formatBrand, readBrand } from "./lib/brand.mjs";
 import { checkOnly, ensureGeneratedFile } from "./lib/generated-file.mjs";
 
-// Applies brand/brand.json to every file that names the product but cannot
-// read the brand file itself: the TypeScript brand module, package and plugin
-// manifests, MCP registry metadata, release configuration and the installer.
-// With --check it changes nothing and fails when any of them has drifted.
-
 const check = checkOnly("brand");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const brand = readBrand();
@@ -27,9 +22,6 @@ const isRecord = (value) =>
 const sameKeys = (left, right) =>
   JSON.stringify(Object.keys(left)) === JSON.stringify(Object.keys(right));
 
-// Lists the smallest JSON paths whose values differ, so only those values are
-// rewritten and the rest of each file keeps its upstream layout. Fewer changed
-// lines mean fewer conflicts when upstream updates are merged.
 const changedPaths = (current, desired, path = []) => {
   if (JSON.stringify(current) === JSON.stringify(desired)) return [];
   if (isRecord(current) && isRecord(desired) && sameKeys(current, desired))
@@ -48,8 +40,6 @@ const changedPaths = (current, desired, path = []) => {
   return [{ path, value: desired }];
 };
 
-// JSON files are compared by content, so the repository formatter may lay
-// them out without making the brand check fail.
 const ensureJson = async (path, update) => {
   const text = await readFile(join(root, path), "utf8");
   const current = JSON.parse(text);
@@ -113,8 +103,6 @@ const prompts = brand.defaultPrompts.map((prompt) =>
   formatBrand(brand, prompt),
 );
 
-// Lays a property out the way the repository formatter does, so the generated
-// module passes the format check unchanged.
 const property = (key, value) => {
   const line = `  ${key}: ${value},`;
   return line.length <= 80 ? line : `  ${key}:\n    ${value},`;
@@ -281,28 +269,25 @@ await ensureJson("release-please-config.json", (value) => {
   return value;
 });
 
-// The installer runs from a download where brand/brand.json is not present, so
-// its names live in a generated block that this script keeps in step.
 const installer = await readFile(join(root, "install.sh"), "utf8");
-const block = /# BEGIN GENERATED BRAND[^\n]*\n[\s\S]*?# END GENERATED BRAND\n/u;
+const block = /^PRODUCT_NAME=.*\nPACKAGE=.*\nCOMMAND=.*\nREPOSITORY=.*\n/mu;
 if (!block.test(installer))
-  throw new Error("install.sh is missing its GENERATED BRAND block");
+  throw new Error(
+    "install.sh must assign PRODUCT_NAME, PACKAGE, COMMAND and REPOSITORY on consecutive lines",
+  );
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 await ensureText(
   "install.sh",
   installer.replace(
     block,
-    `# BEGIN GENERATED BRAND (scripts/generate-brand.mjs; edit brand/brand.json)
-PRODUCT_NAME=${quote(brand.shortName)}
+    `PRODUCT_NAME=${quote(brand.shortName)}
 PACKAGE=${quote(brand.npmName)}
 COMMAND=${quote(brand.cliCommand)}
 REPOSITORY=${quote(brand.repositorySlug)}
-# END GENERATED BRAND
 `,
   ),
 );
 
-// Manifests point agents at the plugin icon, so a missing file is an error.
 await access(join(root, brand.pluginIcon)).catch((cause) => {
   throw new Error(
     `brand/brand.json names the plugin icon ${brand.pluginIcon}, which is missing.`,

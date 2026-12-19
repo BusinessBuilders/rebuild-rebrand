@@ -2,12 +2,10 @@
 {
 set -euo pipefail
 
-# BEGIN GENERATED BRAND (scripts/generate-brand.mjs; edit brand/brand.json)
 PRODUCT_NAME='R&R'
 PACKAGE='rebuild-rebrand'
 COMMAND='rebuild-rebrand'
 REPOSITORY='BusinessBuilders/rebuild-rebrand'
-# END GENERATED BRAND
 numeric_identifier='(0|[1-9][0-9]*)'
 prerelease_identifier="(${numeric_identifier}|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
 build_identifier='[0-9A-Za-z-]+'

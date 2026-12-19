@@ -47,6 +47,7 @@ const isSource = (path) =>
   path !== undefined &&
   !path.startsWith("third_party/") &&
   path !== "src/generatedPackageMetadata.ts" &&
+  path !== "src/generatedBrand.ts" &&
   path !== "src/domain/managed/wpfBamlKnownTypes.ts" &&
   languageFor(path) !== undefined;
 

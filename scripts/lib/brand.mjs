@@ -2,10 +2,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// brand/brand.json is the one file that names the product. Every script that
-// needs the name reads it through this module, which refuses an incomplete
-// file instead of guessing a default.
-
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 export const BRAND_FILE = join(root, "brand/brand.json");
 
@@ -138,7 +134,6 @@ export const parseBrand = (raw) => {
 export const readBrand = () =>
   parseBrand(JSON.parse(readFileSync(BRAND_FILE, "utf8")));
 
-/** Replaces {full}, {short} and {technical} with the brand's names. */
 export const formatBrand = (brand, template) =>
   template
     .replaceAll("{full}", brand.fullName)
