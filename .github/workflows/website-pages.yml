@@ -3,14 +3,18 @@ name: Publish website
 on:
   workflow_dispatch:
     inputs:
+      confirm:
+        description: Type publish to confirm that the owner approved this publication
+        type: string
+        required: true
       target:
-        description: Publish both hosts, or Pages while configuring Cloudflare
+        description: Publish to Pages, or to Pages and the Cloudflare site named by the CLOUDFLARE_SITE_URL variable
         type: choice
         required: true
-        default: both
+        default: pages
         options:
-          - both
           - pages
+          - both
 
 permissions:
   contents: read
@@ -21,13 +25,25 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       pages: read
+    outputs:
+      website_url: ${{ steps.brand.outputs.website_url }}
+      repository_url: ${{ steps.brand.outputs.repository_url }}
+      technical_name: ${{ steps.brand.outputs.technical_name }}
     steps:
+      - name: Require the owner's confirmation
+        env:
+          PUBLISH_CONFIRMATION: ${{ inputs.confirm }}
+        run: |
+          if [[ "$PUBLISH_CONFIRMATION" != "publish" ]]; then
+            echo "::error::Nothing was published. Run this workflow again and type publish to confirm the owner approved it."
+            exit 1
+          fi
       - name: Validate the publication target
         env:
           PUBLISH_TARGET: ${{ inputs.target }}
@@ -41,13 +57,45 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL }}
         run: |
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
             echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets before publishing."
             exit 1
           fi
+          if [[ "$CLOUDFLARE_SITE_URL" != https://* ]]; then
+            echo "::error::Set the repository variable CLOUDFLARE_SITE_URL to the https address of the Cloudflare site before publishing to both hosts."
+            exit 1
+          fi
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the brand and require its repository
+        id: brand
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from urllib.parse import urlsplit
+
+          with open("brand/brand.json", encoding="utf-8") as source:
+              brand = json.load(source)
+          repository_url = brand["links"]["repository"].rstrip("/")
+          website_url = brand["links"]["website"].rstrip("/") + "/"
+          repository = urlsplit(repository_url).path.strip("/")
+          if os.environ["GITHUB_REPOSITORY"].lower() != repository.lower():
+              sys.exit(
+                  "::error::Nothing was published. brand/brand.json names "
+                  + repository
+                  + " as the repository, and this run is in "
+                  + os.environ["GITHUB_REPOSITORY"]
+                  + "."
+              )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("website_url=" + website_url + "\n")
+              output.write("repository_url=" + repository_url + "\n")
+              output.write("technical_name=" + brand["name"]["technical"] + "\n")
+          PY
       - name: Set up Python for website assets
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -127,8 +175,8 @@ jobs:
       - name: Extract the shared publishing artifact
         if: inputs.target == 'both'
         run: |
-          mkdir -p "$RUNNER_TEMP/rea-website-public"
-          tar -xf "$RUNNER_TEMP/website-archive/artifact.tar" -C "$RUNNER_TEMP/rea-website-public"
+          mkdir -p "$RUNNER_TEMP/website-public"
+          tar -xf "$RUNNER_TEMP/website-archive/artifact.tar" -C "$RUNNER_TEMP/website-public"
       - name: Publish the website to Cloudflare
         if: inputs.target == 'both'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -137,7 +185,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.149.0"
           packageManager: npm
-          command: deploy --cwd website --env production --assets "${{ runner.temp }}/rea-website-public"
+          command: deploy --cwd website --env production --assets "${{ runner.temp }}/website-public"
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
@@ -145,6 +193,10 @@ jobs:
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           PUBLISH_TARGET: ${{ inputs.target }}
+          SITE_URL: ${{ needs.prepare.outputs.website_url }}
+          REPOSITORY_URL: ${{ needs.prepare.outputs.repository_url }}
+          TECHNICAL_NAME: ${{ needs.prepare.outputs.technical_name }}
+          CLOUDFLARE_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL }}
         run: |
           python3 -u - <<'PY'
           import hashlib
@@ -159,7 +211,10 @@ jobs:
           def open_public(url, accept=None):
               headers = {
                   "Cache-Control": "no-cache",
-                  "User-Agent": "REA-Website-Verifier/1.0 (+https://github.com/morluto/rea)",
+                  "User-Agent": os.environ["TECHNICAL_NAME"]
+                  + "-website-verifier/1.0 (+"
+                  + os.environ["REPOSITORY_URL"]
+                  + ")",
               }
               if accept:
                   headers["Accept"] = accept
@@ -174,7 +229,8 @@ jobs:
               sys.exit("Unknown publication target: " + target)
           hosts = {"GitHub Pages": pages_url}
           if target == "both":
-              hosts["Cloudflare"] = "https://rea.tools/"
+              hosts["Cloudflare"] = os.environ["CLOUDFLARE_SITE_URL"].rstrip("/") + "/"
+          site_path = urlsplit(os.environ["SITE_URL"]).path.rstrip("/") + "/"
           pending = dict(hosts)
           for attempt in range(24):
               for name, base in list(pending.items()):
@@ -198,8 +254,13 @@ jobs:
           for name, base in hosts.items():
               with open_public(urljoin(base, ".well-known/agent-skills/index.json")) as response:
                   skill, = json.load(response)["skills"]
-              # Fetch from each selected host, including the /rea/ mirror.
-              artifact_url = urljoin(base, urlsplit(skill["url"]).path.lstrip("/"))
+              skill_path = urlsplit(skill["url"]).path
+              artifact_url = urljoin(
+                  base,
+                  skill_path[len(site_path):]
+                  if skill_path.startswith(site_path)
+                  else skill_path.lstrip("/"),
+              )
               with open_public(artifact_url) as response:
                   digest = "sha256:" + hashlib.sha256(response.read()).hexdigest()
               if digest != skill["digest"]:
