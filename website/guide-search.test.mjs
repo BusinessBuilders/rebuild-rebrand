@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
+
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
 
 await test("guide search retries, reuses its index and opens the matching heading", async (t) => {
   const browser = await chromium.launch({
     executablePath: process.env.REA_BROWSER_EXECUTABLE,
   });
   t.after(() => browser.close());
-  const origin = "https://rea.tools";
+  const origin = SITE_ORIGIN;
   const page = await browser.newPage();
   const files = new Map([
     ["/get-started/", "get-started/index.html"],
@@ -94,7 +97,7 @@ await test("Turkish guide search finds lowercase tool names and keeps Turkish ca
     executablePath: process.env.REA_BROWSER_EXECUTABLE,
   });
   t.after(() => browser.close());
-  const origin = "https://rea.tools";
+  const origin = SITE_ORIGIN;
   const page = await browser.newPage({ locale: "tr" });
   const translations = Promise.withResolvers();
   t.after(translations.resolve);
@@ -168,7 +171,7 @@ await test("guide search displays results for a restored query", async (t) => {
   });
   t.after(() => browser.close());
   const page = await browser.newPage({ locale: "ar-EG" });
-  const origin = "https://rea.tools";
+  const origin = SITE_ORIGIN;
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/")

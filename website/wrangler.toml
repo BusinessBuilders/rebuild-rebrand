@@ -1,5 +1,5 @@
 # Serve only the public website. The default deployment is a workers.dev preview.
-name = "rea-website-preview"
+name = "rebuild-rebrand-website-preview"
 main = "worker.mjs"
 compatibility_date = "2026-10-08"
 workers_dev = true
@@ -19,15 +19,14 @@ watch_dir = [
   "./public",
   "./locales",
   "./templates",
-  "../.agents/skills/reverse-engineer-anything",
+  "../.agents/skills/rebuild-rebrand",
 ]
 
-# Public HTTPS depends on zone activation and certificate readiness.
+# The owner chooses the production hostname; no custom-domain route is attached here.
 [env.production]
-name = "rea-website"
+name = "rebuild-rebrand-website"
 workers_dev = true
 preview_urls = false
-routes = [{ pattern = "rea.tools", custom_domain = true }]
 
 # Production receives the already prepared and verified shared Pages artifact.
 # Override the preview build so deployment does not regenerate local assets.

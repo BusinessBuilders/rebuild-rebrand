@@ -1,5 +1,10 @@
 # Notion clipboard case: sources and scope
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 The case uses Notion Desktop 7.6.1's shipped JavaScript, a fresh REA inspection
 of its tab preload, and separately recorded probes of cached web-editor modules.
 The public page contains selected result fields, small code excerpts and generic

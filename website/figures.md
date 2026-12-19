@@ -1,4 +1,4 @@
-# REA website figures
+# Rebuild & Rebrand website figures
 
 > A good website is like a good paper: easy to follow, clear and concise, with a clean, refined presentation.
 >
@@ -17,22 +17,22 @@ The published diagrams are SVG source assets:
 
 Two original layout references were generated with the built-in image generation
 tool and reviewed visually. Their prompts are retained below. The final SVGs
-preserve the white background, charcoal/slate/blue palette and layout while
-using REA as the reader-facing subject. Provider details remain in configuration
+use the brand's dark palette and keep the layout, with R&R as the
+reader-facing subject. Provider details remain in configuration
 guides and the evidence provenance document. The SVGs keep text sharp when
 zoomed and can be maintained without committing raster binaries.
 
-The REA figure shows the agent's question, inspection through REA, evidence and
+The R&R figure shows the agent's question, inspection through R&R, evidence and
 follow-up work. The DX-Ball figure shows the ordered input/arithmetic evidence,
 the maintained C and separate execution/compiler checks. Recorded tool requests,
 instruction excerpts and decoded byte reads appear as HTML text in the case
-study; source reconstruction is the agent's work informed by REA results.
+study; source reconstruction is the agent's work informed by R&R results.
 
 ## TH04 figure
 
 The TH04 figure is drawn directly as SVG from the byte-angle formula. It uses
 16 bullets, zero template rotation and illustrative player direction 40, with
-clockwise screen coordinates. The HTML overview separates REA's original-code
+clockwise screen coordinates. The HTML overview separates R&R's original-code
 inspection from the reconstruction project's C++ and compiler replay. No
 image generation or game screenshot is used for this mathematical figure.
 
@@ -45,9 +45,9 @@ rendering at desktop and mobile widths.
 
 ## Sharing preview
 
-The default preview uses the pixel wordmark, disassembly, decompiled function,
-hex dump and agent workflow panels from `artwork/rea-social-preview.png`, a
-1200 × 630 source. Sharing sites cache previews by URL, so publish a replaced
+The default preview is `artwork/rebuild-rebrand-social-preview.png`, a
+1200 × 630 source with the monogram, the full name and the tagline. Its SVG
+source is `brand/assets/social-card.svg`. Sharing sites cache previews by URL, so publish a replaced
 default preview under a new file name in `assets/`.
 The Aegis card uses the demo’s 59-second input, block 1 and code 287082.
 The environment card depicts the guide’s example task and its folder-state
@@ -57,7 +57,7 @@ generated PNGs at feed width before publishing.
 ## RL environment workflow
 
 The RL environment guide uses the shared semantic HTML flow: record a test app,
-build tools and local data with REA, then run the exported environment with
+build tools and local data with R&R, then run the exported environment with
 AgentEnv. Labels distinguish environment building from task grading and training.
 The homepage links to the same guide and the announcement video. Source and
 verification scope are in [evidence/rl-environments.md](evidence/rl-environments.md).
@@ -67,7 +67,7 @@ verification scope are in [evidence/rl-environments.md](evidence/rl-environments
 `docs/assets/rea-showcases.svg` and `docs/assets/rea-showcases-dark.svg` redraw
 the three showcase illustrations as flat SVG, one file per colour scheme. Every
 README edition picks one with a `<picture>` element and a
-`prefers-color-scheme: dark` source, as the star-history chart does. Keep the
+`prefers-color-scheme: dark` source. Keep the
 two files the same shape when you change one.
 
 ## Beginner homepage and dinosaur reconstruction
@@ -82,14 +82,14 @@ analyst thoughts: decode operator branches, trace arithmetic calls, then name
 the percentage rule. The small analyst illustration is authored SVG; the
 thought bubbles, findings and labels are selectable HTML. The thoughts
 illustrate the analysis rather than reproduce a recorded conversation. The
-agent side asks the same question and separates REA's evidence from the
+agent side asks the same question and separates R&R's evidence from the
 agent's explanation. Keep those roles and the instruction highlights aligned
 when changing a step.
 
-The homepage explains reverse engineering before the worked examples. Each
+The homepage explains software analysis before the worked examples. Each
 example opens with its goal and reason for inspecting the program. A selected
-highlight marks the intended result; the “REA returned” block identifies the
-evidence. The flows label REA's inspection and the agent's interpretation or
+highlight marks the intended result; the “R&R returned” block identifies the
+evidence. The flows label R&R's inspection and the agent's interpretation or
 reconstruction explicitly. Preserve this context when moving a demo.
 
 The dinosaur sequence uses an HTML flow: inspect the loaded script, rebuild the
@@ -137,6 +137,11 @@ disclosure. Their provenance is documented in
 [evidence/touhou-reconstruction-method.md](evidence/touhou-reconstruction-method.md).
 
 ## Original image generation prompts
+
+The two prompts below are kept verbatim as a historical record of how the
+upstream project (REA) produced its first layout references. They name the
+upstream product and its original light palette. The published figures were
+redrawn for R&R; do not reuse these prompts as written.
 
 ## Prompt 1
 
@@ -215,10 +220,10 @@ Text constraints: render every supplied English label and number verbatim with c
 DownUnderCTF 2023's masked-squares flag checker. The original encoded mask is
 `-21, +1, -14, 0`: expand it to 36 cells, highlight zero-based cell 21 and
 compare its code with the recorded target 55 (`7`). Labels and selected cells
-come from the fresh REA byte reads documented in
+come from the byte reads recorded with upstream REA and documented in
 [evidence/ctf-masked-squares.md](evidence/ctf-masked-squares.md).
 
-The diagram is maintained as SVG source using the shared blue/gray palette.
+The diagram is maintained as SVG source using the shared brand palette.
 It illustrates one equation; the downloadable Python solver uses all 26.
 Keep code selectable in HTML and use the existing scrollable figure viewport
 on smaller screens.

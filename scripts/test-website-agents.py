@@ -11,7 +11,11 @@ from zipfile import ZipFile
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
-from website_agents import prepare_discovery, prepare_markdown
+from website import SITE_URL
+from website_agents import PUBLIC_SKILL_NAME, prepare_discovery, prepare_markdown
+from website_brand import BRAND
+
+HOST_ROOT = BRAND.site_host_origin + "/"
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,11 +27,11 @@ class AgentPublishingChecks(unittest.TestCase):
         index = json.loads((site / ".well-known/agent-skills/index.json").read_text())
         self.assertEqual(index["$schema"], "https://schemas.agentskills.io/discovery/0.2.0/schema.json")
         skill, = index["skills"]
-        self.assertEqual(skill["name"], "reverse-engineer-anything")
+        self.assertEqual(skill["name"], PUBLIC_SKILL_NAME)
         self.assertEqual(skill["type"], "archive")
-        artifact = site / skill["url"].removeprefix("https://rea.tools/")
+        artifact = site / skill["url"].removeprefix(f"{SITE_URL}/")
         self.assertEqual(skill["digest"], "sha256:" + hashlib.sha256(artifact.read_bytes()).hexdigest())
-        source = ROOT / ".agents/skills/reverse-engineer-anything"
+        source = ROOT / ".agents/skills" / PUBLIC_SKILL_NAME
         with ZipFile(artifact) as archive:
             expected = {f"{source.name}/{p.relative_to(source).as_posix()}": p.read_bytes()
                         for p in source.rglob("*.md")}
@@ -38,7 +42,7 @@ class AgentPublishingChecks(unittest.TestCase):
         catalog = json.loads((site / ".well-known/ai-catalog.json").read_text())
         self.assertEqual(catalog["specVersion"], "1.0")
         entry, = catalog["entries"]
-        self.assertEqual(entry["identifier"], "urn:air:rea.tools:skill:reverse-engineer-anything")
+        self.assertEqual(entry["identifier"], f"urn:air:{BRAND.site_host}:skill:{PUBLIC_SKILL_NAME}")
         self.assertEqual(entry["url"], skill["url"])
         self.assertEqual(entry["description"], skill["description"])
         self.assertNotIn("data", entry)
@@ -150,12 +154,12 @@ class AgentPublishingChecks(unittest.TestCase):
             self.assertEqual(set(sections), {"a/b", "next"})
             first = sections["a/b"]
             self.assertTrue(first.startswith("## Début"))
-            self.assertIn("[More](https://rea.tools/fr/guides/other/)", first)
+            self.assertIn(f"[More]({SITE_URL}/fr/guides/other/)", first)
             self.assertIn("- One\n", first)
             self.assertIn("- Two", first)
             self.assertIn("````\n  example\n```\n</script>\n````", first)
             self.assertIn("````\n  example\n```\n</script>\n````", page.with_suffix(".md").read_text())
-            self.assertTrue(first.endswith("https://rea.tools/fr/guides/example/#a%2Fb"))
+            self.assertTrue(first.endswith(f"{SITE_URL}/fr/guides/example/#a%2Fb"))
             for excluded in ("Copy", "Variant", "Menu", "Fin"):
                 self.assertNotIn(excluded, first)
             self.assertIn("Variant", page.with_suffix(".md").read_text())
@@ -202,10 +206,10 @@ class AgentPublishingChecks(unittest.TestCase):
     def test_reference_changes_invalidate_digest_and_yaml_scalars_are_parsed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / ".agents/skills/reverse-engineer-anything"
+            source = root / ".agents/skills" / PUBLIC_SKILL_NAME
             source.mkdir(parents=True)
             (source / "SKILL.md").write_text(
-                '---\nname: reverse-engineer-anything\ndescription: >-\n  Inspect programs:\n  preserve evidence.\nmetadata:\n  version: "1"\n---\n# REA\n'
+                f'---\nname: {PUBLIC_SKILL_NAME}\ndescription: >-\n  Inspect programs:\n  preserve evidence.\nmetadata:\n  version: "1"\n---\n# {BRAND.short}\n'
             )
             (source / "references").mkdir()
             reference = source / "references/evidence.md"
@@ -223,10 +227,10 @@ class AgentPublishingChecks(unittest.TestCase):
     def test_duplicate_manifest_keys_fail_before_writing_discovery_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / ".agents/skills/reverse-engineer-anything"
+            source = root / ".agents/skills" / PUBLIC_SKILL_NAME
             source.mkdir(parents=True)
             (source / "SKILL.md").write_text(
-                '---\nname: reverse-engineer-anything\ndescription: First.\ndescription: Second.\nmetadata:\n  version: "1"\n---\n# REA\n'
+                f'---\nname: {PUBLIC_SKILL_NAME}\ndescription: First.\ndescription: Second.\nmetadata:\n  version: "1"\n---\n# {BRAND.short}\n'
             )
             site = root / "site"
             with self.assertRaisesRegex(ValueError, "Map keys must be unique"):
@@ -248,7 +252,7 @@ class AgentPublishingChecks(unittest.TestCase):
                              "../../guide-search.json")
             guide, = json.loads((site / "zh-CN/guide-search.json").read_text())
             self.assertEqual(guide["path"], "guides/demo/")
-            self.assertIn("https://rea.tools/zh-CN/guides/demo/#read",
+            self.assertIn(f"{SITE_URL}/zh-CN/guides/demo/#read",
                           json.loads(soup.find(id="section-markdown").string)["read"])
 
     def test_search_distinguishes_sibling_html_files_in_localized_guides(self):
@@ -461,7 +465,7 @@ class AgentPublishingChecks(unittest.TestCase):
         from website_references import markdown_references
 
         parser = MarkdownIt("commonmark")
-        url = "https://rea.tools/guides/demo/trace.png"
+        url = f"{SITE_URL}/guides/demo/trace.png"
         labels = ("array[0] and ](other.png) or [", r"existing \](other.png)", "trailing \\")
         labels += ("Use &copy; or &#65; with <file> and *literal*",)
         for label in labels:
@@ -494,7 +498,7 @@ class AgentPublishingChecks(unittest.TestCase):
                             f'<h2>Keys</h2>{links}<code>[literal]</code></section></main></body></html>')
             prepare_markdown(site)
             payload = BeautifulSoup(page.read_text(), "html.parser").find(id="section-markdown")
-            expected_urls = [f"https://rea.tools/step-{index}/" for index in range(len(labels))]
+            expected_urls = [f"{HOST_ROOT}step-{index}/" for index in range(len(labels))]
             for content in (page.with_suffix(".md").read_text(), json.loads(payload.string)["keys"]):
                 self.assertEqual(list(markdown_references(content)), expected_urls)
                 rendered = BeautifulSoup(parser.render(content), "html.parser")
@@ -521,8 +525,8 @@ class AgentPublishingChecks(unittest.TestCase):
                     if child.type in ("link_open", "image")
                 ]
                 self.assertEqual(resources, [
-                    ("link_open", "https://rea.tools/docs/", "&copy; C:\\"),
-                    ("image", "https://rea.tools/chart.png", "&#65; D:\\"),
+                    ("link_open", f"{HOST_ROOT}docs/", "&copy; C:\\"),
+                    ("image", f"{HOST_ROOT}chart.png", "&#65; D:\\"),
                 ])
 
     def test_exported_urls_ignore_edge_spaces_without_losing_filename_spaces(self):
@@ -540,9 +544,9 @@ class AgentPublishingChecks(unittest.TestCase):
             payload = BeautifulSoup(page.read_text(), "html.parser").find(id="section-markdown")
             for content in (page.with_suffix(".md").read_text(), json.loads(payload.string)["files"]):
                 self.assertEqual(list(markdown_references(content)), [
-                    "https://rea.tools/files/quick%20start.pdf",
-                    "https://rea.tools/guides/demo/chart.png?v=2",
-                    "https://rea.tools/guides/demo/notes%20",
+                    f"{HOST_ROOT}files/quick%20start.pdf",
+                    f"{SITE_URL}/guides/demo/chart.png?v=2",
+                    f"{SITE_URL}/guides/demo/notes%20",
                 ])
 
     def test_markdown_destinations_survive_commonmark_parsing(self):
@@ -560,9 +564,9 @@ class AgentPublishingChecks(unittest.TestCase):
             payload = BeautifulSoup(page.read_text(), "html.parser").find(id="section-markdown")
             for content in (page.with_suffix(".md").read_text(), json.loads(payload.string)["links"]):
                 self.assertEqual(list(markdown_references(content)), [
-                    "https://rea.tools/guides/demo/read%20me).html?q=a%20b#part",
-                    "https://rea.tools/guides/demo/api?q=1&copy;=2&#65;",
-                    "https://rea.tools/guides/demo/chart%20(1.png",
+                    f"{SITE_URL}/guides/demo/read%20me).html?q=a%20b#part",
+                    f"{SITE_URL}/guides/demo/api?q=1&copy;=2&#65;",
+                    f"{SITE_URL}/guides/demo/chart%20(1.png",
                 ])
 
     def test_literal_link_syntax_does_not_create_exported_links(self):
@@ -578,7 +582,7 @@ class AgentPublishingChecks(unittest.TestCase):
             prepare_markdown(site)
             payload = BeautifulSoup(page.read_text(), "html.parser").find(id="section-markdown")
             for content in (page.with_suffix(".md").read_text(), json.loads(payload.string)["demo"]):
-                self.assertEqual(list(markdown_references(content)), ["https://rea.tools/guides/demo/real"])
+                self.assertEqual(list(markdown_references(content)), [f"{SITE_URL}/guides/demo/real"])
                 rendered = BeautifulSoup(MarkdownIt().render(content), "html.parser")
                 self.assertIn("Type [label](path) or ![alt](image.png).", rendered.get_text())
 
@@ -612,7 +616,7 @@ class AgentPublishingChecks(unittest.TestCase):
                 prepare_markdown(site)
                 payload = BeautifulSoup(page.read_text(), "html.parser").find(id="section-markdown")
                 for content in (page.with_suffix(".md").read_text(), json.loads(payload.string)["demo"]):
-                    self.assertEqual(list(markdown_references(content)), ["https://rea.tools/next/"])
+                    self.assertEqual(list(markdown_references(content)), [f"{HOST_ROOT}next/"])
                     self.assertIn(marker, BeautifulSoup(MarkdownIt().render(content), "html.parser").get_text())
 
     def test_numeric_examples_remain_paragraphs_alongside_real_lists(self):
@@ -715,7 +719,7 @@ class AgentPublishingChecks(unittest.TestCase):
             site = Path(directory)
             page = site / "zh-CN/guides/test/index.html"
             page.parent.mkdir(parents=True)
-            page.write_text('''<html><head><title>REA: test</title></head><body>
+            page.write_text('''<html><head><title>Tool: test</title></head><body>
               <nav>Outside navigation</nav><main><aside>Shortened display paths.</aside>
               <h1>Inspect a program</h1><nav>Contents navigation</nav>
               <div class="toolbar home-page-nav"><button>Nested control</button>Home page navigation</div>
@@ -740,8 +744,8 @@ class AgentPublishingChecks(unittest.TestCase):
             self.assertIn("Shortened display paths.", markdown)
             self.assertIn("Uppercase attribute value.", markdown)
             self.assertRegex(markdown, r"Read\s+`input\.exe`\s+Keep evidence\.")
-            self.assertIn("https://rea.tools/zh-CN/guides/other/?q=a%2Fb#code", markdown)
-            self.assertIn("https://rea.tools/assets/diagram.svg", markdown)
+            self.assertIn(f"{SITE_URL}/zh-CN/guides/other/?q=a%2Fb#code", markdown)
+            self.assertIn(f"{SITE_URL}/assets/diagram.svg", markdown)
             for text in (
                 "Outside navigation", "Contents navigation", "Copy code", "doNotPublish",
                 "Nested control", "Home page navigation", "Decorative label",
@@ -750,7 +754,7 @@ class AgentPublishingChecks(unittest.TestCase):
             self.assertFalse(fixture.with_suffix(".md").exists())
             self.assertFalse(fallback.with_suffix(".md").exists())
             html = BeautifulSoup(page.read_text(), "html.parser")
-            self.assertEqual(html.find("link", rel="alternate")["href"], "https://rea.tools/zh-CN/guides/test/index.md")
+            self.assertEqual(html.find("link", rel="alternate")["href"], f"{SITE_URL}/zh-CN/guides/test/index.md")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker from "./worker.mjs";
+import { readBrand } from "../scripts/lib/brand.mjs";
+
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
 
 function assets({ markdownStatus = 200, htmlType = "text/html" } = {}) {
   return {
@@ -15,7 +18,7 @@ function assets({ markdownStatus = 200, htmlType = "text/html" } = {}) {
         const headers = {
           "Content-Type": markdown ? "text/plain" : htmlType,
           ETag: markdown ? '"markdown"' : '"html"',
-          Link: '<https://rea.tools/.well-known/ard.json>; rel="ard"',
+          Link: `<${SITE_ORIGIN}/.well-known/ard.json>; rel="ard"`,
         };
         const status =
           request.headers.get("If-None-Match") === headers.ETag
@@ -39,7 +42,7 @@ function assets({ markdownStatus = 200, htmlType = "text/html" } = {}) {
 
 const fetchAsset = (path, init, assetOptions) =>
   worker.fetch(
-    new Request(`https://rea.tools${path}`, init),
+    new Request(`${SITE_ORIGIN}${path}`, init),
     assets(assetOptions),
   );
 
@@ -179,7 +182,7 @@ await test("an HTML fallback for the sidecar is not Markdown", async () => {
           })
         : fetch(request);
     const response = await worker.fetch(
-      new Request("https://rea.tools/guide/", { headers: { Accept: accept } }),
+      new Request(`${SITE_ORIGIN}/guide/`, { headers: { Accept: accept } }),
       env,
     );
     assert.equal(await response.text(), "<h1>Guide</h1>");
@@ -226,7 +229,7 @@ await test("methods other than GET and HEAD skip Markdown negotiation", async ()
       },
     };
     const response = await worker.fetch(
-      new Request("https://rea.tools/guide/", {
+      new Request(`${SITE_ORIGIN}/guide/`, {
         method,
         body: "payload",
         headers: {
@@ -448,7 +451,7 @@ await test("conditional sidecar responses require an actual Markdown asset", asy
         return new Response(null, { status });
       };
       const response = await worker.fetch(
-        new Request("https://rea.tools/guide/", {
+        new Request(`${SITE_ORIGIN}/guide/`, {
           headers: { Accept: "text/markdown", ...condition },
         }),
         env,
@@ -486,7 +489,7 @@ await test("a failed Markdown lookup preserves the page and its validators", asy
     const headers = new Headers({ Accept: accept });
     if (validator) headers.set("If-None-Match", validator);
     const response = await worker.fetch(
-      new Request("https://rea.tools/guide/", { method, headers }),
+      new Request(`${SITE_ORIGIN}/guide/`, { method, headers }),
       env,
     );
     assert.deepEqual(warn.mock.calls.at(-1).arguments, [
@@ -520,7 +523,7 @@ await test("a failed Markdown metadata probe releases the conditional response",
     return candidate;
   };
   const response = await worker.fetch(
-    new Request("https://rea.tools/guide/", {
+    new Request(`${SITE_ORIGIN}/guide/`, {
       headers: { Accept: "text/markdown", "If-Match": '"html"' },
     }),
     env,
@@ -539,7 +542,7 @@ await test("a failed page fetch still propagates the original error", async () =
     },
   };
   await assert.rejects(
-    worker.fetch(new Request("https://rea.tools/guide/"), env),
+    worker.fetch(new Request(`${SITE_ORIGIN}/guide/`), env),
     (error) => error === failure,
   );
 });
@@ -573,7 +576,7 @@ await test("multipart Markdown ranges retain their boundary and verify the sidec
       });
     };
     const response = await worker.fetch(
-      new Request("https://rea.tools/guide/", {
+      new Request(`${SITE_ORIGIN}/guide/`, {
         headers: { Accept: "text/markdown", Range: "bytes=0-0,2-3" },
       }),
       env,
@@ -610,7 +613,7 @@ await test("a failed discard cannot replace the selected representation", async 
       );
     };
     const response = await worker.fetch(
-      new Request("https://rea.tools/guide/", {
+      new Request(`${SITE_ORIGIN}/guide/`, {
         headers: { Accept: accept },
       }),
       env,

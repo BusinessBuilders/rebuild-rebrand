@@ -1,7 +1,12 @@
 # Calculator and dinosaur beginner examples
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 Evidence collected on 9 October 2026 with the published REA 4.1.0 package.
-The homepage offers compact setup first, then a reverse-engineering definition,
+The homepage offers compact setup first, then a definition of software analysis,
 purpose and manual/agent comparison. Dinosaur is the first worked example;
 Calculator is the second. Each states its goal, why the program is inspected,
 what REA returned and how the agent uses it.

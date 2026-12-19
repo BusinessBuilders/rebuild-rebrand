@@ -295,30 +295,6 @@ function initializeShowcaseTabs() {
   play();
 }
 
-function initializeHeroArt() {
-  const art = document.querySelector(".home-art");
-  if (art === null) return;
-  const video = art.querySelector("video");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const syncPlayback = () => {
-    if (
-      reduced.matches ||
-      document.hidden ||
-      getComputedStyle(art).display === "none"
-    ) {
-      if (!video.paused) video.pause();
-      return;
-    }
-    if (video.ended || !video.paused) return;
-    video.play().catch(() => {});
-  };
-  syncPlayback();
-  listenForMotionChanges(reduced, syncPlayback);
-  window.addEventListener("website-theme-change", syncPlayback);
-  document.addEventListener("visibilitychange", syncPlayback);
-}
-
-initializeHeroArt();
 initializePercentDemo();
 initializeHomeNavigation();
 initializeShowcaseTabs();

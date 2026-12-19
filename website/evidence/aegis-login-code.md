@@ -1,5 +1,10 @@
 # Aegis Android login-code evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 Inspection on 9 October 2026, using the published REA 6.1.0 CLI with the
 caller-supplied `jadx-headless-mcp` 0.7.1 provider and OpenJDK 21.0.12.1 on
 Linux x64. The case follows the default time-based code in

@@ -16,7 +16,8 @@ from urllib.parse import quote, unquote, urlunsplit
 
 import polib
 
-from website import ElementContext, HeadTitleParser, HTML_RAW_TEXT, HTML_TEXT_WITH_ENTITIES, SITE_ORIGIN, first_attributes
+from website import ElementContext, HeadTitleParser, HTML_RAW_TEXT, HTML_TEXT_WITH_ENTITIES, SITE_URL, first_attributes, site_relative_path
+from website_brand import BRAND, checked_tokens, render_site, token_names, without_tokens
 from website_references import (
     declaration_urls, local_reference, reference_attributes, refresh_target, rewrite_declaration_urls,
     split_reference, srcset_attribute, srcset_candidates, srcset_references,
@@ -56,7 +57,7 @@ ATTRIBUTES = {
     "aria-braillelabel", "aria-brailleroledescription", "aria-placeholder", "title", "placeholder",
 }
 PLACEHOLDER = re.compile(r"\{([a-zA-Z][a-zA-Z0-9_]*)\}")
-LITERALS = {"REA", "Reverse Engineer Anything", "REA · Reverse Engineer Anything", "GitHub", "Discord", "FAQ", "MCP", "CLI", "CSV", "JSON", "HTML", "CSS", "JavaScript", "Electron", "Hopper", "Ghidra", "IDA", "Windows", "Linux", "macOS", "Notion", "DX-Ball", "TH04", "TH08", "TH095", "Aegis", "SHA-1", "HMAC", "Node.js", "Windows PowerShell", "macOS · Homebrew", "npm", "npx", "DOS", "PC-98"}
+LITERALS = {BRAND.short, BRAND.full, BRAND.tagline, BRAND.upstream, "GitHub", "GitHub Issues", "Discord", "FAQ", "MCP", "CLI", "CSV", "JSON", "HTML", "CSS", "JavaScript", "Electron", "Hopper", "Ghidra", "IDA", "Windows", "Linux", "macOS", "Notion", "DX-Ball", "TH04", "TH08", "TH095", "Aegis", "SHA-1", "HMAC", "Node.js", "Windows PowerShell", "macOS · Homebrew", "npm", "npx", "DOS", "PC-98"}
 FALLBACK_NOTICE = "Translation is being updated. Read this page in English for now."
 SUGGESTION_OFFER = "View this page in English"
 SUGGESTION_DISMISS = "Dismiss"
@@ -167,8 +168,8 @@ def language_markup(root, relative, code="en", available=None, suggestions=None,
         offer = f' data-offer="{escape(labels[0], quote=True)}" data-dismiss="{escape(labels[1], quote=True)}"' if labels else ""
         choices.append(f'<a href="{href}" lang="{item["code"]}" dir="{item["dir"]}" data-language="{item["code"]}"{offer}{active}>{escape(item["name"])}{fallback}</a>')
         if item["code"] in available:
-            alternates.append(f'<!-- prettier-ignore -->\n<link rel="alternate" hreflang="{item["code"]}" href="{SITE_ORIGIN}/{target}" />')
-    alternates.append(f'<!-- prettier-ignore -->\n<link rel="alternate" hreflang="x-default" href="{SITE_ORIGIN}/{route}" />')
+            alternates.append(f'<!-- prettier-ignore -->\n<link rel="alternate" hreflang="{item["code"]}" href="{SITE_URL}/{target}" />')
+    alternates.append(f'<!-- prettier-ignore -->\n<link rel="alternate" hreflang="x-default" href="{SITE_URL}/{route}" />')
     selector = '<details class="language-picker" data-i18n-skip><summary><span aria-hidden="true">文 / A</span> <span>' + escape(current["name"]) + '</span></summary><nav aria-label="' + escape(current["name"], quote=True) + '">' + "".join(choices) + "</nav></details>"
     return selector, "\n".join(alternates)
 
@@ -515,7 +516,7 @@ def skipped(node, *, protected=PROTECTED):
 def translatable(text):
     """Leave identifiers, product names and numeric evidence as literal source."""
     literal = re.fullmatch(r"0x[0-9a-fA-F]+|code\[\d+\]\s*=\s*\d+|× pan_scale", text)
-    return bool(re.search(r"[a-zA-Z]", text)) and text not in LITERALS and not literal and not re.fullmatch(r"[\w./\\:-]+\.(?:exe|dll|js|json|html|asar|apk|zip|cpp|h|svg)", text, flags=re.IGNORECASE)
+    return bool(re.search(r"[a-zA-Z]", without_tokens(text))) and text not in LITERALS and not literal and not re.fullmatch(r"[\w./\\:-]+\.(?:exe|dll|js|json|html|asar|apk|zip|cpp|h|svg)", text, flags=re.IGNORECASE)
 
 
 def inline(node):
@@ -683,8 +684,9 @@ def document_runtime(root, page, document, units):
             except ValueError:
                 continue
             if reference.scheme or reference.netloc:
-                if f"{reference.scheme}://{reference.netloc}" == SITE_ORIGIN:
-                    paths[site / unquote(reference.path).lstrip("/")] = None
+                hosted = site_relative_path(reference)
+                if hosted is not None:
+                    paths[site / unquote(hosted)] = None
             elif reference.path:
                 paths[page.parent / unquote(reference.path)] = None
     if not paths:
@@ -730,7 +732,7 @@ def source_catalog(root):
     """Build a deterministic POT with source references and protected-placeholder notes."""
     site = root / "website/public"
     catalog = polib.POFile(wrapwidth=88)
-    catalog.metadata = {"Project-Id-Version": "REA website", "MIME-Version": "1.0", "Content-Type": "text/plain; charset=UTF-8", "Content-Transfer-Encoding": "8bit"}
+    catalog.metadata = {"Project-Id-Version": f"{BRAND.full} website", "MIME-Version": "1.0", "Content-Type": "text/plain; charset=UTF-8", "Content-Transfer-Encoding": "8bit"}
     entries = {}
     seen_locations = set()
 
@@ -865,6 +867,14 @@ def checked_catalog(root, language, template, strict=False, *, catalog=None):
             raise ValueError(f"{path}: {entry.msgctxt}: invalid placeholder in {entry.msgid[:100]!r}: {error}") from error
         if changed:
             raise ValueError(f"{path}: translation changed placeholders: {entry.msgid[:100]}")
+        checked_tokens(entry.msgstr, f"{path}: {entry.msgctxt}: {entry.msgid[:60]!r}")
+        dropped = sorted(set(token_names(entry.msgid)) - set(token_names(entry.msgstr)))
+        if dropped:
+            raise ValueError(
+                f"{path}: translation dropped the brand token "
+                + ", ".join("{{brand." + name + "}}" for name in dropped)
+                + f": {entry.msgid[:100]}"
+            )
         slots = dict(re.findall(r"^\{(ph\d+)\}: (.*)$", source[key].comment, re.MULTILINE))
         if slots:
             fragment = restore_inline(entry.msgstr, slots)
@@ -1306,6 +1316,7 @@ def build_translations(root, destination, finalize=None):
             if fallback_count:
                 print(f"{language['code']}: {fallback_count} English fallback pages, marked noindex; run translations status.")
         print(f"Prepared {len(pages) * len(inventory)} reading pages in {len(inventory)} languages.")
+        render_site(staging)
         if finalize is not None:
             finalize(staging)
         has_previous = destination.exists()

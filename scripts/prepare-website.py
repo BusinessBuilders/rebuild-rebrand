@@ -1,5 +1,6 @@
 """Prepare downloads, the sitemap and the sharing image for the static website."""
 
+from html import escape
 from io import BytesIO
 from pathlib import Path
 import json
@@ -9,10 +10,11 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from website import (
-    PageMetadata, REDIRECT_ROUTES, SOCIAL_FIGURES, SITE_ORIGIN,
+    DEFAULT_SOCIAL_CARD, DEFAULT_SOCIAL_SOURCE, PageMetadata, REDIRECT_ROUTES, SOCIAL_FIGURES, SITE_URL,
     head_meta_keys, indexable_pages, page_url, social_image_path, write_download_member,
 )
 from website_agents import DISCOVERY_PATHS, prepare_discovery, prepare_markdown
+from website_brand import BRAND, render_markup
 
 
 SITEMAP_PATH = "sitemap.xml"
@@ -60,22 +62,23 @@ def prepare_images(site):
     artwork = root / "website/artwork"
 
     def render(source, width):
-        png = cairosvg.svg2png(url=str(source), output_width=width)
+        markup = render_markup(source.read_text(encoding="utf-8"), label=source.name)
+        png = cairosvg.svg2png(bytestring=markup.encode("utf-8"), url=str(source), output_width=width)
         with Image.open(BytesIO(png)) as image:
             return image.convert("RGBA")
 
     favicon = render(site / "assets/favicon.svg", 192)
     favicon.save(site / "favicon.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 192)])
 
-    with Image.open(artwork / "rea-social-preview.png") as original:
+    with Image.open(root / DEFAULT_SOCIAL_SOURCE) as original:
         default = ImageOps.fit(original.convert("RGB"), (1200, 630), method=Image.Resampling.LANCZOS)
-        default.save(site / "assets/rea-social-card.png", optimize=True)
+        default.save(site / DEFAULT_SOCIAL_CARD, optimize=True)
 
     directory = site / "assets/share"
     directory.mkdir(exist_ok=True)
     for source in sorted(set(SOCIAL_FIGURES.values())):
         figure = ImageOps.contain(render(root / source, 1200), (1200, 630))
-        card = Image.new("RGB", (1200, 630), "white")
+        card = Image.new("RGB", (1200, 630), BRAND.color_primary)
         card.paste(figure, ((1200 - figure.width) // 2, (630 - figure.height) // 2), figure)
         card.save(directory / (Path(source).stem + ".png"), optimize=True)
 
@@ -94,25 +97,22 @@ def prepare_notes_example(site):
 
 def site_identity(description):
     """Name the site and the product for search engines on the English homepage only."""
-    root = f"{SITE_ORIGIN}/"
+    root = f"{SITE_URL}/"
     return [
         {
             "@type": "WebSite", "url": root,
-            "name": "REA", "alternateName": ["Reverse Engineer Anything", "rea.tools"],
+            "name": BRAND.full, "alternateName": [BRAND.short, BRAND.technical],
         },
         {
             "@type": "SoftwareApplication", "url": root,
-            "name": "REA", "alternateName": "Reverse Engineer Anything",
+            "name": BRAND.full, "alternateName": BRAND.short,
             "description": description,
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS, Linux, Windows",
             "license": "https://opensource.org/license/mit",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-            "sameAs": [
-                "https://github.com/morluto/rea",
-                "https://www.npmjs.com/package/rea-agents",
-                "https://x.com/reatools",
-            ],
+            "isBasedOn": BRAND.upstream_repository,
+            "sameAs": [BRAND.repository],
         },
     ]
 
@@ -222,7 +222,7 @@ def prepare_search_images(site):
         lang = head.lang
         if not lang or not lang.strip():
             missing.append("<html lang>")
-        needs_description = fields.get("og:type") == "article" or fields.get("og:url") == f"{SITE_ORIGIN}/"
+        needs_description = fields.get("og:type") == "article" or fields.get("og:url") == f"{SITE_URL}/"
         if needs_description and not fields.get("og:description", "").strip():
             missing.append("og:description")
         if missing:
@@ -243,7 +243,7 @@ def prepare_search_images(site):
                 "description": fields["og:description"], "image": fields["og:image"],
                 "mainEntityOfPage": url,
             }
-        if url == f"{SITE_ORIGIN}/":
+        if url == f"{SITE_URL}/":
             data = {"@graph": [data, *site_identity(fields["og:description"])]}
         data = {"@context": "https://schema.org", **data}
         payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
@@ -270,12 +270,13 @@ def prepare_redirects(site):
         if destination.noindex:
             raise ValueError(f"Cannot publish permanent redirect /{alias}/ to noindex destination /{target}/")
         sharing = "\n".join(str(serializer.new_tag("meta", attrs=attrs)) for _, attrs in destination.meta_tags)
+        heading = escape(title)
         pages[directory] = (
             f'<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
-            f'<title>{title}</title><meta name="robots" content="noindex">\n'
-            f'<link rel="canonical" href="{SITE_ORIGIN}/{target}/">\n'
+            f'<title>{heading}</title><meta name="robots" content="noindex">\n'
+            f'<link rel="canonical" href="{SITE_URL}/{target}/">\n'
             f'{sharing}\n<meta http-equiv="refresh" content="0; url=../{target}/"></head>\n'
-            f'<body><h1><a href="../{target}/">{title}</a></h1></body></html>\n'
+            f'<body><h1><a href="../{target}/">{heading}</a></h1></body></html>\n'
         )
     for directory, markup in pages.items():
         directory.mkdir()
@@ -287,7 +288,7 @@ def prepare_assets(site):
     """Finish the shared publish artifact before it replaces the current preview."""
     from rcssmin import cssmin
     images = {social_image_path(route) for route in SOCIAL_FIGURES}
-    images.update(("favicon.ico", "assets/rea-social-card.png"))
+    images.update(("favicon.ico", DEFAULT_SOCIAL_CARD))
     for name in (SITEMAP_PATH, NOTES_DOWNLOAD_PATH, *DISCOVERY_PATHS, *sorted(images)):
         target = site / name
         if target.exists() or target.is_symlink():

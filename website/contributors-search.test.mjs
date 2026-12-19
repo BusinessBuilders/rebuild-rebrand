@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
 
-const origin = "https://rea.tools";
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
+
+const origin = SITE_ORIGIN;
 const body =
   '<!doctype html><html lang="en"><head><script type="module" src="/assets/contributors.js"></script>' +
   '<script type="application/json" id="website-messages">{"Contributors: {count}":"[{count}]"}</script></head><body>' +

@@ -1,10 +1,10 @@
-# REA website writing and design guide
+# Rebuild & Rebrand website writing and design guide
 
 > A good website is like a good paper: easy to follow, clear and concise, with a clean, refined presentation.
 >
 > — N0zoM1z0
 
-For REA, that means a concrete question, a figure that explains the process,
+For R&R, that means a concrete question, a figure that explains the process,
 evidence the reader can inspect, and a useful next step. A clean, refined
 appearance comes from precise wording, readable figures, consistent typography
 and deliberate spacing.
@@ -14,6 +14,14 @@ with `python3 scripts/website.py new-page`, then reuse the relevant components
 from an existing page, `public/assets/styles.css` and `public/assets/main.js`.
 Keep shared regions in sync with `templates/`. Contribution, preview and
 publication commands are in [README.md](README.md).
+
+Page text never types the product name, package, command, repository or site
+address. Use the `{{brand.*}}` tokens listed in
+[README.md](README.md#brand-tokens): the full name in titles and first-level
+headings, the short name in running text. The examples in this guide show the
+rendered wording. Say what the product does in plain words: “software
+analysis”, “binary analysis”, “look inside an app”. Write instructions as
+actions the reader takes (“Run”, “Open”, “Check”).
 
 ## What a reader should understand
 
@@ -39,11 +47,11 @@ read, compare and calculate.
 
 | General wording                                  | More useful wording                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------ |
-| Start with a question.                           | Set up REA.                                                        |
+| Start with a question.                           | Set up R&R.                                                        |
 | Follow a feature across the app.                 | Trace an Electron CSV export.                                      |
 | Following a copy through Notion.                 | How Notion copies text and HTML.                                   |
 | A position becomes a sound.                      | Calculate left/right sound panning.                                |
-| Follow the investigation.                        | REA case studies.                                                  |
+| Follow the investigation.                        | R&R case studies.                                                  |
 | Reviewed boundary / source owner / target extent | The helper / its surrounding code / the code section being checked |
 
 Questions also work when they name a behavior: “Where is the CSV created?” and
@@ -55,7 +63,7 @@ as a named message between Electron processes. Keep exact API names, addresses
 and JSON paths in the code or result they identify.
 
 Give each paragraph new information. A diagram can summarize a sequence, while
-the code below explains individual steps. Repeating that REA supplies
+the code below explains individual steps. Repeating that R&R supplies
 instructions, callers and constants in several surrounding paragraphs adds no
 new step. Explain that role once, then show the results.
 
@@ -75,17 +83,17 @@ for canonical URLs, automatic sitemap generation and sharing assets.
 
 ### Introductions and first exercises
 
-Explain reverse engineering with a familiar behavior. Pair a short, authentic
+Explain software analysis with a familiar behavior. Pair a short, authentic
 code excerpt with readable logic and a figure that explains the result without
 requiring the reader to understand either language. Show a simple agent prompt
-and the specific facts REA supplies to answer it.
+and the specific facts R&R supplies to answer it.
 
 Put compact setup at the beginning of the homepage: a copyable installation
 prompt, with the terminal command and platform options in open native disclosures.
-Keep the setup-guide link visible. Then explain what reverse engineering
+Keep the setup-guide link visible. Then explain what software analysis
 means and what it lets someone do, before the worked examples.
 Begin each example with its goal and the reason to inspect that program.
-Name the actual evidence REA returned and what the agent did with it.
+Name the actual evidence R&R returned and what the agent did with it.
 Give long pages a short table of contents with concrete section names. Preserve
 the reading width: the homepage uses the side gutter when it has room,
 and a collapsible sticky menu after the opening section on smaller screens. Highlight the current
@@ -99,10 +107,10 @@ Use a short introduction and one three-step overview before the examples.
 Let introductory prose wrap naturally across the container, independently of
 the narrower heading width. Add a brief transition before the worked examples.
 Present each example in the same reading order: the question, the rule found
-in the program, then a reconstruction to try. Use plain language in that path;
+in the program, then a reconstruction to use. Use plain language in that path;
 keep original code, source details and verification in the disclosure below it.
 Prefer ordinary paragraphs to repeated goal, finding and role panels. Reserve
-bold text and blue highlights for a meaningful code selection or action, not
+bold text and accent highlights for a meaningful code selection or action, not
 every takeaway. Keep source, interpretation and new code attributed to their
 respective roles. On mobile, the demo can precede its supporting code once its
 purpose is clear. Show the full Calculator manual/agent comparison by default,
@@ -111,10 +119,10 @@ verification flows in closed disclosures. Retain the
 authored examples, source excerpts, investigation steps and useful prompts when
 reordering the page. Opening an investigation should reveal its explanation
 and code without another layer of hidden analysis.
-Keep FAQ, community help and issue reports on separate lines. Describe what
+Keep the FAQ and issue reports on separate lines. Describe what
 each destination is for so readers can choose the right one.
 Show how the reader's task changes using the same question on both sides of a
-manual/agent comparison. Let returned evidence make REA's contribution visible.
+manual/agent comparison. Let returned evidence make R&R's contribution visible.
 When showing manual analysis, use authentic instructions and specific analyst
 questions: what a command ID means, which call performs arithmetic, or which
 operand enters a calculation. Numbered selections can connect the code to
@@ -122,7 +130,7 @@ illustrative thought bubbles. Keep the agent side brief: one visible prompt,
 a concrete answer, and the evidence used to reach it.
 
 When a small reconstruction makes the finding tangible, let readers change an
-input or setting and try the result. Connect inspection, recovered logic,
+input or setting and see the result. Connect inspection, recovered logic,
 reconstruction and the new experiment. Keep the recovered rule distinct from
 new teaching mechanics, and check it against the inspected program.
 
@@ -137,12 +145,13 @@ target requires them.
 2. Show a short flow of the relevant files, calls or observations.
 3. Provide a copyable agent prompt and its prerequisites.
 4. Explain the important code or returned fields.
-5. Let the reader try the example, with a command or one ZIP download.
+5. Let the reader run the example, with a command or one ZIP download.
 6. State the expected result and where to find it.
 7. Offer a specific follow-up question or another relevant guide.
 
-A command should work after the steps immediately before it. Use `npx` for a
-first CLI query when global installation is optional. Browser examples should
+A command should work after the steps immediately before it. The npm package
+is not published yet, so commands use the `{{brand.command}}` token and the
+guide says once that it comes from the source install in Get started. Browser examples should
 open the hosted fixture by default; a local URL needs a server-start step. Keep
 target paths, debugging endpoints and other required inputs explicit.
 
@@ -151,12 +160,12 @@ target paths, debugging endpoints and other required inputs explicit.
 1. Introduce the project and the particular feature being examined.
 2. Show a figure that explains the investigation or behavior.
 3. Give a short example prompt.
-4. Pair important REA queries with selected returned evidence.
+4. Pair important R&R queries with selected returned evidence.
 5. Connect that evidence to readable source or an explanation.
 6. Explain how the result was checked.
 7. Link the reconstruction repository and supporting sources.
 
-Show REA's useful contribution through a concrete finding: a missing stack
+Show R&R's useful contribution through a concrete finding: a missing stack
 argument, a caller, bytes behind a constant, or source ranges in a packaged
 bundle. Explain what the agent does with that finding. Credit source
 interpretation, reconstruction and external checks to the work that performed
@@ -236,24 +245,41 @@ display size; scaling small labels down is not a mobile layout.
 
 The shared stylesheet defines the site. Its core colors are:
 
-| Token      | Light     | Dark      | Use                              |
-| ---------- | --------- | --------- | -------------------------------- |
-| `--page`   | `#ffffff` | `#0b0e11` | Page background                  |
-| `--ink`    | `#14191e` | `#edf2f6` | Main text                        |
-| `--muted`  | `#56626d` | `#9ba6b1` | Secondary text                   |
-| `--line`   | `#dbe3ea` | `#242c34` | Section and component boundaries |
-| `--soft`   | `#edf2f6` | `#11161b` | Code and supporting surfaces     |
-| `--accent` | `#0b6c9a` | `#4cc3ff` | Links and meaningful highlights  |
+| Token            | Dark      | Light     | Use                                  |
+| ---------------- | --------- | --------- | ------------------------------------ |
+| `--page`         | `#101114` | `#f5f5f5` | Page background                      |
+| `--soft`         | `#23262d` | `#e7e7e8` | Code, cards and supporting surfaces  |
+| `--raised`       | `#1a1c20` | `#ffffff` | Raised panels                        |
+| `--tint`         | `#1a253a` | `#dae4f7` | Selected and highlighted backgrounds |
+| `--line`         | `#32343b` | `#d7d7d8` | Section and component boundaries     |
+| `--line-strong`  | `#515459` | `#b0b1b2` | Emphasized boundaries                |
+| `--ink`          | `#f5f5f5` | `#101114` | Main text                            |
+| `--article-text` | `#cbcccd` | `#353538` | Long-form body text                  |
+| `--muted`        | `#9d9ea1` | `#5e5f60` | Secondary text                       |
+| `--accent`       | `#4f8cff` | `#1155d4` | Links, focus rings and highlights    |
+| `--button`       | `#4f8cff` | `#101114` | Primary action background            |
+
+The dark palette is the brand palette from `brand/brand.json`: primary
+`#101114` for the page, secondary `#23262d` for surfaces, accent `#4f8cff` and
+text `#f5f5f5`. The other dark values are tints mixed from those four. The
+light palette inverts the pair (text color as the page, primary as the text)
+and darkens the accent to `#1155d4`, the same hue at lower lightness, so links
+keep a contrast of at least 4.5:1. Measured contrast against page, soft and
+tint backgrounds: dark ink 17.3 / 13.9 / 14.1, dark muted 7.1 / 5.7 / 5.7,
+dark accent 5.9 / 4.7 / 4.8; light ink 17.3 / 15.3 / 14.8, light muted
+5.9 / 5.2 / 5.0, light accent 5.9 / 5.2 / 5.0. `website.py check` fails when
+the stylesheet's dark page, surface, accent and text colors differ from the
+brand file or when one of these text pairs drops below 4.5:1.
 
 The header's sun/moon button switches between light and dark. The site starts in
-dark; a manual choice is saved for later visits and shared across pages and
-languages on that host. Without JavaScript, the site
+dark, the brand's own look; a manual choice is saved for later visits and
+shared across pages and languages on that host. Without JavaScript, the site
 uses the light palette and hides the switch.
 
 The theme template applies the initial choice before styles load. The deferred
 `assets/theme.js` handles subsequent theme changes.
 The stylesheet scopes the dark palette to `data-theme="dark"` on the root.
-Both palettes take their blue from the REA logo.
+Both palettes take their blue from the brand accent.
 Any new fixed color needs a dark counterpart in that section. Keep selector
 specificity unchanged with `:where()` when scoping component rules.
 Embedded SVGs inherit the page's `color-scheme`; canvas demos listen for
@@ -273,8 +299,9 @@ existing heading sizes, line heights, section spacing and component classes.
 
 Whitespace separates ideas. Thin rules identify sections. Headings establish
 hierarchy. The blue accent identifies something useful. Keep these elements
-consistent rather than adding a new treatment for each page. Decorative
-gradients, large shadows and scroll effects do not help explain the examples.
+consistent rather than adding a new treatment for each page. The site has no
+decorative gradients, glows, background art or large shadows; the two small
+shadows that remain lift the language menus above the page.
 
 Agent terminals contain short, copyable prompts. Use the existing continuous
 cursor animation and reduced-motion behavior. Label an example prompt as an
@@ -298,7 +325,7 @@ language. Put lengthy provenance in an evidence document or collapsed details.
 
 Label simplified source and selected instruction excerpts. When compiler checks
 apply to the maintained project source, say so; a readable summary is a separate
-presentation of the calculation. Historical checks and a fresh REA inspection
+presentation of the calculation. Historical checks and a fresh R&R inspection
 retain their own dates and attribution.
 
 Use generic example data and display paths. Machine paths, personal account
@@ -313,7 +340,7 @@ Before merging a change:
 - Read the default page in order. Check that every section advances the task.
 - Open details and confirm that sources and extra examples remain usable.
 - Verify commands, prerequisites, expected results and downloadable files.
-- Keep links and asset paths working at both `/` and `/rea/`.
+- Keep links and asset paths working at both `/` and `/rebuild-rebrand/`.
 - Check desktop, intermediate and mobile widths, including 320px.
 - Check copying, downloads, code-step selection, keyboard access and reduced
   motion. Core content and native details should work without JavaScript.
@@ -324,11 +351,9 @@ Match verification to the change. Copy edits need page and interaction checks.
 New analysis or behavior claims need the real evidence that supports them; a mock
 or a page-loading check cannot establish those claims.
 
-Follow the PR review and CI process, then publish using the existing manual
-`website-pages.yml` workflow on `main`. Its default `both` target publishes the
-same verified artifact to Cloudflare and GitHub Pages and checks both published
-commit markers. Use `pages` only for an explicitly requested publication while
-Cloudflare credentials are being configured.
-Ordinary commits should not publish the site. After deployment, check both live
-pages and confirm they match the reviewed version. The legacy VitePress build
-remains separate from the Pages publisher.
+Follow the PR review and CI process. Publication is the owner's decision and
+uses the single Pages publisher described in
+[README.md](README.md#publishing). Ordinary commits should not publish the
+site. After a deployment, check the live pages and confirm they match the
+reviewed version. The legacy VitePress build remains separate from the Pages
+publisher.
