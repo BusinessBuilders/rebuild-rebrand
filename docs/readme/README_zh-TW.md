@@ -146,8 +146,8 @@ Rebuild & Rebrand 是一個獨立發行版，以 [REA](https://github.com/morlut
 
 Rebuild & Rebrand 由 [Business Builders](https://github.com/BusinessBuilders) 維護。它與 REA 專案沒有隸屬關係，也未獲得 REA 專案的認可。
 
-- [UPSTREAM.md](../../UPSTREAM.md)： 原始專案、確切的基準提交，以及如何合併 REA 之後的更新。
-- [REBRANDING.md](../../REBRANDING.md)： 相對 REA 改了什麼、為保持相容保留了什麼，以及如何再次變更產品名稱。
+- [UPSTREAM.md](../../UPSTREAM.md)：原始專案、確切的基準提交，以及如何合併 REA 之後的更新。
+- [REBRANDING.md](../../REBRANDING.md)：相對 REA 改了什麼、為保持相容保留了什麼，以及如何再次變更產品名稱。
 
 ## 參與貢獻
 
