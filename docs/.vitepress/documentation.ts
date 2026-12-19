@@ -1,3 +1,5 @@
+import { BRAND } from "../../src/generatedBrand.js";
+
 const markdownPathForRoute = (route: string) => `${route.slice(1)}.md`;
 const guideAtRoute = (text: string, route: string, sourcePrefix = "") => ({
   text,
@@ -61,7 +63,7 @@ export const documentationSections = [
     text: "Agent environments",
     items: [
       guideAtRoute(
-        "Build RL environments with R&R",
+        `Build RL environments with ${BRAND.shortName}`,
         "/agent-environments-quickstart",
       ),
       guideAtRoute(
@@ -639,10 +641,7 @@ export const documentationSections = [
       guideAtRoute("GameCube DOL analysis through Ghidra", "/ghidra-dol"),
       guideAtRoute("PowerPC ELF analysis through Ghidra", "/ghidra-ppc"),
       guideAtRoute("Kuna provider", "/kuna-provider"),
-      guideAtRoute(
-        "Analysis tool integrations",
-        "/reverse-engineering-tools",
-      ),
+      guideAtRoute("Analysis tool integrations", "/reverse-engineering-tools"),
     ],
   },
   {
@@ -657,7 +656,7 @@ export const documentationSections = [
         "reference/",
       ),
       guideAtRoute("Reconstruction coverage", "/reconstruction-coverage"),
-      guideAtRoute("R&R guide", "/rea-guide"),
+      guideAtRoute(`${BRAND.shortName} guide`, "/rea-guide"),
       guideAtRoute("Architecture patterns", "/architecture-patterns"),
     ],
   },
@@ -674,7 +673,7 @@ export const documentationSections = [
         route: "/design/limits-and-recovery",
       },
       {
-        text: "R&R limit inventory",
+        text: `${BRAND.shortName} limit inventory`,
         source: "reference/rea-limit-inventory.md",
         route: "/design/rea-limit-inventory",
       },
@@ -684,7 +683,7 @@ export const documentationSections = [
         "/artifact-formats",
         "development/",
       ),
-      guideAtRoute("Testing R&R", "/testing", "development/"),
+      guideAtRoute(`Testing ${BRAND.shortName}`, "/testing", "development/"),
       guideAtRoute(
         "Client and agent verification",
         "/client-verification",
@@ -695,7 +694,11 @@ export const documentationSections = [
         "/reconstruction-readiness",
         "development/",
       ),
-      guideAtRoute("Releasing R&R", "/releasing", "development/"),
+      guideAtRoute(
+        `Releasing ${BRAND.shortName}`,
+        "/releasing",
+        "development/",
+      ),
       guideAtRoute("Testing lanes and provider verification", "/testing-lanes"),
       guideAtRoute(
         "Measure MCP catalog costs in Codex",
@@ -708,7 +711,7 @@ export const documentationSections = [
     text: "Release migrations",
     items: [
       guideAtRoute(
-        "Upgrading from REA 6.1 to 6.2",
+        `Upgrading from ${BRAND.upstreamName} 6.1 to 6.2`,
         "/migration-6.2",
         "migrations/",
       ),
