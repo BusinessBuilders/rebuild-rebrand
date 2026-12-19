@@ -13290,7 +13290,7 @@ msgstr ""
 #: website/public/contributors/index.html:211
 msgctxt "page:contributors/index.html"
 msgid "Open an issue →"
-msgstr "أبلغ عن مشكلة →"
+msgstr "أبلغ عن مشكلة ←"
 
 #: website/public/contributors/index.html:219
 msgctxt "page:contributors/index.html"

@@ -13451,7 +13451,7 @@ msgstr ""
 #: website/public/contributors/index.html:211
 msgctxt "page:contributors/index.html"
 msgid "Open an issue →"
-msgstr "گزارش یک مشکل →"
+msgstr "گزارش یک مشکل ←"
 
 #: website/public/contributors/index.html:219
 msgctxt "page:contributors/index.html"
