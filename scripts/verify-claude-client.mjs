@@ -178,7 +178,7 @@ await withVerifierCleanup(async () => {
             `Claude must expose ${brand.shortName} tools or its native pending-server wait`,
           );
           pendingServerWaits++;
-          return call(wait.name, { servers: ["rea"] });
+          return call(wait.name, { servers: [brand.mcpServerKey] });
         }
         const prefix = analysis.name.slice(
           0,

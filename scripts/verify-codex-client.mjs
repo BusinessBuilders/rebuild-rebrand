@@ -159,14 +159,14 @@ await withVerifierFixture(
           name,
         );
       assert.deepEqual(servers.get("control"), ["probe_environment_absent"]);
-      const tools = servers.get("rea");
+      const tools = servers.get(brand.mcpServerKey);
       assert(tools, `Codex must launch the ${brand.shortName} registration`);
       fixture.assertNames(tools);
       process.stdout.write(
         JSON.stringify({
           client: version,
           catalogSize: tools.length,
-          checked: ["plain", "structured", "control", "rea"],
+          checked: ["plain", "structured", "control", brand.mcpServerKey],
         }) + "\n",
       );
     } catch (cause) {

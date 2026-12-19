@@ -177,8 +177,8 @@ await withVerifierCleanup(async () => {
       await readFile(join(profile, "settings.json"), "utf8"),
     );
     registrationCommand = [
-      configured.mcpServers.rea.command,
-      ...configured.mcpServers.rea.args,
+      configured.mcpServers[brand.mcpServerKey].command,
+      ...configured.mcpServers[brand.mcpServerKey].args,
     ];
     assert.deepEqual(configured.model, { name: "rea-client-fixture" });
     assert.equal(configured.skills, undefined);
@@ -199,7 +199,7 @@ await withVerifierCleanup(async () => {
     clientPath = baseEnvironment.PATH;
     if (reducedPath) {
       assert.equal(
-        configured.mcpServers.rea.env?.PATH,
+        configured.mcpServers[brand.mcpServerKey].env?.PATH,
         undefined,
         "Setup must not persist its ambient PATH into the registration",
       );
@@ -393,7 +393,7 @@ await withVerifierCleanup(async () => {
       "--approval-mode",
       mode === "chat" ? "default" : "yolo",
       "--allowed-mcp-server-names",
-      "rea",
+      brand.mcpServerKey,
       "--output-format",
       "stream-json",
       "--max-session-turns",

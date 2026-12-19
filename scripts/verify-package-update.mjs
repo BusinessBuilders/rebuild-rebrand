@@ -41,7 +41,7 @@ export async function verifyPackageUpdate({
   const home = join(workspace, "update-home");
   const homeEnvironment = packageVerifierHomeEnvironment(home);
   const codexPath = join(homeEnvironment.CODEX_HOME, "config.toml");
-  const originalConfig = `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${brand.npmName}@0.0.0", "mcp"]\n`;
+  const originalConfig = `[mcp_servers.${brand.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${brand.npmName}@0.0.0", "mcp"]\n`;
   await mkdir(dirname(codexPath), { recursive: true });
   await writeFile(codexPath, originalConfig);
   let fixtureFailure;

@@ -20,6 +20,9 @@ import {
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceCliArguments } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length !== 2 || process.platform !== "linux")
   throw new Error("Run this ELF verifier on Linux without arguments.");
@@ -268,9 +271,9 @@ try {
   assert.equal(error.code, "invalid_request");
   assert.ok(JSON.stringify(error).includes(`Ghidra image base: ${base}`));
   for (const command of [
-    "rea search <path> . --kind procedures --mode regex",
-    "rea analyze <path>",
-    "rea inspect-native-load-image <path>",
+    `${brand.cliCommand} search <path> . --kind procedures --mode regex`,
+    `${brand.cliCommand} analyze <path>`,
+    `${brand.cliCommand} inspect-native-load-image <path>`,
   ])
     assert.ok(JSON.stringify(error).includes(command));
   const cliProcedures = parseEvidence(

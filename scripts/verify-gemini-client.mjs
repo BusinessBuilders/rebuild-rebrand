@@ -356,7 +356,7 @@ await withVerifierCleanup(async () => {
             "--approval-mode",
             mode !== "call" ? "default" : "yolo",
             "--allowed-mcp-server-names",
-            "rea",
+            brand.mcpServerKey,
             "--output-format",
             "stream-json",
             "-p",

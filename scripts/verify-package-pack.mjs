@@ -233,11 +233,12 @@ export async function verifyPackagePack({ root, workspace, commands }) {
       manifest.skills !== "./skills" ||
       (path.startsWith(".codex")
         ? manifest.mcpServers !== "./.codex-plugin/mcp.json" ||
-          serverConfig.mcpServers?.rea?.cwd !== "." ||
-          serverConfig.mcpServers?.rea?.startup_timeout_sec !== 30
+          serverConfig.mcpServers?.[brand.mcpServerKey]?.cwd !== "." ||
+          serverConfig.mcpServers?.[brand.mcpServerKey]?.startup_timeout_sec !==
+            30
         : false) ||
-      serverConfig.mcpServers?.rea?.command !== "node" ||
-      JSON.stringify(serverConfig.mcpServers?.rea?.args) !==
+      serverConfig.mcpServers?.[brand.mcpServerKey]?.command !== "node" ||
+      JSON.stringify(serverConfig.mcpServers?.[brand.mcpServerKey]?.args) !==
         JSON.stringify(expectedArgs)
     )
       throw new Error(
@@ -264,8 +265,8 @@ export async function verifyPackagePack({ root, workspace, commands }) {
     cursorManifest.skills !== ".cursor-plugin/skills" ||
     cursorLogo !== brand.pluginIcon ||
     cursorManifest.mcpServers !== undefined ||
-    cursorServer.mcpServers?.rea?.command !== "npx" ||
-    JSON.stringify(cursorServer.mcpServers?.rea?.args) !==
+    cursorServer.mcpServers?.[brand.mcpServerKey]?.command !== "npx" ||
+    JSON.stringify(cursorServer.mcpServers?.[brand.mcpServerKey]?.args) !==
       JSON.stringify([
         "-y",
         `${packedManifest.name}@${packedManifest.version}`,

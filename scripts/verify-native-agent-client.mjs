@@ -280,7 +280,7 @@ await withVerifierCleanup(async () => {
           );
           callRequested = true;
           return call(tool.name, {
-            code: `await describeNamespace("rea"); const skill = await tools.read({path:${JSON.stringify(skillPath)}}); const result = await tools.mcp__${brand.mcpServerKey}__analyze_javascript_application({input_path:${JSON.stringify(target)},format:"directory"}); if(result.isError) throw new Error(JSON.stringify(result)); const evidence = result.structuredContent ?? JSON.parse(result.content.find(c=>c.type==="text").text); await tools.write({path:${JSON.stringify(artifactPath)},content:JSON.stringify(evidence)}); text({REA_CLIENT_FIXTURE:true,skill_loaded:typeof skill==="string"&&skill.includes("name: ${brand.skillName}"),catalog:ALL_TOOLS.filter(t=>t.name.startsWith("mcp__${brand.mcpServerKey}__")).map(t=>t.name.slice(10))});`,
+            code: `await describeNamespace("${brand.mcpServerKey}"); const skill = await tools.read({path:${JSON.stringify(skillPath)}}); const result = await tools.mcp__${brand.mcpServerKey}__analyze_javascript_application({input_path:${JSON.stringify(target)},format:"directory"}); if(result.isError) throw new Error(JSON.stringify(result)); const evidence = result.structuredContent ?? JSON.parse(result.content.find(c=>c.type==="text").text); await tools.write({path:${JSON.stringify(artifactPath)},content:JSON.stringify(evidence)}); text({REA_CLIENT_FIXTURE:true,skill_loaded:typeof skill==="string"&&skill.includes("name: ${brand.skillName}"),catalog:ALL_TOOLS.filter(t=>t.name.startsWith("mcp__${brand.mcpServerKey}__")).map(t=>t.name.slice(10))});`,
           });
         }
         if (!skillRequested) {

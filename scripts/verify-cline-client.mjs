@@ -76,10 +76,10 @@ const report = await withVerifierCleanup(async () => {
     { cwd: home, env: environment, timeout: 180_000 },
   );
   const settings = JSON.parse(await readFile(configPath, "utf8"));
-  const registration = settings.mcpServers?.rea;
+  const registration = settings.mcpServers?.[brand.mcpServerKey];
   assert(
     registration,
-    "setup must write mcpServers.rea into Cline's default settings file",
+    `setup must write mcpServers.${brand.mcpServerKey} into Cline's default settings file`,
   );
   assert(Array.isArray(registration.args), "the registration must carry args");
   assert.equal(
@@ -115,8 +115,8 @@ const report = await withVerifierCleanup(async () => {
   const connection = await mcp.open(client, transport);
   assert.equal(
     client.getServerVersion()?.name,
-    "rea",
-    "initialize must identify rea",
+    brand.mcpServerKey,
+    `initialize must identify ${brand.mcpServerKey}`,
   );
   assert(
     connection.definitions.size > 0,

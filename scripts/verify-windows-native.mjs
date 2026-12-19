@@ -29,6 +29,9 @@ import {
   VerifierFixture,
   withVerifierFixture,
 } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.platform !== "win32")
   throw new Error(
@@ -287,7 +290,7 @@ process.stdout.write(JSON.stringify({executable:basename(process.execPath),abiVe
     assert((await lstat(client.configPath)).isSymbolicLink());
     const updatedConfig = JSON.parse(await readFile(targetConfig, "utf8"));
     assert.equal(updatedConfig.theme, "keep");
-    assert(updatedConfig.mcpServers?.rea);
+    assert(updatedConfig.mcpServers?.[brand.mcpServerKey]);
     assert.equal(
       await readFile(client.configPath + ".rea.backup", "utf8"),
       originalConfig,

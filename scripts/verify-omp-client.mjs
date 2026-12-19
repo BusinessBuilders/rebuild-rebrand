@@ -174,7 +174,7 @@ await withVerifierCleanup(async () => {
     const original = JSON.stringify(
       {
         mcpServers: { other: { command: "unrelated-server", enabled: false } },
-        disabledServers: ["rea", "other"],
+        disabledServers: [brand.mcpServerKey, "other"],
       },
       null,
       2,

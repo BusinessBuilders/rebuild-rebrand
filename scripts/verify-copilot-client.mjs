@@ -285,7 +285,8 @@ await withVerifierCleanup(async () => {
       });
       await writeFile(join(lab, `${name}.stdout`), result.stdout);
       await writeFile(join(lab, `${name}.stderr`), result.stderr);
-      if (name === "mcp-list") assert(result.stdout.includes("rea"));
+      if (name === "mcp-list")
+        assert(result.stdout.includes(brand.mcpServerKey));
       if (name === "skill-list")
         assert(result.stdout.includes(brand.skillName));
     }
@@ -304,7 +305,7 @@ await withVerifierCleanup(async () => {
             model,
             "--allow-tool=skill",
             "--allow-tool=read",
-            "--allow-tool=rea(analyze_javascript_application)",
+            `--allow-tool=${brand.mcpServerKey}(analyze_javascript_application)`,
             "--add-dir",
             target,
             "--prompt",

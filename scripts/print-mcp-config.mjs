@@ -3,6 +3,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const usage =
   "Usage: node scripts/print-mcp-config.mjs <target-path> [--kind executable|database] [--loader-args JSON]";
@@ -53,7 +56,7 @@ try {
 
 const config = {
   mcpServers: {
-    rea: {
+    [brand.mcpServerKey]: {
       command: "npx",
       args: [
         "-y",

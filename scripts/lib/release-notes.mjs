@@ -403,7 +403,7 @@ function pluginMetadataWithoutVersions(path, text) {
     return JSON.stringify(manifest);
   }
   if ("version" in manifest) manifest.version = "";
-  const launch = manifest.mcpServers?.rea?.args;
+  const launch = manifest.mcpServers?.[brand.mcpServerKey]?.args;
   if (Array.isArray(launch) && typeof launch[1] === "string")
     launch[1] = launch[1].replace(
       /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/u,

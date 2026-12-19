@@ -156,7 +156,7 @@ await withVerifierCleanup(async () => {
             return toolCallMessage("call_rea_catalog", "execute", {
               code: `const paths = []; let offset = 0;
                 do {
-                  const page = await search({ namespace: "rea", offset });
+                  const page = await search({ namespace: "${brand.mcpServerKey}", offset });
                   paths.push(...page.items.map(item => item.path));
                   if (!page.next) break;
                   if (page.next.offset <= offset) throw Error("OpenCode catalog cursor did not advance");
@@ -302,8 +302,13 @@ await withVerifierCleanup(async () => {
           },
           mcp:
             dialect === "v2"
-              ? { servers: { other: unrelatedServer, rea: reaServer } }
-              : { other: unrelatedServer, rea: reaServer },
+              ? {
+                  servers: {
+                    other: unrelatedServer,
+                    [brand.mcpServerKey]: reaServer,
+                  },
+                }
+              : { other: unrelatedServer, [brand.mcpServerKey]: reaServer },
         },
         null,
         2,

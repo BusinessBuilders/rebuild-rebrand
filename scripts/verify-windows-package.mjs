@@ -199,10 +199,10 @@ try {
     const config = parseJsonc(text);
     const registration =
       id === "opencode"
-        ? config.mcp?.rea
+        ? config.mcp?.[brand.mcpServerKey]
         : id === "vscode"
-          ? config.servers?.rea
-          : config.mcpServers?.rea;
+          ? config.servers?.[brand.mcpServerKey]
+          : config.mcpServers?.[brand.mcpServerKey];
     const actualCommand =
       id === "opencode"
         ? registration?.command
