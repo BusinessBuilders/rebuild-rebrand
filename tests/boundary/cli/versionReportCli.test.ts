@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 
 import { versionReportSchema } from "../../../src/domain/versionReport.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 import { SUPPORTED_NODE_VERSION_RANGE } from "../../../src/domain/runtimeVersion.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
@@ -105,6 +106,6 @@ cliTest(
       cwd,
     });
     expect(help.exitCode, help.stderr).toBe(0);
-    expect(help.stdout).toContain("Usage: rea");
+    expect(help.stdout).toContain(`Usage: ${BRAND.cliCommand}`);
   },
 );

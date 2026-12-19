@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 
 import { createCliResultOutput } from "../../../src/cli/cliResultOutput.js";
 import { parseCliOutputArguments } from "../../../src/cli/cliOutput.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("retains failed output ownership when a terminal notice cannot be written", async () => {
   const cause = Object.assign(new Error("broken pipe during notice"), {
@@ -31,7 +32,7 @@ it("retains failed output ownership when a terminal notice cannot be written", a
         duration: "0ms",
         cta: {
           description: "Update available",
-          commands: [{ command: "rea --update" }],
+          commands: [{ command: `${BRAND.cliCommand} --update` }],
         },
       },
     ),

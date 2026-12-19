@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { analysisErrorProjectionSchema } from "../../../src/domain/analysisErrorProjectionSchema.js";
 import { toolContract } from "../../../src/contracts/toolContracts.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 import {
   createEvidence,
   parseEvidence,
@@ -262,7 +263,10 @@ cliTest(
       },
     });
     expect(cliError.remediation.action).toMatch(
-      /^inspect_wasm_artifact reached its max_artifact_paths budget of 1\. Pass a larger --max-artifact-paths on the next rea \S.* run \(at least 2; range 1\.\.\d+\), then retry\.$/u,
+      new RegExp(
+        String.raw`^inspect_wasm_artifact reached its max_artifact_paths budget of 1\. Pass a larger --max-artifact-paths on the next ${BRAND.cliCommand} \S.* run \(at least 2; range 1\.\.\d+\), then retry\.$`,
+        "u",
+      ),
     );
 
     const { client, call } = await connectLocalToolsMcp(environment);

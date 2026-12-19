@@ -47,12 +47,14 @@ import {
   parseJadxJson,
 } from "./JadxProtocol.js";
 import {
-  type JadxBridgeIdentity,
-  JADX_RELEASE,
-  JADX_PROVIDER_IDENTITY,
   JADX_LIMITATIONS,
   JADX_HEAP_REMEDIATION,
   JADX_JAR_CONFIGURATION_REMEDIATION,
+} from "./JadxGuidance.js";
+import {
+  type JadxBridgeIdentity,
+  JADX_RELEASE,
+  JADX_PROVIDER_IDENTITY,
 } from "./JadxRelease.js";
 import { BRAND } from "../generatedBrand.js";
 

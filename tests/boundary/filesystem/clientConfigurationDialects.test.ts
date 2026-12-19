@@ -709,9 +709,14 @@ describe("OpenCode project-scoped registration", () => {
       config_path: projectConfigPath,
     });
     expect(disabledStatus?.remediation).toContain(
-      `Update or remove the rea registration in ${projectConfigPath}`,
+      `Update or remove the ${PRODUCT_IDENTITY.mcpServerKey} registration in ${projectConfigPath}`,
     );
-    expect(disabledStatus?.remediation).not.toMatch(/\brun\s+rea\s+setup\b/iu);
+    expect(disabledStatus?.remediation).not.toMatch(
+      new RegExp(
+        String.raw`\brun\s+${PRODUCT_IDENTITY.cliBinary}\s+setup\b`,
+        "iu",
+      ),
+    );
   });
 });
 

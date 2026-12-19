@@ -24,10 +24,8 @@ import { fileURLToPath } from "node:url";
 import { parseBinaryTarget } from "../../../src/application/BinaryTargetResolver.js";
 import { AndroidAnalysisService } from "../../../src/application/android/AndroidAnalysisService.js";
 import { JadxProvider } from "../../../src/android/JadxProvider.js";
-import {
-  JADX_JAR_CONFIGURATION_REMEDIATION,
-  JADX_RELEASE,
-} from "../../../src/android/JadxRelease.js";
+import { JADX_JAR_CONFIGURATION_REMEDIATION } from "../../../src/android/JadxGuidance.js";
+import { JADX_RELEASE } from "../../../src/android/JadxRelease.js";
 import { JadxSession } from "../../../src/android/JadxSession.js";
 import { androidResultSchemas } from "../../../src/domain/android/androidAnalysis.js";
 import { projectAnalysisError } from "../../../src/domain/analysisErrorProjection.js";

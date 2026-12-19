@@ -56,7 +56,7 @@ import {
   JADX_JVM_OPTIONS_REMEDIATION,
   JADX_UNSUPPORTED_HOST_REMEDIATION,
   JADX_WINDOWS_NATIVE_REMEDIATION,
-} from "./JadxRelease.js";
+} from "./JadxGuidance.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { BRAND } from "../generatedBrand.js";
 

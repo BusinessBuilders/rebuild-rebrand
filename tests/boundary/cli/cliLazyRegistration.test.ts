@@ -296,7 +296,9 @@ const assertRootHelp = (stdout: string): void => {
 };
 
 const llmsCommandRows = (stdout: string): readonly string[] =>
-  stdout.split("\n").filter((line) => line.startsWith("| `rea "));
+  stdout
+    .split("\n")
+    .filter((line) => line.startsWith(`| \`${PRODUCT_IDENTITY.cliBinary} `));
 
 const assertRootIndex = (stdout: string): void => {
   expect(llmsCommandRows(stdout).length).toBeGreaterThan(1);
@@ -316,7 +318,7 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
     label: "Zsh completion script",
     arguments: ["completions", "zsh"],
     assertOutput: (stdout) => {
-      expect(stdout).toContain("#compdef rea");
+      expect(stdout).toContain(`#compdef ${PRODUCT_IDENTITY.cliBinary}`);
     },
   },
   {
@@ -368,7 +370,7 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
     assertOutput: (stdout) => {
       const headings = stdout
         .split("\n")
-        .filter((line) => line.startsWith("# rea "));
+        .filter((line) => line.startsWith(`# ${PRODUCT_IDENTITY.cliBinary} `));
       expect(headings).toEqual([
         `# ${PRODUCT_IDENTITY.cliBinary} list-cutter-sessions`,
       ]);
@@ -477,7 +479,7 @@ describe("lazy CLI discovery", () => {
       const home = await createTestTempDirectory("rea-cli-completion-");
       const result = await runMonitoredDiscoveryCli(
         processes,
-        ["--", "rea", ...words],
+        ["--", PRODUCT_IDENTITY.cliBinary, ...words],
         { home, compileCache, completionIndex: index },
       );
       expect(result.exitCode, result.stderr).toBe(0);

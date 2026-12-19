@@ -380,11 +380,11 @@ it("reads KILO_CONFIG_CONTENT as Kilo's top read-only layer", async () => {
   expect(await status(disabled)).toMatchObject({
     state: "stale",
     remediation: expect.stringContaining(
-      "KILO_CONFIG_CONTENT also sets the rea entry",
+      `KILO_CONFIG_CONTENT also sets the ${BRAND.mcpServerKey} entry`,
     ),
   });
   expect(await remediation(disabled)).toContain(
-    `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
+    `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s ${BRAND.mcpServerKey} registration`,
   );
   expect(await readFile(target, "utf8")).toBe(currentKiloConfig);
 });
@@ -538,7 +538,9 @@ it("reports REA's Kilo entry that only KILO_CONFIG_CONTENT sets instead of calli
     KILO_CONFIG_CONTENT: currentKiloConfig,
   });
   expect(kilo?.status).toBe("failed");
-  expect(details).toContain("Remove the rea entry from KILO_CONFIG_CONTENT");
+  expect(details).toContain(
+    `Remove the ${BRAND.mcpServerKey} entry from KILO_CONFIG_CONTENT`,
+  );
   expect(details.match(/KILO_CONFIG_CONTENT sets/g)).toHaveLength(1);
   expect(await readFile(join(root, "kilo.json"), "utf8")).toBe(other);
 });
@@ -614,7 +616,7 @@ it("leaves a stale Kilo registration KILO_CONFIG_CONTENT pins out of update main
       client: "kilo",
       state: "stale",
       remediation: expect.stringContaining(
-        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
+        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s ${BRAND.mcpServerKey} registration`,
       ),
     }),
   ]);
@@ -655,7 +657,7 @@ it("leaves an aligned Kilo registration out of update maintenance when KILO_CONF
       client: "kilo",
       state: "aligned",
       remediation: expect.stringContaining(
-        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
+        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s ${BRAND.mcpServerKey} registration`,
       ),
     }),
   ]);
@@ -698,7 +700,7 @@ it("reports a Kilo registration whose KILO_CONFIG_CONTENT differs only in a disc
         client: "kilo",
         state: "aligned",
         remediation: expect.stringContaining(
-          `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
+          `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s ${BRAND.mcpServerKey} registration`,
         ),
       }),
     ]);

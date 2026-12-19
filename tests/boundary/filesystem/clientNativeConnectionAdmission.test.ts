@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { z } from "zod";
 
+import { BRAND } from "../../../src/generatedBrand.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { registrationChildEnvironment } from "../../support/cli/registrationEnvironment.js";
 import { createTestProcessRegistry } from "../../support/process/processFixture.js";
@@ -46,7 +47,7 @@ const PROGRAM = `
   ];
   const statuses = [];
   for (const [label, fields] of cases) {
-    const original = JSON.stringify({ mcpServers: { rea: { ...row, ...fields } } });
+    const original = JSON.stringify({ mcpServers: { [${JSON.stringify(BRAND.mcpServerKey)}]: { ...row, ...fields } } });
     await writeFile(configPath, original);
     const status = (await readClientRegistrationStatuses(home, CURRENT_ENTRYPOINT_PATH, {
       environment: process.env, selectedClientIds: ['gemini_cli'],
@@ -59,7 +60,7 @@ const PROGRAM = `
   await mkdir(directory);
   const target = insideHome(join(directory, 'target.json'));
   const higher = insideHome(join(directory, 'readonly.json'));
-  const source = JSON.stringify({ mcpServers: { rea: { ...row, httpUrl: 'https://fixture.invalid/selected' } } });
+  const source = JSON.stringify({ mcpServers: { [${JSON.stringify(BRAND.mcpServerKey)}]: { ...row, httpUrl: 'https://fixture.invalid/selected' } } });
   await writeFile(higher, source);
   const client = { id: 'gemini-cli', displayName: 'Gemini CLI', format: 'json',
     registrationProfile: mcpClientRegistrationProfile('gemini-cli'),
@@ -74,7 +75,7 @@ const PROGRAM = `
     const refused = { ok: conflict.ok, typed: !conflict.ok && conflict.error instanceof ConfigurationError,
       targetExists: await exists(target), backupExists: await exists(target + '.rea.backup'),
       higherUnchanged: await readFile(higher, 'utf8') === source };
-    const harmless = JSON.stringify({ mcpServers: { rea: { ...row, operator: { preserve: true } } } });
+    const harmless = JSON.stringify({ mcpServers: { [${JSON.stringify(BRAND.mcpServerKey)}]: { ...row, operator: { preserve: true } } } });
     await writeFile(higher, harmless);
     const control = await registerMcpClient(client, { command, args }, undefined, resources, process.platform);
     console.log(JSON.stringify({ statuses, refused, control: { ok: control.ok,

@@ -2,6 +2,7 @@ import { captureResultOutput } from "../../support/cli/capturedOutput.js";
 
 import { estimateTokenCount } from "tokenx";
 import { describe, expect, it } from "vitest";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const countFor = async (
   value: unknown,
@@ -24,7 +25,7 @@ const countFor = async (
       ? {
           cta: {
             description: "Update available",
-            commands: [{ command: "rea --update" }],
+            commands: [{ command: `${BRAND.cliCommand} --update` }],
           },
         }
       : {}),

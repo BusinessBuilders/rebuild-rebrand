@@ -688,7 +688,9 @@ it("serves a completed removal reread when its close retry releases the handle",
     expect(result.items).toContainEqual(
       expect.objectContaining({ name: "freebuff", status: "removed" }),
     );
-    expect(await readFile(client.configPath, "utf8")).not.toContain("rea");
+    expect(await readFile(client.configPath, "utf8")).not.toContain(
+      BRAND.mcpServerKey,
+    );
     await expect(readFile(cacheOwned)).rejects.toMatchObject({
       code: "ENOENT",
     });

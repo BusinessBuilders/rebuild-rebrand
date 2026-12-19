@@ -34,7 +34,7 @@ const turboPackageSchema = z.object({
   version: z.string(),
   optionalDependencies: z.record(z.string(), z.string()),
 });
-const packageJsonSchema = z.object({
+const packageJsonSchema = z.looseObject({
   name: z.string(),
   version: z.string(),
   packageManager: z.string(),
@@ -335,6 +335,7 @@ const createDirectBuildFixture = async ({
       "scripts/generate-skill-metadata.mjs",
       "scripts/clean-build-output.mjs",
       "scripts/generate-package-metadata.mjs",
+      "scripts/generate-brand.mjs",
     ],
     root,
     repository,

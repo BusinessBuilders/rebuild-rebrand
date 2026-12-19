@@ -342,6 +342,7 @@ const createBuildCacheFixture = async (): Promise<string> => {
       "scripts/generate-skill-metadata.mjs",
       "scripts/clean-build-output.mjs",
       "scripts/generate-package-metadata.mjs",
+      "scripts/generate-brand.mjs",
     ],
     root,
     sourceRoot,

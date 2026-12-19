@@ -26,7 +26,7 @@ cliTest(
         client: "gemini-cli",
         path: join(home, ".gemini", "settings.json"),
         original: '{"theme":"dark"}\n',
-        reason: "Gemini mcp.excluded blocks rea",
+        reason: `Gemini mcp.excluded blocks ${BRAND.mcpServerKey}`,
       },
       {
         client: "opencode",
