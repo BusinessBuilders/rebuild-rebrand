@@ -33,7 +33,7 @@ unavailable, read [connection and recovery](references/connection-and-recovery.m
 Diagnose the observed blocker, continue useful supported work, and resume the
 original task after repair. Client approval, shell PATH, registration and engine
 availability have different remedies; avoid repeating setup for all of them.
-If the host times out without a R&R result, do not repeat the unchanged call or
+If the host times out without an R&R result, do not repeat the unchanged call or
 assume work stopped; read the guide's
 [deadline distinction](references/connection-and-recovery.md#distinguish-client-and-server-deadlines).
 When the MCP connection drops, R&R could not start, or a call returns
@@ -57,7 +57,10 @@ When a person asks you to update R&R, run `rebuild-rebrand update` for a global 
 installation. Otherwise, including a setup made with `npx rebuild-rebrand setup`, run
 `npx rebuild-rebrand@latest setup` from a trusted directory outside the target
 project. Show its setup plan, apply it only after their approval, then ask them
-to restart this agent so it loads the new version.
+to restart this agent so it loads the new version. For a source checkout, the
+only installation until the `rebuild-rebrand` package is published, run
+`git pull`, `npm ci --include=dev` and `npm run build:cached` in the checkout
+instead, after their approval, then ask them to restart this agent.
 
 For a JavaScript tree or ASAR, save the complete result in the authorized workspace:
 

@@ -570,7 +570,7 @@ When the draft notes `unreadable_view` on a binary document, add a reader to
 the task: the app's own headless command, which R&R runs in the computer on a
 private copy of the file, and whose output a check reads instead of the file.
 Write it in the app's scripting mode, print each fact on a line starting
-with `R&R ` (with the space), and name the copy `{file}`:
+with `REA ` (with the space), and name the copy `{file}`:
 
 - GIMP `.xcf`, layer names, as `lines`:
 
@@ -601,7 +601,7 @@ with `R&R ` (with the space), and name the copy `{file}`:
       "--factory-startup",
       "{file}",
       "--python-expr",
-      "import bpy, json; print('R&R ' + json.dumps({o.name: {'type': o.type, 'location': [round(v, 4) for v in o.location]} for o in bpy.data.objects}, sort_keys=True))"
+      "import bpy, json; print('REA ' + json.dumps({o.name: {'type': o.type, 'location': [round(v, 4) for v in o.location]} for o in bpy.data.objects}, sort_keys=True))"
     ],
     "output": "json"
   }
@@ -628,7 +628,7 @@ with `R&R ` (with the space), and name the copy `{file}`:
     "argv": [
       "sh",
       "-c",
-      "soffice --headless --convert-to csv --outdir out \"$1\" >/dev/null && sed 's/^/R&R /' out/*.csv",
+      "soffice --headless --convert-to csv --outdir out \"$1\" >/dev/null && sed 's/^/REA /' out/*.csv",
       "sh",
       "{file}"
     ],

@@ -77,12 +77,12 @@ closing-issue reporters. Grouping preserves all those credits in one line.
 When Highlights, detailed entries or migrations reference the same work,
 put its thanks in one of those entries, not all of them. Include issue links.
 Direct-commit bullets carry the commit link and known human credit.
-Exclude GitHub bots and known agent accounts. R&R's observed Anthropic, Cursor,
-Codex, and Copilot co-author trailers resolve to `@claude`, `@cursoragent`,
-`@codex`, and `@Copilot` with GitHub type `User`; the credit policy excludes
-them while retaining their metadata.
-At the R&R maintainer's request, omit maintainer self-thanks (the
-`MAINTAINER_ACCOUNTS` set in `scripts/lib/release-notes.mjs`) while preserving
+Exclude GitHub bots and known agent accounts. The Anthropic, Cursor, Codex,
+and Copilot co-author trailers observed in this repository's history resolve to
+`@claude`, `@cursoragent`, `@codex`, and `@Copilot` with GitHub type `User`;
+the credit policy excludes them while retaining their metadata.
+Omit self-thanks for the maintainer accounts listed in `MAINTAINER_ACCOUNTS`
+in `scripts/lib/release-notes.mjs`, as the credit check does, while preserving
 authorship in the inventory. Other human contributors remain eligible.
 Use explicit GitHub links for cross-repository references to avoid ambiguous
 `#NNN` numbers. Unknown handles stay unknown; they are not fabricated credit.

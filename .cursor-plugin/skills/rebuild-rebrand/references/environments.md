@@ -377,7 +377,7 @@ text node: apps such as AbiWord and Writer split a paragraph into runs as they
 save, so its first text node holds only part of it; use `text_contains` for a
 value within a sentence, such as a time. A binary document, such as GIMP's
 `.xcf`, has no view: give the task a `readers` entry, the app's own headless
-command printing `R&R ` lines, and a check naming it in `reader`, as
+command printing `REA ` lines, and a check naming it in `reader`, as
 [desktop builds](desktop-build.md#read-a-binary-file-with-a-reader) shows. The
 [desktop application tasks](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/desktop-application-tasks.md)
 guide has the exact rules.
