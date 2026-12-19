@@ -2,18 +2,12 @@ import { z } from "zod";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { spawnSync } from "node:child_process";
-import {
-  cp,
-  mkdir,
-  readFile,
-  readdir,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { afterAll, beforeAll, expect, it, onTestFinished, vi } from "vitest";
 import { artifactMcpCall } from "../../../scripts/lib/artifact-e2e.mjs";
 import { closeVerifierResources } from "../../../scripts/lib/verifier-cleanup.mjs";
+import { copyCompiledPackage } from "../../fixtures/compiledPackageCopy.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import {
   createTestWorkspace,
@@ -996,28 +990,6 @@ it("runs the real static artifact workflow after deferred initialization", async
   const closed = await client.callTool({ name: "close_binary", arguments: {} });
   expect(closed.isError, JSON.stringify(closed)).not.toBe(true);
 });
-
-const copyCompiledPackage = async (prefix: string): Promise<string> => {
-  const directory = await createTestTempDirectory(prefix);
-  await cp(resolve("dist"), join(directory, "dist"), { recursive: true });
-  await mkdir(join(directory, "scripts/lib"), { recursive: true });
-  await mkdir(join(directory, "brand"));
-  await cp(resolve("scripts/rea.mjs"), join(directory, "scripts/rea.mjs"));
-  const manifest = JSON.parse(await readFile("package.json", "utf8")) as {
-    files: string[];
-  };
-  for (const path of manifest.files.filter(
-    (file) => file.startsWith("scripts/lib/") || file.startsWith("brand/"),
-  ))
-    await cp(resolve(path), join(directory, path));
-  await cp(resolve("package.json"), join(directory, "package.json"));
-  await symlink(
-    resolve("node_modules"),
-    join(directory, "node_modules"),
-    process.platform === "win32" ? "junction" : "dir",
-  );
-  return directory;
-};
 
 it("records the canonical catalog without a host account or ambient configuration", async () => {
   const directory = await copyCompiledPackage("rea-catalog-without-account-");

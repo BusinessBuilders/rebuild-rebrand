@@ -3,21 +3,24 @@ import { delimiter, join } from "node:path";
 import { expect } from "vitest";
 
 import { PRODUCT_IDENTITY } from "../../../src/identity.js";
+import { copyCompiledPackage } from "../../fixtures/compiledPackageCopy.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
-import { cliTest } from "../../support/cli/cliFixture.js";
+import {
+  cliProcessEnvironment,
+  cliTest,
+} from "../../support/cli/cliFixture.js";
+import { withParsedStdout } from "../../support/cli/cliResult.js";
 
-cliTest(
-  "root update flag uses the verified workflow and preserves executable output policies",
-  async ({ cli }) => {
-    const home = await createTestTempDirectory("rea-update-alias-");
-    const bin = join(home, "bin");
-    const script = join(home, "npm-fixture.mjs");
-    const log = join(home, "commands.jsonl");
-    await mkdir(bin);
-    await writeFile(log, "");
-    await writeFile(
-      script,
-      `
+const createFakeNpm = async () => {
+  const home = await createTestTempDirectory("rea-update-alias-");
+  const bin = join(home, "bin");
+  const script = join(home, "npm-fixture.mjs");
+  const log = join(home, "commands.jsonl");
+  await mkdir(bin);
+  await writeFile(log, "");
+  await writeFile(
+    script,
+    `
     import {appendFileSync} from 'node:fs';
     import {join} from 'node:path';
     const args=process.argv.slice(2);
@@ -30,42 +33,74 @@ cliTest(
       else console.log(JSON.stringify(${JSON.stringify(PRODUCT_IDENTITY.packageVersion)}));
     } else {process.stderr.write('No installation or unexpected package-manager commands are allowed');process.exitCode=97;}
   `,
-    );
-    await writeFile(
-      join(bin, process.platform === "win32" ? "npm.cmd" : "npm"),
-      process.platform === "win32"
-        ? '@echo off\r\n"%REA_TEST_NODE%" "%REA_TEST_NPM_SCRIPT%" %*\r\n'
-        : '#!/bin/sh\nexec "$REA_TEST_NODE" "$REA_TEST_NPM_SCRIPT" "$@"\n',
-      { mode: 0o700 },
-    );
-    const run = (
+  );
+  await writeFile(
+    join(bin, process.platform === "win32" ? "npm.cmd" : "npm"),
+    process.platform === "win32"
+      ? '@echo off\r\n"%REA_TEST_NODE%" "%REA_TEST_NPM_SCRIPT%" %*\r\n'
+      : '#!/bin/sh\nexec "$REA_TEST_NODE" "$REA_TEST_NPM_SCRIPT" "$@"\n',
+    { mode: 0o700 },
+  );
+  const environment = (failure: boolean, oversized: boolean) => ({
+    USERPROFILE: home,
+    PATH: [
+      bin,
+      ...(process.platform === "win32"
+        ? [join(process.env.SystemRoot ?? "C:\\Windows", "System32")]
+        : ["/usr/bin", "/bin"]),
+    ].join(delimiter),
+    npm_config_prefix: join(home, "prefix"),
+    npm_config_cache: join(home, "cache"),
+    npm_config_user_agent: "npm/test",
+    REA_TEST_NODE: process.execPath,
+    REA_TEST_NPM_SCRIPT: script,
+    REA_TEST_NPM_LOG: log,
+    REA_TEST_NPM_FAILURE: failure ? "1" : "0",
+    REA_TEST_NPM_OVERSIZED: oversized ? "1" : "0",
+    CI: "1",
+    NO_UPDATE_NOTIFIER: "1",
+  });
+  return { home, log, environment };
+};
+
+cliTest(
+  "root update flag uses the verified workflow and preserves executable output policies",
+  async ({ cli, processes }) => {
+    const { home, log, environment } = await createFakeNpm();
+    for (const arguments_ of [
+      ["update", "--json"],
+      ["--json", "--update"],
+    ]) {
+      const checkout = await cli.run({
+        arguments: arguments_,
+        cwd: home,
+        environment: environment(false, false),
+      });
+      expect(checkout.exitCode, checkout.stderr).toBe(1);
+      expect(checkout.json).toMatchObject({
+        status: "failed",
+        currentVersion: PRODUCT_IDENTITY.packageVersion,
+        latestVersion: null,
+        reason: "source-checkout",
+      });
+    }
+    expect(await readFile(log, "utf8")).toBe("");
+    const installed = await copyCompiledPackage("rea-update-alias-package-");
+    const run = async (
       arguments_: readonly string[],
       failure = false,
       oversized = false,
     ) =>
-      cli.run({
-        arguments: arguments_,
-        cwd: home,
-        environment: {
-          USERPROFILE: home,
-          PATH: [
-            bin,
-            ...(process.platform === "win32"
-              ? [join(process.env.SystemRoot ?? "C:\\Windows", "System32")]
-              : ["/usr/bin", "/bin"]),
-          ].join(delimiter),
-          npm_config_prefix: join(home, "prefix"),
-          npm_config_cache: join(home, "cache"),
-          npm_config_user_agent: "npm/test",
-          REA_TEST_NODE: process.execPath,
-          REA_TEST_NPM_SCRIPT: script,
-          REA_TEST_NPM_LOG: log,
-          REA_TEST_NPM_FAILURE: failure ? "1" : "0",
-          REA_TEST_NPM_OVERSIZED: oversized ? "1" : "0",
-          CI: "1",
-          NO_UPDATE_NOTIFIER: "1",
-        },
-      });
+      withParsedStdout(
+        await processes.run(
+          process.execPath,
+          [join(installed, "scripts", "rea.mjs"), ...arguments_],
+          {
+            cwd: home,
+            env: cliProcessEnvironment(environment(failure, oversized)),
+          },
+        ),
+      );
     const canonical = await run(["update", "--json"]);
     expect(canonical.exitCode, canonical.stderr).toBe(0);
     expect(canonical.json).toMatchObject({
