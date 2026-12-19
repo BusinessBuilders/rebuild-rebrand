@@ -92,6 +92,17 @@
     calc(var(--vp-nav-logo-height) * -0.1 + 10px);
 }
 
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBarTitle .title span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .VPHero .name,
 .VPHero .text {
   font-weight: 600;
