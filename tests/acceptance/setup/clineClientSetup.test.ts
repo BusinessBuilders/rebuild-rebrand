@@ -9,6 +9,7 @@ import {
   type CliResult,
   type TestCli,
 } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const [launcherCommand, ...launcherArgs] = currentClientRegistrationCommand({
   entrypointPath: resolve("scripts/rea.mjs"),
@@ -116,7 +117,7 @@ cliTest(
     );
     expect(skill).toHaveLength(1);
     expect(skill[0]!.target).toBe(
-      join(home, ".agents", "skills", "reverse-engineer-anything"),
+      join(home, ".agents", "skills", `${BRAND.skillName}`),
     );
   },
 );
@@ -151,7 +152,7 @@ const setupCline = (
   });
 
 cliTest(
-  "reports the Cline registration as aligned and REA-owned",
+  `reports the Cline registration as aligned and ${BRAND.shortName}-owned`,
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-cline-doctor-");
     expect((await setupCline(cli, home)).exitCode).toBe(0);
@@ -198,7 +199,7 @@ cliTest(
 );
 
 cliTest(
-  "uninstall removes only the REA entry from the Cline file",
+  `uninstall removes only the ${BRAND.shortName} entry from the Cline file`,
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-cline-uninstall-");
     const directory = join(home, ".cline", "data", "settings");

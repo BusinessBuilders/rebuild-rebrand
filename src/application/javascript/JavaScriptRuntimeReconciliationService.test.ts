@@ -15,6 +15,7 @@ import {
   SOURCE,
 } from "../../../tests/fixtures/javascriptRuntimeReconciliation.js";
 import { reconcileJavaScriptRuntimeEvidence } from "./JavaScriptRuntimeReconciliationService.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const reconcile = (observations: readonly Evidence[]) => {
   const result = reconcileJavaScriptRuntimeEvidence({
@@ -181,7 +182,7 @@ it("preserves unresolved Inspector target location reason through service Eviden
     unknownTarget("not-observed"),
     {
       id: "rea-v8-inspector",
-      name: "REA passive Node/Electron V8 Inspector provider",
+      name: `${BRAND.shortName} passive Node/Electron V8 Inspector provider`,
       version: "1",
     },
     {

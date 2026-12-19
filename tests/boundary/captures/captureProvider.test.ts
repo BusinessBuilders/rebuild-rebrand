@@ -16,6 +16,7 @@ import { registerCaptureCommands } from "../../../src/cli/captureCommands.js";
 import { silentLogger } from "../../../src/logger.js";
 import { analysisErrorRemediationAction } from "../../../src/domain/analysisErrorPresentation.js";
 import { parseEvidence } from "../../../src/domain/evidence.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const limiterSetting = (mode: string, directory: string, script: string) =>
   mode === "relative-limiter"
@@ -945,7 +946,7 @@ it("preserves termination signal and effective file ceiling as a resource failur
     capturedOutput: { signal: "SIGXFSZ", stderr: "before file limit\n" },
   });
   expect(analysisErrorRemediationAction(result.error)).toContain(
-    "REA retains the tighter inherited limit",
+    `${BRAND.shortName} retains the tighter inherited limit`,
   );
 });
 

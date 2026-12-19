@@ -14,6 +14,7 @@ import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const scope = {
   pid: 123,
@@ -242,7 +243,7 @@ it("keeps native UI availability after initial selection errors and preserves la
   replies.push({
     ok: false,
     code: "accessibility-denied",
-    message: "Grant Accessibility to the REA host in System Settings",
+    message: `Grant Accessibility to the ${BRAND.shortName} host in System Settings`,
   });
   const denied = await client.callTool({
     name: "observe_native_ui",
@@ -251,7 +252,7 @@ it("keeps native UI availability after initial selection errors and preserves la
   expect(parseMcpToolError(denied)).toMatchObject({
     error: {
       code: "capability_unavailable",
-      message: "Grant Accessibility to the REA host in System Settings",
+      message: `Grant Accessibility to the ${BRAND.shortName} host in System Settings`,
     },
   });
   await client.ping();

@@ -5,6 +5,7 @@ import {
   processCaptureHostRefusal,
   probeProcessCaptureCapability,
 } from "../../../src/process/capture/ProcessCaptureCapability.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 describe("process capture capability diagnostics", () => {
   it.each([
@@ -88,7 +89,7 @@ describe("process capture capability diagnostics", () => {
         code: "capability_unavailable",
         details: { operation: "capture_process_scenario" },
         remediation: {
-          action: "Run REA on a glibc-based Linux distribution or on macOS.",
+          action: `Run ${BRAND.shortName} on a glibc-based Linux distribution or on macOS.`,
         },
       });
     },

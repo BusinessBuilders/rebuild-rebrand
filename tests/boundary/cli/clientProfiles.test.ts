@@ -102,7 +102,7 @@ cliTest(
       nextStep: {
         action: "restart_clients",
         clients: ["claude_code"],
-        message: "Restart Claude Code to load REA, then ask it to use REA.",
+        message: `Restart Claude Code to load ${PRODUCT_IDENTITY.displayName}, then ask it to use ${PRODUCT_IDENTITY.displayName}.`,
         exampleRequest: expect.any(String),
       },
     });
@@ -130,7 +130,7 @@ cliTest(
       nextStep: {
         action: "open_clients",
         clients: ["claude_code"],
-        message: "Open Claude Code and ask it to use REA.",
+        message: `Open Claude Code and ask it to use ${PRODUCT_IDENTITY.displayName}.`,
       },
     });
     expect(await readFile(backup, "utf8")).toBe(original);

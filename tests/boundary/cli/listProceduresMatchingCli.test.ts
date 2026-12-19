@@ -11,6 +11,7 @@ import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { writeFakeKuna } from "../providers/kuna/fakeKuna.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const createSides = async () => {
   const root = await createTestTempDirectory("rea-list-procedures-cli-");
@@ -187,7 +188,9 @@ describe("match-native-functions inventory refusal", () => {
         code: "invalid_request",
         details: { issues: [{ path: ["left"], reason: "invalid_value" }] },
         remediation: {
-          action: expect.stringContaining("rea list-procedures"),
+          action: expect.stringContaining(
+            `${BRAND.cliCommand} list-procedures`,
+          ),
         },
       });
 

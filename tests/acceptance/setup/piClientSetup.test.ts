@@ -10,6 +10,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { COMPACT_INPUT_SCHEMA_BUDGET_BYTES } from "../../../src/contracts/mcpSchemaPresentation.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 for (const [setting, profile] of [
   ["REA_MCP_INPUT_SCHEMA_PROFILE", ""],
@@ -96,7 +97,7 @@ cliTest(
         rea: {
           type: "stdio",
           command: "npx",
-          args: ["-y", "rea-agents@1.0.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
           env: custom,
         },
       },
@@ -211,10 +212,7 @@ cliTest(
     const home = await createTestTempDirectory("rea-pi-cli-");
     const agent = join(home, "custom-agent");
     const config = join(agent, "mcp.json");
-    const skill = join(
-      home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
-    );
+    const skill = join(home, `.agents/skills/${BRAND.skillName}/SKILL.md`);
     const original =
       '{ "mcpServers": { "other": { "command": "other-server" } }, "autoEnableCodemode": false }\n';
     await mkdir(agent);
@@ -292,9 +290,7 @@ cliTest(
       autoEnableCodemode: false,
     });
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
-    expect(await readFile(skill, "utf8")).toContain(
-      "reverse-engineer-anything",
-    );
+    expect(await readFile(skill, "utf8")).toContain(`${BRAND.skillName}`);
 
     const doctor = await run(["doctor", "--client", "pi", "--json"]);
     expect(doctor.exitCode).toBe(0);

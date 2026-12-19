@@ -7,6 +7,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -49,9 +50,7 @@ describe("Qoder configuration paths", () => {
       skillDestinations("/home/a", ["qoder"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".qoder", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".qoder", "skills", `${BRAND.skillName}`)]);
     expect(
       skillDestinations(
         "/home/a",
@@ -61,7 +60,7 @@ describe("Qoder configuration paths", () => {
         },
         process.platform,
       ).map(({ path }) => path),
-    ).toEqual([join("/opt/qoder", "skills", "reverse-engineer-anything")]);
+    ).toEqual([join("/opt/qoder", "skills", `${BRAND.skillName}`)]);
   });
 });
 

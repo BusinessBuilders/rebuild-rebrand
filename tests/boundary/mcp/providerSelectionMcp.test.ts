@@ -60,6 +60,7 @@ import {
 } from "../../../src/contracts/toolOutputSchemaPrimitives.js";
 import { releaseOwnedCleanup } from "../../support/cleanupRelease.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const resources: Array<{ close(): Promise<unknown> }> = [];
 afterEach(async () => {
@@ -339,7 +340,9 @@ it.skipIf(process.platform === "win32")(
     });
     expect(replay.limitations).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("Loaded from a local REA analysis snapshot"),
+        expect.stringContaining(
+          `Loaded from a local ${BRAND.shortName} analysis snapshot`,
+        ),
       ]),
     );
   },

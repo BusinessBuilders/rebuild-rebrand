@@ -8,6 +8,7 @@ import {
   scopeChecksOf,
 } from "./Doctor.fixture.js";
 import { runDoctor, systemDoctorHost, type DoctorHost } from "./Doctor.js";
+import { BRAND } from "../generatedBrand.js";
 
 const inspection = (
   id: string,
@@ -189,7 +190,7 @@ it("states each comparison result without a claim it did not establish", async (
   );
   expect(check?.detail).toContain("It records other values for JAVA_HOME.");
   expect(check?.detail).toContain(
-    "REA could not resolve its GHIDRA_INSTALL_DIR.",
+    `${BRAND.shortName} could not resolve its GHIDRA_INSTALL_DIR.`,
   );
   expect(check?.detail).not.toContain("does not record");
 });

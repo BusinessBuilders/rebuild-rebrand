@@ -12,6 +12,7 @@ import {
   bindGhidraSessionFailure,
   GhidraSessionError,
 } from "./GhidraSessionError.js";
+import { BRAND } from "../generatedBrand.js";
 
 const failure = bindGhidraSessionFailure(() => ({
   target_path: "/tmp/queue-fixture",
@@ -562,8 +563,7 @@ describe("Ghidra request queue interruptible cancellation", () => {
       ok: false,
       error: {
         kind: "process",
-        message:
-          "Ghidra session closed after active request cancellation: Ghidra did not answer the cancelled request within the cancel grace (REA_GHIDRA_CANCEL_GRACE_MS is 5 ms (source launch environment; default 2000, floor 100, maximum 60000); set in the environment that starts REA)",
+        message: `Ghidra session closed after active request cancellation: Ghidra did not answer the cancelled request within the cancel grace (REA_GHIDRA_CANCEL_GRACE_MS is 5 ms (source launch environment; default 2000, floor 100, maximum 60000); set in the environment that starts ${BRAND.shortName})`,
       },
     });
     execution.release(err(cancelledReply()));

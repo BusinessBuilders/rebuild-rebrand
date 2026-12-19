@@ -54,6 +54,7 @@ import { MCP_STARTUP_POLICY } from "../../../src/config/mcpStartupPolicy.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import { waitFor } from "../../support/testWait.js";
 import { COMPACT_INPUT_SCHEMA_PRESENTATION } from "../../../src/contracts/mcpSchemaPresentation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const schemaValidation = createMcpSchemaValidation();
 const cliSession = createCliCommandSession();
@@ -294,7 +295,7 @@ describe("production MCP doctor", () => {
         checks: [{ name: "transport", ok: false }],
       },
       meta: {
-        command: "rea mcp doctor",
+        command: `${BRAND.cliCommand} mcp doctor`,
         duration: expect.stringMatching(/^\d+ms$/u),
       },
     });
@@ -528,7 +529,7 @@ describe("production MCP doctor output", () => {
           ? {
               ok: false,
               error: { healthy: false },
-              meta: { command: "rea mcp doctor" },
+              meta: { command: `${BRAND.cliCommand} mcp doctor` },
             }
           : { healthy: false },
       });

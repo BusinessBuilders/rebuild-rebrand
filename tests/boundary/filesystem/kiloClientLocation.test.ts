@@ -379,7 +379,7 @@ it("reads KILO_CONFIG_CONTENT as Kilo's top read-only layer", async () => {
     ),
   });
   expect(await remediation(disabled)).toContain(
-    "KILO_CONFIG_CONTENT overrides REA's rea registration",
+    `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
   );
   expect(await readFile(target, "utf8")).toBe(currentKiloConfig);
 });
@@ -515,7 +515,9 @@ it("refuses to uninstall while KILO_CONFIG_CONTENT keeps REA's entry in effect",
     KILO_CONFIG_CONTENT: kiloConfig({ type: "local", command }),
   });
   expect(kilo?.status).toBe("failed");
-  expect(details).toContain("KILO_CONFIG_CONTENT, which REA does not edit");
+  expect(details).toContain(
+    `KILO_CONFIG_CONTENT, which ${PRODUCT_IDENTITY.displayName} does not edit`,
+  );
   expect(await readFile(target, "utf8")).toBe(currentKiloConfig);
 });
 
@@ -603,7 +605,7 @@ it("leaves a stale Kilo registration KILO_CONFIG_CONTENT pins out of update main
       client: "kilo",
       state: "stale",
       remediation: expect.stringContaining(
-        "KILO_CONFIG_CONTENT overrides REA's rea registration",
+        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
       ),
     }),
   ]);
@@ -644,7 +646,7 @@ it("leaves an aligned Kilo registration out of update maintenance when KILO_CONF
       client: "kilo",
       state: "aligned",
       remediation: expect.stringContaining(
-        "KILO_CONFIG_CONTENT overrides REA's rea registration",
+        `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
       ),
     }),
   ]);
@@ -685,7 +687,7 @@ it("reports a Kilo registration whose KILO_CONFIG_CONTENT differs only in a disc
         client: "kilo",
         state: "aligned",
         remediation: expect.stringContaining(
-          "KILO_CONFIG_CONTENT overrides REA's rea registration",
+          `KILO_CONFIG_CONTENT overrides ${PRODUCT_IDENTITY.displayName}'s rea registration`,
         ),
       }),
     ]);

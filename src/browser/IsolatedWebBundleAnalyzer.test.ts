@@ -33,6 +33,7 @@ import {
 } from "./IsolatedWebBundleAnalyzer.js";
 import { releaseOwnedCleanup } from "../../tests/support/cleanupRelease.js";
 import { javaScriptMemberMutationRefusal } from "../domain/javascript/javascriptSemanticWorkAllowance.js";
+import { BRAND } from "../generatedBrand.js";
 
 const origin = "https://app.example.test";
 const noSourceMaps: WebBundleAnalysis["observations"]["source_maps"] = {
@@ -386,7 +387,7 @@ it("carries the exact caller cancellation reason and completed prefix facts", as
   });
 });
 
-it("refuses work after close with REA's own cancellation reason, not an absent one", async () => {
+it(`refuses work after close with ${BRAND.shortName}'s own cancellation reason, not an absent one`, async () => {
   const analyzer = new IsolatedWebBundleAnalyzer(() => ({
     analyze: async (script) => ok(analyzeCapturedWebScript(script)),
     close: async () => {},

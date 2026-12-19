@@ -20,6 +20,7 @@ import { ghidraProducerIdentity } from "./GhidraProducerIdentity.js";
 import type { ProducerIdentity } from "../filesystem/ProducerIdentity.js";
 import { GHIDRA_SESSION_CAPABILITIES } from "./GhidraSessionValues.js";
 import type { RelationshipCoverage } from "../domain/relationshipCoverage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const TARGET: BinaryTarget = {
   path: "/tmp/ghidra-cache-fixture",
@@ -326,7 +327,7 @@ describe("Ghidra relationship coverage replay", () => {
         liveCoverage,
       );
       expect(execution.value.limitations.join(" ")).not.toContain(
-        "local REA analysis snapshot",
+        `local ${BRAND.shortName} analysis snapshot`,
       );
       expect(replay.calls).toEqual([
         ...(admittedOperation === undefined ? [] : [admittedOperation]),
@@ -347,7 +348,7 @@ describe("Ghidra snapshot profile admission", () => {
       }),
     },
     {
-      change: "another REA release",
+      change: `another ${BRAND.shortName} release`,
       producer: (current: ProducerIdentity) => ({
         ...current,
         rea_version: "0.0.0-earlier",
@@ -420,7 +421,7 @@ describe("Ghidra snapshot cache", () => {
         if (!cached.ok) throw cached.error;
         expect(cached.value.result).toEqual(result);
         expect(cached.value.limitations).toContainEqual(
-          expect.stringContaining("local REA analysis snapshot"),
+          expect.stringContaining(`local ${BRAND.shortName} analysis snapshot`),
         );
       }
     };

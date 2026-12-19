@@ -25,6 +25,7 @@ import {
   AnalysisCancelledError,
   OwnerCancellation,
 } from "../../../../src/domain/analysisErrorCore.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -119,7 +120,7 @@ it("publishes the caller's explicit settings once the installation validates", a
       {
         name: "cache",
         ok: true,
-        detail: `REA creates the Kuna project cache at ${cache} on first use.`,
+        detail: `${BRAND.shortName} creates the Kuna project cache at ${cache} on first use.`,
       },
     ],
   });

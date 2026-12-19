@@ -11,6 +11,7 @@ import {
   windowsNativeFailureRemediation,
   type WindowsNativeLoadHost,
 } from "./WindowsNativeLoader.js";
+import { BRAND } from "../generatedBrand.js";
 
 const fixture = (
   capabilities: {
@@ -248,7 +249,7 @@ describe("packaged Windows native compatibility", () => {
     ).toEqual({
       available: false,
       failureStage: "artifact",
-      reason: `REA Windows native controls are unavailable: Windows native artifact belongs to another REA version: its manifest declares packageVersion "1.0.0" and this REA package is "2.0.0". ${windowsNativeFailureRemediation("artifact")}`,
+      reason: `${BRAND.shortName} Windows native controls are unavailable: Windows native artifact belongs to another ${BRAND.shortName} version: its manifest declares packageVersion "1.0.0" and this ${BRAND.shortName} package is "2.0.0". ${windowsNativeFailureRemediation("artifact")}`,
     });
     expect(value.loads()).toBe(0);
   });

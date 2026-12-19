@@ -17,6 +17,7 @@ import { OwnedFileHandle } from "../../../src/filesystem/OwnedFileHandle.js";
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("preserves the exact reason when import is cancelled after reading the bundle", async () => {
   const root = await createTestTempDirectory(
@@ -272,7 +273,9 @@ it("retains a failed import close in the server scope through SDK error projecti
   expect(retainedOwner?.handle.fd).toBeGreaterThanOrEqual(0);
 
   await client.close();
-  await expect(server.close()).rejects.toThrow("REA session cleanup failed");
+  await expect(server.close()).rejects.toThrow(
+    `${BRAND.shortName} session cleanup failed`,
+  );
   expect(retainedOwner?.handle.fd).toBeGreaterThanOrEqual(0);
   allowClose = true;
   close.mockRestore();

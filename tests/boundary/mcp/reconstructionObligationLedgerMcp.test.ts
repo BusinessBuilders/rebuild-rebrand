@@ -30,6 +30,7 @@ import {
 } from "../../../src/application/ReconstructionObligationLedger.fixture.js";
 import { observed } from "../../fixtures/analysisExecution.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type LedgerRequest = (
   evidenceBundle: unknown,
@@ -195,7 +196,10 @@ describe("reconstruction obligation ledger process provider admission", () => {
     ["current provider", PROCESS_PROVIDER, true],
     [
       "supported legacy name",
-      { ...PROCESS_PROVIDER, name: "REA deterministic process harness" },
+      {
+        ...PROCESS_PROVIDER,
+        name: `${BRAND.upstreamName} deterministic process harness`,
+      },
       true,
     ],
     ["foreign id", { ...PROCESS_PROVIDER, id: "foreign-process" }, false],

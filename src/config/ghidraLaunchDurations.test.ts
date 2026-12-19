@@ -11,6 +11,7 @@ import {
   parseGhidraCheckpointSaveWait,
 } from "./ghidraCheckpointSaveWait.js";
 import { parseConfig } from "./parseConfig.js";
+import { BRAND } from "../generatedBrand.js";
 
 const CANCEL_GRACE = "REA_GHIDRA_CANCEL_GRACE_MS";
 const CHECKPOINT_SAVE_WAIT = "REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS";
@@ -95,7 +96,7 @@ describe.each([
         `from ${minimum} to ${maximum}`,
       );
       expect(parsed.error.remediationAction).toContain(
-        "environment that starts REA",
+        `environment that starts ${BRAND.shortName}`,
       );
       if (raw.trim().length > 2)
         expect(parsed.error.settings[0]?.constraint).not.toContain(raw);
@@ -133,10 +134,10 @@ it("reports the control, effective value, source and range of an exhausted wait"
     `${CHECKPOINT_SAVE_WAIT} is 1200 ms (source launch environment`,
   );
   expect(raised).toContain("floor 50, maximum 600000");
-  expect(raised).toContain("restart REA");
+  expect(raised).toContain(`restart ${BRAND.shortName}`);
   expect(raised).toContain("update_analysis_settings does not change it");
   expect(raised).toContain(
-    "cannot make an MCP client wait longer: that client's own request deadline is separate and unknown to REA",
+    `cannot make an MCP client wait longer: that client's own request deadline is separate and unknown to ${BRAND.shortName}`,
   );
   const unset = ghidraCheckpointSaveWaitRecovery({
     waitMs: 30_000,

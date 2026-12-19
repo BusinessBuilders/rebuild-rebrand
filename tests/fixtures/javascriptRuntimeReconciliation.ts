@@ -8,6 +8,7 @@ import { createElectronEvidence } from "../../src/application/javascript/Electro
 import { inspectElectronPageInputSchema } from "../../src/domain/javascript/electronObservation.js";
 import { createWebTextArtifact } from "../../src/domain/webContentArtifact.js";
 import { createTestTempDirectory } from "./temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export const SOURCE = `const worker = new Worker(new URL("./worker.js", import.meta.url));\nexport const observed = worker;\n`;
 
@@ -125,7 +126,7 @@ export const electronRuntimeEvidence = (
     { source: jsonValueSchema.parse(report), facts: report },
     {
       id: "rea-cdp-electron",
-      name: "REA Electron file-page CDP observation provider",
+      name: `${BRAND.shortName} Electron file-page CDP observation provider`,
       version: "1",
     },
   );

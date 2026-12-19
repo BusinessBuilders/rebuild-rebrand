@@ -16,6 +16,7 @@ import { err } from "../domain/result.js";
 import { HopperReleaseError } from "./HopperReleaseFeed.js";
 import { MAC_HOPPER_SYSTEM_LAUNCHER } from "../hopperPaths/MacHopperPaths.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 const configurationHost = (
   environment: Readonly<NodeJS.ProcessEnv>,
@@ -514,7 +515,7 @@ describe("doctor", () => {
       ),
     ).toEqual({
       node: `Install ${SUPPORTED_NODE_VERSION_PROSE}.`,
-      host: "REA supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires an x86_64 host running Ubuntu 24.04+, Fedora 41+, Nobara 44+, Arch Linux, CachyOS, or Omarchy.",
+      host: `${BRAND.shortName} supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires an x86_64 host running Ubuntu 24.04+, Fedora 41+, Nobara 44+, Arch Linux, CachyOS, or Omarchy.`,
       hopper: "Upgrade to macOS 12 or newer.",
     });
   });
@@ -566,11 +567,11 @@ describe("doctor", () => {
   it.each([
     [
       undefined,
-      "Hopper does not run on Windows, so setup cannot install it. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run rea doctor again.",
+      `Hopper does not run on Windows, so setup cannot install it. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run ${BRAND.cliCommand} doctor again.`,
     ],
     [
       "C:\\tools\\Hopper.exe",
-      "Hopper does not run on Windows, so setup cannot install it. Remove HOPPER_LAUNCHER_PATH. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run rea doctor again.",
+      `Hopper does not run on Windows, so setup cannot install it. Remove HOPPER_LAUNCHER_PATH. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run ${BRAND.cliCommand} doctor again.`,
     ],
   ])(
     "names the providers Windows can run instead of Hopper setup (launcher %s)",
@@ -722,10 +723,10 @@ describe("doctor installation identity", () => {
     );
     expect(result.identity?.skill).toMatchObject({ state: "stale" });
     expect(result.identity?.skill.remediation).toContain(
-      "rea setup --skill-client claude_code --skill",
+      `${BRAND.cliCommand} setup --skill-client claude_code --skill`,
     );
     expect(result.identity?.skill.remediation).toContain(
-      "rea setup --skill-client shared --skill",
+      `${BRAND.cliCommand} setup --skill-client shared --skill`,
     );
     expect(result.identity?.skill.remediation).toContain(
       "/home/.claude/skills/rea",
@@ -826,8 +827,7 @@ describe("doctor installation identity", () => {
               command_identity: "owned",
               command: ["/old/rea", "mcp"],
               state: "stale",
-              remediation:
-                "Run rea setup to refresh this registration, then restart the client.",
+              remediation: `Run ${BRAND.cliCommand} setup to refresh this registration, then restart the client.`,
             },
           ]),
       }),
@@ -900,7 +900,7 @@ describe("doctor scoped readiness", () => {
         command_identity: "unknown",
         command: ["/old/rea", "mcp"],
         state: "unknown",
-        remediation: "Run rea setup to refresh this registration.",
+        remediation: `Run ${BRAND.cliCommand} setup to refresh this registration.`,
       },
     ];
     const scoped = await runDoctor(
@@ -1046,7 +1046,7 @@ describe("Apple Events attribution advisory", () => {
         ok: true,
         classification: "healthy",
         detail: expect.stringContaining(
-          "npx rea-agents@latest setup --client claude_code",
+          `npx ${BRAND.packageName}@latest setup --client claude_code`,
         ),
       }),
     );
@@ -1107,7 +1107,7 @@ describe("Apple Events attribution advisory", () => {
     expect(appleEventsChecks(result.checks)).toHaveLength(1);
   });
 
-  it("advises for a launcher saved in REA's user configuration that is not runnable", async () => {
+  it(`advises for a launcher saved in ${BRAND.shortName}'s user configuration that is not runnable`, async () => {
     const providerHost = host({
       configuredHopperPath: "/saved/missing",
       executable: () => Promise.resolve(false),
@@ -1153,7 +1153,7 @@ describe("Apple Events attribution advisory", () => {
     expect(appleEventsChecks(result.checks)).toEqual([]);
   });
 
-  it("adds no advisory when the client has no REA registration", async () => {
+  it(`adds no advisory when the client has no ${BRAND.shortName} registration`, async () => {
     const result = await runDoctor(
       undefined,
       host({
@@ -1166,7 +1166,7 @@ describe("Apple Events attribution advisory", () => {
               command_identity: "unknown",
               command: [],
               state: "missing",
-              remediation: "Run rea setup.",
+              remediation: `Run ${BRAND.cliCommand} setup.`,
             },
           ]),
       }),
@@ -1293,7 +1293,9 @@ describe("doctor scoped readiness", () => {
       )?.remediation;
       expect(advice).toContain(`on ${architecture}`);
       expect(advice).not.toMatch(/Ghidra|IDA/);
-      expect(advice).not.toContain("Run rea setup to install Hopper");
+      expect(advice).not.toContain(
+        `Run ${BRAND.cliCommand} setup to install Hopper`,
+      );
     },
   );
 
@@ -1470,7 +1472,7 @@ describe("doctor Linux and Hopper discovery", () => {
     expect(hopper?.remediation).toContain("does not run on Windows");
     expect(hopper?.remediation).toContain("set up IDA");
     expect(hopper?.remediation).not.toContain(
-      "Run rea setup to install Hopper",
+      `Run ${BRAND.cliCommand} setup to install Hopper`,
     );
   });
   it("sends a supported macOS host to the Hopper installer", async () => {
@@ -1487,7 +1489,7 @@ describe("doctor Linux and Hopper discovery", () => {
     ).toBe(
       toolSetupRemediation(
         "hopper",
-        "Run rea setup to install Hopper, or set HOPPER_LAUNCHER_PATH.",
+        `Run ${BRAND.cliCommand} setup to install Hopper, or set HOPPER_LAUNCHER_PATH.`,
       ),
     );
   });

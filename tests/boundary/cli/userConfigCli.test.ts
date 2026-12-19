@@ -5,6 +5,7 @@ import { describe, expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "persists the WABT directory and reports configuration origins",
@@ -229,7 +230,10 @@ for (const purgeData of [false, true]) {
         registration,
         JSON.stringify({
           mcpServers: {
-            rea: { command: "npx", args: ["-y", "rea-agents@1.0.0", "mcp"] },
+            rea: {
+              command: "npx",
+              args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
+            },
             peer,
           },
         }),
@@ -600,7 +604,9 @@ describe("rea config request recovery", () => {
   const refusal = {
     code: "configuration_invalid",
     retry_class: "change_first",
-    remediation: { action: expect.stringContaining("rea config --help") },
+    remediation: {
+      action: expect.stringContaining(`${BRAND.cliCommand} config --help`),
+    },
   };
 
   cliTest("points conflicting options back to the request", async ({ cli }) => {

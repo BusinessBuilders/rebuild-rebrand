@@ -14,6 +14,7 @@ import { systemUninstallHost } from "../../../src/application/Uninstall.js";
 import { execFileOutput } from "../../../src/process/ExecFileOutput.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { uninstallFileSystem } from "../../support/uninstallFileSystem.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const itOnPosix = it.skipIf(process.platform === "win32");
 
@@ -132,7 +133,7 @@ it.each(["darwin", "linux"] as const)(
     ];
     for (const directory of directories) {
       await mkdir(directory, { recursive: true });
-      await writeFile(join(directory, "cached"), "REA cache");
+      await writeFile(join(directory, "cached"), `${BRAND.shortName} cache`);
     }
     const sibling = join(cache, "rea", "caller-evidence");
     await mkdir(sibling);
@@ -222,7 +223,7 @@ itOnPosix.each([
     const root = join(home, "Library/Caches");
     const cache = join(root, "rea", "kuna");
     await mkdir(cache, { recursive: true });
-    await writeFile(join(cache, "cached"), "REA cache");
+    await writeFile(join(cache, "cached"), `${BRAND.shortName} cache`);
     const host = systemUninstallHost(
       home,
       undefined,
@@ -252,7 +253,10 @@ it("purges the Darwin ownership-helper cache with the default Kuna namespace", a
   const home = await createTestTempDirectory("rea-managed-helper-cache-");
   const helper = join(home, "Library/Caches/rea/process-helper");
   await mkdir(join(helper, "a".repeat(64)), { recursive: true });
-  await writeFile(join(helper, "a".repeat(64), "reader"), "REA helper");
+  await writeFile(
+    join(helper, "a".repeat(64), "reader"),
+    `${BRAND.shortName} helper`,
+  );
   const host = systemUninstallHost(home, undefined, {}, "darwin");
   try {
     expect(await host.purgeData()).toContainEqual(

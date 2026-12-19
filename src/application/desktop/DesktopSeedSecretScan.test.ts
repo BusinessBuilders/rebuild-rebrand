@@ -9,6 +9,7 @@ import {
   uncheckedSeedText,
   type SeedScan,
 } from "./DesktopSeedSecretScan.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const VALUE = "e-Plum7-Kite-Throwaway-42";
 const SECRETS = [{ handle: "master", value: VALUE }] as const;
@@ -265,7 +266,7 @@ it("keeps the oversized-gzip sentence and names a closed container beside it", (
       [],
     ),
   ).toBe(
-    "REA could not check inside large.txt.gz: each is a gzip file that expands past 64 MiB, the most REA decompresses to look for known secrets, so REA wrote none of the bundle to /tmp/bundle.",
+    `${BRAND.shortName} could not check inside large.txt.gz: each is a gzip file that expands past 64 MiB, the most ${BRAND.shortName} decompresses to look for known secrets, so ${BRAND.shortName} wrote none of the bundle to /tmp/bundle.`,
   );
   expect(
     uncheckedSeedText(
@@ -283,7 +284,7 @@ it("keeps the oversized-gzip sentence and names a closed container beside it", (
       [],
     ),
   ).toBe(
-    "REA could not check inside profile.xz (the file is an xz file, which the secret scan does not open). REA wrote none of the bundle to /tmp/bundle.",
+    `${BRAND.shortName} could not check inside profile.xz (the file is an xz file, which the secret scan does not open). ${BRAND.shortName} wrote none of the bundle to /tmp/bundle.`,
   );
 });
 

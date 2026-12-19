@@ -20,6 +20,7 @@ import { ARTIFACT_COMPARISON_EXAMPLE } from "../contracts/artifactComparisonExam
 import { createResidualUnknown } from "./residualUnknown.js";
 
 import { verifyReconstruction } from "./reconstructionVerification.js";
+import { BRAND } from "../generatedBrand.js";
 const environment = {
   id: "fixture-linux",
   platform: "linux",
@@ -112,7 +113,7 @@ const processComparison = (
     unknownTarget("derived-from-linked-evidence"),
     {
       id: "rea-process",
-      name: "REA deterministic process harness",
+      name: `${BRAND.upstreamName} deterministic process harness`,
       version: "3",
     },
     {
@@ -137,7 +138,7 @@ const multiSourceProcessComparison = (
     unknownTarget("derived-from-linked-evidence"),
     {
       id: "rea-process",
-      name: "REA deterministic process harness",
+      name: `${BRAND.upstreamName} deterministic process harness`,
       version: "3",
     },
     {
@@ -208,7 +209,7 @@ const artifactComparison = (
     unknownTarget("derived-from-linked-evidence"),
     {
       id: "rea-artifact-comparison",
-      name: "REA artifact comparison",
+      name: `${BRAND.shortName} artifact comparison`,
       version: "1",
     },
     {

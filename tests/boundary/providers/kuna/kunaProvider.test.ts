@@ -45,6 +45,7 @@ import {
   unprovenCleanupLauncher,
   awaitKunaCommand,
 } from "./kunaSessionFixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -213,7 +214,7 @@ it("reports an unverified release on observations without binding policy into th
   });
   const client = open();
   const inventory = await run(client, "list_procedures");
-  const warning = "Kuna 1.990 is not REA's verified 1.1000 release";
+  const warning = `Kuna 1.990 is not ${BRAND.shortName}'s verified 1.1000 release`;
   expect(inventory.limitations.join("\n")).toContain(warning);
   const dossier = await run(client, "analyze_function", { procedure: "main" });
   expect(dossier.limitations.join("\n")).toContain(warning);
@@ -709,7 +710,7 @@ it("keeps answering pseudocode one function at a time when the export fails", as
   expect(pseudocode.limitations).toEqual(
     expect.arrayContaining([
       expect.stringContaining("The project export failed"),
-      "REA does not expose per-function records from a failed project export.",
+      `${BRAND.shortName} does not expose per-function records from a failed project export.`,
     ]),
   );
   const fresh = await run(client, "procedure_pseudo_code", {
@@ -1210,7 +1211,7 @@ it.each([
     behavior: { asmPadding: 2 * 1024 ** 2 },
     environment: { REA_KUNA_CACHE_MAX_BYTES: String(1024 ** 2) },
     cause: "AnalysisResourceConstraintError",
-    next: "Raise REA_KUNA_CACHE_MAX_BYTES above the export size, or analyze this target with another provider. REA reads Kuna settings when it starts, so restart REA, then reopen the target.",
+    next: `Raise REA_KUNA_CACHE_MAX_BYTES above the export size, or analyze this target with another provider. ${BRAND.shortName} reads Kuna settings when it starts, so restart ${BRAND.shortName}, then reopen the target.`,
     details: {
       resource: "capacity",
       reported_limits: {

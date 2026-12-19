@@ -41,6 +41,7 @@ import {
   evmInterfaceFixture,
   evmInterfaceExecution,
 } from "../../fixtures/evm/interface.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const decodedMetadataFixture = () => {
   const bytes = Buffer.from("00a1011bffffffffffffffff000b", "hex");
@@ -280,7 +281,9 @@ mcpTest(
       arguments: { path: "/artifacts/source-owned.hex", encoding: "hex" },
     });
     expect(response.isError).not.toBe(true);
-    await expect(server.close()).rejects.toThrow("REA session cleanup failed");
+    await expect(server.close()).rejects.toThrow(
+      `${BRAND.shortName} session cleanup failed`,
+    );
     await server.close();
     expect(close).toHaveBeenCalledTimes(2);
   },

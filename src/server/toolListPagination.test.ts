@@ -21,6 +21,7 @@ import { createMcpSchemaValidation } from "../../tests/fixtures/mcpSchemaValidat
 import { canonicalJson } from "../domain/comparisonSemantics.js";
 import * as canonicalDigest from "../domain/canonicalDigest.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PAGING_TEST_PAGE_BUDGET_BYTES = 8_192;
 
@@ -32,7 +33,7 @@ const bigInputSchema = (seed: string, fields = 40, repeats = 3) => {
     shape[`field_${String(i).padStart(2, "0")}`] = z
       .string()
       .describe(
-        `${seed} field ${i} carries a long description so the advertised schema resembles a real REA tool definition with nested documentation text. `.repeat(
+        `${seed} field ${i} carries a long description so the advertised schema resembles a real ${BRAND.shortName} tool definition with nested documentation text. `.repeat(
           repeats,
         ),
       );

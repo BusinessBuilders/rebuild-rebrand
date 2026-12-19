@@ -16,10 +16,11 @@ import { unknownTarget } from "./targetIdentity.js";
 import { verifyReconstruction } from "./reconstructionVerification.js";
 import { comparePngScreenshots } from "./pngVisualDiff.js";
 import { reconstructionVerificationResultSchema } from "./reconstructionVerificationSchemas.js";
+import { BRAND } from "../generatedBrand.js";
 
 const browserProvider = {
   id: "rea-cdp-browser",
-  name: "REA Chrome DevTools Protocol observation provider",
+  name: `${BRAND.shortName} Chrome DevTools Protocol observation provider`,
   version: "2",
 } as const;
 

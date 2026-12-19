@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import { readClientConfigurationFiles } from "../../../src/application/ClientConfigurationFiles.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cursorJsonClient } from "../../fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it.each<{
   name: string;
@@ -25,7 +26,7 @@ it.each<{
   {
     name: "malformed stored environment",
     stored: { HOPPER_LOADER_ARGS_JSON: "invalid-stored-bytes" },
-    reported: "has an invalid REA server environment",
+    reported: `has an invalid ${BRAND.shortName} server environment`,
     suppressed: "invalid-stored-bytes",
   },
   {

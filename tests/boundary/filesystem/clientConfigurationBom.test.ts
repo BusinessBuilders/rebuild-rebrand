@@ -21,9 +21,15 @@ import { supportedClientRegistrationProfile } from "../../fixtures/clientRegistr
 import { currentClientRegistrationCommand } from "../../../src/application/ClientRegistrationIdentity.js";
 import { CURRENT_ENTRYPOINT_PATH } from "../../../src/process/CurrentEntrypointPath.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const ownedCommand = currentClientRegistrationCommand();
-const staleOwnedCommand = ["npx", "-y", "rea-agents@6.6.0", "mcp"] as const;
+const staleOwnedCommand = [
+  "npx",
+  "-y",
+  `${BRAND.packageName}@6.6.0`,
+  "mcp",
+] as const;
 
 describe.each(["vscode", "copilot_cli", "opencode", "commandcode"])(
   "client configuration for %s",

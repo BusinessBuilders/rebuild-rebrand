@@ -5,6 +5,7 @@ import { callStructured } from "../../support/mcp/mcpFixture.js";
 import { analysisViewResultSchema } from "../../../src/domain/analysisView/analysisViewResult.js";
 import { ANALYSIS_VIEW_PAGE_BYTES } from "../../../src/domain/analysisView/analysisViewErrors.js";
 import type { ErlangBeam } from "../../../src/domain/erlang/beam.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 it("retains BEAM import identity after filtering a module and paging a large name", async () => {
   type BeamImport = NonNullable<ErlangBeam["imports"]>[number];
   const sha256 = "a".repeat(64);
@@ -43,7 +44,7 @@ it("retains BEAM import identity after filtering a module and paging a large nam
   const { session, client } = await connectRetainedFacts();
   const parent = createEvidence(
     { ...artifact, format: "file" },
-    { id: "rea-workflow", name: "REA workflow", version: "1" },
+    { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
     {
       operation: "inspect_erlang_beam",
       parameters: {},

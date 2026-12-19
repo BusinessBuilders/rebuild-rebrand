@@ -16,6 +16,7 @@ import { serveCli } from "../boundary/cli/cliServeHarness.js";
 import { buildComputerFakes, connectBuildServer } from "./buildComputerMcp.js";
 import { fakeBuildComputerRea } from "./fakeBuildComputerRea.js";
 import { createTestTempDirectory } from "./temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export const BUILD_TASK = {
   name: "add-eggs",
@@ -387,7 +388,7 @@ export const buildCaptureFakes = async (
     },
   });
   const payload = join(runner.state, "rea-prod.tar.xz");
-  await writeFile(payload, "a packed REA build");
+  await writeFile(payload, `a packed ${BRAND.shortName} build`);
   const client = await connectBuildServer({
     ...runner.environment,
     REA_BUILD_COMPUTER_REA_ARCHIVE: payload,

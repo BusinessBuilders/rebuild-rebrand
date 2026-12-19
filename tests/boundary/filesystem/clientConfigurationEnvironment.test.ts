@@ -32,8 +32,14 @@ import {
   cursorJsonClient,
   supportedClientRegistrationProfile,
 } from "../../fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
-const staleOwnedCommand = ["npx", "-y", "rea-agents@6.6.0", "mcp"] as const;
+const staleOwnedCommand = [
+  "npx",
+  "-y",
+  `${BRAND.packageName}@6.6.0`,
+  "mcp",
+] as const;
 
 it.each([
   {
@@ -75,7 +81,11 @@ it.each([
     const configPath = join(root, "mcp.json");
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: "npx", args: ["-y", "rea-agents@6.6.0", "mcp"], env },
+        rea: {
+          command: "npx",
+          args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
+          env,
+        },
       },
     });
     await writeFile(configPath, original);
@@ -118,7 +128,7 @@ it("preserves owner-parsed registration facts and revalidates later inspections"
     mcpServers: {
       rea: {
         command: "npx",
-        args: ["-y", "rea-agents@6.6.0", "mcp"],
+        args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
         env: environment,
         startupTimeoutMs: MCP_STARTUP_POLICY.clientStartupTimeoutMs,
         toolTimeoutMs: 450_000,
@@ -378,7 +388,7 @@ it.skipIf(process.platform !== "win32").each([
           mcpServers: {
             rea: {
               command: "npx",
-              args: ["-y", "rea-agents@6.6.0", "mcp"],
+              args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
               env: existing,
             },
           },
@@ -424,7 +434,7 @@ it.skipIf(process.platform !== "win32")(
       mcpServers: {
         rea: {
           command: "npx",
-          args: ["-y", "rea-agents@6.6.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
           env: { rea_analysis_provider: "invalid provider" },
         },
       },
@@ -873,7 +883,11 @@ it("retains legacy OpenCode environment when migrating into a native server tabl
 const registrationWithEnvironment = (env: unknown): string =>
   JSON.stringify({
     mcpServers: {
-      rea: { command: "npx", args: ["-y", "rea-agents@6.6.0", "mcp"], env },
+      rea: {
+        command: "npx",
+        args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
+        env,
+      },
     },
   });
 
@@ -1108,7 +1122,7 @@ it("treats a variable-expanding client's recorded expression as unresolved", () 
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.6.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
             env: { PATH: "${PATH}:/opt/jdk/bin", JAVA_HOME: "/opt/jdk" },
           },
         },
@@ -1148,7 +1162,7 @@ it("keeps a typed Qwen setting unresolved without discarding its recorded expres
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.6.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
             env: { REA_GHIDRA_STARTUP_TIMEOUT_MS: "${JOBS}" },
           },
         },
@@ -1179,7 +1193,7 @@ it("keeps a differently cased Qwen expression unresolved on Windows", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.6.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
             env: { rea_ghidra_startup_timeout_ms: "${JOBS}" },
           },
         },

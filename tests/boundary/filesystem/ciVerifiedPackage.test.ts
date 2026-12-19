@@ -11,6 +11,7 @@ import {
   executeWorkflowFixture,
   workflowGit,
 } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const validator = fileURLToPath(
   new URL("../../../scripts/ci/verified-package.mjs", import.meta.url),
@@ -234,10 +235,10 @@ async function preparePublication(fixture: Fixture, published = "false") {
         status:
           published === "unknown" ? 503 : published === "false" ? 404 : 200,
         body: {
-          name: "rea-agents",
+          name: `${BRAND.packageName}`,
           versions: {
             [fixture.version]: {
-              name: "rea-agents",
+              name: `${BRAND.packageName}`,
               version: fixture.version,
               dist: { integrity: fixture.integrity },
             },

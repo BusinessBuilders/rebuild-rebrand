@@ -47,6 +47,7 @@ import {
   admitInvestigationAuthentication,
   type RecoveryAdmission,
 } from "../investigation/InvestigationRetention.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const fixture = (
   id: string,
@@ -481,7 +482,7 @@ it("preserves native selection when a named query is rebound without reusing the
     );
     expect(
       materialized.value.limitations.some((text) =>
-        text.includes('REA resolved "entry"'),
+        text.includes(`${BRAND.shortName} resolved "entry"`),
       ),
     ).toBe(true);
     const addressRecord = session

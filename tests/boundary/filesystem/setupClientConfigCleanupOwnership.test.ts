@@ -38,6 +38,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { phaseGate } from "../../support/lifecycleHarness.js";
 import { withVerifierCleanup } from "../../../scripts/lib/verifier-cleanup.mjs";
 import { supportedClientRegistrationProfile } from "../../fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
@@ -188,7 +189,7 @@ it("stops uninstall and retains the backup read owner when its close fails", asy
     await configureClientConfiguration(client, {}, [
       "npx",
       "-y",
-      "rea-agents@6.6.0",
+      `${BRAND.packageName}@6.6.0`,
       "mcp",
     ]),
   ).toMatchObject({ status: "configured" });
@@ -220,8 +221,7 @@ it("reports a completed uninstall edit while publication cleanup remains owned",
   );
   const path = join(home, ".cursor", "mcp.json");
   const cache = join(home, ".rea", "cache", "marker");
-  const original =
-    '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]},"peer":{}}}\n';
+  const original = `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]},"peer":{}}}\n`;
   await mkdir(dirname(path), { recursive: true });
   await mkdir(dirname(cache), { recursive: true });
   await writeFile(path, original);
@@ -287,7 +287,7 @@ it.each(["owned registration", "shadowed duplicate"] as const)(
     if (scenario === "shadowed duplicate") {
       await writeFile(
         path,
-        '{"mcpServers":{"rea":{"command":"foreign-server","args":[]},"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}',
+        `{"mcpServers":{"rea":{"command":"foreign-server","args":[]},"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}`,
       );
     } else {
       await writeFile(path, '{"mcpServers":{"other":{"command":"other"}}}');
@@ -295,7 +295,7 @@ it.each(["owned registration", "shadowed duplicate"] as const)(
         await configureClientConfiguration(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ]),
       ).toMatchObject({ status: "configured" });
@@ -317,7 +317,7 @@ it.each(["owned registration", "shadowed duplicate"] as const)(
           name: "uninstall",
           status: "skipped",
           detail: expect.stringContaining(
-            "No REA registration, skill, or data was removed",
+            `No ${BRAND.shortName} registration, skill, or data was removed`,
           ),
         }),
       );
@@ -388,8 +388,7 @@ it("keeps the shared registration fail-closed when ZCode's probe is unresolved",
   const fallback = join(home, ".agents", "mcp.json");
   const profile = join(home, ".zcode", "cli");
   const cursor = join(home, ".cursor", "mcp.json");
-  const original =
-    '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}';
+  const original = `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}`;
   await mkdir(dirname(fallback), { recursive: true });
   await mkdir(dirname(cursor), { recursive: true });
   await writeFile(fallback, "{ malformed");
@@ -461,7 +460,7 @@ it("removes a shared registration once and reports that outcome to both clients"
         configPath: shared,
       },
       {},
-      ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+      ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
     ),
   ).toMatchObject({ status: "configured" });
   const host = systemUninstallHost(home, undefined, { HOME: home }, "linux");
@@ -514,14 +513,14 @@ it.each([true, false])(
             type: "local",
             command: sharedOwned
               ? ["foreign-server", "mcp"]
-              : ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+              : ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
           },
         },
         mcpServers: {
           rea: sharedOwned
             ? {
                 command: "npx",
-                args: ["-y", "rea-agents@6.6.0", "mcp"],
+                args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
               }
             : { command: "foreign-server", args: ["mcp"] },
         },
@@ -597,7 +596,7 @@ it("does not treat a dangling FreeBuff profile link as installed", async () => {
         configPath: cursor,
       },
       {},
-      ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+      ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
     ),
   ).toMatchObject({ status: "configured" });
   lstatMock.mockImplementation((path) =>
@@ -667,7 +666,7 @@ it("serves a completed removal reread when its close retry releases the handle",
     inspectSkill: async () => {
       await writeFile(
         client.configPath,
-        '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}',
+        `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}`,
       );
       hold();
       return base.inspectSkill?.();
@@ -716,13 +715,13 @@ describe("ZCode fallback cleanup ownership", () => {
             ? host.inspectClientConfiguration?.(client, {}, [
                 "npx",
                 "-y",
-                "rea-agents@6.6.0",
+                `${BRAND.packageName}@6.6.0`,
                 "mcp",
               ])
             : host.configureClient(client, {}, [
                 "npx",
                 "-y",
-                "rea-agents@6.6.0",
+                `${BRAND.packageName}@6.6.0`,
                 "mcp",
               ]);
         if (action === undefined) throw new Error("setup preflight missing");
@@ -768,14 +767,14 @@ describe("setup client configuration cleanup ownership", () => {
           host,
           [client],
           { providerEnvironment: {} },
-          ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+          ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
         )
           .then((detectedClients) =>
             configureDetectedClients({
               host,
               detectedClients,
               providerEnvironment: {},
-              command: ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+              command: ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
               clients: {},
               appliedActions: [],
             }),
@@ -845,7 +844,7 @@ describe("setup client configuration cleanup ownership", () => {
     const alignment = host.clientNeedsConfigure(client, {}, [
       "npx",
       "-y",
-      "rea-agents@6.6.0",
+      `${BRAND.packageName}@6.6.0`,
       "mcp",
     ]);
     let closeResult: ReturnType<NonNullable<typeof host.close>> | undefined;
@@ -863,7 +862,7 @@ describe("setup client configuration cleanup ownership", () => {
         .clientNeedsConfigure(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ])
         .then(
@@ -944,8 +943,7 @@ it.each(unscopedRegistrationReaders)(
       source === "policy" ? ".gemini/settings.json" : ".cursor/mcp.json",
     );
     await mkdir(dirname(config), { recursive: true });
-    const registration =
-      '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}\n';
+    const registration = `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}\n`;
     await writeFile(config, registration);
     const heldPath = source === "policy" ? join(home, "system.json") : config;
     const heldText = source === "policy" ? "{}\n" : registration;
@@ -1011,7 +1009,7 @@ it("keeps a supplied registration scope responsible for diagnostics and cleanup 
   await mkdir(dirname(config), { recursive: true });
   await writeFile(
     config,
-    '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}',
+    `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}`,
   );
   const held = holdReadHandle(config, "held scoped registration descriptor");
   const resources = new ArtifactResourceScope();

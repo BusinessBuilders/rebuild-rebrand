@@ -39,6 +39,7 @@ import {
 } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const platform = process.platform;
 const command = currentClientRegistrationCommand({ platform });
@@ -156,7 +157,7 @@ it("refuses a setup write that an owned but different system entry overrides", a
   ).toMatchObject({
     alignment: "refused",
     remediation: expect.stringContaining(
-      `${join(directory, "opencode.json")} overrides REA's rea registration`,
+      `${join(directory, "opencode.json")} overrides ${BRAND.shortName}'s rea registration`,
     ),
   });
 });
@@ -186,7 +187,7 @@ it("checks the writable OpenCode dialect when the upper row replaces its environ
   ).toMatchObject({
     status: "invalid",
     remediation: expect.stringContaining(
-      `${join(directory, "opencode.json")} overrides REA's rea registration`,
+      `${join(directory, "opencode.json")} overrides ${BRAND.shortName}'s rea registration`,
     ),
   });
 });
@@ -531,7 +532,7 @@ it("keeps the project launcher when the system entry sets only environment", asy
   const projectFile = join(project, "opencode.json");
   await writeFile(
     projectFile,
-    registration(["npx", "-y", "rea-agents@0.0.1", "mcp"]),
+    registration(["npx", "-y", `${BRAND.packageName}@0.0.1`, "mcp"]),
   );
   vi.spyOn(process, "cwd").mockReturnValue(project);
   const reported = (

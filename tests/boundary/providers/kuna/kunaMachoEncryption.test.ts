@@ -4,6 +4,7 @@ import { AnalysisCancelledError } from "../../../../src/domain/analysisErrorCore
 import { encryptedMacho } from "../../../../src/domain/apple/machoEncryption.fixture.js";
 import { cancelReadWithFailingClose } from "../../../support/cancelReadWithFailingClose.js";
 import { run, session } from "./kunaSessionFixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -26,7 +27,7 @@ it("states the ciphertext offsets of an encrypted slice on Kuna results, with ad
   );
   expect(notes).not.toContain("0x100004000");
   expect(notes).toContain(
-    "Kuna loaded REA's thin image of this slice, but REA has not verified that Kuna maps it at the slice's declared addresses; whether its program memory still holds this ciphertext, and at which addresses, is unknown.",
+    `Kuna loaded ${BRAND.shortName}'s thin image of this slice, but ${BRAND.shortName} has not verified that Kuna maps it at the slice's declared addresses; whether its program memory still holds this ciphertext, and at which addresses, is unknown.`,
   );
 });
 

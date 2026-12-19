@@ -17,6 +17,7 @@ import {
 import { CURRENT_ENTRYPOINT_PATH } from "../../../src/process/CurrentEntrypointPath.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -34,7 +35,9 @@ const vibeClientFor = (
 const currentLauncher = (): readonly [string, string, ...string[]] => {
   const [command, entrypoint, ...rest] = currentClientRegistrationCommand();
   if (command === undefined || entrypoint === undefined)
-    throw new Error("current REA launcher command is unavailable");
+    throw new Error(
+      `current ${BRAND.shortName} launcher command is unavailable`,
+    );
   return [command, entrypoint, ...rest];
 };
 
@@ -308,7 +311,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
       uninstallShadowed.items.find(({ name }) => name === "vibe"),
     ).toMatchObject({
       status: "failed",
-      detail: expect.stringContaining("not REA-owned"),
+      detail: expect.stringContaining(`not ${BRAND.shortName}-owned`),
     });
     expect(await readFile(configPath, "utf8")).toBe(shadowedForeign);
 

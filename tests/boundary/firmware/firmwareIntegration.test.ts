@@ -15,6 +15,7 @@ import { toolContract } from "../../../src/contracts/toolContracts.js";
 import { createToolResultDelivery } from "../../../src/server/toolResult.js";
 import { SafeOutputTree } from "../../../src/resources/SafeOutputTree.js";
 import { SafeOutputTreeCreationFailure } from "../../../src/resources/SafeOutputTreeCreationFailure.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const stageGapsWithContinuations = (
   result: ReturnType<typeof firmwareResultSchemas.extract_firmware.parse>,
@@ -859,7 +860,7 @@ it.each([
     };
     expect(projectAnalysisError(result.error)).toMatchObject(error);
     expect(projectAnalysisError(result.error).message).not.toContain(
-      "rea doctor",
+      `${BRAND.cliCommand} doctor`,
     );
     expect(
       delivery.toCallToolResult(result, toolContract(operation))

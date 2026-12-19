@@ -12,6 +12,7 @@ import { inspectWebPageInputSchema } from "../../../src/domain/browserObservatio
 import { analyzeFixture } from "../../fixtures/javascriptRuntimeReconciliation.js";
 import { passiveNetworkCapture } from "../../fixtures/passiveNetworkCapture.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execute = promisify(execFile);
 
@@ -99,7 +100,7 @@ const reconcileThroughCli = async (
     { source: jsonValueSchema.parse(inspection), facts: inspection },
     {
       id: "rea-cdp-browser",
-      name: "REA Chrome DevTools Protocol observation provider",
+      name: `${BRAND.shortName} Chrome DevTools Protocol observation provider`,
       version: "2",
     },
   );

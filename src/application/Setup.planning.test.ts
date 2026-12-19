@@ -17,10 +17,11 @@ import {
 import { SetupSkillInstallError } from "./SetupSkill.js";
 import { err, ok } from "../domain/result.js";
 import { HopperReleaseError } from "./HopperReleaseFeed.js";
+import { BRAND } from "../generatedBrand.js";
 
 const linkedSkillFailure = () =>
   new SetupSkillInstallError({
-    path: "/fixture/home/.claude/skills/reverse-engineer-anything",
+    path: `/fixture/home/.claude/skills/${BRAND.skillName}`,
     stage: "prepare",
     reason: "Skill directory is a symbolic link",
     rollbackFailures: [],
@@ -147,7 +148,7 @@ describe("selected skill admission", () => {
             "/fixture/home",
             ".agents",
             "skills",
-            "reverse-engineer-anything",
+            `${BRAND.skillName}`,
           ),
         },
       ]);
@@ -158,7 +159,7 @@ describe("selected skill admission", () => {
     },
   );
 
-  it("preselects detected agents that REA can connect", async () => {
+  it(`preselects detected agents that ${BRAND.shortName} can connect`, async () => {
     const host = new FakeSetupHost();
     host.hopper = "/Applications/Hopper";
     host.clients = [
@@ -173,7 +174,7 @@ describe("selected skill admission", () => {
         registrationProfile:
           supportedClientRegistrationProfile("claude_desktop"),
         configPath: "/claude_desktop.json",
-        configPathError: "Register REA manually.",
+        configPathError: `Register ${BRAND.shortName} manually.`,
       },
     ];
     host.availableClients = [
@@ -238,12 +239,7 @@ describe("skill plan destinations", () => {
         .filter(({ kind }) => kind === "install_skill")
         .map(({ target }) => target),
     ).toEqual([
-      posix.join(
-        "/fixture/home",
-        ".claude",
-        "skills",
-        "reverse-engineer-anything",
-      ),
+      posix.join("/fixture/home", ".claude", "skills", `${BRAND.skillName}`),
     ]);
   });
 
@@ -305,18 +301,8 @@ describe("skill plan destinations", () => {
         .filter(({ kind }) => kind === "install_skill")
         .map(({ target }) => target),
     ).toEqual([
-      posix.join(
-        "/fixture/home",
-        ".agents",
-        "skills",
-        "reverse-engineer-anything",
-      ),
-      posix.join(
-        "/fixture/home",
-        ".claude",
-        "skills",
-        "reverse-engineer-anything",
-      ),
+      posix.join("/fixture/home", ".agents", "skills", `${BRAND.skillName}`),
+      posix.join("/fixture/home", ".claude", "skills", `${BRAND.skillName}`),
     ]);
   });
 });
@@ -325,8 +311,7 @@ describe("setup workflow", () => {
   it("blocks client registration when no executable entrypoint is available", async () => {
     const host = new FakeSetupHost("win32");
     host.registrationCommand = [];
-    host.registrationCommandBlocker =
-      "REA could not determine the current executable entrypoint.";
+    host.registrationCommandBlocker = `${BRAND.shortName} could not determine the current executable entrypoint.`;
     host.clients = [setupClientAt("codex", "C:\\config\\codex.toml")];
 
     const result = await runSetup(
@@ -350,7 +335,7 @@ describe("setup workflow", () => {
         command_identity: "unknown",
         command: [process.execPath, "./rea.mjs", "mcp"],
         state: "stale",
-        remediation: "Run rea setup to refresh this registration.",
+        remediation: `Run ${BRAND.cliCommand} setup to refresh this registration.`,
       },
     ];
 
@@ -721,12 +706,12 @@ describe("setup workflow lifecycle and provider planning", () => {
       },
       {
         actionId: "install_skill",
-        label: "REA reverse-engineering skill",
+        label: `${BRAND.shortName} reverse-engineering skill`,
         state: "started",
       },
       {
         actionId: "install_skill",
-        label: "REA reverse-engineering skill",
+        label: `${BRAND.shortName} reverse-engineering skill`,
         state: "completed",
       },
     ]);
@@ -832,7 +817,7 @@ it("records verified skill installation while its staging cleanup remains incomp
   host.installSkill = async () =>
     err(
       new SetupSkillInstallError({
-        path: "/fixture/home/.agents/skills/reverse-engineer-anything/SKILL.md",
+        path: `/fixture/home/.agents/skills/${BRAND.skillName}/SKILL.md`,
         stage: "readback",
         reason: "Skill publication cleanup incomplete",
         completed: true,

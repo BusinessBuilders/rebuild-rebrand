@@ -11,6 +11,7 @@ import { SUPPORTED_NODE_VERSION_RANGE } from "../../src/domain/runtimeVersion.js
 import { MCP_STARTUP_POLICY } from "../../src/config/mcpStartupPolicy.js";
 import { syncCursorPluginSkill } from "../../scripts/lib/cursor-plugin-bundle.mjs";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const readJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
@@ -66,7 +67,7 @@ describe("release configuration", () => {
     };
 
     expect(packageJson).toMatchObject({
-      name: "rea-agents",
+      name: `${BRAND.packageName}`,
       mcpName: "io.github.morluto/rea",
     });
     expect(serverJson).toMatchObject({
@@ -114,7 +115,7 @@ describe("plugin manifests", () => {
           {
             source: {
               source: "npm",
-              package: "rea-agents",
+              package: `${BRAND.packageName}`,
               version: pkg.version,
             },
           },
@@ -152,7 +153,7 @@ describe("Cursor Marketplace release pin", () => {
       mcpServers: {
         rea: {
           command: "npx",
-          args: ["-y", `rea-agents@${packageJson.version}`, "mcp"],
+          args: ["-y", `${BRAND.packageName}@${packageJson.version}`, "mcp"],
         },
       },
     });
@@ -197,8 +198,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     updated.set(extraFile.path, updater.updateContent(content));
   }
 
-  const cursorSkill =
-    ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md";
+  const cursorSkill = `.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`;
   const cursorBefore = await readFile(cursorSkill, "utf8");
   const cursorAfter = updated.get(cursorSkill);
   expect(cursorAfter).toBeDefined();
@@ -211,24 +211,21 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     packageJson.version,
   ]);
   expect(pins(cursorAfter ?? "")).toEqual([nextVersion, nextVersion]);
-  expect(cursorAfter).toContain("rea-agents@latest setup");
+  expect(cursorAfter).toContain(`${BRAND.packageName}@latest setup`);
   const unrelated = "\nNode 24.22.1 is an independent prerequisite.\n";
   expect(new Generic({ version }).updateContent(cursorBefore + unrelated)).toBe(
     cursorAfter + unrelated,
   );
   const cursorRoot = await createTestTempDirectory("rea-cursor-release-pin-");
-  const cursorSource = join(
-    cursorRoot,
-    ".agents/skills/reverse-engineer-anything",
-  );
+  const cursorSource = join(cursorRoot, `.agents/skills/${BRAND.skillName}`);
   await mkdir(cursorSource, { recursive: true });
   await writeFile(
     join(cursorRoot, "package.json"),
-    JSON.stringify({ name: "rea-agents", version: nextVersion }),
+    JSON.stringify({ name: `${BRAND.packageName}`, version: nextVersion }),
   );
   await writeFile(
     join(cursorSource, "SKILL.md"),
-    await readFile(".agents/skills/reverse-engineer-anything/SKILL.md", "utf8"),
+    await readFile(`.agents/skills/${BRAND.skillName}/SKILL.md`, "utf8"),
   );
   await syncCursorPluginSkill({ root: cursorRoot, check: false });
   expect(await readFile(join(cursorRoot, cursorSkill), "utf8")).toBe(
@@ -257,7 +254,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
       /<!-- x-release-please-start-version -->[\s\S]*?<!-- x-release-please-end -->/gu,
     ))
       expect(new Set(block.match(/rea-agents@[^\s"`]+/gu))).toEqual(
-        new Set([`rea-agents@${pin}`]),
+        new Set([`${BRAND.packageName}@${pin}`]),
       );
   }
   const actionsExample = updated.get(
@@ -270,7 +267,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
           expect.objectContaining({
             name: "Install pinned REA",
             run: expect.stringContaining(
-              `--save-exact rea-agents@${nextVersion}`,
+              `--save-exact ${BRAND.packageName}@${nextVersion}`,
             ),
           }),
         ]),
@@ -285,7 +282,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     JSON.parse(updated.get(path) ?? "null") as unknown;
   expect(updatedJson("server.json")).toMatchObject({
     version: nextVersion,
-    packages: [{ identifier: "rea-agents", version: nextVersion }],
+    packages: [{ identifier: `${BRAND.packageName}`, version: nextVersion }],
   });
   expect(updatedJson(".claude-plugin/plugin.json")).toMatchObject({
     version: nextVersion,
@@ -316,7 +313,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     mcpServers: {
       rea: {
         command: "npx",
-        args: ["-y", `rea-agents@${nextVersion}`, "mcp"],
+        args: ["-y", `${BRAND.packageName}@${nextVersion}`, "mcp"],
       },
     },
   });
@@ -329,7 +326,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
         {
           source: {
             source: "npm",
-            package: "rea-agents",
+            package: `${BRAND.packageName}`,
             version: nextVersion,
           },
         },

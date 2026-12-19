@@ -6,6 +6,7 @@ import { ownedPackageCommand } from "../../fixtures/ownedPackageRegistration.js"
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { setupCliInHome } from "./setupCliInHome.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const setup = ["setup", "--client", "claude_code", "--skill=false", "--json"];
 
@@ -104,13 +105,7 @@ for (const [identity, entry] of [
       expect(await readdir(home)).not.toContain(".claude.json.rea.backup");
       await expect(
         readFile(
-          join(
-            home,
-            ".claude",
-            "skills",
-            "reverse-engineer-anything",
-            "SKILL.md",
-          ),
+          join(home, ".claude", "skills", `${BRAND.skillName}`, "SKILL.md"),
         ),
       ).rejects.toMatchObject({ code: "ENOENT" });
     },
@@ -125,7 +120,7 @@ cliTest(
       mcpServers: {
         rea: {
           command: "npx",
-          args: ["-y", "rea-agents@6.6.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
           env: { CUSTOM: "keep" },
         },
         peer: { command: "peer" },
@@ -159,7 +154,10 @@ const installPackage = async (
   return script;
 };
 
-const reaManifest = { name: "rea-agents", bin: { rea: "scripts/rea.mjs" } };
+const reaManifest = {
+  name: `${BRAND.packageName}`,
+  bin: { rea: "scripts/rea.mjs" },
+};
 
 cliTest(
   "setup refreshes this installation's script under another runtime",
@@ -186,12 +184,19 @@ cliTest(
 );
 
 cliTest(
-  "setup refreshes a verified REA package script when its Node path is gone",
+  `setup refreshes a verified ${BRAND.shortName} package script when its Node path is gone`,
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-setup-missing-runtime-");
     const config = join(home, ".claude.json");
     const script = await installPackage(
-      join(home, "npm-cache", "_npx", "af752b90", "node_modules", "rea-agents"),
+      join(
+        home,
+        "npm-cache",
+        "_npx",
+        "af752b90",
+        "node_modules",
+        `${BRAND.packageName}`,
+      ),
       reaManifest,
     );
     const runtime = join(home, "old-runtime", "node");
@@ -257,7 +262,7 @@ const expectOwnedLauncherRefresh = async (
 
 for (const runtime of ["current", "other"] as const)
   cliTest(
-    `setup refreshes a launcher of another installed REA package (${runtime} runtime)`,
+    `setup refreshes a launcher of another installed ${BRAND.shortName} package (${runtime} runtime)`,
     async ({ cli }) => {
       const home = await createTestTempDirectory("rea-setup-other-install-");
       const script = await installPackage(
@@ -267,7 +272,7 @@ for (const runtime of ["current", "other"] as const)
           "_npx",
           "af752b90",
           "node_modules",
-          "rea-agents",
+          `${BRAND.packageName}`,
         ),
         reaManifest,
       );
@@ -280,7 +285,7 @@ for (const runtime of ["current", "other"] as const)
       await expectOwnedLauncherRefresh(cli, home, {
         command,
         script,
-        remediation: "another installed rea-agents package or runtime",
+        remediation: `another installed ${BRAND.packageName} package or runtime`,
       });
     },
   );
@@ -288,21 +293,26 @@ for (const runtime of ["current", "other"] as const)
 for (const [label, root, manifest, identity] of [
   [
     "another package name",
-    ["node_modules", "rea-agents"],
+    ["node_modules", `${BRAND.packageName}`],
     { ...reaManifest, name: "other-agents" },
     "foreign",
   ],
-  ["a source checkout", ["checkout", "rea-agents"], reaManifest, "foreign"],
+  [
+    "a source checkout",
+    ["checkout", `${BRAND.packageName}`],
+    reaManifest,
+    "foreign",
+  ],
   [
     "a different CLI script",
-    ["node_modules", "rea-agents"],
+    ["node_modules", `${BRAND.packageName}`],
     { ...reaManifest, bin: { rea: "scripts/other.mjs" } },
     "foreign",
   ],
   [
-    "an unparseable REA manifest",
-    ["node_modules", "rea-agents"],
-    '{"name":"rea-agents",',
+    `an unparseable ${BRAND.shortName} manifest`,
+    ["node_modules", `${BRAND.packageName}`],
+    `{"name":"${BRAND.packageName}",`,
     "unknown",
   ],
 ] as const)
@@ -325,8 +335,8 @@ for (const [label, root, manifest, identity] of [
   });
 
 for (const [runtime, launcher] of [
-  ["removed", ["rea-agents", "scripts", "rea.mjs"]],
-  ["current", ["rea-agents", "scripts", "rea.mjs"]],
+  ["removed", [`${BRAND.packageName}`, "scripts", "rea.mjs"]],
+  ["current", [`${BRAND.packageName}`, "scripts", "rea.mjs"]],
   ["removed", [".bin", "rea"]],
 ] as const)
   cliTest(
@@ -348,8 +358,7 @@ for (const [runtime, launcher] of [
       await expectOwnedLauncherRefresh(cli, home, {
         command,
         script,
-        remediation:
-          "npx cache entry that npm has removed. Run npx rea-agents@latest setup",
+        remediation: `npx cache entry that npm has removed. Run npx ${BRAND.packageName}@latest setup`,
       });
     },
   );
@@ -357,7 +366,7 @@ for (const [runtime, launcher] of [
 for (const [label, segments] of [
   [
     "a removed global install",
-    ["lib", "node_modules", "rea-agents", "scripts", "rea.mjs"],
+    ["lib", "node_modules", `${BRAND.packageName}`, "scripts", "rea.mjs"],
   ],
   ["a non-npx cache key", ["_npx", "af752b90", "node_modules", ".bin", "rea"]],
   [
@@ -405,7 +414,7 @@ cliTest.skipIf(process.platform === "win32")(
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-setup-divergent-install-");
     const config = join(home, ".claude.json");
-    const root = join(home, "pkg", "node_modules", "rea-agents");
+    const root = join(home, "pkg", "node_modules", `${BRAND.packageName}`);
     await installPackage(root, reaManifest);
     await mkdir(join(root, "lib"));
     await installPackage(join(home, "foreign"), { name: "foreign" });

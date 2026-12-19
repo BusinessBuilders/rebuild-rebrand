@@ -27,6 +27,7 @@ import { admitCompletedAnalysis } from "./admitCompletedAnalysis.js";
 import { recordEvidenceSources } from "./recordEvidenceSources.js";
 import { InvestigationRecords } from "./InvestigationRecords.js";
 import { isImmutableJsonSnapshot } from "../../domain/immutableJson.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const provider = { id: "fixture", name: "Retention fixture", version: "1" };
 const observe = (index: number, path = "/fixture") =>
@@ -579,7 +580,7 @@ it("does not offer a same-call retry for a record larger than the whole allowanc
   expect(projected.remediation.action).toContain(
     "cannot fit the whole allowance",
   );
-  expect(projected.remediation.action).toContain("restart REA");
+  expect(projected.remediation.action).toContain(`restart ${BRAND.shortName}`);
   expect(projected.remediation.action).toContain(
     "semantic_analysis structure-only",
   );
@@ -592,7 +593,9 @@ it("does not offer a same-call retry for a record larger than the whole allowanc
   expect(invocation.remediation.action).toContain(
     "cannot fit the whole allowance",
   );
-  expect(invocation.remediation.action).toContain("next REA invocation");
+  expect(invocation.remediation.action).toContain(
+    `next ${BRAND.shortName} invocation`,
+  );
   expect(invocation.remediation.action).toContain(
     "--semantic-analysis structure-only",
   );

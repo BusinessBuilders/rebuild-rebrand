@@ -32,7 +32,7 @@ workspaceCliTest.skipIf(process.platform === "win32")(
       return result.stdout;
     };
     const entropy = ["inspect-byte-entropy", workspace.path("sample.bin")];
-    const notice = "Update available for rea-agents:";
+    const notice = `Update available for ${PRODUCT_IDENTITY.packageName}:`;
     expect(await run(entropy)).toContain(notice);
     expect(await run([...entropy, "--full-output"])).toContain(notice);
     for (const flags of [[], ["--full-output"], ["--token-limit", "10"]]) {
@@ -55,7 +55,7 @@ workspaceCliTest.skipIf(process.platform === "win32")(
 );
 
 workspaceCliTest.skipIf(process.platform === "win32")(
-  "suggests the package-runner upgrade when REA runs through npx or bunx",
+  `suggests the package-runner upgrade when ${PRODUCT_IDENTITY.displayName} runs through npx or bunx`,
   async ({ cli, workspace }) => {
     await workspace.write(
       `cache/incur/updates/${PRODUCT_IDENTITY.packageName}.json`,

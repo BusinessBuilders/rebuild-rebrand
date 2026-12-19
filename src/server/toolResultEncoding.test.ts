@@ -12,6 +12,7 @@ import {
   MCP_RESULT_STRING_LIMIT,
   TARGET_CONTENT_RESULT_META,
 } from "./toolResultEncoding.js";
+import { BRAND } from "../generatedBrand.js";
 
 const projectedResult = (candidate: JsonValue) => ({
   content: [{ type: "text", text: JSON.stringify(candidate) }],
@@ -137,7 +138,7 @@ describe("reserved single-string reply allowance", () => {
     const error = new AnalysisResourceConstraintError(
       "inspect_fixture",
       "transport",
-      "The complete response exceeds REA's reserved single-string limit.",
+      `The complete response exceeds ${BRAND.shortName}'s reserved single-string limit.`,
       { constraint: "string-length" },
       mcpResultStringAllowance("Page the retained Evidence instead."),
     );

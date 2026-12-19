@@ -26,6 +26,7 @@ import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import { mcpTest } from "../../support/mcp/mcpFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type Operation = "inspect_go_binary" | "inspect_analysis_view";
 const schemaValidation = createMcpSchemaValidation();
@@ -592,7 +593,7 @@ goViewTest(
       },
       {
         id: "go-build-info",
-        name: "REA Go build-information reader",
+        name: `${BRAND.shortName} Go build-information reader`,
         version: "1",
       },
       {
@@ -672,7 +673,7 @@ goViewTest(
       },
       {
         id: "go-build-info",
-        name: "REA Go build-information reader",
+        name: `${BRAND.shortName} Go build-information reader`,
         version: "1",
       },
       {

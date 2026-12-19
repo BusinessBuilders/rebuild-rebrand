@@ -21,6 +21,7 @@ import {
 } from "../../../src/contracts/decompileDirectory.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { closeEnhancedToolResources, connect } from "./enhancedToolsHarness.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const provider = { id: "fixture", name: "Fixture", version: "1" };
 const profile = createAnalysisProfile(provider, { decompiler: "fixture" });
@@ -228,7 +229,7 @@ it("returns a bounded caveat summary and keeps each function's caveats in its fi
   });
   expect(evidence.limitations).toHaveLength(10);
   expect(evidence.limitations).toContain(
-    "Derived by an REA composed workflow.",
+    `Derived by an ${BRAND.shortName} composed workflow.`,
   );
   expect(evidence.limitations).toEqual(
     expect.arrayContaining(

@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const packageVersion = z
   .object({ version: z.string().min(1) })
@@ -81,7 +82,7 @@ it("keeps the example manually triggered, least-privileged, pinned and failure-p
   }
   expect(
     job.steps.find((step) => step.name === "Install pinned REA")?.run,
-  ).toContain(`--save-exact rea-agents@${packageVersion}`);
+  ).toContain(`--save-exact ${BRAND.packageName}@${packageVersion}`);
   const upload = job.steps.find((step) =>
     step.uses?.startsWith("actions/upload-artifact@"),
   );

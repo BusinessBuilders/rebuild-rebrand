@@ -10,6 +10,7 @@ import { createApplicationMcpHarness } from "../../../fixtures/applicationMcpHar
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";
 import { writeFakeKuna } from "./fakeKuna.js";
 import { FUNCTIONS, writeKunaTarget } from "./kunaSessionFixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -77,8 +78,7 @@ it("explains an unreadable journal without suggesting input-schema changes", asy
       code: "invalid_request",
       message: "The decompile journal is not a compatible export.",
       remediation: {
-        action:
-          "Inspect the journal and use the REA version that created it, or choose a new output directory. The journal may be damaged or from an unsupported version; existing files were left unchanged.",
+        action: `Inspect the journal and use the ${BRAND.shortName} version that created it, or choose a new output directory. The journal may be damaged or from an unsupported version; existing files were left unchanged.`,
       },
     });
     expect(result.error.recovery).toBeUndefined();

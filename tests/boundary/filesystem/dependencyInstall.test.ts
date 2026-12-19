@@ -16,6 +16,7 @@ import { asRecord } from "../../../src/kernel/isRecord.js";
 import { linkFixtureNodeModules } from "../../fixtures/nodeModulesLinks.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { copyScriptsWithImports } from "../../support/scriptImportClosure.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const script = join(process.cwd(), "scripts", "check-dependency-install.mjs");
 const sourceRoot = process.cwd();
@@ -321,7 +322,7 @@ const createBuildCacheFixture = async (): Promise<string> => {
     "turbo.json",
     "tsconfig.json",
     "tsconfig.build.json",
-    ".agents/skills/reverse-engineer-anything/SKILL.md",
+    `.agents/skills/${BRAND.skillName}/SKILL.md`,
     "src/generatedPackageMetadata.ts",
   ];
   await Promise.all(

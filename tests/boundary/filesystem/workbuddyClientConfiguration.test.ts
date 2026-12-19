@@ -7,6 +7,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -42,20 +43,13 @@ describe("WorkBuddy configuration paths", () => {
       skillDestinations("/home/a", ["workbuddy"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".workbuddy", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".workbuddy", "skills", `${BRAND.skillName}`)]);
     expect(
       skillDestinations("C:\\Users\\a", ["workbuddy"], {}, "win32").map(
         ({ path }) => path,
       ),
     ).toEqual([
-      win32.join(
-        "C:\\Users\\a",
-        ".workbuddy",
-        "skills",
-        "reverse-engineer-anything",
-      ),
+      win32.join("C:\\Users\\a", ".workbuddy", "skills", `${BRAND.skillName}`),
     ]);
   });
 });

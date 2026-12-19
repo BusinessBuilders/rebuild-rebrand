@@ -8,6 +8,7 @@ import {
   ARCHITECTURE_VARIANTS,
 } from "../../src/domain/architectureVariant.js";
 import { GHIDRA_VARIANT_LANGUAGES } from "../../src/ghidra/GhidraRawBinaryLanguage.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 it("documents every architecture variant with its Ghidra decoder", async () => {
   const content = await readFile(
@@ -36,7 +37,7 @@ it("documents every architecture variant with its Ghidra decoder", async () => {
 it("names every architecture variant in the skill reference", async () => {
   const content = await readFile(
     resolve(
-      ".agents/skills/reverse-engineer-anything/references/native-and-artifacts.md",
+      `.agents/skills/${BRAND.skillName}/references/native-and-artifacts.md`,
     ),
     "utf8",
   );

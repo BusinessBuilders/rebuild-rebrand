@@ -35,6 +35,7 @@ import {
   createDeferred,
   createTestBinarySession,
 } from "../../fixtures/binarySession.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const readStatus = async (
   client: Awaited<ReturnType<typeof createApplicationMcpHarness>>["client"],
@@ -659,8 +660,7 @@ it("marks declared sibling operations unavailable when fallback reports export f
 });
 
 it("preserves observed sibling recovery instructions when a later fallback reports sibling unavailability", async () => {
-  const recoveryMessage =
-    "Project export failed. Set REA_FIXTURE_TIMEOUT_MS and restart REA.";
+  const recoveryMessage = `Project export failed. Set REA_FIXTURE_TIMEOUT_MS and restart ${BRAND.shortName}.`;
   const respond = {
     current: (operation: string): Promise<Reply> => {
       if (operation === "procedure_assembly")

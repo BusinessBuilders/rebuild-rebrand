@@ -27,6 +27,7 @@ import {
   wasmArtifactExecution,
 } from "../../fixtures/wasm/artifact.js";
 import { waitFor } from "../../support/testWait.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const schemaValidation = createMcpSchemaValidation();
 afterAll(() => schemaValidation.clear());
@@ -911,7 +912,9 @@ it("retries cleanup of the injected WASM module after server shutdown fails", as
   try {
     await server.connect(b);
     await client.connect(a);
-    await expect(server.close()).rejects.toThrow("REA session cleanup failed");
+    await expect(server.close()).rejects.toThrow(
+      `${BRAND.shortName} session cleanup failed`,
+    );
     await server.close();
     expect(close).toHaveBeenCalledTimes(2);
   } finally {

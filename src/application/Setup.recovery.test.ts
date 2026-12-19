@@ -30,6 +30,7 @@ import {
   setupClientAt,
   supportedClientRegistrationProfile,
 } from "../../tests/fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("setup workflow", () => {
   it("rejects Node 25 before applying setup actions", async () => {
@@ -147,7 +148,9 @@ describe("setup recovery and readiness guidance", () => {
     );
     expect(result.status).toBe("needs_human");
     expect(result.code).toBe("skill_install_failed");
-    expect(result.remediation).toContain("REA skill write failed at");
+    expect(result.remediation).toContain(
+      `${BRAND.shortName} skill write failed at`,
+    );
     expect(result.remediation).toContain("injected skill write failure");
     expect(result.remediation).toContain(
       "Correct the reported skill installation failure and rerun setup.",
@@ -168,7 +171,7 @@ describe("setup recovery and readiness guidance", () => {
       host,
     );
     expect(result.remediation).toBe(
-      "Run rea doctor and apply each reported remediation.",
+      `Run ${BRAND.cliCommand} doctor and apply each reported remediation.`,
     );
   });
 
@@ -729,7 +732,7 @@ describe("setup Hopper install eligibility", () => {
     const result = await runSetup(options(true, true), host);
     expect(result.status).toBe("needs_human");
     expect(result.remediation).toContain(
-      "Run rea setup without --install-hopper",
+      `Run ${BRAND.cliCommand} setup without --install-hopper`,
     );
     expect(result.remediation).not.toMatch(/GHIDRA_INSTALL_DIR|IDA/);
     expect(host.hopperInstalls).toBe(0);
@@ -739,8 +742,7 @@ describe("setup Hopper install eligibility", () => {
     {
       label: "Windows",
       platform: "win32",
-      refusal:
-        "Hopper does not run on Windows, so setup cannot install it. Run rea setup without --install-hopper. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA.",
+      refusal: `Hopper does not run on Windows, so setup cannot install it. Run ${BRAND.cliCommand} setup without --install-hopper. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA.`,
     },
     {
       label: "macOS 11",
@@ -781,7 +783,7 @@ describe("setup Hopper install eligibility", () => {
       expect(advised.status).toBe("needs_human");
       expect(advised.remediation).not.toContain("--install-hopper");
       expect(advised.remediation).toContain(
-        "Run rea doctor and apply each reported remediation.",
+        `Run ${BRAND.cliCommand} doctor and apply each reported remediation.`,
       );
       expect(advised.remediation).toContain("hosted computer");
       expect(await proposesHopper(host)).toBe(false);

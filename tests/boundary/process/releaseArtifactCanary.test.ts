@@ -14,6 +14,7 @@ import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarnes
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processTest } from "../../support/process/processFixture.js";
 import { resolveSwiftcCompileTimeoutMs } from "../../../src/process/DarwinProcessRunTokenReader.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const preparationBudget =
   process.platform === "darwin" ? resolveSwiftcCompileTimeoutMs() : 0;
@@ -78,7 +79,7 @@ processTest.skipIf(process.platform === "win32")(
     await writeFile(
       join(candidate, "package.json"),
       JSON.stringify({
-        name: "rea-agents",
+        name: `${BRAND.packageName}`,
         version,
         type: "module",
         files: ["scripts"],
@@ -101,7 +102,7 @@ if (process.argv[2] === "mcp") {
   process.argv[2] = fileURLToPath(new URL("./reply.json", import.meta.url));
   await import("./replay.mjs");
 } else if (["--help", "--llms"].includes(process.argv[2])) {
-  console.log("REA fixture CLI");
+  console.log("${BRAND.shortName} fixture CLI");
 } else { process.exitCode = 1; }
 `,
     );
@@ -149,7 +150,7 @@ if (process.argv[2] === "mcp") {
     expect(successful.exitCode, successful.stderr).toBe(0);
     const result = JSON.parse(successful.stdout);
     expect(result).toMatchObject({
-      package: "rea-agents",
+      package: `${BRAND.packageName}`,
       version,
       source: tarball,
       mcpTools: snapshot.tools.tools.length,
@@ -171,7 +172,7 @@ if (process.argv[2] === "mcp") {
     await writeFile(
       join(candidate, "package.json"),
       JSON.stringify({
-        name: "rea-agents",
+        name: `${BRAND.packageName}`,
         version: "0.0.0",
         type: "module",
         files: ["scripts"],

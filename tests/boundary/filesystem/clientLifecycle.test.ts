@@ -64,7 +64,7 @@ const createGrokFixture = async (prefix: string) => {
   return { home, configPath, configure };
 };
 
-const ownedSkillManifest = `---\nname: ${PRODUCT_IDENTITY.skillName}\n---\n# REA\n`;
+const ownedSkillManifest = `---\nname: ${PRODUCT_IDENTITY.skillName}\n---\n# ${PRODUCT_IDENTITY.displayName}\n`;
 
 beforeEach(async () => {
   clearClientLocationEnvironment();
@@ -308,7 +308,7 @@ describe("Codex MCP tool deadlines", () => {
     await mkdir(dirname(configPath), { recursive: true });
     await writeFile(
       configPath,
-      '[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents@6.1.0", "mcp"]\nstartup_timeout_sec = 5\ntool_timeout_sec = 4500\n',
+      `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]\nstartup_timeout_sec = 5\ntool_timeout_sec = 4500\n`,
     );
     const codex = codexConfigAt(configPath);
     expect(
@@ -385,7 +385,7 @@ describe("Grok Build server table edits", () => {
       "# about rea",
       "[mcp_servers.rea]",
       'command = "npx"',
-      'args = ["-y", "rea-agents@6.1.0", "mcp"]',
+      `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
       "",
       "# rea environment",
       "[mcp_servers.rea.env]",
@@ -432,7 +432,7 @@ describe("Grok Build server table edits", () => {
     expect(configured).toContain("[mcp_servers.rea]");
     expect(configured).toContain("startup_timeout_sec = 30");
     expect(configured).toContain('OLD = "1"');
-    expect(configured).not.toContain("rea-agents@6.1.0");
+    expect(configured).not.toContain(`${PRODUCT_IDENTITY.packageName}@6.1.0`);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         blender: { command: "blender", args: ["--mcp"] },
@@ -544,7 +544,7 @@ describe("Grok Build text that resembles a server table", () => {
       "",
       "[mcp_servers.rea]",
       'command = "npx"',
-      'args = ["-y", "rea-agents@6.1.0", "mcp"]',
+      `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
       "",
       "# Production server: preserve this configuration",
       '[mcp_servers."rea.env"]',
@@ -569,7 +569,7 @@ describe("Grok Build text that resembles a server table", () => {
     expect(configured).toContain('[mcp_servers."rea.env"]');
     expect(configured).toContain('[mcp_servers."other[prod]"]');
     expect(configured).toContain('[[marketplace."sources[prod]"]]');
-    expect(configured).not.toContain("rea-agents@6.1.0");
+    expect(configured).not.toContain(`${PRODUCT_IDENTITY.packageName}@6.1.0`);
     expect(parseToml(configured)).toMatchObject({
       banner: "welcome\n[mcp_servers.rea]\nkeep this text\n[privacy]\n",
       mcp_servers: {
@@ -607,7 +607,7 @@ describe("Grok Build text that resembles a server table", () => {
       [
         "[ mcp_servers . rea ]",
         'command = "npx"',
-        'args = ["-y", "rea-agents@6.1.0", "mcp"]',
+        `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
         "",
         '[mcp_servers."\\u0072ea".env]',
         'OLD = "1"',
@@ -755,7 +755,7 @@ describe("Grok Build inline and dotted assignments", () => {
       configPath,
       [
         "[mcp_servers]",
-        'rea = { command = "npx", args = ["-y", "rea-agents@6.1.0", "mcp"] }',
+        `rea = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] }`,
         'other = { command = "other" }',
         "",
         "# next table",
@@ -766,7 +766,9 @@ describe("Grok Build inline and dotted assignments", () => {
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     const configuredInline = await readFile(configPath, "utf8");
-    expect(configuredInline).not.toContain("rea-agents@6.1.0");
+    expect(configuredInline).not.toContain(
+      `${PRODUCT_IDENTITY.packageName}@6.1.0`,
+    );
     expect(configuredInline).toContain('other = { command = "other" }');
     expect(configuredInline).toContain("# next table");
     expect(configuredInline).toContain("[privacy]");
@@ -814,7 +816,7 @@ describe("Grok Build inline and dotted assignments", () => {
       [
         "[mcp_servers]",
         'rea.command = "npx"',
-        'rea.args = ["-y", "rea-agents@6.1.0", "mcp"]',
+        `rea.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
         'other.command = "other"',
         "",
       ].join("\n"),
@@ -822,7 +824,9 @@ describe("Grok Build inline and dotted assignments", () => {
     expect(await configure()).toMatchObject({ status: "configured" });
     const configuredDotted = await readFile(configPath, "utf8");
     expect(configuredDotted).toContain('other.command = "other"');
-    expect(configuredDotted).not.toContain("rea-agents@6.1.0");
+    expect(configuredDotted).not.toContain(
+      `${PRODUCT_IDENTITY.packageName}@6.1.0`,
+    );
     expect(parseToml(configuredDotted)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
@@ -839,7 +843,7 @@ describe("Grok Build closed inline tables", () => {
     );
     const original = [
       "# preamble",
-      'mcp_servers = { other = { command = "other" }, "\\x72ea" = { command = "npx", args = ["-y", "rea-agents@6.1.0", "mcp"] } }',
+      `mcp_servers = { other = { command = "other" }, "\\x72ea" = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] } }`,
       "",
       "# next table",
       "[privacy]",
@@ -955,7 +959,7 @@ describe("Grok Build scalar and nested values", () => {
       await createGrokFixture("rea-grok-scalar-");
     await writeFile(
       configPath,
-      'mcp_servers = { rea.command = "npx", rea.args = ["-y", "rea-agents@6.1.0", "mcp"], rea.startup_timeout_sec = 45 }\n',
+      `mcp_servers = { rea.command = "npx", rea.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"], rea.startup_timeout_sec = 45 }\n`,
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
@@ -1375,7 +1379,7 @@ describe("client configuration filesystem removal", () => {
     const cursor = join(home, ".cursor/mcp.json");
     const skill = join(
       home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
+      `.agents/skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`,
     );
     await mkdir(dirname(cursor), { recursive: true });
     await mkdir(dirname(skill), { recursive: true });
@@ -1417,8 +1421,8 @@ describe("client configuration filesystem removal", () => {
 
   it("removes emptied skill directories and keeps ones with user files", async () => {
     const home = await createTestTempDirectory("rea-uninstall-skill-dirs-");
-    const shared = join(home, ".agents/skills/reverse-engineer-anything");
-    const claude = join(home, ".claude/skills/reverse-engineer-anything");
+    const shared = join(home, `.agents/skills/${PRODUCT_IDENTITY.skillName}`);
+    const claude = join(home, `.claude/skills/${PRODUCT_IDENTITY.skillName}`);
     for (const root of [shared, claude]) {
       await mkdir(join(root, "references"), { recursive: true });
       await writeFile(join(root, "SKILL.md"), ownedSkillManifest);
@@ -1450,7 +1454,7 @@ describe("client configuration filesystem removal", () => {
     async () => {
       const home = await createTestTempDirectory("rea-uninstall-skill-perm-");
       const parent = join(home, ".agents/skills");
-      const root = join(parent, "reverse-engineer-anything");
+      const root = join(parent, `${PRODUCT_IDENTITY.skillName}`);
       await mkdir(join(root, "references"), { recursive: true });
       await writeFile(join(root, "SKILL.md"), ownedSkillManifest);
       await chmod(parent, 0o555);
@@ -1722,7 +1726,7 @@ describe("uninstall configuration preflight", () => {
     const cursor = join(home, ".cursor/mcp.json");
     const skillMarker = join(
       home,
-      ".agents/skills/reverse-engineer-anything/marker.txt",
+      `.agents/skills/${PRODUCT_IDENTITY.skillName}/marker.txt`,
     );
     const managed = [
       skillMarker,
@@ -1731,7 +1735,10 @@ describe("uninstall configuration preflight", () => {
     ];
     const cursorConfig = JSON.stringify({
       mcpServers: {
-        rea: { command: "npx", args: ["-y", "rea-agents@6.1.0", "mcp"] },
+        rea: {
+          command: "npx",
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@6.1.0`, "mcp"],
+        },
         other: { command: "echo", args: ["hello"] },
       },
     });
@@ -1821,7 +1828,7 @@ describe("client configuration changed during uninstall", () => {
     const cursor = join(home, ".cursor/mcp.json");
     const skill = join(
       home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
+      `.agents/skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`,
     );
     const cursorConfig = JSON.stringify({
       mcpServers: { rea: { command: "rea", args: ["mcp"] } },
@@ -1923,7 +1930,10 @@ describe("client configuration filesystem failure reporting", () => {
 describe("managed skill removal outcomes", () => {
   it("reports a managed-path removal failure", async () => {
     const home = await createTestTempDirectory("rea-uninstall-remove-");
-    const skillRoot = join(home, ".agents/skills/reverse-engineer-anything");
+    const skillRoot = join(
+      home,
+      `.agents/skills/${PRODUCT_IDENTITY.skillName}`,
+    );
     await mkdir(skillRoot, { recursive: true });
     await writeFile(join(skillRoot, "SKILL.md"), ownedSkillManifest);
     const result = await runUninstall(
@@ -1949,8 +1959,8 @@ describe("managed skill removal outcomes", () => {
     const home = await createTestTempDirectory("rea-uninstall-skills-");
     const customClaudeDirectory = join(home, "claude-config");
     const rootsToRemove = [
-      join(home, ".agents/skills/reverse-engineer-anything"),
-      join(customClaudeDirectory, "skills/reverse-engineer-anything"),
+      join(home, `.agents/skills/${PRODUCT_IDENTITY.skillName}`),
+      join(customClaudeDirectory, `skills/${PRODUCT_IDENTITY.skillName}`),
     ];
     await Promise.all(
       rootsToRemove.map(async (path) => {
@@ -1982,16 +1992,19 @@ describe("skill root client identifier labels", () => {
   it("labels each retained or removed skill root by its client identifier", async () => {
     const home = await createTestTempDirectory("rea-uninstall-skill-labels-");
     const customClaudeDirectory = join(home, "claude-config");
-    const sharedRoot = join(home, ".agents/skills/reverse-engineer-anything");
+    const sharedRoot = join(
+      home,
+      `.agents/skills/${PRODUCT_IDENTITY.skillName}`,
+    );
     const claudeRoot = join(
       customClaudeDirectory,
-      "skills/reverse-engineer-anything",
+      `skills/${PRODUCT_IDENTITY.skillName}`,
     );
     await mkdir(sharedRoot, { recursive: true });
     await mkdir(claudeRoot, { recursive: true });
     await writeFile(
       join(sharedRoot, "SKILL.md"),
-      "---\nname: another-skill\n---\n# Not REA-owned\n",
+      `---\nname: another-skill\n---\n# Not ${PRODUCT_IDENTITY.displayName}-owned\n`,
     );
     await writeFile(join(claudeRoot, "SKILL.md"), ownedSkillManifest);
 

@@ -15,6 +15,7 @@ import { createJavaScriptSemanticGraph } from "../../../src/domain/javascript/ja
 import { toolContract } from "../../../src/contracts/toolContracts.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { analyzeJavaScriptApplication } from "../../support/javascriptApplicationScope.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("checks native client fixture Evidence, provenance, and every result observation", async () => {
   const target = await createTestTempDirectory("rea-client-evidence-");
@@ -178,6 +179,6 @@ it("uses the selected contract reader for full and scoped client catalogs", () =
     scoped.assertNames(["analyze_javascript_application"]),
   ).not.toThrow();
   expect(() => scoped.assertNames(["binary_session"])).toThrow(
-    "The native client must expose exactly the configured REA catalog",
+    `The native client must expose exactly the configured ${BRAND.shortName} catalog`,
   );
 });

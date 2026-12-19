@@ -8,6 +8,7 @@ import {
   GRAPHQL_CONTRACT_PROFILE,
   type GraphqlContract,
 } from "../../../src/domain/apiContract/graphqlContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("delivers a complete oversized GraphQL type and its successor through MCP", async () => {
   const sha256 = "a".repeat(64);
@@ -73,7 +74,7 @@ it("delivers a complete oversized GraphQL type and its successor through MCP", a
   const { session, client } = await connectRetainedFacts();
   const parent = createEvidence(
     { ...report.artifact, format: "file" },
-    { id: "rea-workflow", name: "REA workflow", version: "1" },
+    { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
     {
       operation: "inspect_api_contract",
       parameters: {},

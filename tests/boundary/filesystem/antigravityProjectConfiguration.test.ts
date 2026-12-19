@@ -21,6 +21,7 @@ import {
   stdioServer as server,
 } from "../../fixtures/projectRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixture = async (git = true) => {
   const root = await createTestTempDirectory("rea-antigravity-project-layout-");
@@ -154,7 +155,7 @@ it("reports workspace .agents/mcp_config.json in client status even without glob
     mcpServers: {
       rea: {
         command: "npx",
-        args: ["-y", "rea-agents@1.0.0", "mcp"],
+        args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
       },
     },
   });

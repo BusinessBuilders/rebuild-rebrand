@@ -11,6 +11,7 @@ import {
   readinessStageIdSchema,
   type ReconstructionReadinessInput,
 } from "./reconstructionReadinessSchemas.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const HASH = "a".repeat(64);
 const sourceEvidence = (variant: string) =>
@@ -18,7 +19,7 @@ const sourceEvidence = (variant: string) =>
     unknownTarget("not-observed"),
     {
       id: "rea-readiness-fixture",
-      name: "REA readiness fixture",
+      name: `${BRAND.shortName} readiness fixture`,
       version: "1",
     },
     {

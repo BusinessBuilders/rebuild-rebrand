@@ -40,6 +40,7 @@ import {
   ghidraVersionDetail,
 } from "./GhidraReleasePolicy.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 let inspectionResources = createInspectionResources();
 afterEach(async () => {
@@ -1303,7 +1304,7 @@ describe("Ghidra configuration paths", () => {
       "GHIDRA_INSTALL_DIR and JAVA_HOME must be absolute",
     ],
   ])(
-    "rejects relative paths that REA's configuration parser rejects (%o)",
+    `rejects relative paths that ${BRAND.shortName}'s configuration parser rejects (%o)`,
     async (paths, detail) => {
       const result = await inspectGhidraInstallation(
         {

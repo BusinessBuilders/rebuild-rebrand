@@ -17,6 +17,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 let sharedDiagnosticHome = "";
 
@@ -574,7 +575,7 @@ cliTest.for([
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@1.0.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
             env: { REA_KUNA_JOBS: 42 },
           },
         },

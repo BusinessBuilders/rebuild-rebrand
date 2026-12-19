@@ -10,6 +10,7 @@ import {
   writeProjectConfiguration as writeConfiguration,
 } from "../../fixtures/projectRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const localServer = (command: string) => ({
   type: "local",
@@ -295,7 +296,7 @@ it("attributes an inherited OpenCode launcher to the file declaring the command"
   const project = join(projectDirectory, "opencode.json");
   const user = {
     type: "local",
-    command: ["npx", "-y", "rea-agents@1.0.0", "mcp"],
+    command: ["npx", "-y", `${BRAND.packageName}@1.0.0`, "mcp"],
   };
   await writeConfiguration(client.configPath, { mcp: { rea: user } });
   await writeConfiguration(project, { mcp: { rea: { type: "local" } } });
@@ -323,7 +324,9 @@ it("attributes an inherited OpenCode launcher to the file declaring the command"
       scope: "project",
       launcher_scope: "user",
       config_path: project,
-      remediation: expect.stringContaining("rea setup --client opencode"),
+      remediation: expect.stringContaining(
+        `${BRAND.cliCommand} setup --client opencode`,
+      ),
     });
   } finally {
     cwd.mockRestore();

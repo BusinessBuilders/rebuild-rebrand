@@ -21,6 +21,7 @@ import {
 } from "../../../src/application/Uninstall.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({
   platform: process.platform,
@@ -59,9 +60,7 @@ describe("ZCode configuration paths", () => {
       skillDestinations("/home/a", ["zcode"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".zcode", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".zcode", "skills", `${BRAND.skillName}`)]);
   });
 });
 
@@ -184,7 +183,7 @@ describe("ZCode .agents fallback preservation", () => {
               other: { command: "other-server", env: { TOKEN: "x" } },
               rea: {
                 command: "npx",
-                args: ["-y", "rea-agents@6.6.0", "mcp"],
+                args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
                 env: {
                   REA_MCP_INPUT_SCHEMA_PROFILE: "compact",
                   GHIDRA_INSTALL_DIR: "/caller/ghidra",
@@ -427,7 +426,11 @@ describe("ZCode fallback admission", () => {
       await mkdir(join(home, ".agents"), { recursive: true });
       const original = JSON.stringify({
         mcpServers: {
-          rea: { command: "npx", args: ["-y", "rea-agents@6.6.0", "mcp"], env },
+          rea: {
+            command: "npx",
+            args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
+            env,
+          },
         },
       });
       await writeFile(fallbackPath(home), original);
@@ -536,7 +539,7 @@ describe("ZCode disabled registrations", () => {
     );
     expect(await readZcodeStatus(home)).toMatchObject({
       state: "stale",
-      remediation: expect.stringContaining("rea setup"),
+      remediation: expect.stringContaining(`${BRAND.cliCommand} setup`),
     });
     expect(await readZcodeStatus(home)).not.toHaveProperty("manual_conflict");
 

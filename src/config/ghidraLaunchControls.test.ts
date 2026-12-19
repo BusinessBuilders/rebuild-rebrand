@@ -6,6 +6,7 @@ import {
   inspectNativeAnalysisConfiguration,
   parseConfig,
 } from "./parseConfig.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe.each([
   {
@@ -21,7 +22,7 @@ describe.each([
     selected: "45000",
   },
 ] as const)("$setting", ({ setting, property, invalid, selected }) => {
-  it("keeps REA starting on an invalid value and reports it to doctor and registration", () => {
+  it(`keeps ${BRAND.shortName} starting on an invalid value and reports it to doctor and registration`, () => {
     const environment = { [setting]: invalid };
     const config = parseConfig(environment);
     if (!config.ok) throw config.error;

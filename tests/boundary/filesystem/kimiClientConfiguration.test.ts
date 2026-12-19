@@ -102,7 +102,7 @@ describe("Kimi Code registration lifecycle", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.6.0", "mcp"],
+            args: ["-y", `${PRODUCT_IDENTITY.packageName}@6.6.0`, "mcp"],
             enabledTools,
           },
         },
@@ -127,7 +127,12 @@ describe("Kimi Code registration lifecycle", () => {
     const original = JSON.stringify({
       mcpServers: {
         rea: {
-          ...expectedRegistration(["npx", "-y", "rea-agents@6.6.0", "mcp"]),
+          ...expectedRegistration([
+            "npx",
+            "-y",
+            `${PRODUCT_IDENTITY.packageName}@6.6.0`,
+            "mcp",
+          ]),
           startupTimeoutMs: 90_000,
           toolTimeoutMs: 300_000,
         },
@@ -236,7 +241,7 @@ describe("Kimi Code input-schema profile selection", () => {
       mcpServers: {
         rea: {
           command: "npx",
-          args: ["-y", "rea-agents@6.6.0", "mcp"],
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@6.6.0`, "mcp"],
           env: { REA_MCP_INPUT_SCHEMA_PROFILE: "full" },
         },
       },
@@ -279,7 +284,7 @@ describe("Kimi Code input-schema profile selection", () => {
           mcpServers: {
             rea: {
               command: "npx",
-              args: ["-y", "rea-agents@6.6.0", "mcp"],
+              args: ["-y", `${PRODUCT_IDENTITY.packageName}@6.6.0`, "mcp"],
               env: { REA_MCP_INPUT_SCHEMA_PROFILE: storedProfile },
             },
           },

@@ -5,6 +5,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { tomlSetupCli } from "./tomlSetupCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "codex setup and uninstall preserve signed 64-bit TOML integers exactly",
@@ -42,14 +43,14 @@ cliTest(
 );
 
 cliTest(
-  "codex setup keeps exact integers and a large REA timeout in an inline server table",
+  `codex setup keeps exact integers and a large ${BRAND.shortName} timeout in an inline server table`,
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-toml-int64-inline-");
     const config = join(home, ".codex/config.toml");
     const original =
       "# retained comment\n" +
       'mcp_servers = { other = { command = "other", budget = 9007199254740993 }, ' +
-      'rea = { command = "npx", args = ["-y", "rea-agents@6.1.0", "mcp"], tool_timeout_sec = 9223372036854775807 } }\n';
+      `rea = { command = "npx", args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"], tool_timeout_sec = 9223372036854775807 } }\n`;
     await mkdir(dirname(config), { recursive: true });
     await writeFile(config, original);
     const applied = await tomlSetupCli(cli, home, ["codex"]).apply();
@@ -58,7 +59,7 @@ cliTest(
     expect(configured.startsWith("# retained comment\n")).toBe(true);
     expect(configured).toContain("budget = 9007199254740993");
     expect(configured).toContain("tool_timeout_sec = 9223372036854775807");
-    expect(configured).not.toContain("rea-agents@6.1.0");
+    expect(configured).not.toContain(`${BRAND.packageName}@6.1.0`);
   },
 );
 

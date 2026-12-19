@@ -269,7 +269,12 @@ cliTest(
       mcp: {
         rea: {
           type: "local",
-          command: ["npx", "-y", "rea-agents@6.7.0", "mcp"],
+          command: [
+            "npx",
+            "-y",
+            `${PRODUCT_IDENTITY.packageName}@6.7.0`,
+            "mcp",
+          ],
         },
       },
       unrelated: "keep",
@@ -466,7 +471,11 @@ for (const group of groups) {
       const profiles = group.cases.map((testCase) => ({
         ...testCase,
         config: join(home, testCase.config),
-        skillDirectory: join(home, testCase.skill, "reverse-engineer-anything"),
+        skillDirectory: join(
+          home,
+          testCase.skill,
+          `${PRODUCT_IDENTITY.skillName}`,
+        ),
       }));
       const clientArguments = profiles.flatMap(({ client }) => [
         "--client",
@@ -512,7 +521,7 @@ for (const group of groups) {
         await expect(access(config)).resolves.toBeUndefined();
         expect(
           await readFile(join(skillDirectory, "SKILL.md"), "utf8"),
-        ).toContain("reverse-engineer-anything");
+        ).toContain(`${PRODUCT_IDENTITY.skillName}`);
       }
       await expect(access(join(home, "config.toml"))).rejects.toMatchObject({
         code: "ENOENT",
@@ -607,7 +616,7 @@ cliTest("uninstall names each retained skill directory", async ({ cli }) => {
     ["claude_code", claude],
   ] as const) {
     expect(skill?.detail).toContain(
-      `${client} (${directory}): retained (Skill manifest is not REA-owned.)`,
+      `${client} (${directory}): retained (Skill manifest is not ${PRODUCT_IDENTITY.displayName}-owned.)`,
     );
     expect(await readFile(join(directory, "SKILL.md"), "utf8")).toBe(
       "---\nname: unrelated\n---\n",

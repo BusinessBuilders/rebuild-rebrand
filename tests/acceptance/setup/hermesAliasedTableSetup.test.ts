@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { currentClientRegistrationCommand } from "../../../src/application/ClientRegistrationIdentity.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const setup = [
   "setup",
@@ -48,7 +49,7 @@ const configuration = (
     "# Personal settings\nmodel: custom\nmask: 0x1F\n" +
     "server_defaults: &servers\n" +
     (existing
-      ? "  rea: &server\n    command: npx\n    args: [ '-y', 'rea-agents@6.1.0', 'mcp' ]\n    env:\n      FLAG: 'on'\n  other: *server\n"
+      ? `  rea: &server\n    command: npx\n    args: [ '-y', '${BRAND.packageName}@6.1.0', 'mcp' ]\n    env:\n      FLAG: 'on'\n  other: *server\n`
       : "  other: &server\n    command: other-server\n    args: [ 'on', '0600' ]\n");
   return {
     defaults,
@@ -66,7 +67,7 @@ for (const [version, existing] of [
   ["1.2", true],
 ] as const) {
   cliTest(
-    `Hermes YAML ${version} ${existing ? "refreshes" : "adds"} REA in an aliased table without changing its source`,
+    `Hermes YAML ${version} ${existing ? "refreshes" : "adds"} ${BRAND.shortName} in an aliased table without changing its source`,
     async ({ cli }) => {
       const { home, config, run } = await hermesProfile(cli);
       const ghidra = join(home, "missing-ghidra");
@@ -128,7 +129,7 @@ for (const [version, existing] of [
 }
 
 cliTest(
-  "Hermes uninstall preserves an aliased table without REA under YAML 1.2",
+  `Hermes uninstall preserves an aliased table without ${BRAND.shortName} under YAML 1.2`,
   async ({ cli }) => {
     const { config, run } = await hermesProfile(cli);
     const original = configuration("1.2", false).text;
@@ -182,7 +183,7 @@ cliTest(
 );
 
 cliTest(
-  "Hermes uninstall detaches an aliased table before deleting REA",
+  `Hermes uninstall detaches an aliased table before deleting ${BRAND.shortName}`,
   async ({ cli }) => {
     const { config, run } = await hermesProfile(cli);
     const [command, ...args] = currentClientRegistrationCommand({

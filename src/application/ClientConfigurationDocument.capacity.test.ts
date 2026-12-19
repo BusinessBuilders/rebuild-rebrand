@@ -7,6 +7,7 @@ import {
   serializeClientConfiguration,
   withClientServers,
 } from "./ClientConfigurationDocument.js";
+import { BRAND } from "../generatedBrand.js";
 
 const registration = { command: "rea", args: ["mcp"] };
 
@@ -89,7 +90,7 @@ describe("TOML configuration source capacity", () => {
     ).toEqual(parsed.document);
   });
 
-  it("removes only REA from a large multiline Grok disabled-server list", () => {
+  it(`removes only ${BRAND.shortName} from a large multiline Grok disabled-server list`, () => {
     const otherNames = '"other",\n'.repeat(500_000);
     const original =
       `disabled_mcp_servers = [\n"rea",\n${otherNames}]\n` +

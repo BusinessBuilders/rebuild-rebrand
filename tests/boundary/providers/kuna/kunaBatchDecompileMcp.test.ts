@@ -17,6 +17,7 @@ import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js
 import { mcpTest } from "../../../support/mcp/mcpFixture.js";
 import { writeFakeKuna } from "./fakeKuna.js";
 import { FUNCTIONS, writeKunaTarget } from "./kunaSessionFixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const test = mcpTest.skipIf(process.platform === "win32");
 
@@ -126,8 +127,7 @@ test("keeps each Kuna no-pseudocode observation's limitations on its batch item"
         })
       ).structuredContent,
     );
-    const verificationWarning =
-      "Kuna 1.833 is not REA's verified 1.1000 release";
+    const verificationWarning = `Kuna 1.833 is not ${BRAND.shortName}'s verified 1.1000 release`;
     expect(batch.limitations).toContainEqual(
       expect.stringContaining(verificationWarning),
     );

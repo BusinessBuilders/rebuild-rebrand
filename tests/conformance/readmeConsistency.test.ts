@@ -5,6 +5,7 @@ import MarkdownIt from "markdown-it";
 import { describe, expect, it } from "vitest";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { processTest } from "../support/process/processFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const markdown = new MarkdownIt({ html: true });
 
@@ -104,7 +105,9 @@ describe("onboarding documentation product facts", () => {
     expect(headingSlug("REA چگونه کار می\u200cکند")).toBe(
       "rea-چگونه-کار-می\u200cکند",
     );
-    expect(headingSlug("Updating REA (CLI)")).toBe("updating-rea-cli");
+    expect(headingSlug(`Updating ${BRAND.shortName} (CLI)`)).toBe(
+      "updating-rea-cli",
+    );
   });
 });
 

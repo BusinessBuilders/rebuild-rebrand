@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { BOTH_ARMORED, VENDOR_A, VENDOR_B } from "./aptKeys.fixture.js";
 import { transferablePublicKeys, verifyingKey } from "./openPgpKeys.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const BOTH = Buffer.concat([VENDOR_A.key, VENDOR_B.key]);
 
@@ -116,11 +117,11 @@ describe("verifyingKey", () => {
   it("refuses a keyring without the verifying key and a file it cannot split", () => {
     expect(verifyingKey(BOTH, "0".repeat(40))).toEqual({
       ok: false,
-      error: `the key file holds 2 keys and REA found none with the verifying fingerprint ${"0".repeat(40)}`,
+      error: `the key file holds 2 keys and ${BRAND.shortName} found none with the verifying fingerprint ${"0".repeat(40)}`,
     });
     expect(verifyingKey(Buffer.from("KBXf"), VENDOR_A.fingerprint)).toEqual({
       ok: false,
-      error: "REA could not split the key file into OpenPGP keys",
+      error: `${BRAND.shortName} could not split the key file into OpenPGP keys`,
     });
   });
 });

@@ -9,6 +9,7 @@ import {
   type CliResult,
   type TestCli,
 } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const vibeEnvironment = (
   home: string,
@@ -251,7 +252,7 @@ cliTest(
     );
     expect(skill).toHaveLength(1);
     expect(skill[0]!.target).toBe(
-      join(home, ".agents", "skills", "reverse-engineer-anything"),
+      join(home, ".agents", "skills", `${BRAND.skillName}`),
     );
   },
 );

@@ -12,6 +12,7 @@ import {
 import { createNativeUiHelperRuntime } from "./NativeUiHelperRuntime.js";
 import { observeNativeUi } from "./NativeUiObservation.js";
 import { DEFAULT_NATIVE_UI_DEADLINE_MS } from "../domain/native/nativeDeadlines.js";
+import { BRAND } from "../generatedBrand.js";
 
 vi.mock("../process/packagedDarwinHelper.js", async (importOriginal) => ({
   ...(await importOriginal<
@@ -154,7 +155,7 @@ it.each([
     title: "launch failure",
     code: "ENOEXEC",
     spawnFailed: true,
-    recovery: "Reinstall REA",
+    recovery: `Reinstall ${BRAND.shortName}`,
   },
   {
     title: "execution failure",
@@ -233,7 +234,7 @@ it.each([
         diagnostics: {
           helper_path: installedHelper,
           reason: expect.stringContaining(reason),
-          remediation: "Reinstall REA for this host.",
+          remediation: `Reinstall ${BRAND.shortName} for this host.`,
         },
       },
     });

@@ -231,7 +231,10 @@ cliTest(
     const home = sharedHome;
     const profile = join(home, "profile");
     const config = join(profile, "config.yaml");
-    const skill = join(profile, "skills/reverse-engineer-anything/SKILL.md");
+    const skill = join(
+      profile,
+      `skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`,
+    );
     const original =
       "# user settings\nmodel: custom\nmcp_servers:\n  other:\n    command: other-server\n";
     await mkdir(profile);
@@ -253,7 +256,7 @@ cliTest(
       plannedActions: expect.arrayContaining([
         expect.objectContaining({ target: config }),
         expect.objectContaining({
-          target: join(profile, "skills/reverse-engineer-anything"),
+          target: join(profile, `skills/${PRODUCT_IDENTITY.skillName}`),
         }),
       ]),
     });
@@ -271,10 +274,12 @@ cliTest(
     });
     expect(await readFile(config + ".rea.backup", "utf8")).toBe(original);
     expect(await readFile(skill, "utf8")).toContain(
-      "reverse-engineer-anything",
+      `${PRODUCT_IDENTITY.skillName}`,
     );
     await expect(
-      access(join(home, ".agents/skills/reverse-engineer-anything/SKILL.md")),
+      access(
+        join(home, `.agents/skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`),
+      ),
     ).rejects.toMatchObject({ code: "ENOENT" });
     const doctor = await run([
       "doctor",
@@ -344,7 +349,7 @@ for (const selection of ["default", "custom", "suffix", "explicit"] as const) {
         plannedActions: expect.arrayContaining([
           expect.objectContaining({ target: config }),
           expect.objectContaining({
-            target: join(profile, "skills", "reverse-engineer-anything"),
+            target: join(profile, "skills", `${PRODUCT_IDENTITY.skillName}`),
           }),
         ]),
       });
@@ -360,11 +365,11 @@ for (const selection of ["default", "custom", "suffix", "explicit"] as const) {
       const skill = join(
         profile,
         "skills",
-        "reverse-engineer-anything",
+        `${PRODUCT_IDENTITY.skillName}`,
         "SKILL.md",
       );
       expect(await readFile(skill, "utf8")).toContain(
-        "name: reverse-engineer-anything",
+        `name: ${PRODUCT_IDENTITY.skillName}`,
       );
       if (selection === "custom") {
         const doctor = await run([
@@ -400,7 +405,7 @@ for (const selection of ["default", "custom", "suffix", "explicit"] as const) {
         code: "ENOENT",
       });
       await expect(
-        access(join(root, "skills", "reverse-engineer-anything")),
+        access(join(root, "skills", `${PRODUCT_IDENTITY.skillName}`)),
       ).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
@@ -484,7 +489,7 @@ for (const selection of [
           plannedActions: expect.arrayContaining([
             expect.objectContaining({ target: join(selected, "config.yaml") }),
             expect.objectContaining({
-              target: join(selected, "skills", "reverse-engineer-anything"),
+              target: join(selected, "skills", `${PRODUCT_IDENTITY.skillName}`),
             }),
           ]),
           appliedActions: [],
@@ -587,7 +592,7 @@ for (const layout of ["symlinked-default", "escaping-prefix"] as const) {
             expect.objectContaining({
               id: "install_skill:hermes",
               kind: "install_skill",
-              target: join(selected, "skills", "reverse-engineer-anything"),
+              target: join(selected, "skills", `${PRODUCT_IDENTITY.skillName}`),
               operation: "install",
             }),
           ]),
@@ -749,7 +754,7 @@ cliTest.skipIf(process.platform === "win32")(
     const literalProfile = join(home, override);
     expect(literalProfile).not.toBe(temporary);
     const config = `${profile}/config.yaml`;
-    const skill = `${profile}/skills/reverse-engineer-anything/SKILL.md`;
+    const skill = `${profile}/skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`;
     const original =
       "# owned fixture\nmodel: custom\nmcp_servers:\n  other:\n    command: other-server\n";
     await writeFile(config, original);
@@ -770,7 +775,7 @@ cliTest.skipIf(process.platform === "win32")(
       plannedActions: expect.arrayContaining([
         expect.objectContaining({ target: config }),
         expect.objectContaining({
-          target: `${profile}/skills/reverse-engineer-anything`,
+          target: `${profile}/skills/${PRODUCT_IDENTITY.skillName}`,
         }),
       ]),
     });
@@ -788,7 +793,7 @@ cliTest.skipIf(process.platform === "win32")(
     });
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
     expect(await readFile(skill, "utf8")).toContain(
-      "name: reverse-engineer-anything",
+      `name: ${PRODUCT_IDENTITY.skillName}`,
     );
     expect(
       (await run(["doctor", "--client", "hermes", "--skill", "--json"])).json,
@@ -860,7 +865,7 @@ cliTest(
       code: "ENOENT",
     });
     await expect(
-      access(join(home, ".agents/skills/reverse-engineer-anything")),
+      access(join(home, `.agents/skills/${PRODUCT_IDENTITY.skillName}`)),
     ).rejects.toMatchObject({ code: "ENOENT" });
   },
 );

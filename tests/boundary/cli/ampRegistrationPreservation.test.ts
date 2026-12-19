@@ -14,6 +14,7 @@ import { writeClientRegistrationBackup } from "../../../src/application/ClientRe
 import { mcpRegistrationReportSchema } from "../../../src/contracts/mcpRegistration.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const ampSettings = (home: string) =>
   join(home, ".config", "amp", "settings.json");
@@ -36,7 +37,7 @@ cliTest(
         "amp.mcpServers": {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.8.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@6.8.0`, "mcp"],
             env: { KEEP_ME: "1" },
             disabled: false,
           },

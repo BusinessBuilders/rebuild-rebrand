@@ -4,6 +4,7 @@ import { projectAnalysisView } from "./analysisView.js";
 import type { AnalysisViewParent } from "./analysisViewParent.js";
 import { ociImageLayoutSummaryViewResultSchema } from "./summarySchemas/ociImageLayoutSummarySchema.js";
 import { analysisViewRequestSchema } from "./analysisViewRequest.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const report = {
   artifact: {
@@ -74,7 +75,7 @@ const parent = (): AnalysisViewParent => {
     },
     {
       id: "rea-oci-image-layout",
-      name: "REA OCI image layout reader",
+      name: `${BRAND.shortName} OCI image layout reader`,
       version: "1",
     },
     {

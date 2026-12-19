@@ -5,6 +5,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "keeps Qwen profile registration and shared skill consistent through setup, doctor and uninstall",
@@ -17,7 +18,7 @@ cliTest(
       home,
       ".agents",
       "skills",
-      "reverse-engineer-anything",
+      `${BRAND.skillName}`,
       "SKILL.md",
     );
     const environment = { USERPROFILE: home, QWEN_HOME: profile };
@@ -36,7 +37,7 @@ cliTest(
         { kind: "configure_client", target: settings },
         {
           kind: "install_skill",
-          target: join(home, ".agents", "skills", "reverse-engineer-anything"),
+          target: join(home, ".agents", "skills", `${BRAND.skillName}`),
         },
       ],
     });
@@ -59,9 +60,7 @@ cliTest(
         },
       },
     });
-    expect(await readFile(skill, "utf8")).toContain(
-      "name: reverse-engineer-anything",
-    );
+    expect(await readFile(skill, "utf8")).toContain(`name: ${BRAND.skillName}`);
 
     const doctor = await run(["doctor", "--client", "qwen_code", "--skill"]);
     expect(doctor.exitCode, doctor.stderr).toBe(0);

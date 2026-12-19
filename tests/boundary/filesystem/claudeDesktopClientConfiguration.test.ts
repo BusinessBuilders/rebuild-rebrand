@@ -39,6 +39,7 @@ import { resolveMcpRegistrationClients } from "../../../src/application/McpRegis
 import { ArtifactResourceScope } from "../../../src/resources/ArtifactResourceScope.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({ platform: "win32" });
 const CONFIG = "claude_desktop_config.json";
@@ -153,7 +154,7 @@ describe("Windows Claude Desktop configuration location", () => {
     const inspection = await inspectClientConfiguration(client, {}, command);
     expect(inspection.status).toBe("invalid");
     expect(inspection.status === "invalid" && inspection.remediation).toContain(
-      `Add REA's entry to ${appDataConfig} by hand while Claude Desktop is fully quit`,
+      `Add ${BRAND.shortName}'s entry to ${appDataConfig} by hand while Claude Desktop is fully quit`,
     );
   });
 
@@ -177,7 +178,7 @@ describe("Windows Claude Desktop configuration location", () => {
       expect(selected.ok).toBe(false);
       if (selected.ok) throw new Error("expected an MSIX write refusal");
       expect(selected.error.message).toContain(
-        `Add REA's entry to ${appDataConfig} by hand while Claude Desktop is fully quit, or rerun mcp add`,
+        `Add ${BRAND.shortName}'s entry to ${appDataConfig} by hand while Claude Desktop is fully quit, or rerun mcp add`,
       );
     } finally {
       await resources.close();
@@ -226,7 +227,7 @@ describe("Windows Claude Desktop configuration location", () => {
 
       expect(client.configPath).toBe(foreign);
       expect(client.configPathError).toContain(
-        `REA cannot establish which ${CONFIG} that package reads`,
+        `${BRAND.shortName} cannot establish which ${CONFIG} that package reads`,
       );
       expect(client.configPathError).toContain(
         `does not fall back to ${appDataConfig}`,
@@ -628,7 +629,7 @@ describe("MSIX Claude Desktop uninstall", () => {
         name: "claude_desktop",
         status: "failed",
         detail: expect.stringContaining(
-          `Remove REA's entry by hand from each of ${privateConfig} and ${appDataConfig} that has one`,
+          `Remove ${BRAND.shortName}'s entry by hand from each of ${privateConfig} and ${appDataConfig} that has one`,
         ),
       }),
     );

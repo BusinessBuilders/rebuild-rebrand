@@ -22,6 +22,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 let home = "";
 
@@ -450,7 +451,7 @@ for (const scenario of scenarios)
       const registration = (env: Readonly<Record<string, string>>) => {
         const server = {
           command: "npx",
-          args: ["-y", "rea-agents@6.6.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
           env: {
             CALLER_SETTING: "keep exactly",
             ["__proto__"]: "retain caller key",
@@ -893,7 +894,7 @@ cliTest(
       codex,
       `[mcp_servers.rea]
 command = "npx"
-args = ["-y", "rea-agents@1.0.0", "mcp"]
+args = ["-y", "${BRAND.packageName}@1.0.0", "mcp"]
 
 [mcp_servers.rea.env]
 REA_ANALYSIS_PROVIDER = "ida"

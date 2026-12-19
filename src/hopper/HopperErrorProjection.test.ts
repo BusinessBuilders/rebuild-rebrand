@@ -30,6 +30,7 @@ import { analysisErrorProjectionSchema } from "../domain/analysisErrorProjection
 import { analysisSettingLimit } from "../domain/analysisSettingDefinitions.js";
 import { analysisErrorWithCleanupFailure } from "../domain/analysisErrorCleanup.js";
 import { ProviderCleanupError } from "../domain/providerCleanupError.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("analysis error projection: Hopper provider failures", () => {
   it("reports a timed-out active Hopper request and actionable retry guidance", () => {
@@ -53,11 +54,10 @@ describe("analysis error projection: Hopper provider failures", () => {
     expect(projected.message).toContain("binary_session.analysis_activity");
   });
 
-  it("identifies the REA session that already owns a Hopper target", () => {
+  it(`identifies the ${BRAND.shortName} session that already owns a Hopper target`, () => {
     const error = new HopperStartError({
       ownerRunId: "session-owner",
-      userMessage:
-        "This Hopper target is already open in REA session session-owner. Use that REA session or close it before opening this target again.",
+      userMessage: `This Hopper target is already open in ${BRAND.shortName} session session-owner. Use that ${BRAND.shortName} session or close it before opening this target again.`,
     });
     expect(projectAnalysisError(error)).toMatchObject({
       category: "unavailable",
@@ -247,7 +247,9 @@ describe("analysis error projection: Hopper startup failures", () => {
     const projected = projectAnalysisError(new HopperProcessError(72));
     expect(projected.message).toContain("retained authenticated package");
     expect(projected.message).toContain("Unset or update HOPPER_LAUNCHER_PATH");
-    expect(projected.message).toContain("rea setup --yes --install-hopper");
+    expect(projected.message).toContain(
+      `${BRAND.cliCommand} setup --yes --install-hopper`,
+    );
   });
 
   it("does not attribute an absent post-authentication dialog to publisher verification", () => {
@@ -724,13 +726,13 @@ describe("Hopper error catalogue", () => {
     ["", new HopperProcessError(7, { operation: "search_strings" })],
     ["", new HopperStartError()],
     [
-      "Apple Events authorization denied, launch arguments not encodable, or another REA session owns the target",
+      `Apple Events authorization denied, launch arguments not encodable, or another ${BRAND.shortName} session owns the target`,
       new HopperStartError({
         launchRejection: hopperAppleEventsAuthorizationRejection,
       }),
     ],
     [
-      "Apple Events authorization denied, launch arguments not encodable, or another REA session owns the target",
+      `Apple Events authorization denied, launch arguments not encodable, or another ${BRAND.shortName} session owns the target`,
       new HopperStartError({
         launchRejection: {
           boundary: "argument_encoding",

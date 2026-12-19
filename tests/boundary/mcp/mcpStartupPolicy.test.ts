@@ -24,6 +24,7 @@ import {
   type McpPhaseBudget,
 } from "../../../src/config/mcpStartupBudgets.js";
 import { mcpDoctorDeadlineRecovery } from "../../../src/config/mcpStartupPolicy.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const errorMessage = (cause: unknown): string =>
   cause instanceof Error ? cause.message : String(cause);
@@ -36,7 +37,7 @@ const expectPhaseText = (text: string, budget: McpPhaseBudget) => {
   expect(text).toContain(`default ${String(budget.defaultMilliseconds)} ms`);
   expect(text).toContain(`floor ${String(budget.floorMilliseconds)} ms`);
   expect(text).toContain(`maximum ${String(budget.maximumMilliseconds)} ms`);
-  expect(text).toContain("then restart REA");
+  expect(text).toContain(`then restart ${BRAND.shortName}`);
 };
 
 const expectThrownBudget = async (
@@ -59,7 +60,7 @@ describe("MCP startup policy", () => {
       "Codex startup_timeout_sec of 30 seconds is client guidance",
     );
     expect(doctor).toContain(
-      "REA does not enforce that figure as this deadline",
+      `${BRAND.shortName} does not enforce that figure as this deadline`,
     );
   });
 
@@ -221,7 +222,7 @@ describe("packaged MCP startup probe failures", () => {
         args: [probeChild],
         environment: { ...process.env, REA_MCP_PROBE_MODE: "hang" },
         policy,
-        packageName: "rea-agents",
+        packageName: `${BRAND.packageName}`,
       }),
       policy.doctor,
     );
@@ -239,7 +240,7 @@ describe("packaged MCP startup probe failures", () => {
           REA_MCP_PROBE_MODE: "initialize-then-hang",
         },
         policy,
-        packageName: "rea-agents",
+        packageName: `${BRAND.packageName}`,
       }),
       policy.toolsList,
     );
@@ -258,7 +259,7 @@ describe("packaged MCP startup probe failures", () => {
           REA_MCP_PROBE_ERROR_MESSAGE: message,
         },
         policy,
-        packageName: "rea-agents",
+        packageName: `${BRAND.packageName}`,
       }),
     ).rejects.toMatchObject({ code: -32601, message });
   });

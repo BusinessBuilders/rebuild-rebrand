@@ -6,6 +6,7 @@ import {
   resolveFixtureProcedure,
   verifyRealHopperFixture,
 } from "../../../../scripts/lib/real-hopper-semantic.mjs";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const normalize = (value: unknown): unknown => value;
 
@@ -200,7 +201,7 @@ const receiptDossier = (
       {
         address,
         kind: "comment",
-        text: "REA real-Hopper conformance verifier",
+        text: `${BRAND.shortName} real-Hopper conformance verifier`,
       },
     ],
     callers: [{ address: receiptAddress(caller), name: caller }],

@@ -14,6 +14,7 @@ import {
   parseJebMcpTimeoutMs,
 } from "./config/environment.js";
 import { projectAnalysisError } from "./domain/analysisErrorProjection.js";
+import { BRAND } from "./generatedBrand.js";
 
 it("still rejects a NUL in an unresolved expression", () => {
   const result = parseEnvironmentValues(
@@ -336,7 +337,9 @@ describe("runtime target configuration", () => {
   it("rejects invalid target kinds with actionable environment diagnostics", () => {
     const result = parseConfig({ HOPPER_TARGET_KIND: "archive" });
     if (result.ok) throw new Error("Expected invalid target kind");
-    expect(result.error.message).toContain("Invalid REA environment");
+    expect(result.error.message).toContain(
+      `Invalid ${BRAND.shortName} environment`,
+    );
   });
 
   it("parses database kind and loader arguments", () => {

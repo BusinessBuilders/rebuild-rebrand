@@ -17,6 +17,7 @@ import {
   type TestProcesses,
 } from "../../../support/process/processFixture.js";
 import { fakeKunaCalls, writeFakeKuna } from "./fakeKuna.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -461,13 +462,17 @@ it.for([
       version: { stdout: `kuna ${version}\n` },
       extraXrefSources: [4104],
       stringRows: [
-        { address: 12288, text: "REA fixture prompt" },
+        { address: 12288, text: `${BRAND.shortName} fixture prompt` },
         {
           address: 12320,
           text: "＿φ( °-°)/ REA unicode marker",
           encoding: "utf8",
         },
-        { address: 12400, text: "REA wide marker", encoding: "utf16" },
+        {
+          address: 12400,
+          text: `${BRAND.shortName} wide marker`,
+          encoding: "utf16",
+        },
       ],
       functions: [
         { name: "main", addr: "0x1000" },

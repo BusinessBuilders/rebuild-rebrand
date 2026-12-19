@@ -37,6 +37,7 @@ import { idaConnectionDependencies } from "../../tests/support/idaConnectionDepe
 import { encryptedMacho } from "../domain/apple/machoEncryption.fixture.js";
 import { cancelReadWithFailingClose } from "../../tests/support/cancelReadWithFailingClose.js";
 import type { BinaryTarget } from "../domain/binaryTargetTypes.js";
+import { BRAND } from "../generatedBrand.js";
 
 const roots: string[] = [];
 registerIdaFixtureCleanup(roots);
@@ -2344,7 +2345,7 @@ describe("IDA results on an encrypted Mach-O slice", () => {
     );
     expect(notes).not.toContain("0x100004000");
     expect(notes).toContain(
-      "IDA loaded REA's thin image of this slice, but REA has not verified that IDA maps it at the slice's declared addresses; whether its program memory still holds this ciphertext, and at which addresses, is unknown.",
+      `IDA loaded ${BRAND.shortName}'s thin image of this slice, but ${BRAND.shortName} has not verified that IDA maps it at the slice's declared addresses; whether its program memory still holds this ciphertext, and at which addresses, is unknown.`,
     );
   });
 

@@ -11,6 +11,7 @@ import { z } from "zod";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const registrationPathWithoutRuntime = async (root: string) => {
   const restrictedPath = join(root, "path-without-runtime");
@@ -333,8 +334,8 @@ cliTest.skipIf(process.platform === "win32")(
 );
 
 cliTest.skipIf(process.platform === "win32").for([
-  ["rea", "rea-agents"],
-  ["rea-agents", "rea"],
+  ["rea", `${BRAND.packageName}`],
+  [`${BRAND.packageName}`, "rea"],
 ] as const)(
   "recognizes setup through %s when doctor and uninstall use %s",
   async ([registered, alternate], { processes }) => {

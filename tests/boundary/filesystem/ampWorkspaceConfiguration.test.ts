@@ -11,6 +11,7 @@ import {
   stdioServer as server,
 } from "../../fixtures/projectRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const writeSettings = (path: string, servers: unknown) =>
   writeProjectConfiguration(path, { "amp.mcpServers": servers });
@@ -113,7 +114,7 @@ it("reports an ancestor Amp workspace registration through a regular .amp file a
   await writeFile(join(projectDirectory, "..", ".amp"), "regular file");
   const workspace = join(repository, ".amp", "settings.json");
   await writeSettings(workspace, {
-    rea: { command: "npx", args: ["-y", "rea-agents@0.0.1", "mcp"] },
+    rea: { command: "npx", args: ["-y", `${BRAND.packageName}@0.0.1`, "mcp"] },
   });
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(projectDirectory);
   try {
@@ -127,7 +128,7 @@ it("reports an ancestor Amp workspace registration through a regular .amp file a
       scope: "project",
       state: "unknown",
     });
-    expect(status?.remediation).toContain("rea-agents@0.0.1");
+    expect(status?.remediation).toContain(`${BRAND.packageName}@0.0.1`);
     expect(status?.remediation).toContain("amp mcp doctor rea");
   } finally {
     cwd.mockRestore();

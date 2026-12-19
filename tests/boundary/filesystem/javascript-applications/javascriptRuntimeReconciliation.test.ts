@@ -34,6 +34,7 @@ import {
   analyzeFixture,
   electronRuntimeEvidence,
 } from "../../../fixtures/javascriptRuntimeReconciliation.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const readInput = (input: unknown) => {
   const result = readRuntimeReconciliationInput(
@@ -472,7 +473,7 @@ it("preserves unknown Electron frame provenance without linking it to an authori
 
 const activeElectronProvider = {
   id: "rea-playwright-electron-active",
-  name: "REA Playwright active Electron observation provider",
+  name: `${BRAND.shortName} Playwright active Electron observation provider`,
   version: "1",
 };
 

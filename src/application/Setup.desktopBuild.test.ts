@@ -9,6 +9,7 @@ import type {
 } from "../ports/DesktopBuildHost.js";
 import type { SetupOptions, SetupProviderEnvironment } from "./SetupTypes.js";
 import { setupClientAt } from "../../tests/fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../generatedBrand.js";
 
 const ARCHIVE = "/home/ada/.cache/rea/build-computer/rea-6.8.0.tar.xz";
 const SETTINGS = {
@@ -142,7 +143,7 @@ describe("desktop setup cancellation", () => {
   );
 });
 
-describe("rea setup --desktop-build", () => {
+describe(`${BRAND.cliCommand} setup --desktop-build`, () => {
   it("plans packing and the build settings without applying them", async () => {
     const { host, calls } = desktopHost();
 
@@ -294,15 +295,15 @@ describe("rea setup --desktop-build", () => {
     expect(host.configuredProviderEnvironments).toEqual([checked[0]]);
   });
 
-  it("refuses to pack outside a REA checkout before changing anything", async () => {
+  it(`refuses to pack outside a ${BRAND.shortName} checkout before changing anything`, async () => {
     const { host, calls } = desktopHost({
-      packBlocker: "Packing REA's build-computer runtime needs a REA checkout.",
+      packBlocker: `Packing ${BRAND.shortName}'s build-computer runtime needs a ${BRAND.shortName} checkout.`,
     });
 
     const result = await runSetup(desktopOptions(true), host);
 
     expect(result.status).toBe("needs_human");
-    expect(result.remediation).toContain("needs a REA checkout");
+    expect(result.remediation).toContain(`needs a ${BRAND.shortName} checkout`);
     expect(calls).toEqual([]);
     expect(host.configurations).toBe(0);
   });
@@ -314,7 +315,7 @@ describe("desktop setup failures", () => {
       action: "pack",
       kept: "REA_BUILD_COMPUTER_REA_ARCHIVE",
       written: "REA_AGENT_ENV_COMMAND",
-      remediation: "Packing REA's build-computer runtime failed",
+      remediation: `Packing ${BRAND.shortName}'s build-computer runtime failed`,
     },
     {
       action: "install",

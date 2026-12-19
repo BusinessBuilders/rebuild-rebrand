@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 const expectedFailure =
@@ -25,7 +26,7 @@ it("keeps npm pack output in the owned workspace when package validation fails",
     writeFile(
       join(packageRoot, "package.json"),
       JSON.stringify({
-        name: "rea-agents",
+        name: `${BRAND.packageName}`,
         version: "6.0.0",
         mcpName: "invalid-owner",
         bin: { rea: "scripts/rea.mjs", "rea-agents": "scripts/rea.mjs" },
@@ -35,11 +36,15 @@ it("keeps npm pack output in the owned workspace when package validation fails",
     writeFile(
       join(packageRoot, "package-lock.json"),
       JSON.stringify({
-        name: "rea-agents",
+        name: `${BRAND.packageName}`,
         version: "6.0.0",
         lockfileVersion: 3,
         packages: {
-          "": { name: "rea-agents", version: "6.0.0", dependencies: {} },
+          "": {
+            name: `${BRAND.packageName}`,
+            version: "6.0.0",
+            dependencies: {},
+          },
         },
       }),
     ),

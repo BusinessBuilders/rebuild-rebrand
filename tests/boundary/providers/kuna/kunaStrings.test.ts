@@ -15,6 +15,7 @@ import {
   unprovenCleanupLauncher,
 } from "./kunaSessionFixture.js";
 import { waitFor } from "../../../support/testWait.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 const scans = async (kuna: string) =>
@@ -33,7 +34,7 @@ it("shares a typed string scan across concurrent searches and exact address read
     expect(literal.result).toEqual([
       {
         address: "0x3000",
-        value: "REA fixture prompt",
+        value: `${BRAND.shortName} fixture prompt`,
         string: {
           encoding: "ascii",
           encoding_status: "observed",

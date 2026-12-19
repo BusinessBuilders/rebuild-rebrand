@@ -7,6 +7,7 @@ import {
 import { AnalysisResourceConstraintError } from "../domain/analysisErrorCore.js";
 import { projectAnalysisError } from "../domain/analysisErrorProjection.js";
 import * as jsonSerialization from "../domain/jsonSerialization.js";
+import { BRAND } from "../generatedBrand.js";
 
 it("stops a bounded representation scan before visiting an over-budget tail", () => {
   const value = {
@@ -92,7 +93,7 @@ it("checks escaped complete JSON against serialization capacity independently of
 });
 
 it.each(["inspect_analysis_view", "inspect_wasm_artifact"])(
-  "projects REA process heap recovery during %s",
+  `projects ${BRAND.shortName} process heap recovery during %s`,
   (operation) => {
     const result = requireAuthenticationHeadroom(
       { result: "synthetic" },
@@ -111,7 +112,7 @@ it.each(["inspect_analysis_view", "inspect_wasm_artifact"])(
         retry_class: "change_first",
       });
       expect(error.remediation.action).toContain(
-        "heap headroom in the REA process",
+        `heap headroom in the ${BRAND.shortName} process`,
       );
       expect(error.remediation.action).toContain(
         "--max-old-space-size=<MiB> on the Node command",

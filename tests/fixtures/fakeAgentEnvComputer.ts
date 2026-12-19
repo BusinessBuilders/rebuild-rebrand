@@ -38,6 +38,7 @@ import type { BuildComputerDefaults } from "../../src/desktop/BuildComputerEnvir
 import { awaitAcknowledgement } from "./lifecycleAcknowledgement.js";
 import { createTestTempDirectory } from "./temporaryDirectory.js";
 import { waitFor } from "../support/testWait.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export const FAKE_FRAME_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR42mNgYGD4//8/AAYBAv67yYXpAAAAAElFTkSuQmCC";
@@ -742,7 +743,7 @@ export const fakeAgentEnvRunner = async (
   const runner = join(state, "agent-env");
   await writeFile(
     runner,
-    `#!${python}\n# Stand-in runner: REA reads only its interpreter.\n`,
+    `#!${python}\n# Stand-in runner: ${BRAND.shortName} reads only its interpreter.\n`,
   );
   await chmod(runner, 0o755);
   await writeFile(join(state, "site", "agent_env", "__init__.py"), "");

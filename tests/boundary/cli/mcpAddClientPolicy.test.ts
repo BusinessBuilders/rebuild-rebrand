@@ -14,6 +14,7 @@ import { mcpRegistrationReportSchema } from "../../../src/contracts/mcpRegistrat
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "mcp add reports each selected client's own refusal without writing settings or backups",
@@ -239,7 +240,7 @@ cliTest(
           "--agent",
           "pi",
           "--command",
-          "rea mcp",
+          `${BRAND.cliCommand} mcp`,
           "--json",
         ],
         cwd: project,
@@ -293,7 +294,7 @@ const addOpenCodeProject = (
       "--agent",
       "opencode",
       "--command",
-      "rea mcp",
+      `${BRAND.cliCommand} mcp`,
       "--json",
     ],
     cwd,
@@ -317,7 +318,7 @@ cliTest.for(["global", "project"] as const)(
       "--agent",
       "mastra",
       "--command",
-      "rea mcp",
+      `${BRAND.cliCommand} mcp`,
       "--json",
       ...(scope === "global" ? [] : ["--no-global"]),
     ];

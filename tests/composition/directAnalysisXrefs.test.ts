@@ -29,6 +29,7 @@ import {
   createTestProviderRouter,
 } from "../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const inventory = [
   { address: "0x1000", value: "add" },
@@ -461,7 +462,7 @@ describe("named Ghidra one-shot snapshot replay", () => {
       expect(first.limitations).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'REA resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)',
+            `${BRAND.shortName} resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)`,
           ),
         ]),
       );
@@ -515,7 +516,7 @@ describe("named Ghidra one-shot snapshot replay", () => {
       expect(first.value.limitations).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'REA resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)',
+            `${BRAND.shortName} resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)`,
           ),
         ]),
       );
@@ -540,9 +541,11 @@ describe("named Ghidra one-shot snapshot replay", () => {
       expect(replay.value.limitations).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'REA resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)',
+            `${BRAND.shortName} resolved "VirtualAlloc" to KERNEL32.DLL::VirtualAlloc at EXTERNAL:0x4d (import_name)`,
           ),
-          expect.stringContaining("Loaded from a local REA analysis snapshot"),
+          expect.stringContaining(
+            `Loaded from a local ${BRAND.shortName} analysis snapshot`,
+          ),
         ]),
       );
       expect(provider.calls).toEqual(callsBeforeReplay);

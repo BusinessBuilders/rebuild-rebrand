@@ -10,14 +10,17 @@ import {
 import { requireMatchingNpmRelease } from "../../../scripts/ci/npm-release-state.mjs";
 import { createDeferred } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const metadata = (
   version: string,
   integrity: string,
   tags: Record<string, string>,
 ) => ({
-  name: "rea-agents",
-  versions: { [version]: { name: "rea-agents", version, dist: { integrity } } },
+  name: `${BRAND.packageName}`,
+  versions: {
+    [version]: { name: `${BRAND.packageName}`, version, dist: { integrity } },
+  },
   "dist-tags": tags,
 });
 
@@ -32,7 +35,7 @@ it("verifies a published version missing from the compact package index", async 
         );
       case "https://registry.npmjs.org/rea-agents/6.10.1":
         return Response.json({
-          name: "rea-agents",
+          name: `${BRAND.packageName}`,
           version: "6.10.1",
           dist: { integrity: "sha512-qualified" },
         });
@@ -76,7 +79,7 @@ it.each(["index", "exact"] as const)(
             if (stage === "exact")
               controllers[0]?.abort(new Error("lookup deadline reached"));
             return Response.json({
-              name: "rea-agents",
+              name: `${BRAND.packageName}`,
               version: "6.10.1",
               dist: { integrity: "sha512-qualified" },
             });
@@ -108,7 +111,7 @@ it.each([
             );
           case "/rea-agents/6.10.1":
             return Response.json({
-              name: "rea-agents",
+              name: `${BRAND.packageName}`,
               version: "6.10.1",
               dist: { integrity: "sha512-qualified" },
             });
@@ -216,7 +219,11 @@ it("distinguishes absence from failed or malformed registry responses", async ()
     readNpmRelease("6.5.0", async (url) =>
       String(url).endsWith("/6.5.0")
         ? new Response(null, { status: 404 })
-        : Response.json({ name: "rea-agents", versions: {}, "dist-tags": {} }),
+        : Response.json({
+            name: `${BRAND.packageName}`,
+            versions: {},
+            "dist-tags": {},
+          }),
     ),
   ).resolves.toEqual({ status: "absent" });
   await expect(
@@ -307,12 +314,16 @@ it("covers the observed 55-minute publication delay with a finite retry budget",
 it.each([
   {
     name: "array versions",
-    value: { name: "rea-agents", versions: [], "dist-tags": {} },
+    value: { name: `${BRAND.packageName}`, versions: [], "dist-tags": {} },
     error: "Invalid npm registry metadata",
   },
   {
     name: "invalid tag facts",
-    value: { name: "rea-agents", versions: {}, "dist-tags": { latest: 42 } },
+    value: {
+      name: `${BRAND.packageName}`,
+      versions: {},
+      "dist-tags": { latest: 42 },
+    },
     error: "Invalid npm dist-tags",
   },
   {
@@ -405,7 +416,7 @@ it.each(["latest", "next", "custom"])(
         String(url).endsWith("/6.5.0")
           ? new Response(null, { status: 404 })
           : Response.json({
-              name: "rea-agents",
+              name: `${BRAND.packageName}`,
               versions: {},
               "dist-tags": { [tag]: "6.5.0" },
             }),

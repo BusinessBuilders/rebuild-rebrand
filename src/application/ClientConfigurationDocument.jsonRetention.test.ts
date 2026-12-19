@@ -9,6 +9,7 @@ import {
   withClientServers,
   type ClientConfigurationFormat,
 } from "./ClientConfigurationDocument.js";
+import { BRAND } from "../generatedBrand.js";
 
 const replaceLauncher = (source: string, format: ClientConfigurationFormat) => {
   const parsed = expectResultValue(parseClientConfiguration(source, format));
@@ -199,9 +200,11 @@ it.each([
 );
 
 it("keeps the source gap when a comment precedes the removed registration", () => {
-  const source = `{\n  "mcpServers": {\n    "other": { "command": "foo" },\n    // REA\n    "rea": { "command": "rea" }\n  }\n}\n`;
+  const source = `{\n  "mcpServers": {\n    "other": { "command": "foo" },\n    // ${BRAND.shortName}\n    "rea": { "command": "rea" }\n  }\n}\n`;
   const removed = removeRea(source, "json");
-  expect(removed).toContain(`"other": { "command": "foo" }\n    // REA\n`);
+  expect(removed).toContain(
+    `"other": { "command": "foo" }\n    // ${BRAND.shortName}\n`,
+  );
   expect(removed).not.toContain('"rea"');
   expect(
     expectResultValue(parseClientConfiguration(removed, "json")).servers,

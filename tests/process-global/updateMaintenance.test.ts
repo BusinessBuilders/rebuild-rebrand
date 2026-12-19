@@ -88,18 +88,17 @@ const writeSkill = async (content: string): Promise<string> => {
   return path;
 };
 
-const staleCodex =
-  '[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents@0.1.0", "mcp"]\n';
+const staleCodex = `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@0.1.0", "mcp"]\n`;
 const action = {
   id: "configure_client:codex",
   kind: "configure_client",
   label: "Codex",
   target: "/test/.codex/config.toml",
-  detail: "Refresh the pinned REA version",
+  detail: `Refresh the pinned ${PRODUCT_IDENTITY.displayName} version`,
   external: false,
   operation: "update",
   backupPath: "/test/.codex/config.toml.rea.backup",
-  commands: ["rea mcp"],
+  commands: [`${PRODUCT_IDENTITY.cliBinary} mcp`],
 };
 
 describe("caller-selected maintenance platform", () => {
@@ -304,7 +303,10 @@ it("selects user registrations for maintenance even when project files override 
     "pi",
     JSON.stringify({
       mcpServers: {
-        rea: { command: "npx", args: ["-y", "rea-agents@0.1.0", "mcp"] },
+        rea: {
+          command: "npx",
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],
+        },
       },
     }),
   );
@@ -315,7 +317,12 @@ it("selects user registrations for maintenance even when project files override 
         servers: {
           rea: {
             type: "local",
-            command: ["npx", "-y", "rea-agents@0.1.0", "mcp"],
+            command: [
+              "npx",
+              "-y",
+              `${PRODUCT_IDENTITY.packageName}@0.1.0`,
+              "mcp",
+            ],
             enabled: true,
           },
         },
@@ -398,7 +405,7 @@ describe("registration ownership in maintenance", () => {
     );
     await writeClient(
       "opencode",
-      '{"mcp":{"rea":{"type":"local","command":["npx","-y","rea-agents@0.1.0","mcp"],"enabled":false}}}',
+      `{"mcp":{"rea":{"type":"local","command":["npx","-y","${PRODUCT_IDENTITY.packageName}@0.1.0","mcp"],"enabled":false}}}`,
     );
     await writeClient(
       "vscode",
@@ -478,7 +485,7 @@ describe("existing REA integration maintenance", () => {
 
   it("includes an existing REA skill and leaves files untouched", async () => {
     const path = await writeSkill(
-      `---\nname: ${PRODUCT_IDENTITY.skillName}\nmetadata:\n  version: "1"\n---\n# REA\n`,
+      `---\nname: ${PRODUCT_IDENTITY.skillName}\nmetadata:\n  version: "1"\n---\n# ${PRODUCT_IDENTITY.displayName}\n`,
     );
     const original = await readFile(path, "utf8");
     await expect(
@@ -594,7 +601,10 @@ describe("shared registration maintenance", () => {
       "freebuff",
       JSON.stringify({
         mcpServers: {
-          rea: { command: "npx", args: ["-y", "rea-agents@0.1.0", "mcp"] },
+          rea: {
+            command: "npx",
+            args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],
+          },
         },
       }),
     );
@@ -648,7 +658,7 @@ describe("updated executable maintenance planning", () => {
         rea: {
           type: "stdio",
           command: "npx",
-          args: ["-y", "rea-agents@0.1.0", "mcp"],
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],
         },
       },
     });
@@ -688,7 +698,7 @@ describe("updated executable maintenance planning", () => {
   it("runs real setup as a noninteractive dry run and creates no new integrations or backups", async () => {
     const configPath = await writeClient("codex", staleCodex);
     const untouched = await writeClient("claude_code", '{"mcpServers":{}}');
-    const skillContent = `---\nname: ${PRODUCT_IDENTITY.skillName}\nmetadata:\n  version: "1"\n---\n# REA\n`;
+    const skillContent = `---\nname: ${PRODUCT_IDENTITY.skillName}\nmetadata:\n  version: "1"\n---\n# ${PRODUCT_IDENTITY.displayName}\n`;
     const skillPath = await writeSkill(skillContent);
     vi.stubEnv("npm_command", "exec");
     const result = await plan(async (command) => {
@@ -811,7 +821,7 @@ const createBunUpdateFixture = async (
   await mkdir(join(packageRoot, "scripts"), { recursive: true });
   await writeFile(
     join(globalDirectory, "package.json"),
-    '{"dependencies":{"rea-agents":"3.2.1"}}\n',
+    `{"dependencies":{"${PRODUCT_IDENTITY.packageName}":"3.2.1"}}\n`,
   );
   await writeFile(versionPath, "3.2.1");
   await writeFile(
@@ -1039,7 +1049,7 @@ describe("Bun global installation update", () => {
           currentVersion: "3.2.1",
           latestVersion: null,
           reason: "version-check",
-          remediation: `REA updates for Bun global installations require Bun 1.2.17 or later; bun --version returned ${JSON.stringify(bunVersion)}. Upgrade Bun manually, then rerun rea update.`,
+          remediation: `${PRODUCT_IDENTITY.displayName} updates for Bun global installations require Bun 1.2.17 or later; bun --version returned ${JSON.stringify(bunVersion)}. Upgrade Bun manually, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`,
         });
         expect(invocations).toEqual([versionInvocation]);
         expect(await readFile(versionPath, "utf8")).toBe("3.2.1");

@@ -16,6 +16,7 @@ import {
   parseHermesConfigurationYaml,
   stringifyHermesConfigurationYaml,
 } from "./HermesConfigurationYaml.js";
+import { BRAND } from "../generatedBrand.js";
 
 const editReaRegistration = (source: string, value: unknown): string =>
   editHermesConfigurationYaml(source, ["mcp_servers", "rea"], value);
@@ -340,7 +341,7 @@ it.each([
   ["1.1", "remove"],
   ["1.2", "refresh"],
 ] as const)(
-  "preserves YAML %s consumers of a replaced REA anchor during %s",
+  `preserves YAML %s consumers of a replaced ${BRAND.shortName} anchor during %s`,
   (version, operation) => {
     const original =
       `${version === "1.2" ? "%YAML 1.2\n---\n" : ""}` +

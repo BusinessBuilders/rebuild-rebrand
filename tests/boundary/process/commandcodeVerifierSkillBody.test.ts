@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const posix = it.skipIf(process.platform === "win32");
 posix.each([
@@ -21,7 +22,7 @@ posix.each([
     await mkdir(account);
     await writeFile(
       join(account, ".rea-client-verification"),
-      "Disposable REA client verification account\n",
+      `Disposable ${BRAND.shortName} client verification account\n`,
     );
     const commands = String.raw`
 import { mkdir, readFile, writeFile } from "node:fs/promises";

@@ -20,6 +20,7 @@ import { observed } from "../../fixtures/analysisExecution.js";
 import { reconstructionVerificationResultSchema } from "../../../src/domain/reconstructionVerificationSchemas.js";
 import { functionDossierSchema } from "../../../src/domain/native/functionDossier.js";
 import { functionCfgDossier } from "../../fixtures/functionCfgDossier.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it.each([
   { entryOffset: 0n, status: "unchanged" },
@@ -548,7 +549,7 @@ it.each([
     expect(result.status).toBe(status);
     const provider = {
       id: "rea-function-comparison",
-      name: "REA function comparison",
+      name: `${BRAND.shortName} function comparison`,
       version: "1",
     };
     const observation = {

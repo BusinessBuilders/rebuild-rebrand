@@ -9,6 +9,7 @@ import { createCliCompletions } from "../../../src/cli/completions.js";
 import type { CompletionShell } from "../../../src/cli/completionProtocol.js";
 import { workspaceCliTest } from "../../support/cli/workspaceCliFixture.js";
 import { serveInProcessCli } from "../../support/cli/serveInProcessCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const registry = () => {
   const cli = createCommandCli();
@@ -335,7 +336,7 @@ it("serves the Bash script through both public generation routes", async () => {
     "--help",
   ]);
   expect(help.exitCode).toBe(0);
-  expect(help.stdout).toContain("Usage: rea completions");
+  expect(help.stdout).toContain(`Usage: ${BRAND.cliCommand} completions`);
   expect(help.stdout).not.toContain('export COMPLETE="bash"');
 });
 
@@ -392,7 +393,7 @@ workspaceCliTest.skipIf(process.platform !== "darwin")(
 rea() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
 autoload -Uz compinit
 compinit -i -D
-eval "$(rea completions zsh)" || exit
+eval "$(${BRAND.cliCommand} completions zsh)" || exit
 print -r -- "association=\${+_comps[rea]}"
 `,
       ],
@@ -415,8 +416,8 @@ workspaceCliTest.skipIf(process.platform === "win32")(
         "-c",
         `
 rea() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
-eval "$(rea completions bash)" || exit
-COMP_WORDS=(rea mcp "")
+eval "$(${BRAND.cliCommand} completions bash)" || exit
+COMP_WORDS=(${BRAND.cliCommand} mcp "")
 COMP_CWORD=2
 _incur_complete_rea || exit
 printf 'mcp=%s\\n' "\${COMPREPLY[*]}"
@@ -442,9 +443,9 @@ COMP_WORDS=(rea instructions --format = j)
 COMP_CWORD=4
 _incur_complete_rea rea j = || exit
 printf 'separate-equals=%s\\n' "\${COMPREPLY[*]}"
-COMP_LINE='rea mcp doctor --'
+COMP_LINE='${BRAND.cliCommand} mcp doctor --'
 COMP_POINT=\${#COMP_LINE}
-COMP_WORDS=(rea mcp doctor --)
+COMP_WORDS=(${BRAND.cliCommand} mcp doctor --)
 COMP_CWORD=3
 _incur_complete_rea || exit
 printf 'doctor=%s\\n' "\${COMPREPLY[*]}"

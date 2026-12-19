@@ -10,6 +10,7 @@ import {
   syncCursorPluginSkill,
 } from "../../scripts/lib/cursor-plugin-bundle.mjs";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const repositoryRoot = process.cwd();
 
@@ -19,10 +20,10 @@ const authoredSkill = async (
 ) => {
   await writeFile(
     join(root, "package.json"),
-    JSON.stringify({ name: "rea-agents", version: "9.9.9" }),
+    JSON.stringify({ name: `${BRAND.packageName}`, version: "9.9.9" }),
   );
   for (const [path, content] of Object.entries(files)) {
-    const target = join(root, ".agents/skills/reverse-engineer-anything", path);
+    const target = join(root, `.agents/skills/${BRAND.skillName}`, path);
     await mkdir(join(target, ".."), { recursive: true });
     await writeFile(target, content);
   }
@@ -35,7 +36,7 @@ describe("Cursor Marketplace plugin", () => {
     expect(inspected.packageVersion).toBe(inspected.manifest.version);
     expect(inspected.mcp.mcpServers.rea).toEqual({
       command: "npx",
-      args: ["-y", `rea-agents@${inspected.packageVersion}`, "mcp"],
+      args: ["-y", `${BRAND.packageName}@${inspected.packageVersion}`, "mcp"],
     });
   });
 
@@ -50,29 +51,31 @@ describe("Cursor Marketplace plugin", () => {
     await authoredSkill(root, {
       "SKILL.md": [
         "---",
-        "name: reverse-engineer-anything",
-        "description: Use REA",
+        `name: ${BRAND.skillName}`,
+        `description: Use ${BRAND.shortName}`,
         "---",
         "",
-        "Run `npx rea-agents@latest setup` to update.",
-        "For setup notes, use `npx -y rea-agents@latest analyze-javascript-application setup --json`.",
-        "Run `npx rea-agents@latest setup`; then `npx rea-agents@latest inspect-artifact setup.bin`.",
-        "Use `npx -y rea-agents@latest` when no CLI is installed.",
+        `Run \`npx ${BRAND.packageName}@latest setup\` to update.`,
+        `For setup notes, use \`npx -y ${BRAND.packageName}@latest analyze-javascript-application setup --json\`.`,
+        `Run \`npx ${BRAND.packageName}@latest setup\`; then \`npx ${BRAND.packageName}@latest inspect-artifact setup.bin\`.`,
+        `Use \`npx -y ${BRAND.packageName}@latest\` when no CLI is installed.`,
         "Keep other-package@latest and not-rea-agents@latest unrelated.",
         "",
       ].join("\n"),
     });
     await syncCursorPluginSkill({ root, check: false });
     const shipped = await readFile(
-      join(root, ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md"),
+      join(root, `.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`),
       "utf8",
     );
     expect(shipped.match(/rea-agents@latest setup/gu)).toHaveLength(2);
     expect(shipped).toContain(
-      "rea-agents@9.9.9 analyze-javascript-application setup",
+      `${BRAND.packageName}@9.9.9 analyze-javascript-application setup`,
     );
-    expect(shipped).toContain("rea-agents@9.9.9 inspect-artifact setup.bin");
-    expect(shipped).toContain("npx -y rea-agents@9.9.9`");
+    expect(shipped).toContain(
+      `${BRAND.packageName}@9.9.9 inspect-artifact setup.bin`,
+    );
+    expect(shipped).toContain(`npx -y ${BRAND.packageName}@9.9.9\``);
     expect(shipped).toContain("other-package@latest");
     expect(shipped).toContain("not-rea-agents@latest");
     await expect(
@@ -112,30 +115,29 @@ describe("Cursor Marketplace plugin", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@6.8.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@6.8.0`, "mcp"],
           },
         },
       },
       packageVersion: "6.8.0",
       logoExists: true,
-      skillNames: ["reverse-engineer-anything"],
+      skillNames: [`${BRAND.skillName}`],
       skillFrontmatter: {
-        name: "reverse-engineer-anything",
-        description: "Use REA",
+        name: `${BRAND.skillName}`,
+        description: `Use ${BRAND.shortName}`,
       },
     };
     expect(cursorPluginBundleIssues(aligned)).toEqual([]);
     expect(
       cursorPluginBundleIssues({
         ...aligned,
-        skillContent:
-          "Setup notes: npx rea-agents@latest inspect-artifact setup.bin",
+        skillContent: `Setup notes: npx ${BRAND.packageName}@latest inspect-artifact setup.bin`,
       }).map(({ field }) => field),
     ).toEqual(["skill.specifier"]);
     expect(
       cursorPluginBundleIssues({
         ...aligned,
-        skillContent: "npx rea-agents@latest setup; other-package@latest",
+        skillContent: `npx ${BRAND.packageName}@latest setup; other-package@latest`,
       }),
     ).toEqual([]);
 
@@ -149,7 +151,7 @@ describe("Cursor Marketplace plugin", () => {
           },
         },
         logoExists: false,
-        skillNames: ["rea-tool-design", "reverse-engineer-anything"],
+        skillNames: ["rea-tool-design", `${BRAND.skillName}`],
       }).map(({ field }) => field),
     ).toEqual([
       "name",
@@ -163,17 +165,16 @@ describe("Cursor Marketplace plugin", () => {
   it("fails closed when the synced skill is missing, edited, or extended", async () => {
     const root = await createTestTempDirectory("rea-cursor-plugin-skill-");
     await authoredSkill(root, {
-      "SKILL.md":
-        "---\nname: reverse-engineer-anything\ndescription: Use REA\n---\n\n# REA\n",
+      "SKILL.md": `---\nname: ${BRAND.skillName}\ndescription: Use ${BRAND.shortName}\n---\n\n# ${BRAND.shortName}\n`,
       "references/guide.md": "# Guide\n",
     });
     await syncCursorPluginSkill({ root, check: false });
     const skill = join(
       root,
-      ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md",
+      `.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`,
     );
     expect(await readFile(skill, "utf8")).toBe(
-      "---\nname: reverse-engineer-anything\ndescription: Use REA\n---\n\n# REA\n",
+      `---\nname: ${BRAND.skillName}\ndescription: Use ${BRAND.shortName}\n---\n\n# ${BRAND.shortName}\n`,
     );
     await expect(
       syncCursorPluginSkill({ root, check: true }),
@@ -186,7 +187,7 @@ describe("Cursor Marketplace plugin", () => {
     await writeFile(
       join(
         root,
-        ".cursor-plugin/skills/reverse-engineer-anything/references/extra.md",
+        `.cursor-plugin/skills/${BRAND.skillName}/references/extra.md`,
       ),
       "extra\n",
     );

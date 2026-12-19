@@ -44,6 +44,7 @@ import { OwnedFileHandle } from "../../../src/filesystem/OwnedFileHandle.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { uninstallFileSystem } from "../../support/uninstallFileSystem.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const platform = process.platform;
 const command = currentClientRegistrationCommand({ platform });
@@ -100,7 +101,10 @@ it.each([
       row.configPath,
     ]);
 
-    const legacy = { command: "npx", args: ["-y", "rea-agents@1.0.0", "mcp"] };
+    const legacy = {
+      command: "npx",
+      args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
+    };
     const [outcome] = await registerMcpClientsOnHost(
       selected.value,
       legacy,

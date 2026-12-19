@@ -13,6 +13,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const exitCode = process.exitCode;
 
@@ -117,7 +118,7 @@ it
           ],
         },
       });
-      expect(stdout).not.toContain("rea doctor");
+      expect(stdout).not.toContain(`${BRAND.cliCommand} doctor`);
       expect(process.exitCode).toBe(1);
     }
   },

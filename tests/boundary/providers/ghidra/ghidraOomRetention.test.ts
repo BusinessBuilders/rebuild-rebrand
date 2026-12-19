@@ -22,6 +22,7 @@ import { silentLogger } from "../../../../src/logger.js";
 import { ghidraJavaObservation } from "../../../fixtures/ghidraJavaObservation.js";
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";
 import { GhidraFixtureLauncher } from "./ghidraClient.fixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 type Mode = ConstructorParameters<typeof GhidraFixtureLauncher>[0];
 
@@ -231,7 +232,9 @@ describe.skipIf(process.platform === "win32")(
           },
         },
       });
-      expect(projected.remediation.action).not.toContain("rea doctor");
+      expect(projected.remediation.action).not.toContain(
+        `${BRAND.cliCommand} doctor`,
+      );
     });
 
     it("keeps the cgroup evidence while a sampled file's failed close is retained", async () => {
@@ -266,7 +269,7 @@ describe.skipIf(process.platform === "win32")(
       const projected = await failedOperation("sigkill_tools");
       expect(projected.code).toBe("execution_failure");
       expect(projected.message).toContain("SIGKILL");
-      expect(projected.message).not.toContain("rea doctor");
+      expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
       expect(projected.details).toMatchObject({
         diagnostics: { exit_signal: "SIGKILL" },
       });

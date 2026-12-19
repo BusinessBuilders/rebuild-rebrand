@@ -571,7 +571,7 @@ describe("OpenCode project-scoped registration", () => {
       ({ name }) => name === "opencode",
     );
     if (userClient === undefined) throw new Error("missing OpenCode client");
-    const stale = ["npx", "-y", "rea-agents@1.0.0", "mcp"];
+    const stale = ["npx", "-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"];
     await mkdir(dirname(userClient.configPath), { recursive: true });
     await writeFile(
       userClient.configPath,
@@ -606,7 +606,12 @@ describe("OpenCode project-scoped registration", () => {
     vi.spyOn(process, "cwd").mockReturnValue(projectDir);
 
     const alignedCommand = command;
-    const staleCommand = ["npx", "-y", "rea-agents@1.0.0", "mcp"];
+    const staleCommand = [
+      "npx",
+      "-y",
+      `${PRODUCT_IDENTITY.packageName}@1.0.0`,
+      "mcp",
+    ];
 
     const projectConfigPath = resolve(projectDir, "opencode.json");
     await writeFile(
@@ -636,10 +641,10 @@ describe("OpenCode project-scoped registration", () => {
       config_path: projectConfigPath,
     });
     expect(status?.remediation).toContain(
-      `Replace the launcher in ${projectConfigPath} with the installed JavaScript runtime and REA entry script`,
+      `Replace the launcher in ${projectConfigPath} with the installed JavaScript runtime and ${PRODUCT_IDENTITY.displayName} entry script`,
     );
     expect(status?.remediation).toContain(
-      "remove the project override and run rea setup --client opencode",
+      `remove the project override and run ${PRODUCT_IDENTITY.cliBinary} setup --client opencode`,
     );
 
     await writeFile(
@@ -798,8 +803,8 @@ describe("platform-aware client config paths", () => {
 
 describe("client registration command ownership", () => {
   it.skipIf(process.platform === "win32").each([
-    ["rea", "rea-agents"],
-    ["rea-agents", "rea"],
+    ["rea", `${PRODUCT_IDENTITY.packageName}`],
+    [`${PRODUCT_IDENTITY.packageName}`, "rea"],
   ])(
     "recognizes %s through its %s launcher alias",
     async (registered, current) => {
@@ -828,9 +833,9 @@ describe("client registration command ownership", () => {
       await writeFile(owned, "// owned\n");
       await writeFile(foreign, "// foreign\n");
       await symlink(owned, join(root, "rea"));
-      await symlink(foreign, join(root, "rea-agents"));
+      await symlink(foreign, join(root, `${PRODUCT_IDENTITY.packageName}`));
       await symlink(join(root, "missing.mjs"), join(root, "missing"));
-      for (const candidate of ["rea-agents", "missing"]) {
+      for (const candidate of [`${PRODUCT_IDENTITY.packageName}`, "missing"]) {
         const command = [join(root, candidate), "mcp"];
         expect(
           classifyClientRegistrationCommand(command, join(root, "rea")),
@@ -927,13 +932,17 @@ describe("client launcher traversal semantics", () => {
           current,
         ),
       ).toBe("unknown");
-      const packageRoot = join(root, "node_modules", "rea-agents");
+      const packageRoot = join(
+        root,
+        "node_modules",
+        `${PRODUCT_IDENTITY.packageName}`,
+      );
       const packageScript = join(packageRoot, "scripts", "rea.mjs");
       await mkdir(join(packageRoot, "scripts"), { recursive: true });
       await writeFile(
         join(packageRoot, "package.json"),
         JSON.stringify({
-          name: "rea-agents",
+          name: `${PRODUCT_IDENTITY.packageName}`,
           bin: { rea: "scripts/rea.mjs" },
         }),
       );

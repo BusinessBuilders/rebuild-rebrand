@@ -23,6 +23,7 @@ import {
   projectCliCommandOutput,
   projectCliInputFields,
 } from "../../../src/cli/projectCliAnalysisResult.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const commandProjectionContext = (name: string) => {
   const cli = createCli();
@@ -269,7 +270,7 @@ it("renders related_cli_flags and related_cli_commands from the CLI command regi
     details: {
       related_cli_commands: {
         analyze_function: "rea function",
-        procedure_pseudo_code: "rea decompile",
+        procedure_pseudo_code: `${BRAND.cliCommand} decompile`,
         search_procedures: "rea search --kind procedures",
         inspect_plist: "rea inspect-plist",
         inspect_wasm_artifact: "rea inspect-wasm-artifact",
@@ -476,13 +477,13 @@ it("omits MCP-only alternative operations from CLI target failure recovery", () 
         format: "evidence",
       },
       {
-        operation: () => "rea inspect-analysis-view",
+        operation: () => `${BRAND.cliCommand} inspect-analysis-view`,
         provider: (providerId) => `--provider ${providerId}`,
       },
     ),
   );
   expect(cliProjected.remediation.action).toContain(
-    "rea inspect-analysis-view",
+    `${BRAND.cliCommand} inspect-analysis-view`,
   );
   expect(cliProjected.remediation.action).not.toContain("get_evidence_bundle");
   expect(cliProjected.remediation.action).not.toContain(
@@ -520,7 +521,7 @@ it("retains mapped CLI alternatives beside MCP-only target recovery operations",
     "Choose another operation or provider",
   );
   expect(cliProjected.remediation.action).toContain(
-    "rea inspect-analysis-view",
+    `${BRAND.cliCommand} inspect-analysis-view`,
   );
   expect(cliProjected.remediation.action).not.toContain("get_evidence_bundle");
   expect(cliProjected.remediation.action).not.toContain(

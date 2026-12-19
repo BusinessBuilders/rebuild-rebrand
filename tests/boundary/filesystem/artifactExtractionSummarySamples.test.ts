@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { inspectAnalysisView } from "../../../src/application/analysisView/AnalysisViewService.js";
 import { artifactExtractionResultSchema } from "../../../src/domain/artifactGraph.js";
 import { createEvidence } from "../../../src/domain/evidence.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const digest = (character: string) => character.repeat(64);
 
@@ -44,7 +45,7 @@ const extraction = (count: number) =>
 
 const parent = createEvidence(
   { path: "/inputs/app.zip", sha256: digest("3"), format: "zip" },
-  { id: "rea-artifacts", name: "REA artifacts", version: "1" },
+  { id: "rea-artifacts", name: `${BRAND.shortName} artifacts`, version: "1" },
   {
     operation: "extract_artifact",
     parameters: { output_root: "/output" },

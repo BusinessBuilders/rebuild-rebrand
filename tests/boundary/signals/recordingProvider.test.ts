@@ -23,6 +23,7 @@ import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarnes
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { registerSignalCommands } from "../../../src/cli/signalCommands.js";
 import { silentLogger } from "../../../src/logger.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const producerSource = (mode: string, snapshotName: string): string =>
   `import {readFileSync, writeFileSync, chmodSync, truncateSync} from 'node:fs';
@@ -1165,7 +1166,7 @@ it("preserves termination signal and effective file ceiling as a resource failur
     capturedOutput: { signal: "SIGXFSZ", stderr: "before file limit\n" },
   });
   expect(analysisErrorRemediationAction(result.error)).toContain(
-    "REA retains the tighter inherited limit",
+    `${BRAND.shortName} retains the tighter inherited limit`,
   );
 });
 

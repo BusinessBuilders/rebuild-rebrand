@@ -31,6 +31,7 @@ import { CLAUDE_DESKTOP_STORE_PACKAGE_FAMILY } from "../../fixtures/claudeDeskto
 import { readClientRegistrationStatuses } from "../../../src/application/ClientRegistrationStatus.js";
 import { failedConfigurationMessage } from "../../../src/application/SetupClients.js";
 import { CURRENT_ENTRYPOINT_PATH } from "../../../src/process/CurrentEntrypointPath.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const registrationCommand = currentClientRegistrationCommand();
 
@@ -458,8 +459,7 @@ describe("JSON client configuration migration and provider paths", () => {
   it("migrates an unversioned npx registration and preserves sibling configuration", async () => {
     const directory = await createTestTempDirectory("rea-setup-");
     const configPath = join(directory, "mcp.json");
-    const original =
-      '{"theme":"dark","mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents","mcp"]},"other":{"command":"other"}}}\n';
+    const original = `{"theme":"dark","mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}","mcp"]},"other":{"command":"other"}}}\n`;
     await writeFile(configPath, original);
 
     expect(
@@ -601,14 +601,12 @@ describe("JSON client configuration shape diagnostics", () => {
   it.each([
     {
       format: "json" as const,
-      original:
-        '{"__proto__":{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}}',
+      original: `{"__proto__":{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}}`,
       serversKey: "mcpServers",
     },
     {
       format: "opencode" as const,
-      original:
-        '{"mcp":{"__proto__":{"servers":{"rea":{"type":"local","command":["npx","-y","rea-agents@6.6.0","mcp"]}}}}}',
+      original: `{"mcp":{"__proto__":{"servers":{"rea":{"type":"local","command":["npx","-y","${BRAND.packageName}@6.6.0","mcp"]}}}}}`,
       serversKey: "mcp",
     },
   ])(
@@ -629,7 +627,7 @@ describe("JSON client configuration shape diagnostics", () => {
         await inspectClientConfiguration(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ]),
       ).toMatchObject({ status: "update" });
@@ -637,7 +635,7 @@ describe("JSON client configuration shape diagnostics", () => {
         await configureClientConfiguration(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ]),
       ).toMatchObject({ status: "configured" });
@@ -645,7 +643,9 @@ describe("JSON client configuration shape diagnostics", () => {
       expect(Object.hasOwn(document, serversKey)).toBe(true);
       expect(Object.hasOwn(document[serversKey], "rea")).toBe(true);
       expect(document[serversKey].rea.command).toEqual(
-        format === "json" ? "npx" : ["npx", "-y", "rea-agents@6.6.0", "mcp"],
+        format === "json"
+          ? "npx"
+          : ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
       );
       const originalDocument = JSON.parse(original);
       expect(
@@ -660,7 +660,7 @@ describe("JSON client configuration shape diagnostics", () => {
         await inspectClientConfiguration(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ]),
       ).toMatchObject({ status: "already_current" });
@@ -688,7 +688,7 @@ describe("JSON client configuration shape diagnostics", () => {
         await inspectClientConfiguration(client, {}, [
           "npx",
           "-y",
-          "rea-agents@6.6.0",
+          `${BRAND.packageName}@6.6.0`,
           "mcp",
         ]),
       ).toEqual({
@@ -799,8 +799,7 @@ it("keeps setup and registration diagnostics blocked for a Store Claude package 
     "claude_desktop_config.json",
   );
   await mkdir(join(environment.APPDATA, "Claude"), { recursive: true });
-  const original =
-    '{"mcpServers":{"rea":{"command":"npx","args":["-y","rea-agents@6.6.0","mcp"]}}}\n';
+  const original = `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}\n`;
   await writeFile(config, original);
   const client = supportedClients(home, "win32", environment).find(
     (client) => client.name === "claude_desktop",

@@ -332,12 +332,13 @@ describe("Qwen Code effective settings", () => {
       mcpServers: {
         rea: {
           command: "npx",
-          args: ["-y", "rea-agents@1.0.0", "mcp"],
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
           env: { CALLER_SETTING: "kept" },
         },
       },
     });
-    if (command[1] === undefined) throw new Error("missing REA entrypoint");
+    if (command[1] === undefined)
+      throw new Error(`missing ${PRODUCT_IDENTITY.displayName} entrypoint`);
     expect(await status()).toMatchObject({
       config_path: defaults,
       command_identity: "owned",
@@ -422,7 +423,7 @@ describe("Qwen Code profile setup", () => {
       const skill = join(home, ".agents", "skills", PRODUCT_IDENTITY.skillName);
       await writeFile(join(skill, "user-notes.txt"), "user-authored");
       expect(await readFile(join(skill, "SKILL.md"), "utf8")).toContain(
-        "reverse-engineer-anything",
+        `${PRODUCT_IDENTITY.skillName}`,
       );
       expect(await setup.clientNeedsConfigure(client, {}, command)).toBe(false);
       expect(await setup.skillNeedsInstall([client.name])).toBe(false);

@@ -9,6 +9,7 @@ import {
 import { cleanupOwnedProcessGroup } from "./ProcessOwnership.js";
 import { describeSystemPs, resolveSystemPs } from "./systemPs.js";
 import { waitFor } from "../../tests/support/testWait.js";
+import { BRAND } from "../generatedBrand.js";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -54,7 +55,7 @@ it("names the executable or the fixed locations tried before PATH", () => {
 });
 
 it.runIf(process.platform === "darwin")(
-  "confirms owned cleanup on macOS when REA's own PATH cannot find ps",
+  `confirms owned cleanup on macOS when ${BRAND.shortName}'s own PATH cannot find ps`,
   async () => {
     vi.stubEnv("PATH", "/nonexistent-rea-path");
     const launch = await spawnOwnedProviderProcess({

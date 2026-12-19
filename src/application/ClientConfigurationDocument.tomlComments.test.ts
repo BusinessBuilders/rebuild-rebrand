@@ -7,6 +7,7 @@ import {
   serializeClientConfiguration,
   withClientServers,
 } from "./ClientConfigurationDocument.js";
+import { BRAND } from "../generatedBrand.js";
 
 const original = [
   'root = "retained # root string"',
@@ -77,7 +78,7 @@ it.each([
   },
 );
 
-it("retains comments from dotted REA assignments and nested inline values", () => {
+it(`retains comments from dotted ${BRAND.shortName} assignments and nested inline values`, () => {
   for (const source of [
     'mcp_servers.rea.command = "old # string token" # dotted note\n',
     'mcp_servers = { rea = { args = ["old # string token", # inline value note\n] }, other = { command = "other" } }\n',

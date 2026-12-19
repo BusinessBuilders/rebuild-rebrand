@@ -34,6 +34,7 @@ import {
 import { awaitAcknowledgement } from "../../fixtures/lifecycleAcknowledgement.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { waitFor } from "../../support/testWait.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const images = (result: CallToolResult) =>
   result.content.filter((block) => block.type === "image");
@@ -136,7 +137,7 @@ it("keeps a computer up, forwards actions with their images and tears it down on
   const after = await act("screenshot");
   expect(parseMcpToolError(after).error).toMatchObject({
     code: "invalid_request",
-    message: "No build computer has this id in this REA server.",
+    message: `No build computer has this id in this ${BRAND.shortName} server.`,
     remediation: { action: "Start one with start_build_computer." },
   });
 });
@@ -144,7 +145,7 @@ it("keeps a computer up, forwards actions with their images and tears it down on
 it("renders a build bundle from a request with REA's payload and starts it", async () => {
   const { computer, runner } = await fakes();
   const payload = join(runner.state, "rea-prod.tar.xz");
-  await writeFile(payload, "a packed REA build");
+  await writeFile(payload, `a packed ${BRAND.shortName} build`);
   const client = await connect({
     ...runner.environment,
     REA_BUILD_COMPUTER_REA_ARCHIVE: payload,
@@ -170,7 +171,7 @@ it("renders a build bundle from a request with REA's payload and starts it", asy
   });
   const env = join(runner.state, "bundle", "envs", "mousepad");
   expect(await readFile(join(env, "rea-payload.tar"), "utf8")).toBe(
-    "a packed REA build",
+    `a packed ${BRAND.shortName} build`,
   );
   const module = await readFile(join(env, "mousepad_app.py"), "utf8");
   expect(module).toContain('Launch(at="demand"');
@@ -195,7 +196,7 @@ it.each([
   async (entry, environment) => {
     const { runner } = await fakes();
     const payload = join(runner.state, "rea-prod.tar.xz");
-    await writeFile(payload, "a packed REA build");
+    await writeFile(payload, `a packed ${BRAND.shortName} build`);
     const client = await connect({
       ...runner.environment,
       REA_BUILD_COMPUTER_REA_ARCHIVE: payload,
@@ -759,7 +760,7 @@ it("cancels a computer's call in progress on close and refuses the calls waiting
       .error,
   ).toMatchObject({
     code: "invalid_request",
-    message: "No build computer has this id in this REA server.",
+    message: `No build computer has this id in this ${BRAND.shortName} server.`,
     remediation: { action: "Start one with start_build_computer." },
   });
 });

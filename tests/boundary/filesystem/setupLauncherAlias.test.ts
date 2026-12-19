@@ -19,6 +19,7 @@ import {
 import { readClientRegistrationInspections } from "../../../src/application/ClientRegistrationStatus.js";
 import { javaScriptRuntime } from "../../../src/domain/runtimeVersion.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it.skipIf(process.platform === "win32")(
   "registers a same-file PATH launcher whose manager-owned alias survives a version switch",
@@ -28,7 +29,13 @@ it.skipIf(process.platform === "win32")(
     const old = join(installs, "old");
     const next = join(installs, "next");
     const scriptWithin = (tag: string) =>
-      join("node_modules", ".mise", `rea-agents@${tag}`, "scripts", "rea.mjs");
+      join(
+        "node_modules",
+        ".mise",
+        `${BRAND.packageName}@${tag}`,
+        "scripts",
+        "rea.mjs",
+      );
     for (const [version, tag] of [
       [old, "old"],
       [next, "next"],
@@ -115,7 +122,7 @@ it.skipIf(process.platform === "win32")(
     await mkdir(directory);
     const script = join(root, "rea.mjs");
     const entrypoint = join(directory, "rea");
-    await writeFile(script, "// installed REA script\n");
+    await writeFile(script, `// installed ${BRAND.shortName} script\n`);
     await symlink(script, entrypoint);
     const command = () =>
       currentClientRegistrationCommand({
@@ -143,7 +150,7 @@ it.skipIf(process.platform === "win32")(
     const valid = join(root, "valid");
     const runtime = javaScriptRuntime(process.versions).id;
     const script = join(root, "rea.mjs");
-    await writeFile(script, "// selected REA script\n");
+    await writeFile(script, `// selected ${BRAND.shortName} script\n`);
     for (const directory of [foreign, missing, valid]) await mkdir(directory);
     await writeFile(join(foreign, runtime), '#!/bin/sh\nexec node "$@"\n', {
       mode: 0o700,
@@ -220,7 +227,7 @@ it.skipIf(process.platform === "win32")(
     const script = join(home, "rea.mjs");
     const config = join(home, ".cursor", "mcp.json");
     await symlink(process.execPath, executable);
-    await writeFile(script, "// selected REA script\n");
+    await writeFile(script, `// selected ${BRAND.shortName} script\n`);
     await mkdir(join(home, ".cursor"));
     const command = [executable, script, "mcp"];
     const original = JSON.stringify({

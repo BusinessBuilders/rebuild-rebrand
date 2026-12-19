@@ -18,6 +18,7 @@ import {
 } from "../../fixtures/environmentServe.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 // distinct-adapter: CLI checks manifest parent refusal, missing --evidence usage error, unreadable manifest path and authenticated capture capacity refusal before listening. MCP boundary checks replay-only manifest tool listing, exact/best-effort replay records and replacement state loading through the data plane.
 
 describe("rea environment-serve refusals", () => {
@@ -90,7 +91,7 @@ describe("rea environment-serve refusals", () => {
     ["--port=1e3", "port"],
     ["--host= ", "host"],
   ] as const)(
-    "refuses listener flag %s like rea mcp --http, before binding",
+    `refuses listener flag %s like ${BRAND.cliCommand} mcp --http, before binding`,
     async ([flag, field], { cli }) => {
       const root = await createTestTempDirectory(
         "rea-environment-serve-listener-",

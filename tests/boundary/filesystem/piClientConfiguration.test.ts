@@ -206,7 +206,7 @@ describe("Pi registration semantics", () => {
       if (!enabled)
         expect(status).toMatchObject({
           state: "stale",
-          remediation: "Open /mcp in Pi and enable the REA server.",
+          remediation: `Open /mcp in Pi and enable the ${PRODUCT_IDENTITY.displayName} server.`,
         });
     },
   );
@@ -219,7 +219,7 @@ describe("Pi registration semantics", () => {
       "_npx",
       "af752b90495482d7",
       "node_modules",
-      "rea-agents",
+      `${PRODUCT_IDENTITY.packageName}`,
       "scripts",
       "rea.mjs",
     );
@@ -484,7 +484,7 @@ describe("Pi project-scoped discovery and overrides", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@1.0.0", "mcp"],
+            args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
           },
         },
       }),
@@ -515,7 +515,7 @@ describe("Pi project-scoped discovery and overrides", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@1.0.0", "mcp"],
+            args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
             env: {
               REA_GHIDRA_STARTUP_TIMEOUT_MS: "bad",
             },
@@ -581,9 +581,11 @@ describe("Pi project-scoped partial overrides", () => {
       expectedPiProjectStatus("stale", projectConfigPath),
     );
     expect(piStatus?.remediation).toContain(
-      "REA setup writes only user-level client configuration and does not modify project-scoped configuration",
+      `${PRODUCT_IDENTITY.displayName} setup writes only user-level client configuration and does not modify project-scoped configuration`,
     );
-    expect(piStatus?.remediation).not.toContain("Run rea setup");
+    expect(piStatus?.remediation).not.toContain(
+      `Run ${PRODUCT_IDENTITY.cliBinary} setup`,
+    );
   });
 
   it("names the invalid project file when a flags-only override carries environment fields", async () => {
@@ -639,7 +641,7 @@ describe("Pi project-scoped inherited environment validation", () => {
         mcpServers: {
           rea: {
             command: "npx",
-            args: ["-y", "rea-agents@1.0.0", "mcp"],
+            args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
             env: {
               REA_GHIDRA_PROGRAM_NAME: "sample",
             },
@@ -703,7 +705,7 @@ describe("Pi project-scoped inherited environment validation", () => {
     expect(piStatus?.scope).toBeUndefined();
     expect(piStatus?.remediation).not.toContain(projectConfigPath);
     expect(piStatus?.remediation).not.toContain(
-      "REA setup writes only user-level configuration",
+      `${PRODUCT_IDENTITY.displayName} setup writes only user-level configuration`,
     );
   });
 });
@@ -796,7 +798,7 @@ describe("Pi standalone partial override validation", () => {
       expectedPiProjectStatus("invalid", projectConfigPath),
     );
     expect(piStatus?.remediation).toContain(
-      "REA setup writes only user-level configuration and does not modify project-scoped configuration",
+      `${PRODUCT_IDENTITY.displayName} setup writes only user-level configuration and does not modify project-scoped configuration`,
     );
   });
 });
@@ -808,7 +810,12 @@ describe("Pi project-scoped launcher provenance and fallback", () => {
     vi.spyOn(process, "cwd").mockReturnValue(projectDir);
     await trustPiProject(home, projectDir);
 
-    const staleCommand = ["npx", "-y", "rea-agents@1.0.0", "mcp"];
+    const staleCommand = [
+      "npx",
+      "-y",
+      `${PRODUCT_IDENTITY.packageName}@1.0.0`,
+      "mcp",
+    ];
 
     await writePiRegistration(client.configPath, staleCommand);
 
@@ -825,13 +832,21 @@ describe("Pi project-scoped launcher provenance and fallback", () => {
       launcher_scope: "user",
       config_path: projectConfigPath,
     });
-    expect(piStatus?.remediation).toContain("rea setup --client pi");
+    expect(piStatus?.remediation).toContain(
+      `${PRODUCT_IDENTITY.cliBinary} setup --client pi`,
+    );
     expect(piStatus?.remediation).not.toContain(projectConfigPath);
   });
 
   it.each([
-    { reference: "rea-agents@1.0.0", expected: "rea setup --client pi" },
-    { reference: "rea-agents", expected: "Run rea setup" },
+    {
+      reference: `${PRODUCT_IDENTITY.packageName}@1.0.0`,
+      expected: `${PRODUCT_IDENTITY.cliBinary} setup --client pi`,
+    },
+    {
+      reference: `${PRODUCT_IDENTITY.packageName}`,
+      expected: `Run ${PRODUCT_IDENTITY.cliBinary} setup`,
+    },
     { reference: "other-package", expected: "user-registration-file" },
   ])(
     "keeps both repairs when Pi disables a project override of $reference",
@@ -883,7 +898,7 @@ describe("Pi project-scoped package launcher repair", () => {
       vi.spyOn(process, "cwd").mockReturnValue(projectDir);
       await trustPiProject(home, projectDir);
 
-      const reference = `rea-agents@${version}`;
+      const reference = `${PRODUCT_IDENTITY.packageName}@${version}`;
       const staleCommand = ["npx", "-y", reference, "mcp"];
 
       const projectConfigPath = await writePiProjectServers(projectDir, {
@@ -900,10 +915,12 @@ describe("Pi project-scoped package launcher repair", () => {
         expectedPiProjectStatus("stale", projectConfigPath),
       );
       expect(piStatus?.remediation).toContain(
-        `Replace the launcher in ${projectConfigPath} with the installed JavaScript runtime and REA entry script`,
+        `Replace the launcher in ${projectConfigPath} with the installed JavaScript runtime and ${PRODUCT_IDENTITY.displayName} entry script`,
       );
       expect(piStatus?.remediation).toContain(reference);
-      expect(piStatus?.remediation).toContain("rea setup --client pi");
+      expect(piStatus?.remediation).toContain(
+        `${PRODUCT_IDENTITY.cliBinary} setup --client pi`,
+      );
       if (!enabled)
         expect(piStatus?.remediation).toContain(
           `Update or remove the rea registration in ${projectConfigPath}`,
@@ -953,7 +970,7 @@ describe("Pi project-scoped fallback on sibling servers", () => {
       config_path: client?.configPath,
     });
     expect(piStatus?.remediation).toContain(
-      "Run rea setup to add the REA registration",
+      `Run ${PRODUCT_IDENTITY.cliBinary} setup to add the ${PRODUCT_IDENTITY.displayName} registration`,
     );
   });
 });

@@ -11,6 +11,7 @@ import { systemUninstallHost } from "../../../src/application/Uninstall.js";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const cliLifecycle = (cli: TestCli, home: string, profile: string) => {
   const run = (arguments_: readonly string[]) =>
@@ -176,7 +177,8 @@ for (const [version, style, publicCli] of scenarios) {
       const command = publicCli
         ? [process.execPath, resolve("scripts/rea.mjs"), "mcp"]
         : currentClientRegistrationCommand({ platform: process.platform });
-      if (command[0] === undefined) throw new Error("Missing REA entrypoint");
+      if (command[0] === undefined)
+        throw new Error(`Missing ${BRAND.shortName} entrypoint`);
       const server = {
         command: command[0],
         args: command.slice(1),

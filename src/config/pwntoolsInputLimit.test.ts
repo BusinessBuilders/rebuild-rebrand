@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { pwntoolsInputBytes } from "./pwntoolsInputLimit.js";
 import { PWNTOOLS_LIMITS } from "../domain/native/pwntoolsResourceLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 const CONSTRAINT =
   "REA_PWNTOOLS_MAX_INPUT_BYTES must be a decimal integer from 1 to " +
-  "1073741824 bytes, and REA never installs Python or packages.";
+  `1073741824 bytes, and ${BRAND.shortName} never installs Python or packages.`;
 
 describe("pwntools input bound", () => {
   it("keeps the shipped default when the override is absent", () => {

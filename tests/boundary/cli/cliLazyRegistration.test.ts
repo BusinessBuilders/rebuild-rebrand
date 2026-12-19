@@ -189,7 +189,7 @@ describe("lazy CLI execution", () => {
         error: { code: "MCP_MODE_REMOVED" },
         meta: {
           command: "doctor",
-          cta: { commands: [{ command: "rea mcp" }] },
+          cta: { commands: [{ command: `${PRODUCT_IDENTITY.cliBinary} mcp` }] },
         },
       });
       expect(retired.stderr).not.toContain(COMPLETE_CLI_IMPORT);
@@ -302,7 +302,9 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
     label: "builtin completions --help",
     arguments: ["completions", "--help"],
     assertOutput: (stdout) => {
-      expect(stdout).toContain("Usage: rea completions");
+      expect(stdout).toContain(
+        `Usage: ${PRODUCT_IDENTITY.cliBinary} completions`,
+      );
     },
   },
   {
@@ -316,7 +318,9 @@ const LAZY_DISCOVERY_CASES: readonly LazyDiscoveryCase[] = [
     label: "MCP help",
     arguments: ["mcp", "--help"],
     assertOutput: (stdout) => {
-      expect(stdout).toContain("Usage: rea mcp <command>");
+      expect(stdout).toContain(
+        `Usage: ${PRODUCT_IDENTITY.cliBinary} mcp <command>`,
+      );
       expect(stdout).toContain("doctor");
     },
   },

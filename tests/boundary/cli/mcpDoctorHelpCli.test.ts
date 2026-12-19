@@ -1,6 +1,7 @@
 import { expect } from "vitest";
 
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const invalidDeadline = { REA_MCP_DOCTOR_DEADLINE_MS: "0" };
 const deadlineReport = {
@@ -64,7 +65,9 @@ cliTest(
         exitCode: 0,
         stderr: "",
       });
-      expect(result.stdout).toContain("Usage: rea mcp doctor [options]");
+      expect(result.stdout).toContain(
+        `Usage: ${BRAND.cliCommand} mcp doctor [options]`,
+      );
       expect(result.stdout).toContain("--format <toon|json|yaml|md|jsonl>");
       expect(result.stdout).toContain("--full-output");
       expect(result.stdout).toContain("--help, -h");

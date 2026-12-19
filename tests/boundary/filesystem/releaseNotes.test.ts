@@ -19,6 +19,7 @@ import {
   executeWorkflowFixture as exec,
   workflowGit as git,
 } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const cli = fileURLToPath(
   new URL("../../../scripts/release-notes.mjs", import.meta.url),
@@ -67,7 +68,10 @@ const pluginMarketplaces = [
   ".claude-plugin/marketplace.json",
   ".agents/plugins/marketplace.json",
 ] as const;
-const pluginMarketplace = (version: string, packageName = "rea-agents") => ({
+const pluginMarketplace = (
+  version: string,
+  packageName = `${BRAND.packageName}`,
+) => ({
   plugins: [
     { name: "rea", source: { source: "npm", package: packageName, version } },
   ],
@@ -596,7 +600,7 @@ it("requires release notes that Release Please can extract from the PR body", as
     readiness + releaseBody(f.notes),
     releaseBody(f.notes) + readiness,
     releaseBody(
-      `<details><summary>rea-agents: 6.4.0</summary>\n\n${f.notes}\n</details>`,
+      `<details><summary>${BRAND.packageName}: 6.4.0</summary>\n\n${f.notes}\n</details>`,
     ),
   ]) {
     await writeFile(body, validBody);
@@ -606,7 +610,7 @@ it("requires release notes that Release Please can extract from the PR body", as
     releaseBody(readiness + f.notes),
     f.notes,
     releaseBody(
-      `<details><summary>rea-agents: 6.5.0</summary>\n\n${f.notes}\n</details>`,
+      `<details><summary>${BRAND.packageName}: 6.5.0</summary>\n\n${f.notes}\n</details>`,
     ),
   ]) {
     await writeFile(body, invalidBody);

@@ -25,6 +25,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({
   platform: process.platform,
@@ -144,7 +145,7 @@ describe("FreeBuff configuration paths", () => {
     ).toEqual([
       {
         client: "shared",
-        path: join("/home/a", ".agents", "skills", "reverse-engineer-anything"),
+        path: join("/home/a", ".agents", "skills", `${BRAND.skillName}`),
       },
     ]);
   });
@@ -343,7 +344,7 @@ describe("uninstall applicability for shared FreeBuff storage", () => {
         name: "uninstall",
         status: "skipped",
         detail: expect.stringContaining(
-          "No REA registration, skill, or data was removed",
+          `No ${BRAND.shortName} registration, skill, or data was removed`,
         ),
       }),
     );

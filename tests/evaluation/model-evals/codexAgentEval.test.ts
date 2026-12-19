@@ -4,6 +4,7 @@ import { createEvidence } from "../../../src/domain/evidence.js";
 import type { JsonValue } from "../../../src/domain/jsonValue.js";
 import { evaluateCodexEvents } from "./CodexAgentEval.js";
 import { completedMessage } from "./AgentEvaluationFixtures.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const observation = (
   operation = "inspect_managed_artifact",
@@ -188,7 +189,7 @@ describe("Codex completed tool call parsing", () => {
       routed: false,
     },
     {
-      label: "verified REA alias",
+      label: `verified ${BRAND.shortName} alias`,
       identity: { server_name: "rea" },
       routed: true,
     },

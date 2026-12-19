@@ -12,6 +12,7 @@ import {
   PackagedDarwinHelperError,
 } from "./packagedDarwinHelper.js";
 import { awaitAcknowledgement } from "../../tests/fixtures/lifecycleAcknowledgement.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface HelperRequest {
   readonly arguments: readonly string[];
@@ -477,7 +478,7 @@ it("keeps the packaged helper path and repair advice when launch fails after pre
     const result = await reading.catch((cause: unknown) => cause);
     expect(result).toBeInstanceOf(PackagedDarwinHelperError);
     expect(result).toMatchObject({ path: executable, cause: failure });
-    expect((result as Error).message).toContain("Reinstall REA");
+    expect((result as Error).message).toContain(`Reinstall ${BRAND.shortName}`);
     expect(command.events).toEqual(["start:123", "finalized:123"]);
   } finally {
     command.release();

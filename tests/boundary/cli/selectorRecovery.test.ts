@@ -16,6 +16,7 @@ import { parseConfig } from "../../../src/config/parseConfig.js";
 import { rm } from "node:fs/promises";
 import { createIdaTarget, RecordingIdaMcp } from "../../fixtures/idaMcp.js";
 import { IdaSessionClient } from "../../../src/ida/IdaSessionClient.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const commandProjectionContext = () => {
   const cli = createCli();
@@ -51,7 +52,9 @@ it.each(["unresolved", "symbol"] as const)(
       expect(cli.remediation.action).toContain("Use incoming rea ");
     } else {
       expect(cli.remediation.action).toContain("rea search --kind procedures");
-      expect(cli.remediation.action).toContain("rea list-procedures");
+      expect(cli.remediation.action).toContain(
+        `${BRAND.cliCommand} list-procedures`,
+      );
       expect(cli.remediation.action).not.toContain("search_procedures");
     }
     expect(projectAnalysisError(failure)).toEqual(original);

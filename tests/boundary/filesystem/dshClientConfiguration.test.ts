@@ -26,6 +26,7 @@ import {
 import { systemUninstallHost } from "../../../src/application/Uninstall.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({
   platform: process.platform,
@@ -707,8 +708,7 @@ describe("DeepSeek Harness tool call timeout", () => {
     ]);
     expect(await dshStatus(home)).toMatchObject({
       state: "stale",
-      advisory:
-        "The configured toolCallTimeoutMs (300000 ms) is shorter than the 450000 ms REA recommends: its known provider allowance (330000 ms) plus 120000 ms of operation headroom. Setup writes toolCallTimeoutMs = 450000; it never lowers a longer value.",
+      advisory: `The configured toolCallTimeoutMs (300000 ms) is shorter than the 450000 ms ${BRAND.shortName} recommends: its known provider allowance (330000 ms) plus 120000 ms of operation headroom. Setup writes toolCallTimeoutMs = 450000; it never lowers a longer value.`,
     });
     expect((await configureDsh(client)).status).toBe("configured");
     expect(

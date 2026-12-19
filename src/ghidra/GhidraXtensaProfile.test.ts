@@ -27,6 +27,7 @@ import {
   type GhidraXtensaCall0Report,
 } from "./GhidraXtensaProfile.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 const configFor = (environment: NodeJS.ProcessEnv = {}) => {
   const parsed = parseConfig({ GHIDRA_INSTALL_DIR: "/ghidra", ...environment });
@@ -69,8 +70,7 @@ const target = (
   xtensa,
 });
 
-const ADMITTED =
-  "REA opens an Xtensa ELF in Ghidra only when its .xtensa.info section declares PC-relative literals (USE_ABSOLUTE_LITERALS=0) and the windowed (ABI=0) or call0 (ABI=1) ABI. No setting changes this check.";
+const ADMITTED = `${BRAND.shortName} opens an Xtensa ELF in Ghidra only when its .xtensa.info section declares PC-relative literals (USE_ABSOLUTE_LITERALS=0) and the windowed (ABI=0) or call0 (ABI=1) ABI. No setting changes this check.`;
 const CALL0 = { abi: { status: "declared", abi: "call0" } } as const;
 const DUPLICATE_LITERALS =
   "The Xtensa_Info note declares USE_ABSOLUTE_LITERALS more than once.";
@@ -330,7 +330,7 @@ describe("Ghidra Xtensa call0 prototype", () => {
       ]),
     );
     expect(limitations).toContain(
-      "Call0 prototype outcome: REA assigned __call0 to 4 functions (external functions included; thunks follow their targets) and 1 function definitions.",
+      `Call0 prototype outcome: ${BRAND.shortName} assigned __call0 to 4 functions (external functions included; thunks follow their targets) and 1 function definitions.`,
     );
   });
 

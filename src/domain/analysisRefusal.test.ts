@@ -17,6 +17,7 @@ import { runWithAnalysisRefusalSpelling } from "./analysisRefusalSpelling.js";
 import { analysisErrorProjectionSchema } from "./analysisErrorProjectionSchema.js";
 import type { AnalysisParameterLimit } from "./analysisSettings.js";
 import { BrowserObservationError } from "./browserObservationError.js";
+import { BRAND } from "../generatedBrand.js";
 
 const budgetError = (
   setting: Parameters<typeof analysisSettingLimit>[0],
@@ -86,12 +87,12 @@ describe("typed refusals", () => {
       applies_at: "next_startup",
     });
     expect(projected.remediation.action).toContain(
-      "Restart REA with a larger Node --max-old-space-size",
+      `Restart ${BRAND.shortName} with a larger Node --max-old-space-size`,
     );
     expect(
       projectAnalysisError(error, "invocation").remediation.action,
     ).toContain(
-      "Start the next REA invocation with a larger Node --max-old-space-size",
+      `Start the next ${BRAND.shortName} invocation with a larger Node --max-old-space-size`,
     );
     expect(projected.remediation.action).not.toContain(
       "update_analysis_settings",

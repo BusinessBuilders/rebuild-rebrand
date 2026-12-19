@@ -10,6 +10,7 @@ import {
   inspectClientRegistrationCommand,
 } from "../../../src/application/ClientRegistrationIdentity.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const aubeShim = (target: string): string => `#!/bin/sh
 # aube-bin-shim v2 target=${target}
@@ -216,7 +217,7 @@ it.skipIf(process.platform === "win32")(
       ).find(({ client }) => client === "opencode");
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(project);
     try {
-      await registerProject(["npx", "-y", "rea-agents@1.0.0", "mcp"]);
+      await registerProject(["npx", "-y", `${BRAND.packageName}@1.0.0`, "mcp"]);
       expect(await readProject()).toMatchObject({
         state: "stale",
         scope: "project",
@@ -345,7 +346,7 @@ it
 
 it.skipIf(process.platform === "win32").each([
   ["this installation's script", "owned", "owned", "stale"],
-  ["an installed REA package", "owned", "owned", "stale"],
+  [`an installed ${BRAND.shortName} package`, "owned", "owned", "stale"],
   ["an unverified package", "unknown", "foreign", "unknown"],
 ] as const)(
   "classifies a saved Aube launcher of another runtime whose target is %s",
@@ -358,10 +359,13 @@ it.skipIf(process.platform === "win32").each([
         ? entrypoint
         : (await installWithMise(join(home, "other", "rea"), "6.8.0"))
             .entrypoint;
-    if (target === "an installed REA package")
+    if (target === `an installed ${BRAND.shortName} package`)
       await writeFile(
         join(dirname(dirname(entrypoint)), "package.json"),
-        JSON.stringify({ name: "rea-agents", bin: { rea: "scripts/rea.mjs" } }),
+        JSON.stringify({
+          name: `${BRAND.packageName}`,
+          bin: { rea: "scripts/rea.mjs" },
+        }),
       );
     await rm(join(dirname(shim), "node"));
     const runtime = join(home, "old-node", "node");

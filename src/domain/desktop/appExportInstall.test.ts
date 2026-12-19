@@ -17,6 +17,7 @@ import {
   varicadPackage,
 } from "./debianPackageFile.fixture.js";
 import type { AptRepository, DesktopPackage } from "./desktopCapture.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const TYPORA_SOURCE = "https://downloads.typora.io/linux ./ Packages";
 
@@ -737,7 +738,7 @@ describe("installLimitations", () => {
       ...typora([repository()]),
       missing_libraries: ["libfoo.so.1"],
       uninstallable_library_packages: ["libppa1"],
-      library_packages_reason: "REA stopped after 512 libraries",
+      library_packages_reason: `${BRAND.shortName} stopped after 512 libraries`,
     };
     const install = exportInstall(installed, "typora", "arm64");
     if (!install.ok) throw new Error(install.error.reason);
@@ -753,7 +754,7 @@ describe("installLimitations", () => {
       "only the capture host's architecture, arm64",
     );
     expect(limitations).toContain(
-      "REA stopped after 512 libraries; not found on the capture host: libfoo.so.1; in packages neither the Ubuntu 24.04 archive nor a declared repository offers: libppa1",
+      `${BRAND.shortName} stopped after 512 libraries; not found on the capture host: libfoo.so.1; in packages neither the Ubuntu 24.04 archive nor a declared repository offers: libppa1`,
     );
     expect(limitations).toContain("Chromium's sandbox is off");
   });

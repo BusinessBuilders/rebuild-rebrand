@@ -17,6 +17,7 @@ import {
   writeProjectConfiguration as writeJson,
 } from "../../fixtures/projectRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const writeText = async (path: string, text: string) => {
   await mkdir(dirname(path), { recursive: true });
@@ -437,7 +438,10 @@ it("replaces overridden Kiro settings in user reads and inspects the winning age
   });
   await writeJson(agent, {
     mcpServers: {
-      rea: { command: "npx", args: ["-y", "rea-agents@5.0.0", "mcp"] },
+      rea: {
+        command: "npx",
+        args: ["-y", `${BRAND.packageName}@5.0.0`, "mcp"],
+      },
     },
   });
 
@@ -449,7 +453,7 @@ it("replaces overridden Kiro settings in user reads and inspects the winning age
   if (!userOnly.ok) throw new Error(userOnly.error.detail);
   expect(reaServer(userOnly.value.document, "rea")).toEqual({
     command: "npx",
-    args: ["-y", "rea-agents@5.0.0", "mcp"],
+    args: ["-y", `${BRAND.packageName}@5.0.0`, "mcp"],
   });
 
   const inspection = await inspectClientConfiguration(clientFor("kiro"), {}, [
@@ -468,7 +472,9 @@ it("removes a bare Copilot project server map during project uninstall", async (
   await writeJson(clientFor("copilot_cli").configPath, { mcpServers: {} });
   const projectFile = join(projectDirectory, ".mcp.json");
   await writeJson(projectFile, {
-    rea: copilotServer("npx", { args: ["-y", "rea-agents@5.0.0", "mcp"] }),
+    rea: copilotServer("npx", {
+      args: ["-y", `${BRAND.packageName}@5.0.0`, "mcp"],
+    }),
     peer: copilotServer("keep"),
   });
 

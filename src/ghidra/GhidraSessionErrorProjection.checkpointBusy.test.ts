@@ -8,6 +8,7 @@ import {
 } from "./GhidraCheckpoint.js";
 import { GhidraSessionError } from "./GhidraSessionError.js";
 import { projectSessionError } from "./GhidraSessionErrorProjection.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("a checkpoint being saved by another session", () => {
   it("projects as retryable contention, not as an invalid setting", () => {
@@ -28,7 +29,7 @@ describe("a checkpoint being saved by another session", () => {
     if (!(projected instanceof AnalysisCapabilityUnavailableError))
       throw new Error(`unexpected projection: ${projected.name}`);
     expect(projected.retryable).toBe(true);
-    expect(projected.message).toContain("another REA session");
+    expect(projected.message).toContain(`another ${BRAND.shortName} session`);
     expect(projected.message).toContain("run-a");
     expect(projected.remediationAction).toContain(
       "Wait for that session's save to finish",
@@ -51,7 +52,7 @@ describe("a checkpoint being saved by another session", () => {
         "REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS is 1200 ms (source launch environment; default 30000, floor 50, maximum 600000)",
       );
     expect(projected.remediationAction).toContain(
-      "environment that starts REA and restart REA",
+      `environment that starts ${BRAND.shortName} and restart ${BRAND.shortName}`,
     );
     expect(projectAnalysisError(projected, "continuing").details).toMatchObject(
       {

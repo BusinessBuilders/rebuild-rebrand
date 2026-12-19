@@ -7,6 +7,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { unrelatedValues } from "../../fixtures/unrelatedTomlValues.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { tomlSetupCli } from "./tomlSetupCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const scenarios = [
   {
@@ -21,7 +22,7 @@ const scenarios = [
       "[mcp_servers.rea]",
       "# inside the rea table",
       'command = "npx"',
-      'args = ["-y", "rea-agents@6.1.0", "mcp"]',
+      `args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"]`,
       "",
       "# between rea and its environment",
       "[mcp_servers.rea.env]",
@@ -55,7 +56,7 @@ const scenarios = [
       "# about rea",
       "[mcp_servers.rea]",
       'command = "npx"',
-      'args = ["-y", "rea-agents@6.1.0", "mcp"]',
+      `args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"]`,
       "# trailing note without a line break",
     ].join("\n"),
     comments: ["# about rea", "# trailing note without a line break"],
@@ -98,7 +99,7 @@ cliTest(
       const text = await readFile(path, "utf8");
       configured.push({ path, text });
       for (const comment of comments) expect(text, path).toContain(comment);
-      expect(text, path).not.toContain("rea-agents@6.1.0");
+      expect(text, path).not.toContain(`${BRAND.packageName}@6.1.0`);
       expect(unrelatedValues(text), path).toEqual(unrelated);
       expect(parseToml(text), path).toHaveProperty("mcp_servers.rea.command");
       expect(await readFile(`${path}.rea.backup`, "utf8"), path).toBe(original);

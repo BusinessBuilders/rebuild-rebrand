@@ -14,6 +14,7 @@ import { JADX_RELEASE } from "../../../src/android/JadxRelease.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { writeJadxJarInventory } from "../../fixtures/android/jadxJar.js";
 import { writeOrderedZip } from "../../fixtures/artifactEntryOrder.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const inspectJadxProvider = (
   environment: Parameters<typeof inspectProvider>[0],
@@ -333,7 +334,7 @@ it("classifies missing Windows native controls and directs package recovery", as
   expect(inspection.checks[0]?.classification).toBe("missing_dependency");
   expect(inspection.checks[0]?.code).toBe("runtime_missing");
   expect(inspection.checks[0]?.remediation).toContain(
-    "Windows x64 REA package",
+    `Windows x64 ${BRAND.shortName} package`,
   );
   expect(inspection.checks[0]?.remediation).not.toContain("JAVA_HOME");
 });

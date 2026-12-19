@@ -4,6 +4,7 @@ import { projectAnalysisView } from "./analysisView.js";
 import type { AnalysisViewParent } from "./analysisViewParent.js";
 import { nugetNupkgSummaryViewResultSchema } from "./summarySchemas/nugetNupkgSummarySchema.js";
 import { analysisViewRequestSchema } from "./analysisViewRequest.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const report = {
   artifact: {
@@ -51,7 +52,11 @@ const parent = (): AnalysisViewParent => {
       sha256: report.artifact.sha256,
       format: "file",
     },
-    { id: "rea-nuget-nupkg", name: "REA NuGet package reader", version: "1" },
+    {
+      id: "rea-nuget-nupkg",
+      name: `${BRAND.shortName} NuGet package reader`,
+      version: "1",
+    },
     {
       operation: "inspect_nuget_nupkg",
       parameters: {},

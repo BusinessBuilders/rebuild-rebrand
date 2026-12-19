@@ -17,13 +17,14 @@ import { spawn as spawnPty } from "@lydell/node-pty";
 import { describe, expect, it } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 
 const UNSUPPORTED_NODE_RECOVERY_LINUX_X64 =
-  "REA installation failed: Node.js 20.0.0 is unsupported.\n" +
+  `${BRAND.shortName} installation failed: Node.js 20.0.0 is unsupported.\n` +
   "\n" +
-  "REA requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+. Install one via:\n" +
+  `${BRAND.shortName} requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+. Install one via:\n` +
   "  nvm:  nvm install 24 && nvm use 24      (https://github.com/nvm-sh/nvm)\n" +
   "  fnm:  fnm install 24 && fnm use 24      (https://github.com/Schniz/fnm)\n" +
   "  Direct download for linux/x64:\n" +
@@ -78,10 +79,10 @@ describe("curl installer scenarios", () => {
       REA_VERSION: "0.3.0",
       PATH: fixture.bin,
     });
-    expect(result.stdout).toContain("REA 0.3.0 is installed");
+    expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(result.stdout).toContain("Run ");
     expect(await readFile(fixture.npmLog, "utf8")).toBe(
-      `install --global --prefix ${join(fixture.home, ".local")} rea-agents@0.3.0\n`,
+      `install --global --prefix ${join(fixture.home, ".local")} ${BRAND.packageName}@0.3.0\n`,
     );
     expect(await readFile(fixture.reaLog, "utf8")).toBe("--version\n");
     expect(await readdir(fixture.temporary)).toEqual([]);
@@ -95,7 +96,7 @@ describe("curl installer scenarios", () => {
       ["--version", "0.3.0", "--dry-run"],
       { PATH: fixture.bin },
     );
-    expect(result.stdout).toContain("rea-agents@0.3.0");
+    expect(result.stdout).toContain(`${BRAND.packageName}@0.3.0`);
     expect(result.stdout).toContain("no changes made");
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -108,7 +109,7 @@ describe("curl installer scenarios", () => {
       FAKE_CURL_BODY: '{"tag_name":"rea-agents-0.4.1"}',
     });
     expect(result.stdout).toContain("Version: 0.4.1");
-    expect(result.stdout).toContain("rea-agents@0.4.1");
+    expect(result.stdout).toContain(`${BRAND.packageName}@0.4.1`);
     expect(result.stdout).toContain("no changes made");
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -126,55 +127,55 @@ describe("curl installer scenarios", () => {
       "unreadable Node version",
       ["--version", "0.3.0"],
       { FAKE_NODE_VERSION: "invalid" },
-      "REA installation failed: the active Node.js version could not be read. Check that node works and is on PATH, then retry.\n",
+      `${BRAND.shortName} installation failed: the active Node.js version could not be read. Check that node works and is on PATH, then retry.\n`,
     ],
     [
       "release lookup",
       [],
       { FAKE_CURL_FAIL: "1" },
-      "REA installation failed: the latest REA release could not be resolved. Check network access or pass --version VERSION, then retry.\n",
+      `${BRAND.shortName} installation failed: the latest ${BRAND.shortName} release could not be resolved. Check network access or pass --version VERSION, then retry.\n`,
     ],
     [
       "release response",
       [],
       { FAKE_CURL_BODY: "not-json" },
-      "REA installation failed: the release response was invalid. Retry later or pass --version VERSION.\n",
+      `${BRAND.shortName} installation failed: the release response was invalid. Retry later or pass --version VERSION.\n`,
     ],
     [
       "release tag",
       [],
       { FAKE_CURL_BODY: '{"tag_name":"unrelated-1.0.0"}' },
-      "REA installation failed: the latest release tag was invalid. Retry later or pass --version VERSION.\n",
+      `${BRAND.shortName} installation failed: the latest release tag was invalid. Retry later or pass --version VERSION.\n`,
     ],
     [
       "npm failure",
       ["--version", "0.3.0"],
       { FAKE_NPM_FAIL: "1" },
-      "REA installation failed: npm could not install REA. Check registry access and npm permissions, then retry.\n",
+      `${BRAND.shortName} installation failed: npm could not install ${BRAND.shortName}. Check registry access and npm permissions, then retry.\n`,
     ],
     [
       "npm prefix",
       ["--version", "0.3.0"],
       { FAKE_PLATFORM: "Darwin", FAKE_NPM_PREFIX_FAIL: "1" },
-      "REA installation failed: the npm global prefix could not be read. Repair the npm configuration, then retry.\n",
+      `${BRAND.shortName} installation failed: the npm global prefix could not be read. Repair the npm configuration, then retry.\n`,
     ],
     [
       "missing installed command",
       ["--version", "0.3.0"],
       { FAKE_NPM_SKIP_BINARY: "1" },
-      "REA installation failed: npm completed without installing the rea command. Check the npm global bin directory and PATH, then retry.\n",
+      `${BRAND.shortName} installation failed: npm completed without installing the rea command. Check the npm global bin directory and PATH, then retry.\n`,
     ],
     [
       "unreadable installed version",
       ["--version", "0.3.0"],
       { FAKE_REA_VERSION_FAIL: "1" },
-      "REA installation failed: the installed REA version could not be read. Reinstall the requested version, then retry.\n",
+      `${BRAND.shortName} installation failed: the installed ${BRAND.shortName} version could not be read. Reinstall the requested version, then retry.\n`,
     ],
     [
       "version mismatch",
       ["--version", "0.3.0"],
       { FAKE_REA_VERSION: "9.9.9" },
-      "REA installation failed: installed version 9.9.9 does not match 0.3.0. Reinstall the requested version, then retry.\n",
+      `${BRAND.shortName} installation failed: installed version 9.9.9 does not match 0.3.0. Reinstall the requested version, then retry.\n`,
     ],
   ] as const)(
     "fails closed with actionable recovery for %s",
@@ -197,8 +198,7 @@ describe("curl installer scenarios", () => {
     await expect(
       runInstaller(fixture, [], { PATH: fixture.bin }),
     ).rejects.toMatchObject({
-      stderr:
-        "REA installation failed: curl is required to look up the latest REA release. Install curl or pass --version VERSION, then retry.\n",
+      stderr: `${BRAND.shortName} installation failed: curl is required to look up the latest ${BRAND.shortName} release. Install curl or pass --version VERSION, then retry.\n`,
     });
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -212,8 +212,7 @@ describe("installer reported version", () => {
     await expect(
       runInstaller(fixture, ["--version", "0.3.0"], { FAKE_REA_VERSION: "" }),
     ).rejects.toMatchObject({
-      stderr:
-        "REA installation failed: the installed REA version could not be read. Reinstall the requested version, then retry.\n",
+      stderr: `${BRAND.shortName} installation failed: the installed ${BRAND.shortName} version could not be read. Reinstall the requested version, then retry.\n`,
     });
   });
 });
@@ -226,7 +225,7 @@ describe("installer PATH report", () => {
       ["--version", "0.3.0", "--no-setup"],
       { PATH: fixture.bin },
     );
-    expect(result.stdout).toContain("REA 0.3.0 is installed");
+    expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(result.stdout).toContain(
       `NOTE: the installed command is not on PATH: ${join(fixture.home, ".local/bin/rea")}\n`,
     );
@@ -245,7 +244,7 @@ describe("installer PATH report", () => {
         PATH: `${join(fixture.home, ".local/bin")}:${fixture.bin}`,
       },
     );
-    expect(result.stdout).toContain("REA 0.3.0 is installed");
+    expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(result.stdout).not.toContain(
       "NOTE: the installed command is not on PATH:",
     );
@@ -262,7 +261,7 @@ describe("installer PATH report", () => {
       ["--version", "0.3.0", "--no-setup"],
       { PATH: [fixture.bin, installDirectory].join(delimiter) },
     );
-    expect(result.stdout).toContain("REA 0.3.0 is installed");
+    expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(result.stdout).toContain("NOTE: bare rea resolves to " + oldRea);
     expect(result.stderr).toBe("");
   });
@@ -338,13 +337,14 @@ describe("installer TTY fallback", () => {
       expect(exitCode, output).toBe(expectedExit);
       expect(output).toContain(
         startsSetup
-          ? "Starting REA setup..."
+          ? `Starting ${BRAND.shortName} setup...`
           : `Run ${join(fixture.home, ".local/bin/rea")} setup to configure Hopper and agents.`,
       );
       expect(await readFile(fixture.reaLog, "utf8")).toBe(
         startsSetup ? "--version\nsetup\n" : "--version\n",
       );
-      if (!startsSetup) expect(output).not.toContain("Starting REA setup...");
+      if (!startsSetup)
+        expect(output).not.toContain(`Starting ${BRAND.shortName} setup...`);
       expect(output).not.toContain("/dev/tty");
       if (mode === "redirect")
         expect(await readFile(fixture.installerStderrLog, "utf8")).toBe("");
@@ -488,7 +488,7 @@ describe("Linux user-prefix installer", () => {
       "--global",
       "--prefix",
       join(home, ".local"),
-      "rea-agents@0.3.0",
+      `${BRAND.packageName}@0.3.0`,
       "",
     ]);
     expect((await readFile(argvLog)).toString()).toBe(printed.stdout);
@@ -503,11 +503,11 @@ describe("native macOS installer", () => {
       FAKE_NPM_PREFIX: join(fixture.home, "npm global prefix"),
     });
     expect(result.stdout).toContain(
-      "  Command: npm install --global rea-agents@0.3.0\n",
+      `  Command: npm install --global ${BRAND.packageName}@0.3.0\n`,
     );
-    expect(result.stdout).toContain("REA 0.3.0 is installed");
+    expect(result.stdout).toContain(`${BRAND.shortName} 0.3.0 is installed`);
     expect(await readFile(fixture.npmLog, "utf8")).toBe(
-      "prefix --global\ninstall --global rea-agents@0.3.0\n",
+      `prefix --global\ninstall --global ${BRAND.packageName}@0.3.0\n`,
     );
     expect(await readFile(fixture.reaLog, "utf8")).toBe("--version\n");
     expect(await readdir(fixture.temporary)).toEqual([]);
@@ -521,8 +521,7 @@ describe("installer semantic version parsing", () => {
       runInstaller(fixture, ["--version", "", "--dry-run"]),
     ).rejects.toMatchObject({
       stdout: "",
-      stderr:
-        "REA installation failed: version must be an exact semantic version.\n",
+      stderr: `${BRAND.shortName} installation failed: version must be an exact semantic version.\n`,
     });
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -541,8 +540,7 @@ describe("installer semantic version parsing", () => {
         runInstaller(fixture, ["--version", version, "--dry-run"]),
       ).rejects.toMatchObject({
         stdout: "",
-        stderr:
-          "REA installation failed: version must be an exact semantic version.\n",
+        stderr: `${BRAND.shortName} installation failed: version must be an exact semantic version.\n`,
       });
       await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
         code: "ENOENT",
@@ -563,10 +561,10 @@ describe("installer semantic version parsing", () => {
     expect(failure).toBeInstanceOf(Error);
     const stderr = getProcessOutput(failure, "stderr");
     expect(stderr).toBe(
-      "REA installation failed: npm cannot install an exact version with build metadata. Pass a version without build metadata, then retry.\n",
+      `${BRAND.shortName} installation failed: npm cannot install an exact version with build metadata. Pass a version without build metadata, then retry.\n`,
     );
     expect(getProcessOutput(failure, "stdout")).not.toContain(
-      "REA install plan",
+      `${BRAND.shortName} install plan`,
     );
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -596,10 +594,10 @@ describe("installer semantic version parsing", () => {
     );
     expect(failure).toBeInstanceOf(Error);
     expect(getProcessOutput(failure, "stderr")).toBe(
-      "REA installation failed: npm cannot install an exact version with build metadata. Pass a version without build metadata, then retry.\n",
+      `${BRAND.shortName} installation failed: npm cannot install an exact version with build metadata. Pass a version without build metadata, then retry.\n`,
     );
     expect(getProcessOutput(failure, "stdout")).not.toContain(
-      "REA install plan",
+      `${BRAND.shortName} install plan`,
     );
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -613,8 +611,7 @@ describe("installer semantic version parsing", () => {
         FAKE_CURL_BODY: '{"tag_name":"rea-agents-1.2.3-01"}',
       }),
     ).rejects.toMatchObject({
-      stderr:
-        "REA installation failed: the latest release tag was invalid. Retry later or pass --version VERSION.\n",
+      stderr: `${BRAND.shortName} installation failed: the latest release tag was invalid. Retry later or pass --version VERSION.\n`,
     });
     await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
       code: "ENOENT",

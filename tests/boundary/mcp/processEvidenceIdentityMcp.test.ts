@@ -30,9 +30,10 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 
 import { verifyReconstruction } from "../../../src/domain/reconstructionVerification.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 const providerNames = [
-  "REA process capture",
-  "REA deterministic process harness",
+  `${BRAND.shortName} process capture`,
+  `${BRAND.upstreamName} deterministic process harness`,
 ];
 
 const captureEvidence = (
@@ -92,7 +93,7 @@ const connectedComparison = async () => {
   const comparison = inlineEvidence(response);
   expect(comparison.provider).toEqual({
     id: "rea-process",
-    name: "REA process capture",
+    name: `${BRAND.shortName} process capture`,
     version: "3",
   });
   expect(comparison.normalized_result).toMatchObject({ status: "unchanged" });
@@ -420,7 +421,7 @@ it("separately rejects a tampered digest before admission to any consumer or ses
     ...comparison,
     provider: {
       ...comparison.provider,
-      name: "REA deterministic process harness",
+      name: `${BRAND.upstreamName} deterministic process harness`,
     },
   };
   const digestMismatch = /semantic identifier does not match/u;

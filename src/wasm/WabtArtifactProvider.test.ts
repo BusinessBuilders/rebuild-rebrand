@@ -21,6 +21,7 @@ import { projectAnalysisError } from "../domain/analysisErrorProjection.js";
 import { primaryAnalysisError } from "../domain/analysisErrorBase.js";
 import { AnalysisCancelledError } from "../domain/analysisErrorCore.js";
 import { admitWabtVersion, wabtReleaseLimitation } from "./WabtRelease.js";
+import { BRAND } from "../generatedBrand.js";
 
 const VERIFIED_BANNER = `${WABT_VERSION}\n`;
 
@@ -1306,7 +1307,7 @@ it.each([false, true])(
       undefined,
       () => {
         throw new PrivateRuntimeRootUnavailableError(
-          "REA Windows native controls are unavailable: probe failure",
+          `${BRAND.shortName} Windows native controls are unavailable: probe failure`,
           { retryable },
         );
       },
@@ -1323,7 +1324,7 @@ it.each([false, true])(
         retryable,
         userMessage: undefined,
         message: expect.stringContaining(
-          "REA Windows native controls are unavailable",
+          `${BRAND.shortName} Windows native controls are unavailable`,
         ),
       },
     });

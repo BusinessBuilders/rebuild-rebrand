@@ -4,6 +4,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const put = async (
   path: string,
@@ -30,12 +31,12 @@ const uninstallProject = (
 
 const projectRegistration = {
   command: "npx",
-  args: ["-y", "rea-agents", "mcp"],
+  args: ["-y", `${BRAND.packageName}`, "mcp"],
 };
 const piRegistration = { ...projectRegistration, enabled: false };
 const openCodeRegistration = {
   type: "local",
-  command: ["npx", "-y", "rea-agents", "mcp"],
+  command: ["npx", "-y", `${BRAND.packageName}`, "mcp"],
 };
 const openCodePeer = { type: "local", command: ["unrelated", "mcp"] };
 const openCodeRemote = { type: "remote", url: "https://example.invalid/mcp" };
@@ -451,7 +452,7 @@ for (const aliasedClient of ["opencode", "pi"] as const) {
 }
 
 cliTest(
-  "project uninstall removes an owned launcher with invalid REA environment settings",
+  `project uninstall removes an owned launcher with invalid ${BRAND.shortName} environment settings`,
   async ({ cli }) => {
     const root = await createTestTempDirectory(
       "rea-project-uninstall-invalid-owned-",

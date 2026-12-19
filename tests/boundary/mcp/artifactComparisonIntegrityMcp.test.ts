@@ -8,6 +8,7 @@ import { createEvidence, type Evidence } from "../../../src/domain/evidence.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarness.js";
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const verifyRetainedComparison = async (
   left: Evidence,
@@ -19,7 +20,7 @@ const verifyRetainedComparison = async (
     unknownTarget("derived-from-linked-evidence"),
     {
       id: "rea-artifact-comparison",
-      name: "REA artifact comparison",
+      name: `${BRAND.shortName} artifact comparison`,
       version: "1",
     },
     {

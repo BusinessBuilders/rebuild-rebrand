@@ -37,6 +37,7 @@ import {
   createSharedMcpSession,
   type TestCli,
 } from "../support/cli/cliFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const parityMcp = createSharedMcpSession(async (registerCleanup, isClosed) => {
   if (isClosed()) throw new Error("SQLite parity MCP session is closed");
@@ -1259,7 +1260,7 @@ cliTest.runIf(SQLITE_NATIVE_LIMITS_AVAILABLE)(
     }
     const before = await readFile(path);
     const call = await parityMcp.session.call();
-    const message = `SQLite cannot evaluate selected column(s) of table "t" on REA's read-only connection: "b": unknown function: application_digest()`;
+    const message = `SQLite cannot evaluate selected column(s) of table "t" on ${BRAND.shortName}'s read-only connection: "b": unknown function: application_digest()`;
     const expectedError = {
       code: "capability_unavailable",
       retryable: false,

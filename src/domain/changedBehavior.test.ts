@@ -13,6 +13,7 @@ import {
 } from "./evidence.js";
 import { functionComparisonResultSchema } from "./functionComparisonSchemas.js";
 import type { JsonValue } from "./jsonValue.js";
+import { BRAND } from "../generatedBrand.js";
 
 const source = (digit: string): Evidence =>
   createEvidence(
@@ -42,8 +43,8 @@ const comparison = (
     {
       id: process ? "rea-process" : "rea-artifact-comparison",
       name: process
-        ? "REA deterministic process harness"
-        : "REA artifact comparison",
+        ? `${BRAND.upstreamName} deterministic process harness`
+        : `${BRAND.shortName} artifact comparison`,
       version: operation === "compare_process_captures" ? "3" : "1",
     },
     {

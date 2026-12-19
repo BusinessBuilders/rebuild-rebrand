@@ -8,6 +8,7 @@ import { createCliShell } from "../../../src/cli/cliShell.js";
 import { renderFailure } from "../../../src/cli/outputEnvelope.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { serveInProcessCli } from "../../support/cli/serveInProcessCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const shell = () =>
   createCliShell({
@@ -43,8 +44,8 @@ it.for([
   expect(reply.exitCode).toBe(1);
   expect(JSON.parse(reply.stdout)).toMatchObject({
     code: "MCP_MODE_REMOVED",
-    message: expect.stringContaining("rea mcp"),
-    cta: { commands: [{ command: "rea mcp" }] },
+    message: expect.stringContaining(`${BRAND.cliCommand} mcp`),
+    cta: { commands: [{ command: `${BRAND.cliCommand} mcp` }] },
   });
 });
 
@@ -82,7 +83,7 @@ cliTest("refuses per-command MCP through the public CLI", async ({ cli }) => {
     expect(reply.exitCode, JSON.stringify(arguments_)).toBe(1);
     expect(reply.json).toMatchObject({
       code: "MCP_MODE_REMOVED",
-      cta: { commands: [{ command: "rea mcp" }] },
+      cta: { commands: [{ command: `${BRAND.cliCommand} mcp` }] },
     });
   }
 });
@@ -96,7 +97,7 @@ cliTest.skipIf(process.platform === "win32")(
     });
     expect(reply.exitCode).toBe(1);
     expect(reply.stdout).toContain("Error (MCP_MODE_REMOVED)");
-    expect(reply.stdout).toContain("rea mcp");
+    expect(reply.stdout).toContain(`${BRAND.cliCommand} mcp`);
   },
 );
 
@@ -105,11 +106,11 @@ it.for([false, true])(
   (fullOutput) => {
     const render = (tokenCount: boolean) =>
       renderFailure(
-        { code: "MCP_MODE_REMOVED", message: "Use rea mcp" },
+        { code: "MCP_MODE_REMOVED", message: `Use ${BRAND.cliCommand} mcp` },
         { command: "doctor", duration: "0ms" },
         {
           description: "Suggested command:",
-          commands: [{ command: "rea mcp" }],
+          commands: [{ command: `${BRAND.cliCommand} mcp` }],
         },
         {
           format: "json",

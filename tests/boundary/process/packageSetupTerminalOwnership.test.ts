@@ -18,6 +18,7 @@ import { systemProcessOwnershipHost } from "../../../src/process/ProcessOwnershi
 import { liveProcesses } from "../../../src/process/ProcessOwnershipProcessTree.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processTest } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const unchangedConfiguration = '{"callerSelected":"preserved"}\n';
 const timeoutMessage =
@@ -214,7 +215,7 @@ process.stdin.on("data", (data) => {
   process.stdout.write("\\u001b[?25hNo changes were made.\\n", () => process.exit(0));
 });
 process.stdin.resume();
-process.stdout.write("Which agents should use REA?");
+process.stdout.write("Which agents should use ${BRAND.shortName}?");
 `;
 
 const redirectedStandinSource = `

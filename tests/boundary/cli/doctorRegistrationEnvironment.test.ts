@@ -6,6 +6,7 @@ import { z } from "zod";
 import { elf, thinMach } from "../../../src/domain/binaryTarget.fixture.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const writeAdmittedGhidra = async (root: string) => {
   const jdk = join(root, "jdk");
@@ -169,7 +170,7 @@ cliTest.skipIf(!["darwin", "linux"].includes(process.platform))(
             providers: ["ghidra"],
           },
           remediation: expect.stringContaining(
-            "rea setup --client claude_code --skill=false --dry-run",
+            `${BRAND.cliCommand} setup --client claude_code --skill=false --dry-run`,
           ),
         }),
       );

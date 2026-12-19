@@ -8,6 +8,7 @@ import type { ProcessCaptureFinalization } from "../../domain/process/processCap
 import { awaitTerminalExit } from "./ProcessCaptureLifecycle.js";
 import type { ProcessTimer } from "./ProcessTimer.js";
 import { monotonicProcessCaptureClock } from "./ProcessCaptureClock.js";
+import { BRAND } from "../../generatedBrand.js";
 
 vi.mock("node:timers/promises", async (importOriginal) => {
   const timers = await importOriginal<typeof import("node:timers/promises")>();
@@ -412,8 +413,7 @@ it("stops waiting for a hung delivery once the exit is observed", async () => {
     {
       signal: "SIGTERM",
       delivery: "unverified",
-      reason:
-        "delivery did not settle within REA's fixed 1000 ms signal-delivery grace; this release has no runtime override and a larger finalization_ms does not extend it",
+      reason: `delivery did not settle within ${BRAND.shortName}'s fixed 1000 ms signal-delivery grace; this release has no runtime override and a larger finalization_ms does not extend it`,
     },
   ]);
   expect(exit.signal, "the observed exit is kept").toBe(0);
@@ -496,8 +496,7 @@ it("stops waiting when the escalation delivery never settles and no exit arrives
   ).toMatchObject({
     signal: "SIGKILL",
     delivery: "unverified",
-    reason:
-      "delivery did not settle within REA's fixed 1000 ms signal-delivery grace; this release has no runtime override and a larger finalization_ms does not extend it",
+    reason: `delivery did not settle within ${BRAND.shortName}'s fixed 1000 ms signal-delivery grace; this release has no runtime override and a larger finalization_ms does not extend it`,
   });
   expect(result.finalization).toMatchObject({
     elapsed_ms: null,

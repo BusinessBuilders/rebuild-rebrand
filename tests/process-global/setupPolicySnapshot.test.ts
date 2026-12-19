@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const refresh = vi.hoisted(() => ({
   afterDiscovery: undefined as undefined | (() => Promise<void>),
@@ -101,7 +102,7 @@ it("rechecks registration ownership after preflight before creating any backup",
     await inspectClientConfiguration(client, {}, [
       "npx",
       "-y",
-      "rea-agents@6.8.0",
+      `${BRAND.packageName}@6.8.0`,
       "mcp",
     ]),
   ).toMatchObject({ status: "update" });

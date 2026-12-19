@@ -117,7 +117,7 @@ describe("client registration status", () => {
           state: "missing",
           command: [],
           remediation: expect.stringContaining(
-            "rea setup to add the REA registration",
+            `${PRODUCT_IDENTITY.cliBinary} setup to add the ${PRODUCT_IDENTITY.displayName} registration`,
           ),
         }),
       ]),
@@ -258,11 +258,11 @@ describe("client registration launcher identity", () => {
     await mkdir(join(home, ".codex"));
     await writeFile(
       join(home, ".codex", "config.toml"),
-      '[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents", "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n',
+      `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}", "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n`,
     );
     await writeFile(
       join(home, ".claude.json"),
-      '{"mcpServers":{"rea":{"command":"bunx","args":["rea-agents","mcp"]}}}',
+      `{"mcpServers":{"rea":{"command":"bunx","args":["${PRODUCT_IDENTITY.packageName}","mcp"]}}}`,
     );
 
     const statuses = await readClientRegistrationStatuses(home, undefined, {
@@ -271,19 +271,19 @@ describe("client registration launcher identity", () => {
     expect(statuses).toEqual([
       expect.objectContaining({
         client: "claude_code",
-        command: ["bunx", "rea-agents", "mcp"],
+        command: ["bunx", `${PRODUCT_IDENTITY.packageName}`, "mcp"],
         command_identity: "owned",
-        package_reference: "rea-agents",
+        package_reference: `${PRODUCT_IDENTITY.packageName}`,
         state: "stale",
         remediation: expect.stringContaining(
-          "rea setup to refresh this registration",
+          `${PRODUCT_IDENTITY.cliBinary} setup to refresh this registration`,
         ),
       }),
       expect.objectContaining({
         client: "codex",
-        command: ["npx", "-y", "rea-agents", "mcp"],
+        command: ["npx", "-y", `${PRODUCT_IDENTITY.packageName}`, "mcp"],
         command_identity: "owned",
-        package_reference: "rea-agents",
+        package_reference: `${PRODUCT_IDENTITY.packageName}`,
         state: "stale",
       }),
     ]);
@@ -387,7 +387,7 @@ describe("client registration package version identity", () => {
         "rea-registration-version-drift-",
       );
       await mkdir(join(home, ".codex"));
-      const reference = `rea-agents@${version}`;
+      const reference = `${PRODUCT_IDENTITY.packageName}@${version}`;
       const command = ["npx", "-y", reference, "mcp"];
       await writeFile(
         join(home, ".codex/config.toml"),
@@ -409,19 +409,25 @@ describe("client registration package version identity", () => {
       });
       if (reportsDrift) {
         expect(status?.remediation).toContain(
-          `current REA CLI package is ${PRODUCT_IDENTITY.packageVersion}`,
+          `current ${PRODUCT_IDENTITY.displayName} CLI package is ${PRODUCT_IDENTITY.packageVersion}`,
         );
         expect(status?.remediation).toContain(
           "does not resolve package-runner",
         );
-        expect(status?.remediation).toContain("rea setup --client codex");
+        expect(status?.remediation).toContain(
+          `${PRODUCT_IDENTITY.cliBinary} setup --client codex`,
+        );
       } else {
-        expect(status?.remediation).not.toContain("current REA CLI package");
+        expect(status?.remediation).not.toContain(
+          `current ${PRODUCT_IDENTITY.displayName} CLI package`,
+        );
         expect(status?.remediation).not.toContain(
           "does not resolve package-runner",
         );
       }
-      expect(status?.remediation).toContain("rea setup");
+      expect(status?.remediation).toContain(
+        `${PRODUCT_IDENTITY.cliBinary} setup`,
+      );
     },
   );
 });
@@ -635,7 +641,7 @@ describe("Ghidra multi-function deadline registration advice", () => {
       });
       if (raisedTo !== undefined)
         expect(status?.advisory).toContain(
-          `The configured tool_timeout_sec (${String(timeout)} seconds) is shorter than the ${String(raisedTo)} seconds REA recommends: its known provider allowance (930000 ms) plus 120 seconds of operation headroom. Setup writes tool_timeout_sec = ${String(raisedTo)}; it never lowers a longer value.`,
+          `The configured tool_timeout_sec (${String(timeout)} seconds) is shorter than the ${String(raisedTo)} seconds ${PRODUCT_IDENTITY.displayName} recommends: its known provider allowance (930000 ms) plus 120 seconds of operation headroom. Setup writes tool_timeout_sec = ${String(raisedTo)}; it never lowers a longer value.`,
         );
       if (hasBatchScope) {
         expect(status?.advisory).toContain("single-decompile estimate");
@@ -732,7 +738,9 @@ describe("launcher and timeout policy", () => {
           command: [entry, "mcp"],
           command_identity: "owned",
           state: "stale",
-          remediation: expect.stringContaining("rea setup"),
+          remediation: expect.stringContaining(
+            `${PRODUCT_IDENTITY.cliBinary} setup`,
+          ),
         },
       },
       {

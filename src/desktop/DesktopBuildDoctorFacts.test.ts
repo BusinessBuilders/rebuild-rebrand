@@ -815,7 +815,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it.skipIf(process.platform === "win32")(
-  "reads a selected archive's REA version and the sandboxes Docker still holds",
+  `reads a selected archive's ${PRODUCT_IDENTITY.displayName} version and the sandboxes Docker still holds`,
   async () => {
     const { root, bin, home } = await buildHost("rea-desktop-doctor-archive-");
     await program(
@@ -831,7 +831,10 @@ it.skipIf(process.platform === "win32")(
     await writeFile(join(packed, "rea-prod", "scripts", "rea.mjs"), "");
     await writeFile(
       join(packed, "rea-prod/package.json"),
-      JSON.stringify({ name: "rea-agents", version: "6.7.0" }),
+      JSON.stringify({
+        name: `${PRODUCT_IDENTITY.packageName}`,
+        version: "6.7.0",
+      }),
     );
     const archive = join(root, "rea-prod.tar.xz");
     await execute("tar", ["-cJf", archive, "-C", packed, "rea-prod"]);

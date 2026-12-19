@@ -54,6 +54,7 @@ import { EMPTY_PROCESS_CAPTURE_EXAMPLE } from "../../../src/domain/process/proce
 import { PROCESS_PROVIDER } from "../../../src/domain/process/processEvidenceProvider.js";
 import * as processCaptureParsing from "../../../src/domain/process/processCaptureParsing.js";
 import type { JsonValue } from "../../../src/domain/jsonValue.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 vi.mock("node:v8", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:v8")>();
@@ -924,7 +925,10 @@ describe("evidence bundle process-capture payloads", () => {
       createEvidence(subject, PROCESS_PROVIDER, capture),
       createEvidence(
         subject,
-        { ...PROCESS_PROVIDER, name: "REA deterministic process harness" },
+        {
+          ...PROCESS_PROVIDER,
+          name: `${BRAND.upstreamName} deterministic process harness`,
+        },
         capture,
       ),
       createEvidence(

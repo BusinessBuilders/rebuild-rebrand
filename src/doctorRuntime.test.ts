@@ -36,6 +36,7 @@ import { AnalysisCleanupLease } from "./resources/AnalysisCleanupLease.js";
 import { CURRENT_ENTRYPOINT_PATH } from "./process/CurrentEntrypointPath.js";
 import * as configurationFiles from "./application/ClientConfigurationFiles.js";
 import { RegularFileCleanupFailure } from "./filesystem/OwnedRegularFile.js";
+import { BRAND } from "./generatedBrand.js";
 
 const readyDisplay = {
   ok: true,
@@ -219,8 +220,8 @@ test.each(["unavailable", "unknown"] as const)(
       });
       expect(check?.remediation).toContain(
         state === "unavailable"
-          ? "rea setup --install-hopper"
-          : "Retry rea doctor",
+          ? `${BRAND.cliCommand} setup --install-hopper`
+          : `Retry ${BRAND.cliCommand} doctor`,
       );
     } finally {
       python.mockRestore();

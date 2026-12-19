@@ -19,9 +19,10 @@ import {
   appImageRequest,
   tarballRequest,
 } from "./appBuild.fixture.js";
+import { BRAND } from "../../generatedBrand.js";
 
 describe("build bundle renderer", () => {
-  it("installs an archive package, opens it on demand and adds REA in a build-only layer", () => {
+  it(`installs an archive package, opens it on demand and adds ${BRAND.shortName} in a build-only layer`, () => {
     const bundle = renderBuildBundle(
       request({ kind: "archive", package: "mousepad", extra_packages: [] }),
       localPayload,
@@ -68,7 +69,7 @@ describe("build bundle renderer", () => {
     expect(script).toContain("exec /usr/local/bin/node /opt/rea/rea.mjs");
   });
 
-  it("pins the Node.js release REA itself pins", () => {
+  it(`pins the Node.js release ${BRAND.shortName} itself pins`, () => {
     expect(BUILD_NODE_VERSION).toBe(PACKAGE_METADATA.pinnedNodeVersion);
   });
 });
@@ -206,7 +207,7 @@ describe("build bundle install sources", () => {
 });
 
 describe("build bundle download installs", () => {
-  it("downloads an AppImage for its architecture and extracts it after REA's layer and before the Electron rewrite", () => {
+  it(`downloads an AppImage for its architecture and extracts it after ${BRAND.shortName}'s layer and before the Electron rewrite`, () => {
     const source = appImageRequest("drawio");
     const bundle = renderBuildBundle(source, localPayload);
     const module = text(bundle.files, "envs/drawio/drawio_app.py");
@@ -228,7 +229,7 @@ describe("build bundle download installs", () => {
     expect(extraPackagesOf(source)).toEqual(["libasound2t64"]);
   });
 
-  it("downloads a tarball and ships the desktop entry REA writes for its program", () => {
+  it(`downloads a tarball and ships the desktop entry ${BRAND.shortName} writes for its program`, () => {
     const bundle = renderBuildBundle(
       tarballRequest("notes-2.0/bin/notes"),
       localPayload,

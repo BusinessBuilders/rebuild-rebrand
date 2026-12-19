@@ -18,6 +18,7 @@ import { windowsObservationAuthority } from "../../fixtures/windowsNativeObserva
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const HOST_RESTRICTED_TOOLS = [
   ["inspect_packet_capture", "linux"],
@@ -304,7 +305,7 @@ it.each([
       "rea-process-token-reader",
       new Error("missing execute permission"),
     ),
-    "Reinstall REA",
+    `Reinstall ${BRAND.shortName}`,
   ],
   [
     "linux",

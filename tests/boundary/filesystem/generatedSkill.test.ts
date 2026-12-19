@@ -7,11 +7,11 @@ import { expect, it } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { copyScriptsWithImports } from "../../support/scriptImportClosure.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const exec = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL("../../..", import.meta.url));
-const authored =
-  '---\nname: reverse-engineer-anything\ndescription: Inspect programs.\nmetadata:\n  version: "33"\n---\n\n# Instructions\n\nInspect the caller-selected artifact.\n';
+const authored = `---\nname: ${BRAND.skillName}\ndescription: Inspect programs.\nmetadata:\n  version: "33"\n---\n\n# Instructions\n\nInspect the caller-selected artifact.\n`;
 
 async function fixture(eol = "\n") {
   const root = await createTestTempDirectory("rea-generated-skill-");
@@ -22,14 +22,14 @@ async function fixture(eol = "\n") {
     join(root, "node_modules/yaml"),
     { recursive: true },
   );
-  const sourceRoot = join(root, ".agents/skills/reverse-engineer-anything");
-  const outputRoot = join(root, "skills/reverse-engineer-anything");
+  const sourceRoot = join(root, `.agents/skills/${BRAND.skillName}`);
+  const outputRoot = join(root, `skills/${BRAND.skillName}`);
   await mkdir(join(sourceRoot, "references"), { recursive: true });
   await mkdir(join(root, "dist/contracts/catalog"), { recursive: true });
   await writeFile(join(root, "package.json"), '{"type":"module"}\n');
   await writeFile(
     join(root, "dist/identity.js"),
-    'export const PRODUCT_IDENTITY = { packageSpecifier: "rea-agents@latest", registrationPackageSpecifier: "rea-agents@6.2.0" };\n',
+    `export const PRODUCT_IDENTITY = { packageSpecifier: "${BRAND.packageName}@latest", registrationPackageSpecifier: "${BRAND.packageName}@6.2.0" };\n`,
   );
   await writeFile(join(sourceRoot, "SKILL.md"), authored.replaceAll("\n", eol));
   await writeFile(
@@ -128,13 +128,15 @@ it("pins authored `@latest` commands to the packaged version", async () => {
     join(f.sourceRoot, "SKILL.md"),
     authored.replace(
       "Inspect the caller-selected artifact.",
-      "Run `npx -y rea-agents@latest doctor --json` first.",
+      `Run \`npx -y ${BRAND.packageName}@latest doctor --json\` first.`,
     ),
   );
   await f.generate();
   const generated = await readFile(join(f.outputRoot, "SKILL.md"), "utf8");
-  expect(generated).toContain("npx -y rea-agents@6.2.0 doctor --json");
-  expect(generated).not.toContain("rea-agents@latest");
+  expect(generated).toContain(
+    `npx -y ${BRAND.packageName}@6.2.0 doctor --json`,
+  );
+  expect(generated).not.toContain(`${BRAND.packageName}@latest`);
   await f.generate("--check");
 });
 
@@ -157,7 +159,7 @@ it("generates metadata from quoted frontmatter while preserving body metadata ex
     '\n# Instructions\n\n```yaml\nmetadata:\n  version: "body-only"\n  tool_count: 99\n  catalog_digest: example\n```\n';
   await writeFile(
     join(f.sourceRoot, "SKILL.md"),
-    "---\nname: reverse-engineer-anything\ndescription: Inspect programs.\nmetadata:\n  version: '33'\n---\n" +
+    `---\nname: ${BRAND.skillName}\ndescription: Inspect programs.\nmetadata:\n  version: '33'\n---\n` +
       body,
   );
   await f.generate();
@@ -171,7 +173,7 @@ it("rejects body-only versions instead of generating metadata inside examples", 
   const f = await fixture();
   await writeFile(
     join(f.sourceRoot, "SKILL.md"),
-    '---\nname: reverse-engineer-anything\ndescription: Inspect programs.\n---\n\n```yaml\nmetadata:\n  version: "body-only"\n```\n',
+    `---\nname: ${BRAND.skillName}\ndescription: Inspect programs.\n---\n\n\`\`\`yaml\nmetadata:\n  version: "body-only"\n\`\`\`\n`,
   );
   await expect(f.generate()).rejects.toMatchObject({
     stderr: expect.stringContaining("Missing authored skill version"),

@@ -4,6 +4,7 @@ import { err, ok } from "../../../src/domain/result.js";
 import { AnalysisCapabilityUnavailableError } from "../../../src/domain/analysisErrorCore.js";
 import { parseEvidence } from "../../../src/domain/evidence.js";
 import { connect, closeEnhancedToolResources } from "./enhancedToolsHarness.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 afterEach(closeEnhancedToolResources);
 
@@ -38,7 +39,7 @@ it("retains provider coverage caveats in a composed MCP overview without repeate
   expect(response.isError).not.toBe(true);
   const evidence = parseEvidence(response.structuredContent);
   expect(evidence.limitations).toEqual([
-    "Derived by an REA composed workflow.",
+    `Derived by an ${BRAND.shortName} composed workflow.`,
     `Fixture (fixture 1) current_document, list_procedures, list_segments, list_strings: ${limitation}`,
   ]);
   expect(evidence.normalized_result).toMatchObject({

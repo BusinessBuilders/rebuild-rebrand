@@ -7,6 +7,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "setup dry run resolves empty home values without writing to the cwd",
@@ -91,7 +92,7 @@ cliTest.skipIf(process.platform === "win32")(
     expect(setup.json).toMatchObject({ status: "ready" });
     await access(join(home, ".cursor", "mcp.json"));
     await access(
-      join(home, ".agents", "skills", "reverse-engineer-anything", "SKILL.md"),
+      join(home, ".agents", "skills", `${BRAND.skillName}`, "SKILL.md"),
     );
     await expect(
       access(join(workingDirectory, ".cursor", "mcp.json")),
@@ -120,15 +121,7 @@ cliTest.skipIf(process.platform === "win32")(
     );
     expect(remainingConfig).not.toHaveProperty("mcpServers.rea");
     await expect(
-      access(
-        join(
-          home,
-          ".agents",
-          "skills",
-          "reverse-engineer-anything",
-          "SKILL.md",
-        ),
-      ),
+      access(join(home, ".agents", "skills", `${BRAND.skillName}`, "SKILL.md")),
     ).rejects.toMatchObject({ code: "ENOENT" });
     await expect(
       access(join(workingDirectory, ".cursor", "mcp.json")),

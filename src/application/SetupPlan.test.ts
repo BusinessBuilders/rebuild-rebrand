@@ -15,6 +15,7 @@ import {
   removeTestWorkspace,
 } from "../../tests/support/workspace/workspaceFixture.js";
 import { supportedClientRegistrationProfile } from "../../tests/fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../generatedBrand.js";
 
 const command = currentClientRegistrationCommand();
 
@@ -46,7 +47,7 @@ it.skipIf(process.platform === "win32")(
     const home = pathInside(workspace.root, ".");
     const entrypoint = CURRENT_ENTRYPOINT_PATH;
     if (entrypoint === undefined)
-      throw new Error("Missing current REA entrypoint");
+      throw new Error(`Missing current ${BRAND.shortName} entrypoint`);
     const alias = pathInside(workspace.root, "alias.mjs");
     await symlink(symlinkTarget(entrypoint), alias);
     await mkdir(pathInside(workspace.root, ".cursor"));

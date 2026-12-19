@@ -20,6 +20,7 @@ import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarnes
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const query = {
   name: "address_name",
@@ -104,7 +105,11 @@ const fixture = async (existingRoot?: string) => {
   };
 };
 
-it.each(["legacy marker", "earlier REA release", "edited bridge"] as const)(
+it.each([
+  "legacy marker",
+  `earlier ${BRAND.shortName} release`,
+  "edited bridge",
+] as const)(
   "refuses a Hopper snapshot from %s before engine creation and recovers without rewriting it",
   async (change) => {
     const f = await fixture();
@@ -125,7 +130,7 @@ it.each(["legacy marker", "earlier REA release", "edited bridge"] as const)(
         : {
             producer: {
               ...hopperProducerIdentity(),
-              ...(change === "earlier REA release"
+              ...(change === `earlier ${BRAND.shortName} release`
                 ? { rea_version: "0.0.0-earlier" }
                 : { sources_sha256: "0".repeat(64) }),
             },

@@ -10,6 +10,7 @@ import {
   guestFileAnswerRefusal,
   guestFileAnswerWorkingBytes,
 } from "./AgentEnvComputer.js";
+import { BRAND } from "../generatedBrand.js";
 
 const readFilePart = (path: string, makePart: () => unknown) =>
   readHomeFiles(
@@ -146,7 +147,9 @@ describe("guest file answers", () => {
     expect(projected.remediation.action).toContain("135072 wire bytes");
     expect(projected.remediation.action).toContain("v8.heap_size_limit/4");
     expect(projected.remediation.action).toContain("--max-old-space-size");
-    expect(projected.remediation.action).toContain("Restart REA");
+    expect(projected.remediation.action).toContain(
+      `Restart ${BRAND.shortName}`,
+    );
     expect(projected).toMatchObject({
       code: "resource_constraint",
       retryable: false,

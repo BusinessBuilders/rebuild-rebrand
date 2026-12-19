@@ -14,6 +14,7 @@ import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarnes
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { GhidraFixtureLauncher } from "../providers/ghidra/ghidraClient.fixture.js";
 import { waitFor } from "../../support/testWait.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("reports local Ghidra admission through SDK MCP without dispatching or losing the warm session", async () => {
   const launcher = new GhidraFixtureLauncher();
@@ -79,7 +80,9 @@ it("reports local Ghidra admission through SDK MCP without dispatching or losing
         },
       },
     });
-    expect(projected.error.message).toContain("only the REA client applies");
+    expect(projected.error.message).toContain(
+      `only the ${BRAND.shortName} client applies`,
+    );
     expect(
       projected.error.remediation?.action.includes("Restart Hopper or Cutter"),
     ).toBe(false);
