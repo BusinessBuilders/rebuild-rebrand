@@ -3,13 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How to Analyze an App with AI: Your First Investigation — {{brand.full}}</title>
+    <title>
+      How to Analyze an App with AI: Your First Investigation — {{brand.full}}
+    </title>
     <meta
       name="description"
       content="Analyze a small notes app with AI. Set up {{brand.short}}, ask your AI where exported notes go, then check its answer yourself."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +26,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +97,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/first-investigation/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +119,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +144,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../get-started/" class="nav-start">Get started</a>
@@ -185,8 +195,8 @@
         </p>
         <h1>Find out where<br />exported notes go.</h1>
         <p class="lede">
-          Use {{brand.short}} to inspect a small app, follow its Export notes button and
-          check one detail yourself.
+          Use {{brand.short}} to inspect a small app, follow its Export notes
+          button and check one detail yourself.
         </p>
         <p class="page-meta">
           A supplied example · <span translate="no">Node.js</span> and npm ·
@@ -204,7 +214,10 @@
             <li><a href="#next">5. Ask another question</a></li>
           </ul>
         </nav>
-        <article class="article" aria-label="Your first {{brand.short}} investigation">
+        <article
+          class="article"
+          aria-label="Your first {{brand.short}} investigation"
+        >
           <section class="article-section" id="setup">
             <h2>1. Connect your agent to {{brand.short}}</h2>
             <p>
@@ -236,8 +249,8 @@
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="first-install-prompt"
                   >Connect {{brand.short}} to this coding agent using
-                  <span translate="no">{{brand.command}} setup</span>. Show
-                  me the setup plan for approval, then verify the
+                  <span translate="no">{{brand.command}} setup</span>. Show me
+                  the setup plan for approval, then verify the
                   installation.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
@@ -289,8 +302,8 @@
                   <span translate="no"
                     >{{brand.website}}/examples/notes-example.zip</span
                   >
-                  into a new example folder and unpack it. Use {{brand.short}} to find what
-                  happens when I click Export notes. Show where
+                  into a new example folder and unpack it. Use {{brand.short}}
+                  to find what happens when I click Export notes. Show where
                   <span translate="no">notes.csv</span> is written, which fields
                   it contains, and the relevant files and lines.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
@@ -356,8 +369,8 @@
                 </li>
               </ol>
               <figcaption>
-                {{brand.short}}’s static analysis pairs the message with its handler. The
-                destination is read from code.
+                {{brand.short}}’s static analysis pairs the message with its
+                handler. The destination is read from code.
               </figcaption>
             </figure>
             <div class="code-block">
@@ -501,7 +514,8 @@ process.stdout.write(toCsv([{ id: 1, title: 'Hello, "world"' }]));
                 <a href="../faq/#troubleshooting"
                   >Troubleshoot setup or analysis</a
                 ><span
-                  >Update {{brand.short}} and check the connection if you get stuck.</span
+                  >Update {{brand.short}} and check the connection if you get
+                  stuck.</span
                 >
               </li>
             </ul>
@@ -517,7 +531,7 @@ process.stdout.write(toCsv([{ id: 1, title: 'Hello, "world"' }]));
           <div class="footer-about">
             <a class="footer-brand" href="../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

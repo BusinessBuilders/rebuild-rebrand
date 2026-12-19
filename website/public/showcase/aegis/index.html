@@ -3,13 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How to Look Inside an Android App (APK) with AI — {{brand.full}}</title>
+    <title>
+      How to Look Inside an Android App (APK) with AI — {{brand.full}}
+    </title>
     <meta
       name="description"
       content="How to analyze an Android app with AI: use {{brand.short}} to find how the Aegis authenticator makes its six-digit login codes, then rebuild them."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +26,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +97,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/showcase/aegis/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +119,7 @@
       property="og:image:alt"
       content="How to Look Inside an Android App (APK) with AI — {{brand.full}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -135,8 +145,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -186,9 +196,9 @@
         </p>
         <h1>How does an authenticator<br />generate a login code?</h1>
         <p class="lede">
-          A six-digit code changes every 30 seconds. Use {{brand.short}} to find the
-          calculation in an Android APK, then rebuild it with a clock you can
-          control.
+          A six-digit code changes every 30 seconds. Use {{brand.short}} to find
+          the calculation in an Android APK, then rebuild it with a clock you
+          can control.
         </p>
         <p class="page-meta">
           Aegis 3.4.3 · Android · Official release APK · 6.9 MB
@@ -206,16 +216,16 @@
             ><strong class="flow-node"
               >3,077 classes → generating methods</strong
             ><span class="flow-note"
-              >{{brand.short}} searches the package and traces the code used by the display
-              and copy actions.</span
+              >{{brand.short}} searches the package and traces the code used by
+              the display and copy actions.</span
             >
           </li>
           <li>
             <span class="flow-label">02 · Read the calculation</span
             ><strong class="flow-node">Time + account key → six digits</strong
             ><span class="flow-note"
-              >{{brand.short}} returns the methods and defaults. The agent explains how they
-              fit together.</span
+              >{{brand.short}} returns the methods and defaults. The agent
+              explains how they fit together.</span
             >
           </li>
           <li>
@@ -275,8 +285,8 @@
               </p>
             </div>
             <p class="caption">
-              An example prompt for the downloaded APK, with {{brand.short}}'s Android
-              analysis configured.
+              An example prompt for the downloaded APK, with {{brand.short}}'s
+              Android analysis configured.
               <a href="#run-it">Get the APK and analysis setup ↓</a>
             </p>
           </section>
@@ -384,7 +394,9 @@
                 <h3>Narrow the APK to three classes</h3>
                 <div class="rea-query-pair">
                   <div class="code-block">
-                    <div class="code-header"><span>Agent → {{brand.short}}</span></div>
+                    <div class="code-header">
+                      <span>Agent → {{brand.short}}</span>
+                    </div>
                     <pre><code>inspect_android_package
 {"path": "aegis-v3.4.3.apk"}
 
@@ -416,7 +428,9 @@ Three matches:
                 <h3>Connect the generator to the app's display</h3>
                 <div class="rea-query-pair">
                   <div class="code-block">
-                    <div class="code-header"><span>Agent → {{brand.short}}</span></div>
+                    <div class="code-header">
+                      <span>Agent → {{brand.short}}</span>
+                    </div>
                     <pre><code>inspect_android_class
 {"path": "aegis-v3.4.3.apk",
  "class_name":
@@ -442,8 +456,8 @@ OtpInfo.getOtp callers:
                   </div>
                 </div>
                 <p>
-                  {{brand.short}} identifies the timestamp overload and finds the base
-                  method's callers. Inspecting
+                  {{brand.short}} identifies the timestamp overload and finds
+                  the base method's callers. Inspecting
                   <code>EntryHolder.getOtp</code> then shows the display calling
                   <code>TotpInfo.getOtp(timestamp)</code>.
                 </p>
@@ -579,9 +593,9 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
               <summary>Inside the generator</summary>
               <p>
                 The released APK puts <code>generateOTP</code> in
-                <code>kotlin.ExceptionsKt</code>. {{brand.short}} follows the call from
-                <code>TotpInfo</code> and returns this body; the original source
-                calls the helper <code>HOTP</code>.
+                <code>kotlin.ExceptionsKt</code>. {{brand.short}} follows the
+                call from <code>TotpInfo</code> and returns this body; the
+                original source calls the helper <code>HOTP</code>.
               </p>
               <div class="code-block">
                 <div class="code-header">
@@ -618,10 +632,10 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
           <section class="article-section" id="verify">
             <h2>Check the reconstruction</h2>
             <p>
-              We assembled the selected {{brand.short}}-returned Java methods in a small
-              test program. Their output matched an independent reconstruction
-              on <strong>133 test cases</strong>, including time-block
-              boundaries and codes beginning with zero.
+              We assembled the selected {{brand.short}}-returned Java methods in
+              a small test program. Their output matched an independent
+              reconstruction on <strong>133 test cases</strong>, including
+              time-block boundaries and codes beginning with zero.
             </p>
             <div class="evidence-table-wrap">
               <table class="evidence-table">
@@ -693,10 +707,10 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
           <section class="article-section" id="run-it">
             <h2>Inspect the APK yourself</h2>
             <p>
-              <a href="../../get-started/">Set up {{brand.short}}</a>, then download these
-              two files into the same folder. On Windows x64, use a package with
-              matching Windows native controls and owned protocol stdin support;
-              see the
+              <a href="../../get-started/">Set up {{brand.short}}</a>, then
+              download these two files into the same folder. On Windows x64, use
+              a package with matching Windows native controls and owned protocol
+              stdin support; see the
               <a
                 href="{{brand.repo}}/blob/main/docs/guides/android/android-analysis.md"
                 >Android provider guide</a
@@ -720,7 +734,9 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
                 >Download Android analysis provider</a
               >
             </div>
-            <p>Point {{brand.short}} at the provider file and inspect the APK:</p>
+            <p>
+              Point {{brand.short}} at the provider file and inspect the APK:
+            </p>
             <div class="code-block">
               <div class="code-header">
                 <span>macOS / Linux</span
@@ -738,9 +754,9 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
   ./aegis-v3.4.3.apk --format json --full-output</code></pre>
             </div>
             <p>
-              Your agent can continue through {{brand.short}}'s CLI using the prompt above.
-              For MCP, add <code>REA_JADX_MCP_JAR</code> to the {{brand.short}} server's
-              environment and reconnect it.
+              Your agent can continue through {{brand.short}}'s CLI using the
+              prompt above. For MCP, add <code>REA_JADX_MCP_JAR</code> to the
+              {{brand.short}} server's environment and reconnect it.
             </p>
             <p>
               A next question:
@@ -778,9 +794,10 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
               </li>
             </ul>
             <p class="caption">
-              Inspected with {{brand.upstream}} 6.1.0, the project {{brand.short}} is based on, on 9 October 2026. Decompiled excerpts
-              are credited to Aegis; the diagram, readable summary and browser
-              reconstruction are new teaching material.
+              Inspected with {{brand.upstream}} 6.1.0, the project
+              {{brand.short}} is based on, on 9 October 2026. Decompiled
+              excerpts are credited to Aegis; the diagram, readable summary and
+              browser reconstruction are new teaching material.
             </p>
           </section>
         </article>
@@ -794,7 +811,7 @@ code = pad_with_zeroes(code, 6)</span></code></pre>
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

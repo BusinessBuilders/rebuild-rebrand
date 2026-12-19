@@ -3,13 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>What Is Software Analysis? A Plain-English Guide — {{brand.full}}</title>
+    <title>
+      What Is Software Analysis? A Plain-English Guide — {{brand.full}}
+    </title>
     <meta
       name="description"
       content="Software analysis means working out how a program works by studying the finished program, without its source code. A plain-English guide with examples, uses and limits."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +26,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +97,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/guides/what-is-software-analysis/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +119,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +144,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -181,8 +191,8 @@
     <main id="main" class="container">
       <div class="page-heading">
         <p class="breadcrumb">
-          <a href="../../">Home</a> / <a href="../">Guides</a> / What is software
-          analysis?
+          <a href="../../">Home</a> / <a href="../">Guides</a> / What is
+          software analysis?
         </p>
         <h1>What is software analysis?</h1>
         <p class="lede">
@@ -220,9 +230,9 @@
             </p>
             <p>
               You have probably done it already. Tasting a dish and guessing the
-              recipe is the same idea. So is opening a broken clock to see
-              which part stopped, or watching a magic trick again and again
-              until you spot the move.
+              recipe is the same idea. So is opening a broken clock to see which
+              part stopped, or watching a magic trick again and again until you
+              spot the move.
             </p>
           </section>
           <section class="article-section" id="software">
@@ -235,11 +245,10 @@
               source code stays with the company that made it.
             </p>
             <p>
-              Software analysis answers questions about the program you
-              actually have. Where does this app save my notes? What does this
-              website send when I press the button? Why does this game get
-              faster? The answer is in the program; analysis is how you read
-              it.
+              Software analysis answers questions about the program you actually
+              have. Where does this app save my notes? What does this website
+              send when I press the button? Why does this game get faster? The
+              answer is in the program; analysis is how you read it.
             </p>
           </section>
           <section class="article-section" id="why">
@@ -307,10 +316,9 @@
               what you learn and what you agreed to when you got the software.
               Many countries allow people to study how software works to make
               programs work together, to fix problems, for security research or
-              to learn.
-              Breaking copy protection, copying someone else's code into your
-              own product or ignoring a licence you signed can be a different
-              matter.
+              to learn. Breaking copy protection, copying someone else's code
+              into your own product or ignoring a licence you signed can be a
+              different matter.
             </p>
             <p>
               This page is not legal advice. If you plan to publish or sell what
@@ -357,7 +365,8 @@
                   <span class="flow-label">Your agent</span
                   ><span class="flow-node">Answers you</span
                   ><span class="flow-note"
-                    >With the evidence {{brand.short}} found, so you can check it.</span
+                    >With the evidence {{brand.short}} found, so you can check
+                    it.</span
                   >
                 </li>
               </ol>
@@ -392,7 +401,7 @@
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

@@ -9,7 +9,12 @@
       content="Find out what a website sends: click a button, let {{brand.short}} record the request, then follow the code that builds the download."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/guides/browser/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="How to See What a Website Sends, with AI — {{brand.full}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -277,8 +285,9 @@
               inspect.
             </p>
             <p>
-              {{brand.short}} connects to this existing browser. You keep control of the
-              page, perform the action, and close the browser when finished.
+              {{brand.short}} connects to this existing browser. You keep
+              control of the page, perform the action, and close the browser
+              when finished.
             </p>
           </section>
           <section class="article-section" id="ask">
@@ -301,8 +310,9 @@
               <p class="terminal-prompt">
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="browser-prompt"
-                  >Use {{brand.short}} to inspect this page while I click Export notes. What
-                  request does it make, and how is the CSV built?</span
+                  >Use {{brand.short}} to inspect this page while I click Export
+                  notes. What request does it make, and how is the CSV
+                  built?</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
             </div>
@@ -377,7 +387,8 @@
             <div class="evidence-table-wrap">
               <table class="evidence-table">
                 <caption>
-                  Recorded with {{brand.upstream}} 4.1.0, the project {{brand.short}} is based on, on the local Notes example
+                  Recorded with {{brand.upstream}} 4.1.0, the project
+                  {{brand.short}} is based on, on the local Notes example
                 </caption>
                 <thead>
                   <tr>
@@ -425,7 +436,8 @@
   --include-script-sources --json</code></pre>
             </div>
             <p>
-              The request identifies the data source, and {{brand.short}} records
+              The request identifies the data source, and {{brand.short}}
+              records
               <code>export.js</code> as its initiator. Read the captured script
               source to see how the data is used:
             </p>
@@ -475,9 +487,9 @@ link.click();</code></pre>
               <a
                 href="{{brand.repo}}/blob/main/docs/guides/web/web-network-captures.md"
                 >Fiddler Everywhere: SAZ captures, MCP and public skills</a
-              >. Export SAZ or HAR 1.2 for offline {{brand.short}} capture Evidence, or
-              connect Everywhere's MCP server to inspect captured traffic with
-              your agent.
+              >. Export SAZ or HAR 1.2 for offline {{brand.short}} capture
+              Evidence, or connect Everywhere's MCP server to inspect captured
+              traffic with your agent.
             </p>
           </section>
         </article>
@@ -491,7 +503,7 @@ link.click();</code></pre>
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

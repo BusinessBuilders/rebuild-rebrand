@@ -9,7 +9,12 @@
       content="Never used an AI agent? Learn what a coding agent is, what you need and how to ask your first question with {{brand.short}}. No coding needed."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/guides/new-to-ai-agents/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -186,9 +194,9 @@
         </p>
         <h1>New to AI agents?</h1>
         <p class="lede">
-          You don't need to write code to use {{brand.short}}. You need a coding agent: an
-          AI assistant that can work on your computer. This page explains what
-          that means and how to start.
+          You don't need to write code to use {{brand.short}}. You need a coding
+          agent: an AI assistant that can work on your computer. This page
+          explains what that means and how to start.
         </p>
         <img
           class="page-art"
@@ -269,8 +277,8 @@
               </li>
             </ul>
             <p>
-              Not sure? Pick any of them. {{brand.short}} works the same way in each, and
-              you can switch later.
+              Not sure? Pick any of them. {{brand.short}} works the same way in
+              each, and you can switch later.
             </p>
           </section>
           <section class="article-section" id="need">
@@ -282,8 +290,9 @@
                 before you start: some agents need a paid subscription.
               </li>
               <li>
-                <span translate="no">Node.js</span>, a free program that {{brand.short}}
-                needs. The setup guide shows how to check for it and install it.
+                <span translate="no">Node.js</span>, a free program that
+                {{brand.short}} needs. The setup guide shows how to check for it
+                and install it.
               </li>
             </ul>
             <p>{{brand.short}} itself is free and open source.</p>
@@ -291,9 +300,9 @@
           <section class="article-section" id="fits-in">
             <h2>How {{brand.short}} fits in</h2>
             <p>
-              On its own, an agent can't easily see inside a finished app. {{brand.short}}
-              gives it the tools to look inside apps, games and websites, and to
-              show the evidence behind each answer.
+              On its own, an agent can't easily see inside a finished app.
+              {{brand.short}} gives it the tools to look inside apps, games and
+              websites, and to show the evidence behind each answer.
             </p>
             <figure class="workflow-figure">
               <p class="figure-title">From your question to an answer</p>
@@ -324,7 +333,8 @@
                   <span class="flow-label">Your agent</span
                   ><span class="flow-node">Answers you</span
                   ><span class="flow-note"
-                    >With the evidence {{brand.short}} found, so you can check it.</span
+                    >With the evidence {{brand.short}} found, so you can check
+                    it.</span
                   >
                 </li>
               </ol>
@@ -335,12 +345,12 @@
                 has the steps for each one.
               </li>
               <li>
-                <strong>Ask it to set up {{brand.short}}.</strong> You paste one sentence.
-                The agent shows you its plan and waits for your OK.
+                <strong>Ask it to set up {{brand.short}}.</strong> You paste one
+                sentence. The agent shows you its plan and waits for your OK.
               </li>
               <li>
-                <strong>Ask your question.</strong> For example: “Use {{brand.short}} to
-                inspect this game. Why does it get faster?”
+                <strong>Ask your question.</strong> For example: “Use
+                {{brand.short}} to inspect this game. Why does it get faster?”
               </li>
             </ol>
           </section>
@@ -348,14 +358,14 @@
             <h2>Is it safe?</h2>
             <p>
               You stay in charge. Most agents ask before they run a command or
-              change a file, and you can always say no. {{brand.short}}'s setup shows every
-              change it will make and asks you to approve it first.
+              change a file, and you can always say no. {{brand.short}}'s setup
+              shows every change it will make and asks you to approve it first.
             </p>
             <p>
-              {{brand.short}} does its analysis on your own computer. Your agent still sends
-              your questions, and what it reads to answer them, to the AI
-              company that runs it. Keep private files out of the conversation
-              unless you're comfortable with that.
+              {{brand.short}} does its analysis on your own computer. Your agent
+              still sends your questions, and what it reads to answer them, to
+              the AI company that runs it. Keep private files out of the
+              conversation unless you're comfortable with that.
             </p>
             <p>
               Only inspect software you're allowed to.
@@ -375,7 +385,9 @@
               <li>
                 <a href="../../first-investigation/"
                   >Where does this app save my notes?</a
-                ><span>A small practice app made for a first investigation.</span>
+                ><span
+                  >A small practice app made for a first investigation.</span
+                >
               </li>
               <li>
                 <a href="../browser/"
@@ -413,7 +425,7 @@
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

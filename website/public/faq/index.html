@@ -9,7 +9,12 @@
       content="Answers to common {{brand.short}} questions: installation, updates, analysis tools, coding agents, troubleshooting and sharing examples."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/faq/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../get-started/" class="nav-start">Get started</a>
@@ -206,9 +214,9 @@
                 <summary>How do I install {{brand.short}}?</summary>
                 <p>
                   With <span translate="no">Node.js</span>, npm and
-                  <span translate="no">Git</span> available, build {{brand.short}} from
-                  source, run setup, choose your coding agent and review the
-                  proposed changes.
+                  <span translate="no">Git</span> available, build
+                  {{brand.short}} from source, run setup, choose your coding
+                  agent and review the proposed changes.
                 </p>
                 <div class="code-block">
                   <div class="code-header">
@@ -230,16 +238,16 @@ npm link
 {{brand.command}} setup</code></pre>
                 </div>
                 <p>
-                  Setup registers {{brand.short}}'s MCP connection and installs the matching
-                  investigation skill. Restart your agent when it finishes, then
-                  give it a target path and a question.
+                  Setup registers {{brand.short}}'s MCP connection and installs
+                  the matching investigation skill. Restart your agent when it
+                  finishes, then give it a target path and a question.
                   <a href="../get-started/">Follow the setup guide</a> for
                   prerequisites and your first analysis.
                 </p>
                 <p>
                   The npm package is not published yet. Once it is,
-                  <code>npx {{brand.package}}@latest setup</code> does the same in
-                  one step.
+                  <code>npx {{brand.package}}@latest setup</code> does the same
+                  in one step.
                 </p>
               </details>
               <details class="faq-item" id="official">
@@ -252,8 +260,8 @@ npm link
                   repository on GitHub, published by
                   <span translate="no">{{brand.publisher}}</span>, and this
                   website. You install it from source with the commands in
-                  <a href="#install">How do I install {{brand.short}}?</a> No npm
-                  package is published yet.
+                  <a href="#install">How do I install {{brand.short}}?</a> No
+                  npm package is published yet.
                 </p>
                 <p>
                   {{brand.short}} is an independent distribution based on
@@ -263,23 +271,24 @@ npm link
                   projects are separate and have their own releases.
                 </p>
                 <p>
-                  There is no {{brand.short}} <code>.exe</code> or app to download. Treat
-                  any other download, or a copied repository with a similar
-                  name, as unofficial.
+                  There is no {{brand.short}} <code>.exe</code> or app to
+                  download. Treat any other download, or a copied repository
+                  with a similar name, as unofficial.
                 </p>
               </details>
               <details class="faq-item" id="free">
                 <summary>Is {{brand.short}} free?</summary>
                 <p>
-                  Yes. {{brand.short}} is open source under the MIT license. You use your
-                  own coding agent and pay for its model as usual.
+                  Yes. {{brand.short}} is open source under the MIT license. You
+                  use your own coding agent and pay for its model as usual.
                 </p>
                 <p>
-                  For native apps, Ghidra is free, and {{brand.short}} also works with
-                  Hopper's free demo mode, which has limits set by Hopper's
-                  maker. IDA Free also works through a separate free plugin,
-                  with your app open in IDA; its decompiler runs in Hex-Rays'
-                  cloud. IDA Pro and a Hopper license are paid options.
+                  For native apps, Ghidra is free, and {{brand.short}} also
+                  works with Hopper's free demo mode, which has limits set by
+                  Hopper's maker. IDA Free also works through a separate free
+                  plugin, with your app open in IDA; its decompiler runs in
+                  Hex-Rays' cloud. IDA Pro and a Hopper license are paid
+                  options.
                   <a href="../get-started/#native">Set up native analysis</a>.
                 </p>
               </details>
@@ -287,9 +296,9 @@ npm link
                 <summary>Do I need to know how to code?</summary>
                 <p>
                   No. You ask your agent questions in plain words, and it uses
-                  {{brand.short}} to look inside the app. You do need to install an agent
-                  and paste a few commands, and the setup guide walks you
-                  through each one.
+                  {{brand.short}} to look inside the app. You do need to install
+                  an agent and paste a few commands, and the setup guide walks
+                  you through each one.
                 </p>
                 <p>
                   Never used an AI agent?
@@ -299,9 +308,12 @@ npm link
                 </p>
               </details>
               <details class="faq-item" id="platforms">
-                <summary>Does {{brand.short}} work on Windows, macOS and Linux?</summary>
+                <summary>
+                  Does {{brand.short}} work on Windows, macOS and Linux?
+                </summary>
                 <p>
-                  Yes. The analysis tools {{brand.short}} works with differ by system:
+                  Yes. The analysis tools {{brand.short}} works with differ by
+                  system:
                   <span translate="no">Hopper</span> runs on macOS and Linux,
                   and <span translate="no">Ghidra</span> support on Windows is
                   experimental. A few kinds of analysis need Linux.
@@ -334,7 +346,8 @@ npm link
                   <span translate="no">Claude Code</span> or
                   <span translate="no">Claude Desktop</span> if you use Claude,
                   or <span translate="no">OpenCode</span> if you want to choose
-                  the AI model yourself. {{brand.short}} works the same way in each.
+                  the AI model yourself. {{brand.short}} works the same way in
+                  each.
                 </p>
                 <p>
                   <a href="../guides/new-to-ai-agents/#pick"
@@ -345,8 +358,8 @@ npm link
               <details class="faq-item" id="update">
                 <summary>How do I update {{brand.short}}?</summary>
                 <p>
-                  In the <code>{{brand.technical}}</code> folder you cloned, pull
-                  the latest changes, rebuild and run setup again:
+                  In the <code>{{brand.technical}}</code> folder you cloned,
+                  pull the latest changes, rebuild and run setup again:
                 </p>
                 <div class="code-block">
                   <div class="code-header">
@@ -388,22 +401,20 @@ npm run build:cached
                   <pre><code id="faq-uninstall">{{brand.command}} uninstall</code></pre>
                 </div>
                 <p>
-                  It removes {{brand.short}}'s connection to your agents and its skill
-                  files. It keeps <span translate="no">Hopper</span>,
+                  It removes {{brand.short}}'s connection to your agents and its
+                  skill files. It keeps <span translate="no">Hopper</span>,
                   <span translate="no">Node.js</span>, your other tools and the
                   results you saved. Add <code>--purge-data</code> to also
                   delete {{brand.short}}'s cache.
                 </p>
               </details>
               <details class="faq-item" id="skill">
-                <summary>
-                  Is installing only the skill enough?
-                </summary>
+                <summary>Is installing only the skill enough?</summary>
                 <p>
                   The skill gives your agent investigation instructions. Run
-                  <a href="#install">{{brand.short}} setup</a> to connect the MCP server and
-                  install the matching skill, then restart your agent so it can
-                  call the tools.
+                  <a href="#install">{{brand.short}} setup</a> to connect the
+                  MCP server and install the matching skill, then restart your
+                  agent so it can call the tools.
                 </p>
               </details>
             </div>
@@ -432,8 +443,8 @@ npm run build:cached
                   </li>
                 </ul>
                 <p>
-                  {{brand.short}} also has workflows for managed assemblies, Android APKs,
-                  firmware and packaged resources.
+                  {{brand.short}} also has workflows for managed assemblies,
+                  Android APKs, firmware and packaged resources.
                   <a href="../showcase/">See the case studies</a> for worked
                   investigations.
                 </p>
@@ -453,7 +464,9 @@ npm run build:cached
                 </p>
               </details>
               <details class="faq-item" id="cli">
-                <summary>Can I use {{brand.short}} without a coding agent?</summary>
+                <summary>
+                  Can I use {{brand.short}} without a coding agent?
+                </summary>
                 <p>
                   Yes. The CLI uses the same analysis workflows. For a local
                   JavaScript or Electron app:
@@ -480,12 +493,14 @@ npm run build:cached
                 </p>
               </details>
               <details class="faq-item" id="code">
-                <summary>Does {{brand.short}} recover the original source code?</summary>
+                <summary>
+                  Does {{brand.short}} recover the original source code?
+                </summary>
                 <p>
                   No. Compiled apps don't contain their original source code.
-                  {{brand.short}} returns what can be read from the app: assembly and
-                  pseudocode for native apps, and modules and source locations
-                  for JavaScript.
+                  {{brand.short}} returns what can be read from the app:
+                  assembly and pseudocode for native apps, and modules and
+                  source locations for JavaScript.
                 </p>
                 <p>
                   Your agent uses these findings to explain how something works,
@@ -502,18 +517,20 @@ npm run build:cached
               </details>
               <details class="faq-item" id="different">
                 <summary>
-                  How is {{brand.short}} different from asking my agent to use Ghidra, or
-                  from a Ghidra or IDA MCP server?
+                  How is {{brand.short}} different from asking my agent to use
+                  Ghidra, or from a Ghidra or IDA MCP server?
                 </summary>
                 <p>
-                  Those connect your agent to one tool. {{brand.short}} gives your agent one
-                  set of tools for native apps (through Hopper, Ghidra or IDA),
-                  JavaScript and Electron apps, websites, Android apps and .NET.
+                  Those connect your agent to one tool. {{brand.short}} gives
+                  your agent one set of tools for native apps (through Hopper,
+                  Ghidra or IDA), JavaScript and Electron apps, websites,
+                  Android apps and .NET.
                 </p>
                 <p>
                   Its answers say where each finding came from and what it could
-                  not check, and setup connects {{brand.short}} to your agent for you. You
-                  can keep asking follow-up questions in the same conversation.
+                  not check, and setup connects {{brand.short}} to your agent
+                  for you. You can keep asking follow-up questions in the same
+                  conversation.
                   <a href="../guides/ghidra-ida-ai-agent/"
                     >Use Ghidra or IDA with {{brand.short}}</a
                   >.
@@ -531,10 +548,12 @@ npm run build:cached
                 </p>
               </details>
               <details class="faq-item" id="protection">
-                <summary>Can {{brand.short}} crack apps or remove copy protection?</summary>
+                <summary>
+                  Can {{brand.short}} crack apps or remove copy protection?
+                </summary>
                 <p>
-                  No. {{brand.short}} reads and observes programs to explain how they work.
-                  It doesn't change them or break copy protection.
+                  No. {{brand.short}} reads and observes programs to explain how
+                  they work. It doesn't change them or break copy protection.
                 </p>
               </details>
               <details class="faq-item" id="untrusted">
@@ -595,10 +614,13 @@ npm run build:cached
             <h2>Troubleshooting</h2>
             <div class="faq-list">
               <details class="faq-item" id="connection">
-                <summary>Why can't my agent see the {{brand.short}} tools?</summary>
+                <summary>
+                  Why can't my agent see the {{brand.short}} tools?
+                </summary>
                 <p>
-                  Restart or reconnect your agent after setup. Check its {{brand.short}}
-                  registration with <code>doctor</code>; for Codex:
+                  Restart or reconnect your agent after setup. Check its
+                  {{brand.short}} registration with <code>doctor</code>; for
+                  Codex:
                 </p>
                 <div class="code-block">
                   <div class="code-header">
@@ -644,8 +666,8 @@ npm run build:cached
               <details class="faq-item" id="hopper">
                 <summary>Do I need to start Hopper first?</summary>
                 <p>
-                  {{brand.short}} starts Hopper when an operation needs it. On macOS,
-                  complete the first-run choice of demo mode or license
+                  {{brand.short}} starts Hopper when an operation needs it. On
+                  macOS, complete the first-run choice of demo mode or license
                   activation before unattended analysis.
                   <a href="../get-started/#native">See native provider setup</a
                   >.
@@ -654,17 +676,16 @@ npm run build:cached
               <details class="faq-item" id="bugs">
                 <summary>What should I do if I hit a bug?</summary>
                 <p>
-                  <a href="#update">Update {{brand.short}}</a>, restart your agent and retry
-                  the same task. A recent release may already fix the problem.
+                  <a href="#update">Update {{brand.short}}</a>, restart your
+                  agent and retry the same task. A recent release may already
+                  fix the problem.
                 </p>
                 <p>
                   If it persists,
-                  <a href="{{brand.issues}}/new/choose"
-                    >open an issue</a
-                  >
-                  with your {{brand.short}} version, operating system, target type, steps to
-                  reproduce and error output. Include the provider name when the
-                  problem involves native analysis.
+                  <a href="{{brand.issues}}/new/choose">open an issue</a>
+                  with your {{brand.short}} version, operating system, target
+                  type, steps to reproduce and error output. Include the
+                  provider name when the problem involves native analysis.
                 </p>
               </details>
             </div>
@@ -676,10 +697,10 @@ npm run build:cached
               <details class="faq-item" id="privacy">
                 <summary>Does {{brand.short}} upload my app?</summary>
                 <p>
-                  No. {{brand.short}} analyzes the app on your own computer. Your agent does
-                  send your questions, and what it reads to answer them, to the
-                  AI company that runs it, so that company's privacy policy
-                  applies.
+                  No. {{brand.short}} analyzes the app on your own computer.
+                  Your agent does send your questions, and what it reads to
+                  answer them, to the AI company that runs it, so that company's
+                  privacy policy applies.
                 </p>
                 <p>
                   Keep private files out of the conversation unless you're
@@ -689,16 +710,13 @@ npm run build:cached
               <details class="faq-item" id="contribute">
                 <summary>How can I share an example or contribute?</summary>
                 <p>
-                  Have a useful {{brand.short}} example? We'd love to see it. Share the
-                  target, your question, the findings and how you checked them
-                  in an
-                  <a href="{{brand.issues}}/new/choose"
-                    >issue</a
-                  >
+                  Have a useful {{brand.short}} example? We'd love to see it.
+                  Share the target, your question, the findings and how you
+                  checked them in an
+                  <a href="{{brand.issues}}/new/choose">issue</a>
                   or
-                  <a href="{{brand.repo}}/pulls">pull request</a
-                  >. Short code excerpts and figures help others follow the
-                  investigation.
+                  <a href="{{brand.repo}}/pulls">pull request</a>. Short code
+                  excerpts and figures help others follow the investigation.
                 </p>
                 <p>
                   Bug reports, feature requests, documentation and code
@@ -718,7 +736,7 @@ npm run build:cached
           <div class="footer-about">
             <a class="footer-brand" href="../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

@@ -1,4 +1,9 @@
-<meta name="theme-color" content="$theme_dark" data-theme-dark="$theme_dark" data-theme-light="$theme_light" />
+<meta
+  name="theme-color"
+  content="$theme_dark"
+  data-theme-dark="$theme_dark"
+  data-theme-light="$theme_light"
+/>
 <script>
   (() => {
     let theme;
@@ -8,7 +13,8 @@
     if (theme !== "light") theme = "dark";
     document.documentElement.dataset.theme = theme;
     const metadata = document.querySelector('meta[name="theme-color" i]');
-    const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+    const color =
+      metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
     if (color) metadata.content = color;
   })();
 </script>

@@ -105,27 +105,27 @@ Never type the product name, package, command, repository or site address in
 page text, templates or scripts. Use a token; `scripts/website_brand.py` reads
 `brand/brand.json` and renders every token in the built site:
 
-| Token                     | Value from `brand/brand.json`  |
-| ------------------------- | ------------------------------ |
-| `{{brand.full}}`          | `name.full`                    |
-| `{{brand.short}}`         | `name.short`                   |
-| `{{brand.technical}}`     | `name.technical`               |
-| `{{brand.tagline}}`       | `tagline`                      |
-| `{{brand.description}}`   | `description`                  |
-| `{{brand.package}}`       | `package.npmName`              |
-| `{{brand.command}}`       | `package.cliCommand`           |
-| `{{brand.mcp}}`           | `package.mcpServerKey`         |
-| `{{brand.skill}}`         | `package.skillName`            |
-| `{{brand.publisher}}`     | `publisher.name`               |
-| `{{brand.publisher_url}}` | `publisher.url`                |
-| `{{brand.repo}}`          | `links.repository`             |
-| `{{brand.repo_slug}}`     | owner and name of the above    |
-| `{{brand.issues}}`        | `links.issues`                 |
-| `{{brand.website}}`       | `links.website`                |
-| `{{brand.upstream}}`      | `upstream.name`                |
-| `{{brand.upstream_repo}}` | `upstream.repository`          |
-| `{{brand.upstream_slug}}` | owner and name of the above    |
-| `{{brand.upstream_version}}` | `upstream.baseVersion`      |
+| Token                        | Value from `brand/brand.json` |
+| ---------------------------- | ----------------------------- |
+| `{{brand.full}}`             | `name.full`                   |
+| `{{brand.short}}`            | `name.short`                  |
+| `{{brand.technical}}`        | `name.technical`              |
+| `{{brand.tagline}}`          | `tagline`                     |
+| `{{brand.description}}`      | `description`                 |
+| `{{brand.package}}`          | `package.npmName`             |
+| `{{brand.command}}`          | `package.cliCommand`          |
+| `{{brand.mcp}}`              | `package.mcpServerKey`        |
+| `{{brand.skill}}`            | `package.skillName`           |
+| `{{brand.publisher}}`        | `publisher.name`              |
+| `{{brand.publisher_url}}`    | `publisher.url`               |
+| `{{brand.repo}}`             | `links.repository`            |
+| `{{brand.repo_slug}}`        | owner and name of the above   |
+| `{{brand.issues}}`           | `links.issues`                |
+| `{{brand.website}}`          | `links.website`               |
+| `{{brand.upstream}}`         | `upstream.name`               |
+| `{{brand.upstream_repo}}`    | `upstream.repository`         |
+| `{{brand.upstream_slug}}`    | owner and name of the above   |
+| `{{brand.upstream_version}}` | `upstream.baseVersion`        |
 
 Values are escaped for where they land: HTML and SVG text and attributes are
 HTML-escaped (`R&R` becomes `R&amp;R`), text inside `<script>` blocks and

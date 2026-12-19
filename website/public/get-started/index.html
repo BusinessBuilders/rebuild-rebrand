@@ -9,7 +9,12 @@
       content="Connect {{brand.short}} to your coding agent or inspect a local JavaScript or Electron app from the terminal. Setup, first questions and native provider guides."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/get-started/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../get-started/" class="nav-start" aria-current="page">Get started</a>
@@ -183,8 +191,8 @@
         <p class="breadcrumb"><a href="../">Home</a> / Get started</p>
         <h1>Set up {{brand.full}}.</h1>
         <p class="lede">
-          Set up your computer and coding agent, connect {{brand.short}}, then investigate a
-          small app.
+          Set up your computer and coding agent, connect {{brand.short}}, then
+          investigate a small app.
         </p>
         <p>
           New to this? Follow the four steps below. Already have an agent? Go
@@ -204,7 +212,10 @@
             <li><a href="#help">Getting help</a></li>
           </ul>
         </nav>
-        <article class="article" aria-label="{{brand.short}} getting started guide">
+        <article
+          class="article"
+          aria-label="{{brand.short}} getting started guide"
+        >
           <section class="article-section" id="computer">
             <h2>1. Prepare your computer</h2>
             <p>
@@ -397,8 +408,8 @@ fnm default 24</code></pre>
 
             <h3 id="install-source">Install {{brand.short}} from source</h3>
             <p>
-              The npm package is not published yet, so build {{brand.short}} from its
-              repository. You'll need
+              The npm package is not published yet, so build {{brand.short}}
+              from its repository. You'll need
               <a href="https://git-scm.com/downloads"
                 ><span translate="no">Git</span></a
               >. In a terminal:
@@ -423,9 +434,9 @@ npm link
 cd ..</code></pre>
             </div>
             <p>
-              <code>npm link</code> adds the <code>{{brand.command}}</code> command
-              to your terminal. Check it with
-              <code>{{brand.command}} --version</code>. If
+              <code>npm link</code> adds the
+              <code>{{brand.command}}</code> command to your terminal. Check it
+              with <code>{{brand.command}} --version</code>. If
               <code>npm link</code> reports a permission error, skip it and run
               <code>node scripts/rea.mjs</code> inside the
               <code>{{brand.technical}}</code> folder wherever this page says
@@ -433,8 +444,8 @@ cd ..</code></pre>
             </p>
             <p>
               Once the npm package is published,
-              <code>npx {{brand.package}}@latest setup</code> installs and connects
-              {{brand.short}} in one step.
+              <code>npx {{brand.package}}@latest setup</code> installs and
+              connects {{brand.short}} in one step.
             </p>
 
             <details class="evidence-details" id="working-folder">
@@ -467,9 +478,9 @@ cd {{brand.technical}}-work</code></pre>
           <section class="article-section" id="choose-agent">
             <h2>2. Choose a coding agent</h2>
             <p>
-              Your agent is the AI you talk to. {{brand.short}} supplies the inspection
-              tools it uses. Pick one client below; open its instructions if you
-              haven't used it before.
+              Your agent is the AI you talk to. {{brand.short}} supplies the
+              inspection tools it uses. Pick one client below; open its
+              instructions if you haven't used it before.
             </p>
             <p>
               Never used an AI agent?
@@ -543,7 +554,9 @@ cd {{brand.technical}}-work</code></pre>
                 <li>
                   Install the editor for your operating system and sign in.
                 </li>
-                <li>Open the {{brand.technical}}-work folder you made in step 1.</li>
+                <li>
+                  Open the {{brand.technical}}-work folder you made in step 1.
+                </li>
                 <li>
                   Open its AI chat and choose Agent mode. In Windsurf or Devin
                   Desktop, open the agent chat; in VS Code, set up GitHub
@@ -813,11 +826,11 @@ cd {{brand.technical}}-work</code></pre>
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="agent-install-prompt"
                   >Connect {{brand.short}} to this coding agent using
-                  <span translate="no">{{brand.command}} setup</span>. Show me the
-                  setup plan for approval, then verify the installation. When
-                  it's done, tell me in plain words what I can ask you to do
-                  with {{brand.short}}, give me one example request, and tell me if I need
-                  to restart you first.</span
+                  <span translate="no">{{brand.command}} setup</span>. Show me
+                  the setup plan for approval, then verify the installation.
+                  When it's done, tell me in plain words what I can ask you to
+                  do with {{brand.short}}, give me one example request, and tell
+                  me if I need to restart you first.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
             </div>
@@ -854,20 +867,21 @@ cd {{brand.technical}}-work</code></pre>
                 <pre><code id="agent-setup-one">{{brand.command}} setup --client codex</code></pre>
               </div>
               <p>
-                In {{brand.short}}'s client list, clients found on this
-                computer are already selected. Use the arrow keys to move, Space
-                to select or clear a client and Enter to continue. If no client
-                is selected, no agent can use {{brand.short}}.
+                In {{brand.short}}'s client list, clients found on this computer
+                are already selected. Use the arrow keys to move, Space to
+                select or clear a client and Enter to continue. If no client is
+                selected, no agent can use {{brand.short}}.
               </p>
             </details>
             <p>
-              Choose your client and review the setup plan. {{brand.short}} adds its MCP
-              connection and the matching investigation skill, keeping a backup
-              of existing configuration. It asks before applying the changes.
+              Choose your client and review the setup plan. {{brand.short}} adds
+              its MCP connection and the matching investigation skill, keeping a
+              backup of existing configuration. It asks before applying the
+              changes.
             </p>
             <p>
-              MCP is the connection that lets your agent call {{brand.short}}. The skill
-              gives it a workflow for investigating software.
+              MCP is the connection that lets your agent call {{brand.short}}.
+              The skill gives it a workflow for investigating software.
             </p>
             <p>
               For the first exercise, you can skip the optional Hopper
@@ -912,8 +926,8 @@ cd {{brand.technical}}-work</code></pre>
             <p id="check-connection">After restarting, ask your agent:</p>
             <blockquote class="prompt">
               <p>
-                Check that {{brand.short}} is connected. Then tell me in plain words what I
-                can ask you to do with it, with one example.
+                Check that {{brand.short}} is connected. Then tell me in plain
+                words what I can ask you to do with it, with one example.
               </p>
             </blockquote>
             <details class="evidence-details">
@@ -964,8 +978,8 @@ cd {{brand.technical}}-work</code></pre>
                   <span translate="no"
                     >{{brand.website}}/examples/notes-example.zip</span
                   >
-                  into a new example folder and unpack it. Use {{brand.short}} to find what
-                  happens when I click Export notes. Show where
+                  into a new example folder and unpack it. Use {{brand.short}}
+                  to find what happens when I click Export notes. Show where
                   <span translate="no">notes.csv</span> is written, which fields
                   it contains, and the relevant files and lines.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
@@ -1043,9 +1057,9 @@ cd {{brand.technical}}-work</code></pre>
                 Native executables and libraries · Hopper, Ghidra or IDA
               </summary>
               <p>
-                Install one analysis tool on the computer running {{brand.short}}. The host
-                is your operating system; the target is the program you want to
-                inspect.
+                Install one analysis tool on the computer running
+                {{brand.short}}. The host is your operating system; the target
+                is the program you want to inspect.
               </p>
               <div class="evidence-table-wrap">
                 <table class="evidence-table">
@@ -1116,8 +1130,8 @@ cd {{brand.technical}}-work</code></pre>
                 </div>
                 <p>
                   If macOS asks for Automation permission, allow the app that
-                  starts {{brand.short}} in System Settings → Privacy &amp; Security →
-                  Automation, then retry.
+                  starts {{brand.short}} in System Settings → Privacy &amp;
+                  Security → Automation, then retry.
                 </p>
                 <p>
                   <a
@@ -1339,8 +1353,8 @@ export JAVA_HOME="/absolute/path/to/jdk-25"</code></pre>
                     For an attached legacy 1.4.0 GUI server, copy its working
                     <code>command</code>, <code>args</code> and optional
                     <code>env</code> into the file. Open the original binary in
-                    IDA and start its upstream plugin before asking {{brand.short}} to
-                    inspect it.
+                    IDA and start its upstream plugin before asking
+                    {{brand.short}} to inspect it.
                   </p>
                 </details>
                 <div class="code-block">
@@ -1661,8 +1675,8 @@ export REA_ANALYSIS_PROVIDER="ida"
               </details>
               <p>
                 The result identifies the app, shows connections between modules
-                and gives their source locations. Connections {{brand.short}} cannot resolve
-                are marked in the result.
+                and gives their source locations. Connections {{brand.short}}
+                cannot resolve are marked in the result.
               </p>
               <p>
                 <a href="../guides/javascript/"
@@ -1695,13 +1709,13 @@ export REA_ANALYSIS_PROVIDER="ida"
             <details class="evidence-details">
               <summary>If your agent doesn't see {{brand.short}}</summary>
               <p>
-                Restart or reconnect the client after setup. Check its {{brand.short}}
-                connection with <code>doctor</code>; for Codex:
+                Restart or reconnect the client after setup. Check its
+                {{brand.short}} connection with <code>doctor</code>; for Codex:
               </p>
               <p>
                 Use the client check in step 3 with your setup ID. In editor
-                clients, enable {{brand.short}} in MCP settings and allow its tools in the
-                agent chat.
+                clients, enable {{brand.short}} in MCP settings and allow its
+                tools in the agent chat.
               </p>
             </details>
             <details class="evidence-details">
@@ -1729,9 +1743,10 @@ export REA_ANALYSIS_PROVIDER="ida"
               <summary>Windows, WSL and paths with spaces</summary>
               <p>
                 Use Windows PowerShell for Windows clients and analysis tools.
-                If your agent runs inside WSL, install Node.js and {{brand.short}} inside
-                that Linux environment and use Linux paths there. Headless
-                providers run on the same host as {{brand.short}}.
+                If your agent runs inside WSL, install Node.js and
+                {{brand.short}} inside that Linux environment and use Linux
+                paths there. Headless providers run on the same host as
+                {{brand.short}}.
               </p>
               <p>
                 In a terminal, put quotes around a path that contains spaces.
@@ -1756,8 +1771,8 @@ export REA_ANALYSIS_PROVIDER="ida"
               <summary>Update or remove {{brand.short}}</summary>
               <p>
                 To update a source installation, pull the latest changes and
-                rebuild inside the <code>{{brand.technical}}</code> folder. Then run
-                setup again, review its plan and restart your client.
+                rebuild inside the <code>{{brand.technical}}</code> folder. Then
+                run setup again, review its plan and restart your client.
               </p>
               <div class="code-block">
                 <div class="code-header">
@@ -1777,8 +1792,8 @@ npm run build:cached
 {{brand.command}} setup</code></pre>
               </div>
               <p>
-                Use <code>{{brand.command}} uninstall</code> to remove {{brand.short}}'s
-                client configuration and skill.
+                Use <code>{{brand.command}} uninstall</code> to remove
+                {{brand.short}}'s client configuration and skill.
               </p>
               <p>
                 <a
@@ -1816,7 +1831,7 @@ npm run build:cached
           <div class="footer-about">
             <a class="footer-brand" href="../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

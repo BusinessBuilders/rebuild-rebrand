@@ -9,7 +9,12 @@
       content="Analyze a 1990s DOS game with AI: {{brand.short}} reads TH04's original code to show how a ring of bullets is spaced and aimed at the player."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="Analyzing a DOS Game: TH04&#x27;s Bullet Rings — {{brand.full}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -185,9 +193,9 @@
         </p>
         <h1>Reconstructing TH04's<br />bullet patterns.</h1>
         <p class="lede">
-          A ring of bullets starts with a short angle calculation. Use {{brand.short}} to
-          inspect the original DOS function, then follow its instructions into
-          readable C++.
+          A ring of bullets starts with a short angle calculation. Use
+          {{brand.short}} to inspect the original DOS function, then follow its
+          instructions into readable C++.
         </p>
         <p class="page-meta">
           Touhou 4: Lotus Land Story · PC-98 · 16-bit DOS · C++ and assembly
@@ -232,8 +240,8 @@
           </li>
         </ol>
         <figcaption>
-          {{brand.short}} returns the original code and its analysis evidence. The TH04
-          project supplies the maintained source and compiler checks.
+          {{brand.short}} returns the original code and its analysis evidence.
+          The TH04 project supplies the maintained source and compiler checks.
         </figcaption>
       </figure>
 
@@ -275,9 +283,9 @@
               <p class="terminal-prompt">
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="th04-prompt"
-                  >Use {{brand.short}} to find how TH04 creates a ring of bullets and aims
-                  it at the player. Explain the calculation and show the
-                  code.</span
+                  >Use {{brand.short}} to find how TH04 creates a ring of
+                  bullets and aims it at the player. Explain the calculation and
+                  show the code.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
             </div>
@@ -348,16 +356,18 @@ bullet_template_tune();</code></pre>
             <h2>What {{brand.short}} returns</h2>
             <p>
               We inspect <code>bullet_velocity_and_angle_set()</code>, the
-              function that sets each bullet's velocity and angle. {{brand.short}} returns
-              its instructions, pseudocode and references. Three parts of that
-              result explain the pattern.
+              function that sets each bullet's velocity and angle.
+              {{brand.short}} returns its instructions, pseudocode and
+              references. Three parts of that result explain the pattern.
             </p>
             <ol class="rea-queries">
               <li>
                 <h3>Check the DOS image before reading its code</h3>
                 <div class="rea-query-pair">
                   <div class="code-block">
-                    <div class="code-header"><span>Agent → {{brand.short}}</span></div>
+                    <div class="code-header">
+                      <span>Agent → {{brand.short}}</span>
+                    </div>
                     <pre><code>open_binary
 {"path": "MAIN.EXE"}
 
@@ -385,7 +395,10 @@ module_bytes: 150114</code></pre>
                 <div class="rea-query-pair">
                   <div class="code-block">
                     <div class="code-header">
-                      <span>Agent → {{brand.short}} · <code>analyze_function</code></span>
+                      <span
+                        >Agent → {{brand.short}} ·
+                        <code>analyze_function</code></span
+                      >
                     </div>
                     <pre><code>{"procedure": "0x2cfc8"}</code></pre>
                   </div>
@@ -432,8 +445,9 @@ module_bytes: 150114</code></pre>
                 <p>
                   The instruction operands expose two coordinate differences and
                   a direction helper. Its return value is added to the relative
-                  ring angle. Source names make those addresses readable; {{brand.short}}
-                  lets the agent check the original operations behind them.
+                  ring angle. Source names make those addresses readable;
+                  {{brand.short}} lets the agent check the original operations
+                  behind them.
                 </p>
               </li>
             </ol>
@@ -687,7 +701,9 @@ no_aim:
                     </tr>
                     <tr>
                       <th scope="row">Helper entry</th>
-                      <td><code>0x2cfc8</code> in {{brand.short}}'s loaded image</td>
+                      <td>
+                        <code>0x2cfc8</code> in {{brand.short}}'s loaded image
+                      </td>
                     </tr>
                     <tr>
                       <th scope="row">Original file offset</th>
@@ -698,7 +714,10 @@ no_aim:
                     </tr>
                     <tr>
                       <th scope="row">Recorded code inspection</th>
-                      <td>{{brand.upstream}} 4.1.0 ({{brand.short}}'s upstream project) · 7 October 2026</td>
+                      <td>
+                        {{brand.upstream}} 4.1.0 ({{brand.short}}'s upstream
+                        project) · 7 October 2026
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -709,7 +728,8 @@ no_aim:
                 and overlapping relocation.
               </p>
               <p>
-                {{brand.short}} verified the static DOS load image at load segment
+                {{brand.short}} verified the static DOS load image at load
+                segment
                 <code>0x1000</code>. Its addresses describe that analysis image.
                 The function result reports 503 body bytes in two ranges across
                 a 517-byte span; the selected instructions above lie in those
@@ -718,10 +738,10 @@ no_aim:
               <p>
                 The source names and compiler checks come from TH04 checkpoint
                 <code>0d72e980</code>. Earlier reconstruction observations used
-                the project's own analysis scripts; this page adds a fresh {{brand.short}}
-                inspection of the same original target. The supplied game's
-                identity is pinned by its repository manifest, with independent
-                pristine-dump provenance still open.
+                the project's own analysis scripts; this page adds a fresh
+                {{brand.short}} inspection of the same original target. The
+                supplied game's identity is pinned by its repository manifest,
+                with independent pristine-dump provenance still open.
               </p>
               <p>
                 The figure illustrates the angle calculation. Full-game
@@ -782,7 +802,7 @@ no_aim:
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

@@ -245,19 +245,19 @@ display size; scaling small labels down is not a mobile layout.
 
 The shared stylesheet defines the site. Its core colors are:
 
-| Token           | Dark      | Light     | Use                                   |
-| --------------- | --------- | --------- | ------------------------------------- |
-| `--page`        | `#101114` | `#f5f5f5` | Page background                       |
-| `--soft`        | `#23262d` | `#e7e7e8` | Code, cards and supporting surfaces   |
-| `--raised`      | `#1a1c20` | `#ffffff` | Raised panels                         |
-| `--tint`        | `#1a253a` | `#dae4f7` | Selected and highlighted backgrounds  |
-| `--line`        | `#32343b` | `#d7d7d8` | Section and component boundaries      |
-| `--line-strong` | `#515459` | `#b0b1b2` | Emphasized boundaries                 |
-| `--ink`         | `#f5f5f5` | `#101114` | Main text                             |
-| `--article-text`| `#cbcccd` | `#353538` | Long-form body text                   |
-| `--muted`       | `#9d9ea1` | `#5e5f60` | Secondary text                        |
-| `--accent`      | `#4f8cff` | `#1155d4` | Links, focus rings and highlights     |
-| `--button`      | `#4f8cff` | `#101114` | Primary action background             |
+| Token            | Dark      | Light     | Use                                  |
+| ---------------- | --------- | --------- | ------------------------------------ |
+| `--page`         | `#101114` | `#f5f5f5` | Page background                      |
+| `--soft`         | `#23262d` | `#e7e7e8` | Code, cards and supporting surfaces  |
+| `--raised`       | `#1a1c20` | `#ffffff` | Raised panels                        |
+| `--tint`         | `#1a253a` | `#dae4f7` | Selected and highlighted backgrounds |
+| `--line`         | `#32343b` | `#d7d7d8` | Section and component boundaries     |
+| `--line-strong`  | `#515459` | `#b0b1b2` | Emphasized boundaries                |
+| `--ink`          | `#f5f5f5` | `#101114` | Main text                            |
+| `--article-text` | `#cbcccd` | `#353538` | Long-form body text                  |
+| `--muted`        | `#9d9ea1` | `#5e5f60` | Secondary text                       |
+| `--accent`       | `#4f8cff` | `#1155d4` | Links, focus rings and highlights    |
+| `--button`       | `#4f8cff` | `#101114` | Primary action background            |
 
 The dark palette is the brand palette from `brand/brand.json`: primary
 `#101114` for the page, secondary `#23262d` for surfaces, accent `#4f8cff` and

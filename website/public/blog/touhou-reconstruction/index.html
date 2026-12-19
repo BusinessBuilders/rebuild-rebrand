@@ -9,7 +9,12 @@
       content="N0zoM1z0 reflects on manual binary analysis, Touhou reconstruction with AI agents, and how knowledge compounds across TH08, TH095 and PC-98 TH04."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/blog/touhou-reconstruction/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="article" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="The Industrial Revolution in Binary Analysis — {{brand.full}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -210,13 +218,14 @@
               the evidence is incomplete.
             </li>
             <li>
-              <strong>Test the oracle too.</strong> Give it cases it should reject.
-              If it misses a bug, revisit the earlier results that depended on
-              it.
+              <strong>Test the oracle too.</strong> Give it cases it should
+              reject. If it misses a bug, revisit the earlier results that
+              depended on it.
             </li>
             <li>
               <strong
-                >We are in the early days of binary analysis's industrial revolution.</strong
+                >We are in the early days of binary analysis's industrial
+                revolution.</strong
               >
               The methods are still taking shape. There is plenty left to
               explore.
@@ -373,8 +382,8 @@
           <section class="article-section" id="august">
             <h2>What changed in August 2026</h2>
             <p>
-              Before this work, I had done a lot of manual binary analysis.
-              I would inspect a function until I had an explanation, then test
+              Before this work, I had done a lot of manual binary analysis. I
+              would inspect a function until I had an explanation, then test
               that explanation against the program. Getting further meant
               spending more of my own time on the next function. It also meant
               keeping an increasingly large picture in my head.
@@ -387,10 +396,10 @@
               check against a reliable reference.
             </p>
             <p>
-              In August 2026, I started exploring agent-driven analysis seriously. I
-              wanted to see how far an agent could get with access to the
-              program and ordinary development tools. Touhou reconstruction gave
-              me a substantial project in which to find out.
+              In August 2026, I started exploring agent-driven analysis
+              seriously. I wanted to see how far an agent could get with access
+              to the program and ordinary development tools. Touhou
+              reconstruction gave me a substantial project in which to find out.
             </p>
             <p>
               The early progress was startling. An investigation could keep
@@ -838,16 +847,17 @@
             <p>
               I expect the agent to make wrong hypotheses. What matters is
               whether we can test them and learn from the result. A failed check
-              should help it understand the mistake well enough to make another attempt. I
-              still have to decide whether the accumulated evidence supports a
-              project milestone.
+              should help it understand the mistake well enough to make another
+              attempt. I still have to decide whether the accumulated evidence
+              supports a project milestone.
             </p>
             <p>
-              {{brand.short}} gives the agent access to analysis tools. A question about a
-              function's caller can lead straight into inspecting that caller.
-              The reconstruction project supplies the compiler and its own
-              reference checks. The agent can use those to test the source it
-              proposes and see where its explanation holds up.
+              {{brand.short}} gives the agent access to analysis tools. A
+              question about a function's caller can lead straight into
+              inspecting that caller. The reconstruction project supplies the
+              compiler and its own reference checks. The agent can use those to
+              test the source it proposes and see where its explanation holds
+              up.
             </p>
             <p>
               The TH08 bug shows why those checks deserve engineering attention
@@ -906,9 +916,9 @@
             <h2>The projects we can now consider</h2>
             <p>
               The pace matters because it changes the decision to begin. A game
-              could be fascinating to take apart and still demand more of
-              my own attention than I could realistically give it. Many projects
-              would stay ideas.
+              could be fascinating to take apart and still demand more of my own
+              attention than I could realistically give it. Many projects would
+              stay ideas.
             </p>
             <p>
               Now I can see a way to keep such a project moving through repeated
@@ -1064,7 +1074,7 @@
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

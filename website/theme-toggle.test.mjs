@@ -11,7 +11,12 @@ const DARK = BRAND.colors.primary.toLowerCase();
 const LIGHT = BRAND.colors.text.toLowerCase();
 const THEME_COLOR = `<meta name="theme-color" content="${DARK}" data-theme-dark="${DARK}" data-theme-light="${LIGHT}" />`;
 const themeTemplate = async () =>
-  (await readFile(new URL("templates/theme.html.tmpl", import.meta.url), "utf8"))
+  (
+    await readFile(
+      new URL("templates/theme.html.tmpl", import.meta.url),
+      "utf8",
+    )
+  )
     .replaceAll("$theme_dark", DARK)
     .replaceAll("$theme_light", LIGHT);
 
@@ -121,7 +126,7 @@ await test("the theme switch stays usable when translated labels fail to load", 
 await test("the theme switch works without theme-color metadata", async (t) => {
   const template = await themeTemplate();
   const bootstrap = template
-    .replace(/<meta name="theme-color"[^>]*>/u, "")
+    .replace(/<meta\s+name="theme-color"[^>]*>/u, "")
     .replace("${base}", "/");
   const page = await openThemePage(
     t,
@@ -153,7 +158,7 @@ await test("the theme switch works without theme-color metadata", async (t) => {
 await test("mixed-case theme-color metadata follows the saved choice and toggle", async (t) => {
   const template = await themeTemplate();
   const bootstrap = template
-    .replace('<meta name="theme-color"', '<meta name="Theme-Color"')
+    .replace('name="theme-color"', 'name="Theme-Color"')
     .replace("${base}", "/");
   const page = await openThemePage(
     t,
@@ -263,11 +268,7 @@ await test("a cached page picks up theme changes missed while frozen", async (t)
     LIGHT,
     "Switch to dark mode",
   ]);
-  assert.deepEqual(await restore(null), [
-    "dark",
-    DARK,
-    "Switch to light mode",
-  ]);
+  assert.deepEqual(await restore(null), ["dark", DARK, "Switch to light mode"]);
 });
 
 await test("restoring the same stored choice keeps a page-only theme", async (t) => {

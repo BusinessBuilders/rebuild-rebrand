@@ -104,7 +104,8 @@ async function initializeAegisDemo() {
           },
         );
     } catch {
-      checkLabel = () => t("Could not run the reference checks. Run them again.");
+      checkLabel = () =>
+        t("Could not run the reference checks. Run them again.");
     } finally {
       renderCheckLabel();
       checkButton.disabled = false;

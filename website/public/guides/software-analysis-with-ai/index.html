@@ -9,7 +9,12 @@
       content="How AI agents work out how apps, games and websites work: what they can find, how to check their answers, and how to start with free tools."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/guides/software-analysis-with-ai/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -233,9 +241,9 @@
               </li>
               <li>
                 <strong>Tools to look inside it.</strong> A chat model alone can
-                only guess. {{brand.short}} gives your agent free tools to read app files,
-                read a program's machine instructions and record what a website
-                does, all on your own computer.
+                only guess. {{brand.short}} gives your agent free tools to read
+                app files, read a program's machine instructions and record what
+                a website does, all on your own computer.
               </li>
             </ul>
             <figure class="workflow-figure">
@@ -267,7 +275,8 @@
                   <span class="flow-label">Your agent</span
                   ><span class="flow-node">Answers you</span
                   ><span class="flow-note"
-                    >With the evidence {{brand.short}} found, so you can check it.</span
+                    >With the evidence {{brand.short}} found, so you can check
+                    it.</span
                   >
                 </li>
               </ol>
@@ -318,8 +327,9 @@
                 points to files and lines you can open yourself.
               </li>
               <li>
-                <strong>Ask what is still unknown.</strong> {{brand.short}} reports what it
-                could not work out, and a good answer says so too.
+                <strong>Ask what is still unknown.</strong> {{brand.short}}
+                reports what it could not work out, and a good answer says so
+                too.
               </li>
               <li>
                 <strong>Test a prediction.</strong> Ask what the program will do
@@ -333,16 +343,16 @@
             <h2>Limits</h2>
             <ul>
               <li>
-                {{brand.short}} reads and observes programs. It does not change them or
-                break copy protection.
+                {{brand.short}} reads and observes programs. It does not change
+                them or break copy protection.
               </li>
               <li>
                 Large or deliberately scrambled programs take longer, and some
                 questions stay open until you find another way to check them.
               </li>
               <li>
-                {{brand.short}} runs on your computer. What your agent sends to its AI model
-                is covered by that model provider's data policy.
+                {{brand.short}} runs on your computer. What your agent sends to
+                its AI model is covered by that model provider's data policy.
               </li>
               <li>
                 Respect the licence of the software you study.
@@ -355,7 +365,8 @@
           <section class="article-section" id="start">
             <h2>Start</h2>
             <p>
-              {{brand.short}} is free and open source for macOS, Windows and Linux.
+              {{brand.short}} is free and open source for macOS, Windows and
+              Linux.
               <a href="../../get-started/#install-source"
                 >Install it from source</a
               >, then run this in a terminal, or ask your agent to run it for
@@ -399,7 +410,7 @@
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

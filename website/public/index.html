@@ -9,7 +9,12 @@
       content="{{brand.short}} lets your AI agent understand how any app, game or website works, no source code needed. Free and open source."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="./assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="./assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -136,8 +144,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="./assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="./assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="./get-started/" class="nav-start">Get started</a>
@@ -190,8 +198,9 @@
               down to its machine code.
             </p>
             <p class="lede">
-              Ask your agent about an app, a game or a website, and {{brand.short}} gives it
-              the tools to figure out how the magic works.
+              Ask your agent about an app, a game or a website, and
+              {{brand.short}} gives it the tools to figure out how the magic
+              works.
             </p>
             <p class="home-question">So, what will you build?</p>
             <div class="actions">
@@ -228,8 +237,8 @@
                 <p class="terminal-prompt">
                   <span class="prompt-symbol" aria-hidden="true">›</span
                   ><span id="home-install-prompt"
-                    >Install {{brand.short}} from source and connect it to this coding
-                    agent. Clone
+                    >Install {{brand.short}} from source and connect it to this
+                    coding agent. Clone
                     <span translate="no">{{brand.repo}}</span>, then run
                     <span translate="no">npm ci --include=dev</span>,
                     <span translate="no">npm run build:cached</span> and
@@ -506,7 +515,11 @@ npm link
           <div class="container">
             <p class="home-nav-title">On this page</p>
             <ul>
-              <li><a href="#setup" aria-current="location">Set up {{brand.short}}</a></li>
+              <li>
+                <a href="#setup" aria-current="location"
+                  >Set up {{brand.short}}</a
+                >
+              </li>
               <li><a href="#how-it-works">How it works</a></li>
               <li><a href="#dinosaur">Dinosaur game</a></li>
               <li><a href="#calculator">Calculator</a></li>
@@ -526,9 +539,9 @@ npm link
           </div>
           <p class="lede">
             Software analysis means learning how a program works by inspecting
-            the program itself, without its source code. With {{brand.short}}, your
-            agent can follow the code, explain a feature and help you rebuild
-            it.
+            the program itself, without its source code. With {{brand.short}},
+            your agent can follow the code, explain a feature and help you
+            rebuild it.
           </p>
           <p>
             New to this?
@@ -548,8 +561,8 @@ npm link
             <li>
               <h3>Inspect the program</h3>
               <p>
-                {{brand.short}} helps your agent read the code and see what the program does
-                while it runs.
+                {{brand.short}} helps your agent read the code and see what the
+                program does while it runs.
               </p>
             </li>
             <li>
@@ -743,8 +756,8 @@ npm link
                   <p class="terminal-prompt">
                     <span class="prompt-symbol" aria-hidden="true">›</span
                     ><span id="home-analysis-prompt"
-                      >Use {{brand.short}} to inspect Windows Calculator. Why does
-                      <span translate="no">200 + 10%</span> give 220?</span
+                      >Use {{brand.short}} to inspect Windows Calculator. Why
+                      does <span translate="no">200 + 10%</span> give 220?</span
                     ><span class="terminal-cursor" aria-hidden="true"></span>
                   </p>
                   <div class="agent-reply">
@@ -823,17 +836,17 @@ npm link
                 <p class="terminal-prompt">
                   <span class="prompt-symbol" aria-hidden="true">›</span
                   ><span id="dino-analysis-prompt"
-                    >Use {{brand.short}} to inspect this dinosaur game. Why does it get
-                    faster? Show the speed rule, then build a small version with
-                    an adjustable speed.</span
+                    >Use {{brand.short}} to inspect this dinosaur game. Why does
+                    it get faster? Show the speed rule, then build a small
+                    version with an adjustable speed.</span
                   ><span class="terminal-cursor" aria-hidden="true"></span>
                 </p>
               </div>
               <h3>2. Find the speed rule</h3>
               <p>
-                {{brand.short}} lets the agent read the game’s running code. The speed
-                starts at 6 and increases a little each update while it is below
-                13.
+                {{brand.short}} lets the agent read the game’s running code. The
+                speed starts at 6 and increases a little each update while it is
+                below 13.
               </p>
             </div>
             <div class="home-case-result">
@@ -927,8 +940,8 @@ npm link
             <div class="code-block">
               <div class="code-header">
                 <span
-                  >{{brand.short}} · loaded <span translate="no">index.js</span> · selected
-                  lines</span
+                  >{{brand.short}} · loaded
+                  <span translate="no">index.js</span> · selected lines</span
                 >
               </div>
               <pre><code>if (this.currentSpeed &lt; this.config.MAX_SPEED) {
@@ -968,9 +981,9 @@ npm link
               </ol>
             </figure>
             <p>
-              {{brand.short}} inspected the HTTP browser edition through a local debugging
-              connection and returned the loaded <code>index.js</code>,
-              including its source and digest.
+              {{brand.short}} inspected the HTTP browser edition through a local
+              debugging connection and returned the loaded
+              <code>index.js</code>, including its source and digest.
             </p>
             <div class="code-block">
               <div class="code-header">
@@ -1046,16 +1059,16 @@ SPEED: 6</code></pre>
                 <p class="terminal-prompt">
                   <span class="prompt-symbol" aria-hidden="true">›</span
                   ><span id="calculator-analysis-prompt"
-                    >Use {{brand.short}} to inspect Windows Calculator’s % button. Recover
-                    the rules after + and ×, then build a small calculator that
-                    uses both.</span
+                    >Use {{brand.short}} to inspect Windows Calculator’s %
+                    button. Recover the rules after + and ×, then build a small
+                    calculator that uses both.</span
                   ><span class="terminal-cursor" aria-hidden="true"></span>
                 </p>
               </div>
               <h3>2. Find both rules</h3>
               <p>
-                {{brand.short}} helps the agent read the code behind the % button. It
-                applies two different rules:
+                {{brand.short}} helps the agent read the code behind the %
+                button. It applies two different rules:
               </p>
               <div class="code-block">
                 <div class="code-header">
@@ -1160,7 +1173,8 @@ SPEED: 6</code></pre>
               <ol class="flow-steps">
                 <li>
                   <span class="flow-label"
-                    >01 · {{brand.short}} reads <span translate="no">calc.exe</span></span
+                    >01 · {{brand.short}} reads
+                    <span translate="no">calc.exe</span></span
                   ><span class="flow-node">It launches the Calculator app</span
                   ><span class="flow-note"
                     >The code opens <code>ms-calculator:</code>. The agent then
@@ -1168,7 +1182,8 @@ SPEED: 6</code></pre>
                   >
                 </li>
                 <li>
-                  <span class="flow-label">02 · {{brand.short}} reads the library</span
+                  <span class="flow-label"
+                    >02 · {{brand.short}} reads the library</span
                   ><span class="flow-node">Return the % handler’s code</span
                   ><span class="flow-note"
                     >The function checks the operator and uses the constant
@@ -1211,8 +1226,9 @@ SPEED: 6</code></pre>
             </div>
 
             <p class="caption">
-              Inspected with {{brand.upstream}} 4.1.0, the project {{brand.short}} is based on: Windows Calculator 11.2508.4.0, x64. The
-              readable summary uses names from Microsoft’s public source to
+              Inspected with {{brand.upstream}} 4.1.0, the project
+              {{brand.short}} is based on: Windows Calculator 11.2508.4.0, x64.
+              The readable summary uses names from Microsoft’s public source to
               explain the recovered branch.
             </p>
             <p class="caption">
@@ -1293,8 +1309,8 @@ SPEED: 6</code></pre>
             </div>
             <p>
               Your agent records the browser's requests and the app's responses.
-              {{brand.short}} uses them to build a local environment where agents can
-              practice tasks without running the original app.
+              {{brand.short}} uses them to build a local environment where
+              agents can practice tasks without running the original app.
             </p>
             <p>
               To support folder deletion, the recording must show the folder
@@ -1307,7 +1323,10 @@ SPEED: 6</code></pre>
             </p>
           </div>
           <div>
-            <p>With {{brand.short}} set up in your agent, give it a task like this:</p>
+            <p>
+              With {{brand.short}} set up in your agent, give it a task like
+              this:
+            </p>
             <div class="agent-terminal">
               <div class="terminal-header">
                 <span class="terminal-title"
@@ -1326,12 +1345,12 @@ SPEED: 6</code></pre>
               <p class="terminal-prompt">
                 <span class="prompt-symbol" aria-hidden="true">›</span
                 ><span id="home-environment-prompt"
-                  >Use {{brand.short}} to build an RL environment from my test web app at
-                  <code>http://127.0.0.1:3000</code>. Cover listing, creating,
-                  renaming, and deleting folders. You may create and remove test
-                  folders. Leave existing data unchanged. Save it in a folder
-                  named <code>my-env</code>. Check which operations work and
-                  tell me how to run it.</span
+                  >Use {{brand.short}} to build an RL environment from my test
+                  web app at <code>http://127.0.0.1:3000</code>. Cover listing,
+                  creating, renaming, and deleting folders. You may create and
+                  remove test folders. Leave existing data unchanged. Save it in
+                  a folder named <code>my-env</code>. Check which operations
+                  work and tell me how to run it.</span
                 ><span class="terminal-cursor" aria-hidden="true"></span>
               </p>
             </div>
@@ -1440,9 +1459,9 @@ SPEED: 6</code></pre>
                   <p class="terminal-prompt">
                     <span class="prompt-symbol" aria-hidden="true">›</span
                     ><span id="game-project-prompt"
-                      >Use {{brand.short}} to reconstruct this game from its executable.
-                      Recover the gameplay logic in C and test it against the
-                      original.</span
+                      >Use {{brand.short}} to reconstruct this game from its
+                      executable. Recover the gameplay logic in C and test it
+                      against the original.</span
                     ><span class="terminal-cursor" aria-hidden="true"></span>
                   </p>
                 </div>
@@ -1465,9 +1484,7 @@ SPEED: 6</code></pre>
               </p>
               <p>
                 Report a bug or request a feature in
-                <a href="{{brand.issues}}/new/choose"
-                  >GitHub issues</a
-                >.
+                <a href="{{brand.issues}}/new/choose">GitHub issues</a>.
               </p>
             </div>
           </div>
@@ -1482,7 +1499,7 @@ SPEED: 6</code></pre>
           <div class="footer-about">
             <a class="footer-brand" href="./"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

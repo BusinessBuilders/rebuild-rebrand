@@ -124,3 +124,25 @@ page later gained the site's shared `↑ Top` navigation; its `export.js` and
 | `examples/notes-web/export.js`         | `66f5c2501bfca72eb743a1fffbdce9a58d295e69ca66f19562e9b0fa9fc189a6` |
 | `examples/notes-web/index.html`        | `97bb4729dcd838de8adae7a00eb49df0dbe8a7b73becc1c7d2a6662825013064` |
 | `examples/notes-web/notes.json`        | `9fc1155e251cfbed09dadca6b195507072fffe3f602564812d644ab27c422282` |
+
+## Rebuild & Rebrand changes to the examples (19 December 2026)
+
+These changes were made for the R&R distribution. No analysis was repeated; the
+recorded findings above remain the upstream REA results.
+
+- `examples/notes-electron/index.html` and `examples/notes-web/index.html`: the
+  description and title no longer name a product. The browser page's shared
+  theme block also carries the R&R palette. Current SHA-256 values:
+  `0fb554af55c54da331773de5c2a93a90d2fdf13f06ed2aa9d73d2ce0831a911f` (Electron HTML) and
+  `cca65e5156c16b9498074b690e84eff755a819602191b67612ae5dc3b9a9ea03` (browser HTML). The JavaScript,
+  `package.json` and `notes.json` files are unchanged and keep the digests in
+  the table above.
+- The first-investigation page now uses the note title `Hello, "world"` in its
+  formatter check. On 19 December 2026 the page's command was run in
+  `website/public/examples/notes-electron/` with Node.js 24.22.3 on Linux x64.
+  The input `[{ id: 1, title: 'Hello, "world"' }]` produced:
+
+```csv
+id,title
+1,"Hello, ""world"""
+```

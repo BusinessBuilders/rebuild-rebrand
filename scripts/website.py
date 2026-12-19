@@ -608,6 +608,7 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
         if route.startswith(destination):
             attributes += ' aria-current="page"'
         links.append(f'      <a href="{base}{destination}"{attributes}>{label}</a>')
+    title = " ".join(metadata.titles[0].split())
     values = {
         "base": base,
         "navigation": "\n" + "\n".join(links) + "\n    ",
@@ -617,9 +618,9 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
         "touch_icon": TOUCH_ICON,
         "theme_dark": BRAND.color_primary,
         "theme_light": LIGHT_THEME_COLOR,
-        "image_alt": escape(metadata.titles[0], quote=True) if route in SOCIAL_FIGURES else DEFAULT_IMAGE_ALT,
+        "image_alt": escape(title, quote=True) if route in SOCIAL_FIGURES else DEFAULT_IMAGE_ALT,
         "og_type": "article" if route.startswith("blog/") and route != "blog/" else "website",
-        "title": escape(metadata.titles[0].strip(), quote=True),
+        "title": escape(title, quote=True),
         "description": escape(metadata.descriptions[0].strip(), quote=True),
     }
     from website_i18n import language_markup

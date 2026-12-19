@@ -1541,6 +1541,26 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     WEBSITE.checked_contributors(data)
 
+    def test_wrapped_titles_supply_single_line_sharing_text(self):
+        with website_project("public", "templates") as root:
+            page = root / "website/public/showcase/aegis/index.html"
+            parsed = WEBSITE.PageMetadata()
+            parsed.feed(page.read_text())
+            title = " ".join(parsed.titles[0].split())
+            source = page.read_text()
+            start, end = source.index("<title>"), source.index("</title>")
+            words = title.split(" ")
+            wrapped = "\n      " + " ".join(words[:3]) + "\n      " + " ".join(words[3:]) + "\n    "
+            page.write_text(source[:start] + "<title>" + wrapped + source[end:])
+            WEBSITE.sync_pages(root)
+            synced = WEBSITE.PageMetadata()
+            synced.feed(page.read_text())
+            self.assertEqual(synced.titles[0], wrapped)
+            for key in ("og:title", "og:image:alt"):
+                self.assertEqual(synced.properties[key], [title])
+            for key in ("twitter:title", "twitter:image:alt"):
+                self.assertEqual(synced.meta[key], [title])
+
     def test_shared_edits_preserve_body_and_catch_drift_before_rewriting(self):
         with website_project("public", "templates") as root:
             page = root / "website/public/blog/touhou-reconstruction/index.html"

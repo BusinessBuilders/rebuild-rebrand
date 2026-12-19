@@ -9,7 +9,12 @@
       content="Connect Claude Code, Codex or Cursor to Ghidra or IDA with {{brand.short}}. Your agent decompiles functions and follows calls and references, read-only."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/guides/ghidra-ida-ai-agent/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="website" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -186,9 +194,9 @@
         </p>
         <h1>Use Ghidra or IDA with an AI agent.</h1>
         <p class="lede">
-          {{brand.short}} connects your coding agent to the disassembler you already use.
-          Ask about a function in plain words; the agent decompiles it and
-          follows the calls and references around it.
+          {{brand.short}} connects your coding agent to the disassembler you
+          already use. Ask about a function in plain words; the agent decompiles
+          it and follows the calls and references around it.
         </p>
       </div>
       <div class="article-layout">
@@ -206,8 +214,8 @@
           <section class="article-section" id="what">
             <h2>What your agent can do</h2>
             <p>
-              Through {{brand.short}}, an agent such as Claude Code, Codex or Cursor can use
-              Ghidra or IDA to:
+              Through {{brand.short}}, an agent such as Claude Code, Codex or
+              Cursor can use Ghidra or IDA to:
             </p>
             <ul>
               <li>list functions and strings in an executable or library;</li>
@@ -234,26 +242,28 @@
             <h2>What stays untouched</h2>
             <ul>
               <li>
-                <strong>Ghidra:</strong> {{brand.short}} imports the target into a temporary
-                Ghidra project. The executable's bytes are never changed, and
-                {{brand.short}} does not control the Ghidra window.
+                <strong>Ghidra:</strong> {{brand.short}} imports the target into
+                a temporary Ghidra project. The executable's bytes are never
+                changed, and {{brand.short}} does not control the Ghidra window.
               </li>
               <li>
-                <strong>IDA:</strong> analysis is read-only. When {{brand.short}} works with
-                a database already open in IDA, it never saves or closes it.
+                <strong>IDA:</strong> analysis is read-only. When
+                {{brand.short}} works with a database already open in IDA, it
+                never saves or closes it.
               </li>
             </ul>
             <p>
-              {{brand.short}} works with your existing installations. It does not install,
-              upgrade or license Ghidra or IDA.
+              {{brand.short}} works with your existing installations. It does
+              not install, upgrade or license Ghidra or IDA.
             </p>
           </section>
           <section class="article-section" id="ghidra">
             <h2>Set up Ghidra</h2>
             <p>
-              Ghidra is free. {{brand.short}} supports Ghidra 12.2 or newer with a 64-bit
-              JDK 25 or newer on Linux and macOS, with experimental support on
-              Windows x64. Point {{brand.short}} at your installation, then run setup:
+              Ghidra is free. {{brand.short}} supports Ghidra 12.2 or newer with
+              a 64-bit JDK 25 or newer on Linux and macOS, with experimental
+              support on Windows x64. Point {{brand.short}} at your
+              installation, then run setup:
             </p>
             <div class="code-block">
               <div class="code-header">
@@ -284,8 +294,8 @@ export JAVA_HOME=/absolute/path/to/jdk-25
           <section class="article-section" id="ida">
             <h2>Set up IDA</h2>
             <p>
-              {{brand.short}} works through an IDA MCP server you install yourself. Choose
-              one way to connect:
+              {{brand.short}} works through an IDA MCP server you install
+              yourself. Choose one way to connect:
             </p>
             <ul>
               <li>
@@ -310,10 +320,9 @@ export JAVA_HOME=/absolute/path/to/jdk-25
               </li>
             </ul>
             <p>
-              Describe that server in a small JSON file, then tell {{brand.short}} to use
-              it. The
-              <a
-                href="{{brand.repo}}/blob/main/docs/providers/ida-provider.md"
+              Describe that server in a small JSON file, then tell
+              {{brand.short}} to use it. The
+              <a href="{{brand.repo}}/blob/main/docs/providers/ida-provider.md"
                 >IDA provider guide</a
               >
               shows the file for each option.
@@ -343,8 +352,9 @@ export REA_ANALYSIS_PROVIDER=ida
             </p>
             <blockquote class="prompt">
               <p>
-                Use {{brand.short}} to find how this program reads its settings file. Show
-                the functions involved and explain what each one does.
+                Use {{brand.short}} to find how this program reads its settings
+                file. Show the functions involved and explain what each one
+                does.
               </p>
             </blockquote>
             <p>
@@ -404,7 +414,7 @@ export REA_ANALYSIS_PROVIDER=ida
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>

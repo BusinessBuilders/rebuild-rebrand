@@ -9,7 +9,12 @@
       content="What Touhou reconstruction taught me about general models, specialist models and learning to propose better hypotheses from compiler feedback."
     />
     <!-- website:theme:start -->
-    <meta name="theme-color" content="#101114" data-theme-dark="#101114" data-theme-light="#f5f5f5" />
+    <meta
+      name="theme-color"
+      content="#101114"
+      data-theme-dark="#101114"
+      data-theme-light="#f5f5f5"
+    />
     <script>
       (() => {
         let theme;
@@ -19,7 +24,8 @@
         if (theme !== "light") theme = "dark";
         document.documentElement.dataset.theme = theme;
         const metadata = document.querySelector('meta[name="theme-color" i]');
-        const color = metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
+        const color =
+          metadata?.dataset[theme === "dark" ? "themeDark" : "themeLight"];
         if (color) metadata.content = color;
       })();
     </script>
@@ -89,6 +95,7 @@
     <link rel="alternate" hreflang="x-default" href="https://businessbuilders.github.io/rebuild-rebrand/blog/software-analysis-models/" />
     <!-- website:languages:end -->
     <meta property="og:type" content="article" />
+    <!-- prettier-ignore -->
     <link rel="apple-touch-icon" href="../../assets/rebuild-rebrand-icon.png" />
     <meta property="og:site_name" content="{{brand.full}}" />
     <!-- prettier-ignore -->
@@ -110,6 +117,7 @@
       property="og:image:alt"
       content="{{brand.full}}. {{brand.tagline}}"
     />
+    <!-- prettier-ignore -->
     <link rel="icon" sizes="192x192" href="../../assets/rebuild-rebrand-icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- prettier-ignore -->
@@ -134,8 +142,8 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../../" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="../../assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
-          ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
+          ><img class="brand-mark" src="../../assets/favicon.svg?v=3" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
+          ><span class="brand-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
           <a href="../../get-started/" class="nav-start">Get started</a>
@@ -181,7 +189,8 @@
     <main id="main" class="container">
       <div class="page-heading">
         <p class="breadcrumb">
-          <a href="../../">Home</a> / <a href="../">Blog</a> / Models and analysis
+          <a href="../../">Home</a> / <a href="../">Blog</a> / Models and
+          analysis
         </p>
         <h1>Does software analysis need a bigger model?</h1>
         <p class="page-meta">By N0zoM1z0 · 13 October 2026</p>
@@ -245,7 +254,9 @@
             <li><a href="#specialization">Why specialize?</a></li>
             <li><a href="#repository-knowledge">Where experience lives</a></li>
             <li><a href="#learning-search">Learning the next experiment</a></li>
-            <li><a href="#analysis-and-rl">Analysis and reinforcement learning</a></li>
+            <li>
+              <a href="#analysis-and-rl">Analysis and reinforcement learning</a>
+            </li>
             <li><a href="#oracle">When the oracle is wrong</a></li>
             <li><a href="#comparison">A comparison worth running</a></li>
             <li><a href="#future-agent">What kind of agent?</a></li>
@@ -258,12 +269,11 @@
           <section class="article-section" id="model-capability">
             <h2>What better models changed</h2>
             <p>
-              Since August 2026, I have been exploring how much binary
-              analysis an agent can carry out with access to a program and a
-              way to check its work. Most of my experience comes from
-              reconstructing games, especially Touhou. As I have changed models,
-              the repositories have kept a record of what each session managed
-              to recover.
+              Since August 2026, I have been exploring how much binary analysis
+              an agent can carry out with access to a program and a way to check
+              its work. Most of my experience comes from reconstructing games,
+              especially Touhou. As I have changed models, the repositories have
+              kept a record of what each session managed to recover.
             </p>
             <p>
               Much of that work aims at exact reconstruction: we compile the
@@ -581,7 +591,9 @@
             </p>
           </section>
           <section class="article-section" id="analysis-and-rl">
-            <h2>Why binary analysis is interesting for reinforcement learning</h2>
+            <h2>
+              Why binary analysis is interesting for reinforcement learning
+            </h2>
             <p>
               Bounded reconstruction gives us a practical environment for
               studying these choices. Once the target and compiler are pinned,
@@ -900,7 +912,7 @@
           <div class="footer-about">
             <a class="footer-brand" href="../../"
               ><span class="brand-name">{{brand.full}}</span
-              ><span class="footer-caption" data-i18n-skip>{{brand.tagline}}</span></a
+              ><span class="footer-caption" data-i18n-skip dir="ltr">{{brand.tagline}}</span></a
             >
             <p>Understand how any app works, with your coding agent. Free and open source for macOS, Windows and Linux.</p>
           </div>
