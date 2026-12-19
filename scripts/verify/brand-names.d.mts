@@ -6,6 +6,7 @@ export interface BrandNameException {
   readonly reason: string;
   readonly text?: string;
   readonly equals?: string;
+  readonly region?: { readonly start: string; readonly end: string };
   readonly matches: (file: string) => boolean;
   used: boolean;
 }
@@ -26,7 +27,10 @@ export interface BrandNameResult {
   }[];
 }
 
-export function parseExceptions(raw: unknown): BrandNameException[];
+export function parseExceptions(
+  raw: unknown,
+  brand: Brand,
+): BrandNameException[];
 
 export function brandNameFindings(input: {
   readonly files: readonly string[];

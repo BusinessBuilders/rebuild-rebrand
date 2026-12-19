@@ -336,6 +336,15 @@ await ensureText(
   }, workflowExample),
 );
 
+const CODE_OWNERS = ".github/CODEOWNERS";
+await ensureText(
+  CODE_OWNERS,
+  (await readFile(join(root, CODE_OWNERS), "utf8")).replace(
+    /^(\S+)[ \t]+@.*$/gmu,
+    (_line, path) => `${path} @${brand.repositoryOwner}`,
+  ),
+);
+
 await access(join(root, brand.pluginIcon)).catch((cause) => {
   throw new Error(
     `brand/brand.json names the plugin icon ${brand.pluginIcon}, which is missing.`,

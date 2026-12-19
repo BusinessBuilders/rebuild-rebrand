@@ -54,15 +54,27 @@ const pathMatcher = (path) => {
   if (!path.includes("*")) return (file) => file === path;
   const pattern = new RegExp(
     `^${path
-      .split("**")
-      .map((part) => part.split("*").map(escapeRegExp).join("[^/]*"))
-      .join(".*")}$`,
+      .split("**/")
+      .map((segment) =>
+        segment
+          .split("**")
+          .map((part) => part.split("*").map(escapeRegExp).join("[^/]*"))
+          .join(".*"),
+      )
+      .join("(?:.*/)?")}$`,
     "u",
   );
   return (file) => pattern.test(file);
 };
 
-export const parseExceptions = (raw) => {
+const brandText = (brand, text) =>
+  text
+    .replaceAll("{full}", brand.fullName)
+    .replaceAll("{short}", brand.shortName)
+    .replaceAll("{technical}", brand.technicalName)
+    .replaceAll("{website}", brand.websiteUrl);
+
+export const parseExceptions = (raw, brand) => {
   if (!Array.isArray(raw?.exceptions))
     throw new Error(`${ALLOWLIST} must hold an "exceptions" array`);
   return raw.exceptions.map((entry, index) => {
@@ -76,7 +88,22 @@ export const parseExceptions = (raw) => {
     for (const field of ["text", "equals"])
       if (entry[field] !== undefined && typeof entry[field] !== "string")
         throw new Error(`${where} (${entry.path}) has a non-string ${field}`);
-    return { ...entry, matches: pathMatcher(entry.path), used: false };
+    if (
+      entry.region !== undefined &&
+      (typeof entry.region?.start !== "string" ||
+        typeof entry.region.end !== "string")
+    )
+      throw new Error(
+        `${where} (${entry.path}) needs a region with start and end markers`,
+      );
+    return {
+      ...entry,
+      ...(entry.text === undefined
+        ? {}
+        : { text: brandText(brand, entry.text) }),
+      matches: pathMatcher(entry.path),
+      used: false,
+    };
   });
 };
 
@@ -125,19 +152,30 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
   const namePatterns = brandNamePatterns(brand);
   const upstream = UPSTREAM_WORD(brand.upstream.name);
   const findings = [];
-  const excepted = (rule, file, context) => {
+  const insideRegion = (region, lines, line) => {
+    let inside = false;
+    for (const [index, text] of lines.entries()) {
+      if (text.includes(region.start)) inside = true;
+      else if (text.includes(region.end)) inside = false;
+      if (index + 1 === line) return inside;
+    }
+    return false;
+  };
+  const excepted = (rule, file, context, line, lines) => {
     const entry = exceptions.find(
       (candidate) =>
         (candidate.rule === "all" || candidate.rule === rule) &&
         candidate.matches(file) &&
         (candidate.text === undefined || context.includes(candidate.text)) &&
-        (candidate.equals === undefined || context === candidate.equals),
+        (candidate.equals === undefined || context === candidate.equals) &&
+        (candidate.region === undefined ||
+          insideRegion(candidate.region, lines, line)),
     );
     if (entry !== undefined) entry.used = true;
     return entry !== undefined;
   };
-  const report = (rule, file, line, context, detail) => {
-    if (!excepted(rule, file, context))
+  const report = (rule, file, line, context, detail, lines = []) => {
+    if (!excepted(rule, file, context, line, lines))
       findings.push({ rule, file, line, detail });
   };
   for (const file of files) {
@@ -163,6 +201,7 @@ export const brandNameFindings = ({ files, read, brand, exceptions }) => {
               index + 1,
               text,
               `types the product name ${JSON.stringify(name)}`,
+              lines,
             );
     for (const match of phrases) {
       const line = source.slice(0, match.index).split("\n").length;
@@ -244,6 +283,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   )
     .split("\0")
     .filter((file) => file.length > 0);
+  const brand = readBrand();
   const result = brandNameFindings({
     files,
     read: (file) => {
@@ -255,9 +295,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         throw cause;
       }
     },
-    brand: readBrand(),
+    brand,
     exceptions: parseExceptions(
       JSON.parse(readFileSync(join(root, ALLOWLIST), "utf8")),
+      brand,
     ),
   });
   if (result.findings.length > 0 || result.unused.length > 0) {

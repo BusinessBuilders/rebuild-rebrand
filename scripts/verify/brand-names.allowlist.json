@@ -133,6 +133,32 @@
     },
     {
       "rule": "new-name",
+      "path": "website/public/**/*.html",
+      "text": "{website}",
+      "region": {
+        "start": "<!-- website:sharing:start -->",
+        "end": "<!-- website:sharing:end -->"
+      },
+      "reason": "Canonical, alternate-language and sharing links that `python3 scripts/website.py sync` writes from the brand's website address; `sync --check` rejects drift."
+    },
+    {
+      "rule": "new-name",
+      "path": "website/public/**/*.html",
+      "text": "assets/{technical}-",
+      "region": {
+        "start": "<!-- website:sharing:start -->",
+        "end": "<!-- website:sharing:end -->"
+      },
+      "reason": "Icon and sharing-card file names inside the same sync-managed region."
+    },
+    {
+      "rule": "new-name",
+      "path": "website/locales/**/messages.po*",
+      "text": "Project-Id-Version: {full} website",
+      "reason": "Catalog header line written by `python3 scripts/website.py translations extract` from the brand's full name."
+    },
+    {
+      "rule": "new-name",
       "path": "install.sh",
       "text": "PRODUCT_NAME='",
       "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."

@@ -19,7 +19,7 @@ const check = (
     files: Object.keys(files),
     read: (file) => Buffer.from(files[file] ?? ""),
     brand,
-    exceptions: parseExceptions({ exceptions }),
+    exceptions: parseExceptions({ exceptions }, brand),
   });
 
 it("reports the product name typed outside the brand file, with its line", () => {
@@ -91,8 +91,35 @@ it("honours an exception only where its rule, path and text match, and names one
 
 it("refuses an exception without a reason", () => {
   expect(() =>
-    parseExceptions({
-      exceptions: [{ rule: "phrase", path: "docs/", reason: " " }],
-    }),
+    parseExceptions(
+      { exceptions: [{ rule: "phrase", path: "docs/", reason: " " }] },
+      brand,
+    ),
   ).toThrow(/needs a reason/u);
+});
+
+it("accepts generated text only inside its marked region and only with the brand's own address", () => {
+  const page = [
+    "<head>",
+    "<!-- site:links:start -->",
+    `<link rel="canonical" href="${brand.websiteUrl}/" />`,
+    `<meta name="note" content="${brand.shortName.replaceAll("&", "&amp;")} typed by hand" />`,
+    "<!-- site:links:end -->",
+    `<p>${brand.websiteUrl}/guide</p>`,
+    "</head>",
+  ].join("\n");
+  const result = check({ "website/public/guides/a/index.html": page }, [
+    {
+      rule: "new-name",
+      path: "website/public/**/*.html",
+      text: "{website}",
+      region: {
+        start: "<!-- site:links:start -->",
+        end: "<!-- site:links:end -->",
+      } as unknown as string,
+      reason: "written by the site generator",
+    },
+  ]);
+  expect(result.findings.map(({ line }) => line)).toEqual([4, 6]);
+  expect(result.unused).toEqual([]);
 });
