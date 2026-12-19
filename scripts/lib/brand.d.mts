@@ -52,4 +52,6 @@ export function parseBrand(raw: unknown): Brand;
 
 export function readBrand(): Brand;
 
+export function escapeRegExp(text: string): string;
+
 export function formatBrand(brand: Brand, template: string): string;

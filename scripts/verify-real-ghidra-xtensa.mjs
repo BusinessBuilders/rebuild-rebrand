@@ -58,7 +58,7 @@ import {
 } from "./lib/verifier-run.mjs";
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
 import { requireLaneToolchain } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
-import { readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
 
@@ -501,8 +501,10 @@ try {
     ),
     "Ghidra reported a function at the mask-ROM address",
   );
-  const outcome =
-    /^Call0 prototype outcome: REA assigned __call0 to (\d+) functions \(external functions included; thunks follow their targets\) and (\d+) function definitions\.$/u;
+  const outcome = new RegExp(
+    `^Call0 prototype outcome: ${escapeRegExp(brand.shortName)} assigned __call0 to (\\d+) functions \\(external functions included; thunks follow their targets\\) and (\\d+) function definitions\\.$`,
+    "u",
+  );
   const call0Delivered = await call0Limitations(call0Inventory);
   const reported = call0Delivered
     .map((limitation) => outcome.exec(limitation))

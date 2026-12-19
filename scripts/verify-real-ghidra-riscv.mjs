@@ -51,7 +51,7 @@ import {
   completeEvidenceCliArguments,
   completeEvidenceClient,
 } from "./lib/complete-evidence.mjs";
-import { readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
 
@@ -1321,7 +1321,11 @@ try {
     [...firstLimitations].join("\n"),
   );
   assert.ok(
-    ![...firstLimitations].some((value) => /REA (?:moves|moved)/u.test(value)),
+    ![...firstLimitations].some((value) =>
+      new RegExp(`${escapeRegExp(brand.shortName)} (?:moves|moved)`, "u").test(
+        value,
+      ),
+    ),
   );
 
   const [double32] = fixtures;

@@ -11,6 +11,7 @@ import {
   verifyRecoveryPackage,
 } from "../../../scripts/ci/release-recovery.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const sourceSha = "a".repeat(40);
 const job = (name: string, conclusion = "success") => ({
@@ -35,7 +36,7 @@ const selection = () => ({
     head_repository: { full_name: "fixture/rea" },
   },
   release: {
-    tag_name: "rea-agents-6.5.0",
+    tag_name: `${BRAND.packageName}-6.5.0`,
     draft: false,
     published_at: "2026-10-14T12:32:45Z",
   },
@@ -251,7 +252,7 @@ it.each([
   {
     name: "another release tag",
     change: (input: ReturnType<typeof selection>) => {
-      input.release.tag_name = "rea-agents-6.6.0";
+      input.release.tag_name = `${BRAND.packageName}-6.6.0`;
     },
     path: ["tag_name"],
   },

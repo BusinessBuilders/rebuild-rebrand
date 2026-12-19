@@ -98,7 +98,7 @@ async function versionAt(source) {
 }
 
 async function requireUnpublished(api, source, version) {
-  const tag = `rea-agents-${version}`;
+  const tag = `${brand.npmName}-${version}`;
   for (const path of [`git/ref/tags/${tag}`, `releases/tags/${tag}`]) {
     const response = await api(path);
     if (response.status !== 404)
@@ -248,7 +248,7 @@ async function main() {
     decision === "abandon" ? RELEASE_SOURCE : (RELEASE_SOURCE ?? GITHUB_SHA);
   const source = commit(decision === "publish" ? GITHUB_SHA : requestedSource);
   if (decision === "inspect-github" || decision === "verify-github") {
-    const tag = `rea-agents-${await versionAt(source)}`;
+    const tag = `${brand.npmName}-${await versionAt(source)}`;
     const published = await inspectGithubRelease(api, tag, source);
     if (decision === "inspect-github") {
       if (!published) {

@@ -173,7 +173,10 @@ await withVerifierCleanup(async () => {
             result,
             `OpenCode must return its native ${brand.shortName} namespace search results`,
           );
-          catalogFixture.assertNames(result.reaCatalogPaths, "tools.rea.");
+          catalogFixture.assertNames(
+            result.reaCatalogPaths,
+            `tools.${brand.mcpServerKey}.`,
+          );
           catalogSize = result.reaCatalogPaths.length;
           finalSeen = true;
           return { role: "assistant", content: "REA_CLIENT_COMPATIBILITY_OK" };

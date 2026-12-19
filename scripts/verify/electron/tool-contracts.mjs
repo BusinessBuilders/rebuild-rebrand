@@ -21,6 +21,13 @@ import {
   readProcessRunId,
 } from "../../../dist/process/ProcessOwnership.js";
 import { completeEvidenceClient } from "../../lib/complete-evidence.mjs";
+import { escapeRegExp, readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
+const DOCTOR_GUIDANCE = new RegExp(
+  `(?:${[brand.cliCommand, ...brand.cliAliases].map(escapeRegExp).join("|")}) doctor`,
+  "u",
+);
 
 const execute = promisify(execFile);
 
@@ -498,7 +505,7 @@ async function verifyCancellation({
     const error = JSON.parse(stdout);
     assert.ok(["cancelled", "cleanup_incomplete"].includes(error.code), stdout);
     assert.equal(error.category, "cancelled", stdout);
-    assert.doesNotMatch(error.message, /rea doctor/u);
+    assert.doesNotMatch(error.message, DOCTOR_GUIDANCE);
     assert.equal(
       error.details?.partial_observation?.kind,
       "electron-active-observation",

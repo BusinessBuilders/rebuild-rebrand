@@ -7,6 +7,7 @@ import {
   verifyInventoryHistory,
   verifyReleaseNotes,
 } from "./release-notes.mjs";
+import { readBrand } from "./brand.mjs";
 
 const repository = z.string().regex(/^[\w.-]+\/[\w.-]+$/u);
 
@@ -56,7 +57,10 @@ export async function verifyNotesPublication(run, options) {
   if (valid(baseline) !== baseline || baseline.includes("+"))
     throw new Error("Invalid release baseline version");
   const baselineSha = (
-    await run("git", ["rev-parse", `refs/tags/rea-agents-${baseline}^{commit}`])
+    await run("git", [
+      "rev-parse",
+      `refs/tags/${readBrand().npmName}-${baseline}^{commit}`,
+    ])
   ).trim();
   if (inventory.base !== baselineSha)
     throw new Error(

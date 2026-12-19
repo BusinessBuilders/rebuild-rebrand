@@ -145,6 +145,9 @@ export const parseBrand = (raw) => {
 export const readBrand = () =>
   parseBrand(JSON.parse(readFileSync(BRAND_FILE, "utf8")));
 
+export const escapeRegExp = (text) =>
+  text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+
 export const formatBrand = (brand, template) =>
   template
     .replaceAll("{full}", brand.fullName)
