@@ -1,10 +1,7 @@
 # Third-party notices
 
-Code authored for Rebuild & Rebrand is licensed under [MIT](LICENSE), as is
-the code Rebuild & Rebrand inherits from the upstream
-[REA](https://github.com/morluto/rea) project, whose copyright notice is
-preserved in [LICENSE](LICENSE). Third-party material retains
-its own copyright, license, attribution, and NOTICE requirements. The MIT
+R&R-authored code is licensed under [MIT](LICENSE). Third-party material retains
+its own copyright, license, attribution, and NOTICE requirements. R&R's MIT
 license grants no rights to proprietary analysis tools. Project and product
 names identify integrations; they do not imply affiliation or endorsement.
 

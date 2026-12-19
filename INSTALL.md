@@ -26,7 +26,7 @@ removal.
   [Kuna](docs/kuna-provider.md) or
   [JEB](docs/providers/jeb-analysis.md), and the
   [Rizin and objdump integrations](docs/reverse-engineering-tools.md) use tools
-  you supply. Each guide states its host and license requirements. Setup can
+  you supply. Each guide states what it needs on your computer. Setup can
   install Hopper after asking you; Ghidra, IDA and the others are
   bring-your-own. See
   [choosing a deep analysis provider](docs/reference/supported-targets.md#choosing-a-deep-analysis-provider).

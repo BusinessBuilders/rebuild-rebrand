@@ -112,11 +112,6 @@ including the National Security Agency and commercial tool vendors.
 Redistribution, bundling, or hosting by a third party does not by itself imply
 affiliation with or endorsement by the R&R project.
 
-R&R is an independent distribution based on the open-source
-[REA](https://github.com/morluto/rea) project. It is not affiliated with or
-endorsed by the REA project or its maintainers, and REA's maintainers are not
-responsible for R&R.
-
 ## Relationship to software licenses
 
 This document explains R&R's intended use, user responsibilities, and community

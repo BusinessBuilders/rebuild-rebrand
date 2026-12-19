@@ -187,19 +187,15 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## Based on REA
 
-Rebuild & Rebrand is an independent distribution of
+Rebuild & Rebrand is an independent distribution built from
 [REA](https://github.com/morluto/rea), the open-source software-analysis tool
-by [morluto](https://github.com/morluto), published under the
-[MIT license](LICENSE) (`Copyright (c) 2026 morluto`). R&R starts from REA
-commit `a8cfec48ca3761c1a8f73f336d2f784d07032c6e` (version 7.1.0) and keeps
-every feature, integration and platform. It changes the name, the look and the
-wording, and it keeps REA's compatibility identifiers, such as the `REA_*`
-settings and the `rea.json` configuration file, so existing setups keep
-working.
+by [morluto](https://github.com/morluto), released under the MIT license. It is
+built from REA commit `a8cfec48ca3761c1a8f73f336d2f784d07032c6e`
+(version 7.1.0).
 
 Rebuild & Rebrand is maintained by
 [Business Builders](https://github.com/BusinessBuilders). It is not affiliated
-with or endorsed by the REA project or its maintainers.
+with or endorsed by the REA project.
 
 ## Contributing
 
@@ -229,8 +225,7 @@ and analysis of software you own or are authorized to examine.
 
 [MIT](LICENSE)
 
-R&R is licensed under MIT. The [LICENSE](LICENSE) file keeps the copyright
-notice of the upstream REA project. Third-party material retains its own
+R&R-authored code is licensed under MIT. Third-party material retains its own
 licenses and copyright notices; see
 [Third-party notices](THIRD_PARTY_NOTICES.md) for the dependency inventory,
 preserved license texts, and external-tool terms.
