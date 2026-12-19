@@ -24,6 +24,11 @@ export interface BrandNameResult {
     readonly path: string;
     readonly text: string;
     readonly rule: string;
+    readonly remaining: readonly {
+      readonly file: string;
+      readonly line: number;
+      readonly text: string;
+    }[];
   }[];
 }
 

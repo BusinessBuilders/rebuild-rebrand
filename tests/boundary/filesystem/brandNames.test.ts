@@ -92,7 +92,12 @@ it("honours an exception only where its rule, path and text match, and names one
     ["src/marker.ts", 2],
   ]);
   expect(result.unused).toEqual([
-    { rule: "old-name", path: "src/absent.ts", text: "never present" },
+    {
+      rule: "old-name",
+      path: "src/absent.ts",
+      text: "never present",
+      remaining: [],
+    },
   ]);
 });
 
@@ -258,4 +263,44 @@ describe("brand file validation", () => {
       /upstream\.identifiers must be a non-empty array/u,
     );
   });
+});
+
+it("reports the former name in agent skill YAML, which cannot read the brand file", () => {
+  const result = check({
+    ".agents/skills/a/agents/openai.yaml": `interface:\n  display_name: "${former} bug fix"\n`,
+    ".github/workflows/b.yml": `name: ${former} lane\n`,
+  });
+  expect(
+    result.findings.map(({ rule, file, line }) => [rule, file, line]),
+  ).toEqual([["old-name", ".agents/skills/a/agents/openai.yaml", 2]]);
+});
+
+it("points at the lines an exception still covers when they no longer hold the product name", () => {
+  const stalePath = `".agents/skills/an-earlier-name/SKILL.md",`;
+  const result = check(
+    {
+      "turbo.json": `{\n  "inputs": [\n    ${stalePath}\n    "src/a.ts"\n  ]\n}\n`,
+    },
+    [
+      {
+        rule: "new-name",
+        path: "turbo.json",
+        text: ".agents/skills/",
+        reason: "skill folder path",
+      },
+    ],
+  );
+  expect(result.findings).toEqual([]);
+  expect(result.unused).toEqual([
+    {
+      rule: "new-name",
+      path: "turbo.json",
+      text: ".agents/skills/",
+      remaining: [{ file: "turbo.json", line: 3, text: stalePath }],
+    },
+  ]);
+  const report = formatBrandNameReport(result);
+  expect(report).toContain("may still hold an earlier name");
+  expect(report).toContain(`turbo.json:3: ${stalePath}`);
+  expect(report).not.toContain("no longer match anything; remove them");
 });

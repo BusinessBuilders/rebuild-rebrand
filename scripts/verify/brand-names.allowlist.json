@@ -72,12 +72,6 @@
     },
     {
       "rule": "new-name",
-      "path": "turbo.json",
-      "text": ".agents/skills/",
-      "reason": "Path of the authored skill folder, which is named after the skill; a task input list cannot read the brand file."
-    },
-    {
-      "rule": "new-name",
       "path": "package.json",
       "text": "\"name\": \"{npm}\"",
       "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs. The package name."
@@ -1109,6 +1103,12 @@
       "path": "brand/brand.json",
       "text": "reverse-engineer-anything",
       "reason": "The upstream skill identifier, listed in upstream.identifiers so the brand check can find leftovers."
+    },
+    {
+      "rule": "new-name",
+      "path": ".agents/skills/*/agents/openai.yaml",
+      "text": "display_name: \"{short} ",
+      "reason": "Codex reads these skill display names directly from YAML; scripts/generate-brand.mjs writes them from brand/brand.json and `npm run metadata:check` fails when they differ."
     }
   ]
 }

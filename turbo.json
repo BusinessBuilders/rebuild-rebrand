@@ -82,7 +82,10 @@
         "src/domain/skillManifest.ts",
         "src/domain/safeNonNegativeInteger.ts",
         "src/domain/result.ts",
-        ".agents/skills/rebuild-rebrand/SKILL.md",
+        ".agents/skills/*/SKILL.md",
+        ".agents/skills/*/agents/openai.yaml",
+        "examples/github-actions/rea-analysis.yml",
+        ".github/CODEOWNERS",
         "src/generatedPackageMetadata.ts"
       ]
     },
@@ -224,7 +227,7 @@
         "scripts/generate-skill-metadata.mjs",
         "scripts/lib/generated-file.mjs",
         "scripts/lib/verifier-source-loader.mjs",
-        ".agents/skills/rebuild-rebrand/**"
+        ".agents/skills/**"
       ],
       "outputs": ["skills/**"]
     },

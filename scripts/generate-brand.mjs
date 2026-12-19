@@ -1,10 +1,10 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { applyEdits, modify } from "jsonc-parser";
 
-import { formatBrand, readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, formatBrand, readBrand } from "./lib/brand.mjs";
 import {
   checkOnly,
   ensureGeneratedFile,
@@ -345,6 +345,31 @@ await ensureText(
     return text.replace(pattern, replacement);
   }, workflowExample),
 );
+
+const SKILLS = ".agents/skills";
+const skillDisplayName = new RegExp(
+  `^(\\s*display_name: )"(?:${[brand.shortName, ...brand.compatibility.formerShortNames].map(escapeRegExp).join("|")}) ([^"\\n]+)"$`,
+  "mu",
+);
+for (const entry of await readdir(join(root, SKILLS), {
+  withFileTypes: true,
+})) {
+  if (!entry.isDirectory()) continue;
+  const path = `${SKILLS}/${entry.name}/agents/openai.yaml`;
+  const text = await readFile(join(root, path), "utf8").catch((cause) => {
+    if (cause?.code === "ENOENT") return undefined;
+    throw cause;
+  });
+  if (text === undefined || !skillDisplayName.test(text)) continue;
+  await ensureText(
+    path,
+    text.replace(
+      skillDisplayName,
+      (_line, lead, rest) =>
+        `${lead}${JSON.stringify(`${brand.shortName} ${rest}`)}`,
+    ),
+  );
+}
 
 const CODE_OWNERS = ".github/CODEOWNERS";
 await ensureText(
