@@ -22,7 +22,8 @@ import {
 import { BRAND } from "../../../src/generatedBrand.js";
 import { readBrand } from "../../../scripts/lib/brand.mjs";
 
-const MAINTAINER = readBrand().repositoryOwner;
+const brand = readBrand();
+const MAINTAINER = brand.repositoryOwner;
 
 const cli = fileURLToPath(
   new URL("../../../scripts/release-notes.mjs", import.meta.url),
@@ -76,7 +77,10 @@ const pluginMarketplace = (
   packageName: string = BRAND.packageName,
 ) => ({
   plugins: [
-    { name: "rea", source: { source: "npm", package: packageName, version } },
+    {
+      name: brand.pluginName,
+      source: { source: "npm", package: packageName, version },
+    },
   ],
 });
 

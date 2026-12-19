@@ -139,7 +139,7 @@ cliTest(
     expect(unsafe.stdout).not.toContain(
       `${BRAND.cliCommand} inspect-web-network-capture `,
     );
-    expect(unsafe.stdout).toContain("rea --help");
+    expect(unsafe.stdout).toContain(`${BRAND.cliCommand} --help`);
   },
 );
 

@@ -83,7 +83,7 @@ workspaceCliTest.skipIf(process.platform === "win32")(
       npm_config_user_agent: "npm/11.16.0 node/v24.22.1 darwin arm64",
     });
     expect(npx).toContain(upgrade("npx"));
-    expect(npx).not.toContain("rea --update");
+    expect(npx).not.toContain(`${PRODUCT_IDENTITY.cliBinary} --update`);
     expect(
       await run({
         npm_command: "exec",
@@ -91,7 +91,7 @@ workspaceCliTest.skipIf(process.platform === "win32")(
       }),
     ).toContain(upgrade("bunx"));
     const installed = await run({});
-    expect(installed).toContain("rea --update");
+    expect(installed).toContain(`${PRODUCT_IDENTITY.cliBinary} --update`);
     expect(installed).not.toContain("@latest setup");
   },
 );

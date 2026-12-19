@@ -13,6 +13,10 @@ const PARSED = /\.(?:[cm]?js|[cm]?ts)$/u;
 
 const NOT_SOURCE = /^(?:(?:dist|node_modules)\/|package\.json$)/u;
 
+const RUNTIME_DATA: Readonly<Record<string, readonly string[]>> = {
+  "scripts/lib/brand.mjs": ["brand/brand.json"],
+};
+
 const repositoryFile = (root: string, path: string): string => {
   const selected = relative(root, path);
   if (
@@ -57,6 +61,7 @@ export const scriptImportClosure = async (
   for (let file = pending.shift(); file !== undefined; file = pending.shift()) {
     if (visited.has(file)) continue;
     visited.add(file);
+    pending.push(...(RUNTIME_DATA[file] ?? []));
     if (!PARSED.test(file)) continue;
     const source = await readFile(join(root, file), "utf8");
     const importer = pathToFileURL(join(root, file));
