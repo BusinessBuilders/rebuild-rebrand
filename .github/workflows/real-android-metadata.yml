@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       verify_arm:
-        description: Exercise the R&R CLI and MCP on native arm64 runners
+        description: Exercise the REA CLI and MCP on native arm64 runners
         type: boolean
         default: false
   workflow_call:
@@ -103,7 +103,7 @@ jobs:
             | tee "$android_root/external-references.log"
           grep -F 'EXTERNAL_REFERENCE_REGRESSION_PASS prototypes=2 using_nodes=3 sites=4' \
             "$android_root/external-references.log"
-      - name: Prepare R&R for arm64 checks
+      - name: Prepare REA for arm64 checks
         if: inputs.verify_arm && matrix.architecture == 'arm64'
         run: |
           git sparse-checkout disable

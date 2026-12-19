@@ -1422,7 +1422,7 @@ jobs:
           path: |
             docs/public/product-catalog.json
             docs/verification/managed-conformance-*.json
-            skills/rebuild-rebrand
+            skills/reverse-engineer-anything
           if-no-files-found: error
 
   browser:

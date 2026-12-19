@@ -1,4 +1,4 @@
-name: Publish R&R website
+name: Publish REA website
 
 on:
   workflow_dispatch:
@@ -159,7 +159,7 @@ jobs:
           def open_public(url, accept=None):
               headers = {
                   "Cache-Control": "no-cache",
-                  "User-Agent": "R&R-Website-Verifier/1.0 (+https://github.com/BusinessBuilders/rebuild-rebrand)",
+                  "User-Agent": "REA-Website-Verifier/1.0 (+https://github.com/morluto/rea)",
               }
               if accept:
                   headers["Accept"] = accept
@@ -174,7 +174,7 @@ jobs:
               sys.exit("Unknown publication target: " + target)
           hosts = {"GitHub Pages": pages_url}
           if target == "both":
-              hosts["Cloudflare"] = "https://businessbuilders.github.io/rebuild-rebrand/"
+              hosts["Cloudflare"] = "https://rea.tools/"
           pending = dict(hosts)
           for attempt in range(24):
               for name, base in list(pending.items()):
