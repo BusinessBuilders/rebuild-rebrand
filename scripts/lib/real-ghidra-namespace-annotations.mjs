@@ -8,6 +8,9 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { inspectVerifierGhidraFromEnvironment } from "./ghidra-installation-inspection.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 export async function verifyGhidraNamespaceAnnotations({
   call,
@@ -501,6 +504,6 @@ async function requireNamespaceDemangler(env) {
     }
   }
   throw new Error(
-    `Ghidra namespace annotation verification requires the matching GNU demangler native component. Provide ${executable} for ${nativeDirectory} in GPL/DemanglerGnu/os or its build/os equivalent; REA does not build it. Checked: ${failures.join("; ")}`,
+    `Ghidra namespace annotation verification requires the matching GNU demangler native component. Provide ${executable} for ${nativeDirectory} in GPL/DemanglerGnu/os or its build/os equivalent; ${brand.shortName} does not build it. Checked: ${failures.join("; ")}`,
   );
 }

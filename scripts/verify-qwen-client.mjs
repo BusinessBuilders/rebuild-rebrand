@@ -37,6 +37,9 @@ import {
   qwenToolResponseText,
 } from "./verify/clients/qwen-evidence.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const runtimeRoot = process.env.REA_VERIFY_RUNTIME_ROOT ?? repo;
@@ -183,11 +186,7 @@ await withVerifierCleanup(async () => {
       command: "unrelated-server",
       disabled: true,
     });
-    const skillFile = join(
-      sharedSkills,
-      "reverse-engineer-anything",
-      "SKILL.md",
-    );
+    const skillFile = join(sharedSkills, brand.skillName, "SKILL.md");
     const normalizedSkill = (await readFile(skillFile, "utf8"))
       .replace(/^\uFEFF/u, "")
       .replace(/\r\n|\r/gu, "\n");
@@ -236,7 +235,7 @@ await withVerifierCleanup(async () => {
         const messages = body.messages ?? [];
         const toolResponseText = (callId) =>
           qwenToolResponseText(messages, callId);
-        const expectedSkill = `Base directory for this skill: ${join(sharedSkills, "reverse-engineer-anything")}\nImportant: ALWAYS resolve absolute paths from this base directory when working with skills.\n\n${expectedSkillBody}\n`;
+        const expectedSkill = `Base directory for this skill: ${join(sharedSkills, brand.skillName)}\nImportant: ALWAYS resolve absolute paths from this base directory when working with skills.\n\n${expectedSkillBody}\n`;
         if (skillRead?.callId !== undefined && !selectedSkillLoaded) {
           const reply = toolResponseText(skillRead.callId);
           assert(reply, "Qwen did not return the requested skill file read.");
@@ -313,7 +312,7 @@ await withVerifierCleanup(async () => {
           };
         } else if (skillCallId === undefined) {
           assert(skill, "Qwen must expose its native skill tool.");
-          message = call(skill.name, { skill: "reverse-engineer-anything" });
+          message = call(skill.name, { skill: brand.skillName });
           skillCallId = message.tool_calls[0].id;
         } else if (!selectedSkillLoaded) {
           if (skillRead === undefined) {
@@ -347,8 +346,7 @@ await withVerifierCleanup(async () => {
               : `'${process.execPath.replaceAll("'", "'\"'\"'")}'`;
           message = call(shell.name, {
             command: `${nodeCommand} -e "eval(Buffer.from('${encodedScript}','base64').toString('utf8'))"`,
-            description:
-              "Read the complete saved REA Evidence and verify the fixture facts.",
+            description: `Read the complete saved ${brand.shortName} Evidence and verify the fixture facts.`,
           });
         } else if (selected) {
           message = call(selected.name, {
@@ -369,7 +367,7 @@ await withVerifierCleanup(async () => {
           searchCallId = message.tool_calls[0].id;
         } else
           throw new Error(
-            `REA analysis tool not exposed; tools: ${tools.map((t) => t.name).join(", ")}`,
+            `${brand.shortName} analysis tool not exposed; tools: ${tools.map((t) => t.name).join(", ")}`,
           );
         return message;
       },
@@ -378,7 +376,7 @@ await withVerifierCleanup(async () => {
     const prompt =
       mode === "chat"
         ? "Say hello briefly."
-        : `Use REA to analyze the JavaScript directory ${target}. Report the result.`;
+        : `Use ${brand.shortName} to analyze the JavaScript directory ${target}. Report the result.`;
     const env = {
       ...baseEnvironment,
       PATH: clientPath,
@@ -426,13 +424,13 @@ await withVerifierCleanup(async () => {
     );
     assert(initialized);
     const observed = initialized.tools
-      .filter((n) => n.startsWith("mcp__rea__"))
+      .filter((n) => n.startsWith(`mcp__${brand.mcpServerKey}__`))
       .sort();
     catalogSize = observed.length;
     assert.deepEqual(
       observed,
-      TOOL_CONTRACTS.map((c) => `mcp__rea__${c.name}`).sort(),
-      "Qwen must discover the complete REA catalog",
+      TOOL_CONTRACTS.map((c) => `mcp__${brand.mcpServerKey}__${c.name}`).sort(),
+      `Qwen must discover the complete ${brand.shortName} catalog`,
     );
     assert.equal(fixture.failure, undefined);
     assert(

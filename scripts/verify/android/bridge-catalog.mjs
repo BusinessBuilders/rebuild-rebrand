@@ -3,6 +3,9 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { jadxBridgeIdentity } from "../../../dist/android/JadxRelease.js";
 import { completeEvidenceClient } from "../../lib/complete-evidence.mjs";
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 
 const STDERR_TAIL_BYTES = 64 * 1024;
 
@@ -80,7 +83,7 @@ export const verifyAndroidBridgeCatalog = async ({
         name: bridgeIdentity.value.name,
         version: bridgeIdentity.value.version,
       },
-      "The bridge must report the identity REA expects",
+      `The bridge must report the identity ${brand.shortName} expects`,
     );
     const tools = new Map(
       (await client.listTools()).tools.map((tool) => [tool.name, tool]),
@@ -88,7 +91,7 @@ export const verifyAndroidBridgeCatalog = async ({
     assert.deepEqual(
       [...tools.keys()].sort(),
       [...Object.keys(expectedInputs), "load_apk"].sort(),
-      "The bridge must advertise only the tools REA consumes",
+      `The bridge must advertise only the tools ${brand.shortName} consumes`,
     );
     assert.ok(
       tools.get("load_apk").inputSchema.properties?.path,

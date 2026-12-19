@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { runSettledConcurrent } from "./lib/verify-package-core.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 export async function verifyPackageInstall({
   tarball,
@@ -31,7 +34,7 @@ export async function verifyPackageInstall({
   };
 
   const cli = join(prefix, "bin", "rea");
-  const packageRunnerCli = join(prefix, "bin", "rea-agents");
+  const packageRunnerCli = join(prefix, "bin", brand.npmName);
   const verifyInstalledPackage = async () => {
     await commands.execNpm(
       [
@@ -53,7 +56,7 @@ export async function verifyPackageInstall({
         "setup",
       )
     )
-      throw new Error("packaged rea-agents alias did not expose setup");
+      throw new Error(`packaged ${brand.npmName} alias did not expose setup`);
     const processCaptureCapability = await readInstalledCapability(prefix);
     if (processCaptureCapability.available !== true)
       throw new Error(

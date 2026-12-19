@@ -2,6 +2,9 @@ import { spawnSync } from "node:child_process";
 import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -52,6 +55,8 @@ if (await pathExists(join(root, "src"))) {
     "scripts/lib/cli-compiled-runtime.mjs",
     "scripts/lib/cli-process-environment.mjs",
     "scripts/lib/runtime-admission.mjs",
+    "scripts/lib/brand.mjs",
+    "brand/brand.json",
     "dist/main.js",
     "dist/mcp/main.js",
     "dist/cli-runtime/cli.js",
@@ -62,7 +67,7 @@ if (await pathExists(join(root, "src"))) {
     "dist/mcpDoctor.js",
     "dist/cli.js",
     "dist/cli/cliOutput.js",
-    "skills/reverse-engineer-anything/SKILL.md",
+    `skills/${brand.skillName}/SKILL.md`,
   ])
     await access(join(root, path));
 }

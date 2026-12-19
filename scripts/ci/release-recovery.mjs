@@ -11,6 +11,9 @@ import { validateVerifiedPackage } from "./verified-package.mjs";
 import { verifyPublishedPackageIntegrity } from "./qualified-package-envelope.mjs";
 import { readMergedReleasePullRequest } from "../lib/release-pull-request.mjs";
 import { githubApi, requireCurrentMainCheckpoint } from "./release-attempt.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 const execute = promisify(execFile);
 const sha = z.string().regex(/^[a-f0-9]{40}$/u);
@@ -320,7 +323,7 @@ async function main() {
       JSON.parse(
         await command("npm", [
           "view",
-          `rea-agents@${version}`,
+          `${brand.npmName}@${version}`,
           "dist.integrity",
           "--json",
           "--registry=https://registry.npmjs.org",

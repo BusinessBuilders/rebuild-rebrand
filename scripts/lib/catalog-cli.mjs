@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 /** @typedef {import("../../src/cli/commandRegistry.js").CliCommandEntry} CliCommandEntry */
 
@@ -11,7 +14,7 @@ const INPUT_GROUPS = /** @type {const} */ (["args", "options"]);
  */
 export const createCliInventory = (entries) => {
   if (entries.length === 0)
-    throw new Error("REA exposed no primary CLI commands");
+    throw new Error(`${brand.shortName} exposed no primary CLI commands`);
   return {
     primary: entries
       .map(({ name }) => name)

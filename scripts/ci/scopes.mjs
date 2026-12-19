@@ -1,3 +1,6 @@
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 const NATIVE_PROCESS_INPUTS = [
   "src/platform/HostPlatform.ts",
   "src/process/OwnedCommand.ts",
@@ -80,6 +83,9 @@ const CLI_LAUNCHER_INPUTS = [
   "scripts/lib/cli-process-environment.mjs",
   "scripts/lib/runtime-admission.mjs",
   "scripts/lib/runtime-admission.d.mts",
+  "scripts/lib/brand.mjs",
+  "scripts/lib/brand.d.mts",
+  "brand/brand.json",
 ];
 
 const PATH_SCOPES = {
@@ -976,7 +982,7 @@ export const CI_LANES = {
   ),
   website: sameJobs(PATH_SCOPES.website, ["website"], {
     earlyInputs: [
-      ".agents/skills/reverse-engineer-anything/**",
+      `.agents/skills/${brand.skillName}/**`,
       "scripts/lib/verifier-source-loader.mjs",
       "src/domain/skillManifest.ts",
       "src/domain/safeNonNegativeInteger.ts",

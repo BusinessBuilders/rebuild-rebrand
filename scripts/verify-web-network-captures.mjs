@@ -26,6 +26,9 @@ import {
 import { createVerifierRun, completeVerifierRun } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const executable = process.env.REA_MITMDUMP_COMMAND;
 if (
@@ -1072,7 +1075,7 @@ function assertSensitiveLimitations(evidence, literals) {
   assert.equal(
     result.decoder.name,
     result.format === "har"
-      ? "REA HAR capture adapter"
+      ? `${brand.shortName} HAR capture adapter`
       : "REA offline native mitmproxy adapter",
   );
   const texts = [

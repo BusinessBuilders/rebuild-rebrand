@@ -5,6 +5,9 @@ import { Client, SdkError, SdkErrorCode } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { mcpPhaseBudgetRecovery } from "../../dist/config/mcpStartupBudgets.js";
 import { completeEvidenceClient } from "./complete-evidence.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const RSS_SAMPLE_INTERVAL_MS = 10;
 const MAXIMUM_PROFILE_BUFFER_BYTES = 2 * 1_024 * 1_024;
@@ -122,7 +125,9 @@ export const parseLinuxVmRssBytes = (status) => {
   return Number.isSafeInteger(bytes) ? bytes : null;
 };
 
-export const createEsmModuleProfileCollector = (packageName = "rea-agents") => {
+export const createEsmModuleProfileCollector = (
+  packageName = brand.npmName,
+) => {
   const modules = new Set();
   let buffer = "";
   let skipping = false;

@@ -103,6 +103,17 @@ const prompts = brand.defaultPrompts.map((prompt) =>
   formatBrand(brand, prompt),
 );
 
+const PACKAGED_BRAND_FILES = ["brand/brand.json", "scripts/lib/brand.mjs"];
+const packagedFiles = (files) => {
+  const kept = files.map((file) =>
+    /^assets\/[^/]+-plugin\.png$/u.test(file) ? brand.pluginIcon : file,
+  );
+  return [
+    ...kept,
+    ...PACKAGED_BRAND_FILES.filter((file) => !kept.includes(file)),
+  ];
+};
+
 const property = (key, value) => {
   const line = `  ${key}: ${value},`;
   return line.length <= 80 ? line : `  ${key}:\n    ${value},`;
@@ -152,6 +163,7 @@ await ensureJson("package.json", (value) => ({
   bugs: { ...value.bugs, url: brand.issuesUrl },
   keywords: brand.keywords,
   bin,
+  files: packagedFiles(value.files),
 }));
 
 await ensureJson("package-lock.json", (value) => {

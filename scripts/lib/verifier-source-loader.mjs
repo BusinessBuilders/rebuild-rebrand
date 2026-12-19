@@ -2,6 +2,9 @@ import { statSync } from "node:fs";
 import * as nodeModule from "node:module";
 import { extname, isAbsolute, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const sourceRoots = [
   fileURLToPath(new URL("../../src/", import.meta.url)),
@@ -184,7 +187,7 @@ export const importVerifierSource = async (url, parent) => {
     transformTypeScript === undefined
   )
     throw new Error(
-      "This REA source loader requires the Node.js version pinned in .nvmrc; run nvm use and invoke source build and verifier scripts with node and npm. Installed REA packages have separate runtime support.",
+      `This ${brand.shortName} source loader requires the Node.js version pinned in .nvmrc; run nvm use and invoke source build and verifier scripts with node and npm. Installed ${brand.shortName} packages have separate runtime support.`,
     );
   hooks ??= nodeModule.registerHooks({
     resolve: resolveSource,

@@ -7,6 +7,9 @@ import { createPackageVerifierCommands } from "./lib/verify-package-commands.mjs
 import { WABT_WORKFLOW_TIMEOUT_MS } from "./lib/wabt-verifier-timeouts.mjs";
 import { verifyPackagePack } from "./verify-package-pack.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const root = await VerifierFixture.open({
   prefix: "rea-wabt-package-verifier-",
@@ -49,7 +52,7 @@ const verifiedOutput = await withVerifierCleanup(async () => {
     ...(process.platform === "win32"
       ? ["node_modules"]
       : ["lib", "node_modules"]),
-    "rea-agents",
+    brand.npmName,
     "scripts",
     "rea.mjs",
   );

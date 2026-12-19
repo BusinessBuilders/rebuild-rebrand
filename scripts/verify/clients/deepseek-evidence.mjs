@@ -3,6 +3,9 @@
  * @param {string} stdout
  * @param {string} expected
  */
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 export function hasDeepSeekFinalEvent(stdout, expected) {
   let start = 0;
   while (start < stdout.length) {
@@ -35,8 +38,7 @@ export function hasDeepSeekSkillBody(messages, directory, body) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
   const base = `Base directory for this skill: ${escapedDirectory}`;
-  const open =
-    '<skill_content name="reverse-engineer-anything">\n<skill_resources>\n';
+  const open = `<skill_content name="${brand.skillName}">\n<skill_resources>\n`;
   const instructions = `\n</skill_resources>\n\n<skill_instructions>\n${body}\n</skill_instructions>\n</skill_content>`;
   return messages.some(({ content }) => {
     if (typeof content !== "string") return false;

@@ -17,6 +17,9 @@ import {
   createVerifierRun,
 } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const verifierRun = createVerifierRun();
 const timings = createVerifierPhaseTimings();
@@ -101,7 +104,7 @@ try {
   const entry = join(
     prefix,
     "node_modules",
-    "rea-agents",
+    brand.npmName,
     "scripts",
     "rea.mjs",
   );
@@ -251,8 +254,8 @@ try {
     prefix,
     packageRoot:
       process.platform === "win32"
-        ? join(prefix, "node_modules", "rea-agents")
-        : join(prefix, "lib", "node_modules", "rea-agents"),
+        ? join(prefix, "node_modules", brand.npmName)
+        : join(prefix, "lib", "node_modules", brand.npmName),
     tarball,
     workspace,
     environment,

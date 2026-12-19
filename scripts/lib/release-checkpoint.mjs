@@ -8,6 +8,9 @@ import {
   releaseMigrationWording,
   releaseSection,
 } from "./release-markdown.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const shaSchema = z.string().regex(/^[a-f0-9]{40}$/u);
 const versionSchema = z.object({ version: z.string() });
@@ -263,7 +266,7 @@ async function validateCandidate(
       packages: z.tuple([
         z.object({
           registryType: z.literal("npm"),
-          identifier: z.literal("rea-agents"),
+          identifier: z.literal(brand.npmName),
           version: z.string(),
         }),
       ]),
@@ -272,7 +275,7 @@ async function validateCandidate(
   const [npmPackage] = server.packages;
   versions.push(
     ["server.json", server.version],
-    ["server.json rea-agents package", npmPackage.version],
+    [`server.json ${brand.npmName} package`, npmPackage.version],
   );
   const launches = [];
   for (const path of PLUGIN_MANIFEST_PATHS) {
@@ -310,9 +313,9 @@ async function validateCandidate(
       );
     }
   }
-  if (cursorPin !== `rea-agents@${version}`) {
+  if (cursorPin !== `${brand.npmName}@${version}`) {
     throw new Error(
-      `${cursorPluginServer}@${sha} launches ${cursorPin}; release branch requires rea-agents@${version}.`,
+      `${cursorPluginServer}@${sha} launches ${cursorPin}; release branch requires ${brand.npmName}@${version}.`,
     );
   }
   for (const [location, launched] of launches) {

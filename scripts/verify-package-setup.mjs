@@ -20,6 +20,9 @@ import {
   verifyRedirectedStdoutSetup,
 } from "./lib/verify-setup-terminal.mjs";
 import { setupPlanFailureMessage } from "./verify-package-setup-plan.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const OPENCODE_ORIGINAL = `{
   // OpenCode preferences must survive setup.
@@ -56,11 +59,13 @@ const verifyMcpAdd = async ({ commands, cli, environment, npxLog, home }) => {
   );
   const registration = settings?.["amp.mcpServers"]?.rea;
   if (!Array.isArray(registration?.args))
-    throw new Error("REA mcp add did not write the native Amp registration");
+    throw new Error(
+      `${brand.shortName} mcp add did not write the native Amp registration`,
+    );
   const command = [registration.command, ...registration.args];
   if (!(await isDirectRegistration(command, cli)))
     throw new Error(
-      "REA mcp add did not register the selected absolute runtime and REA script",
+      `${brand.shortName} mcp add did not register the selected absolute runtime and ${brand.shortName} script`,
     );
   if (await pathExists(npxLog))
     throw new Error("Native MCP registration invoked an external installer");
@@ -355,12 +360,12 @@ const assertCodexSymlink = async ({
 const assertSkill = async ({ skillPath, siblingSkillPath, root }) => {
   const skill = await readFile(skillPath, "utf8");
   const canonicalSkill = await readFile(
-    join(root, "skills/reverse-engineer-anything/SKILL.md"),
+    join(root, `skills/${brand.skillName}/SKILL.md`),
     "utf8",
   );
   if (skill !== canonicalSkill)
     throw new Error("packaged skill did not match its canonical source");
-  const canonicalRoot = join(root, "skills/reverse-engineer-anything");
+  const canonicalRoot = join(root, `skills/${brand.skillName}`);
   for (const reference of await readdir(join(canonicalRoot, "references"))) {
     const installed = await readFile(
       join(dirname(skillPath), "references", reference),
@@ -592,10 +597,7 @@ export async function verifyPackageSetup({
 }) {
   const cliOptions = { commands, cli, environment };
   await verifyMcpAdd({ ...cliOptions, npxLog, home });
-  const skillPath = join(
-    home,
-    ".agents/skills/reverse-engineer-anything/SKILL.md",
-  );
+  const skillPath = join(home, `.agents/skills/${brand.skillName}/SKILL.md`);
   const siblingSkillPath = join(home, ".agents/skills/unrelated/SKILL.md");
   if (supportedSetupHost) {
     await writeFile(codexTarget, CODEX_ORIGINAL);

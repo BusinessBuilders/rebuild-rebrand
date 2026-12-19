@@ -2,14 +2,17 @@ import { mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import { ensureGeneratedFile, readNormalizedText } from "./generated-file.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const CURSOR_PLUGIN_MANIFEST = ".cursor-plugin/plugin.json";
 const CURSOR_PLUGIN_MCP = "mcp.json";
-const AUTHORED_SKILL_DIRECTORY = ".agents/skills/reverse-engineer-anything";
+const AUTHORED_SKILL_DIRECTORY = `.agents/skills/${brand.skillName}`;
 const CURSOR_PLUGIN_SKILLS = ".cursor-plugin/skills";
-const CURSOR_PLUGIN_SKILL = "reverse-engineer-anything";
-const CURSOR_PLUGIN_LOGO = "assets/rea-plugin.png";
-const CURSOR_PLUGIN_REPOSITORY = "https://github.com/morluto/rea";
+const CURSOR_PLUGIN_SKILL = brand.skillName;
+const CURSOR_PLUGIN_LOGO = brand.pluginIcon;
+const CURSOR_PLUGIN_REPOSITORY = brand.repositoryUrl;
 const GENERATE_COMMAND = "node scripts/generate-cursor-plugin-skill.mjs";
 const INSTALL_LINK_MARKERS = ["install-mcp", "deeplink/mcp", "mcp-install"];
 
@@ -19,7 +22,11 @@ const failure = (code, detail) => {
   return error;
 };
 
-const cursorServerArgs = (version) => ["-y", `rea-agents@${version}`, "mcp"];
+const cursorServerArgs = (version) => [
+  "-y",
+  `${brand.npmName}@${version}`,
+  "mcp",
+];
 
 const cursorPluginSkillPaths = async (directory, prefix = "") => {
   const paths = [];
@@ -79,7 +86,7 @@ export const cursorPluginBundleIssues = ({
 }) => {
   const issues = [];
   const add = (field) => issues.push({ field });
-  if (manifest?.name !== "rea") add("name");
+  if (manifest?.name !== brand.pluginName) add("name");
   if (manifest?.version !== packageVersion) add("version");
   if (!isNonemptyString(manifest?.description)) add("description");
   if (!isNonemptyString(manifest?.author?.name)) add("author.name");
@@ -95,7 +102,7 @@ export const cursorPluginBundleIssues = ({
   if (manifest?.logo !== CURSOR_PLUGIN_LOGO) add("logo");
   if (Object.hasOwn(manifest ?? {}, "mcpServers")) add("mcpServers");
   if (logoExists !== true) add("logo.file");
-  const server = mcp?.mcpServers?.rea;
+  const server = mcp?.mcpServers?.[brand.mcpServerKey];
   if (
     server?.command !== "npx" ||
     JSON.stringify(server?.args) !==
@@ -112,7 +119,8 @@ export const cursorPluginBundleIssues = ({
   if (!isNonemptyString(frontmatter?.description)) add("skill.description");
   if (
     typeof skillContent === "string" &&
-    pinnedSkillText(skillContent, "rea-agents", packageVersion) !== skillContent
+    pinnedSkillText(skillContent, brand.npmName, packageVersion) !==
+      skillContent
   )
     add("skill.specifier");
   return issues;

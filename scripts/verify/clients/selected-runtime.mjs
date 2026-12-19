@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 
 export async function importSelectedRuntime(
   runtimeRoot,
@@ -14,7 +17,7 @@ export async function importSelectedRuntime(
     assert.notEqual(
       module[name],
       undefined,
-      `Selected REA runtime ${runtimeRoot} has no ${name} export in dist/${distModule}`,
+      `Selected ${brand.shortName} runtime ${runtimeRoot} has no ${name} export in dist/${distModule}`,
     );
   return module;
 }

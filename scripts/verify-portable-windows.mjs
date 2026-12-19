@@ -17,6 +17,9 @@ import {
 import { runSettledConcurrent } from "./lib/verify-package-core.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { values } = parseArgs({
   options: {
@@ -647,9 +650,7 @@ if ($LASTEXITCODE -ne 0 -or -not $piped.healthy) { throw 'Piped doctor failed' }
   );
   assert.equal(config.mcp_servers?.rea, undefined);
   await assert.rejects(
-    readFile(
-      join(workspace, ".agents/skills/reverse-engineer-anything/SKILL.md"),
-    ),
+    readFile(join(workspace, `.agents/skills/${brand.skillName}/SKILL.md`)),
     { code: "ENOENT" },
     "Portable uninstall must remove the installed skill manifest",
   );

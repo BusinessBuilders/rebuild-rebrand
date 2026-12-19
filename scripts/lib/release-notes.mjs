@@ -391,9 +391,9 @@ function pluginMetadataWithoutVersions(path, text) {
     if (Array.isArray(manifest.plugins))
       for (const plugin of manifest.plugins)
         if (
-          plugin?.name === "rea" &&
+          plugin?.name === brand.pluginName &&
           plugin?.source?.source === "npm" &&
-          plugin.source.package === "rea-agents" &&
+          plugin.source.package === brand.npmName &&
           typeof plugin.source.version === "string"
         )
           plugin.source.version = "";

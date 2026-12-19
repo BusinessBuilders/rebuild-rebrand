@@ -34,6 +34,9 @@ import {
   openCodeVerificationEnvironment,
   assertIsolatedOpenCodeSources,
 } from "./verify/clients/opencode-environment.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const runtimeRoot = process.env.REA_VERIFY_RUNTIME_ROOT ?? repo;
@@ -74,12 +77,7 @@ const account = join(lab, "account");
 const profile = join(lab, "selected profile");
 const workspace = join(lab, "workspace");
 const configPath = join(profile, configFilename);
-const skillDirectory = join(
-  account,
-  ".agents",
-  "skills",
-  "reverse-engineer-anything",
-);
+const skillDirectory = join(account, ".agents", "skills", brand.skillName);
 assert.equal(
   isPathWithinRoot(skillDirectory, `${skillDirectory}-sibling/AGENTS.md`),
   false,
@@ -173,14 +171,17 @@ await withVerifierCleanup(async () => {
           );
           assert(
             result,
-            "OpenCode must return its native REA namespace search results",
+            `OpenCode must return its native ${brand.shortName} namespace search results`,
           );
           catalogFixture.assertNames(result.reaCatalogPaths, "tools.rea.");
           catalogSize = result.reaCatalogPaths.length;
           finalSeen = true;
           return { role: "assistant", content: "REA_CLIENT_COMPATIBILITY_OK" };
         }
-        assert(analysis, "OpenCode must expose the REA analysis tool");
+        assert(
+          analysis,
+          `OpenCode must expose the ${brand.shortName} analysis tool`,
+        );
         const prefix = analysis.name.slice(
           0,
           -"analyze_javascript_application".length,
@@ -235,12 +236,12 @@ await withVerifierCleanup(async () => {
           assert(skill, "OpenCode must expose its native skill tool");
           skillRequested = true;
           return call(skill.name, {
-            [dialect === "v1" ? "name" : "id"]: "reverse-engineer-anything",
+            [dialect === "v1" ? "name" : "id"]: brand.skillName,
           });
         }
         assert(
           skillLoaded,
-          "OpenCode must load the installed personal REA skill",
+          `OpenCode must load the installed personal ${brand.shortName} skill`,
         );
         return call(analysis.name, { input_path: target, format: "directory" });
       },
@@ -253,7 +254,7 @@ await withVerifierCleanup(async () => {
     assert(
       (reaLauncher.length === 3 && reaLauncher[2] === "mcp") ||
         registeredAubeShim(reaLauncher) !== undefined,
-      "REA must resolve a runtime/script/mcp launcher or an Aube-managed shim",
+      `${brand.shortName} must resolve a runtime/script/mcp launcher or an Aube-managed shim`,
     );
     const reaServer = {
       type: "local",
@@ -338,7 +339,7 @@ await withVerifierCleanup(async () => {
             "rea-fixture/rea-client-fixture",
             mode !== "call"
               ? "Say hello briefly."
-              : `Use REA to analyze the JavaScript directory ${target}. Report the result.`,
+              : `Use ${brand.shortName} to analyze the JavaScript directory ${target}. Report the result.`,
           ],
           {
             env: environment,
@@ -361,7 +362,7 @@ await withVerifierCleanup(async () => {
     if (dialect === "v2" && mode === "scoped-chat")
       assert(
         catalogSearchRequested,
-        "OpenCode scoped-chat must search the REA catalog through Code Mode",
+        `OpenCode scoped-chat must search the ${brand.shortName} catalog through Code Mode`,
       );
   }, [
     () => commands.close(),

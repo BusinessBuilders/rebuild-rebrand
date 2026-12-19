@@ -35,6 +35,9 @@ import {
   completeEvidenceCliArguments,
   completeEvidenceClient,
 } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const execute = promisify(execFile);
 const environment = Object.fromEntries(
@@ -401,7 +404,7 @@ try {
     assert.deepEqual(
       signer.certificates.map((c) => c.sha256_fingerprint),
       await oracleJarSigners(apk),
-      "REA v1 certificates must equal keytool -printcert -jarfile",
+      `${brand.shortName} v1 certificates must equal keytool -printcert -jarfile`,
     );
     assert.equal(signer.signer_infos[0]?.certificate_sha256, expected);
     assert.ok(signer.certificate?.subject, "v1 signer subject");
@@ -466,7 +469,7 @@ try {
   assert.deepEqual(
     reaLineage,
     lineageOracle,
-    "REA lineage must equal apksigner lineage (order + digests)",
+    `${brand.shortName} lineage must equal apksigner lineage (order + digests)`,
   );
   assert.equal(rotatedReport.posture.schemes_agree_on_signer, false);
   assert.equal(rotatedReport.posture.signer_change_declared_by_rotation, true);
@@ -593,7 +596,7 @@ try {
   assert.equal(
     stampedReport.source_stamp.certificate?.sha256_fingerprint,
     fullOracle.signerSha256,
-    "REA must read the declared stamp certificate (k1)",
+    `${brand.shortName} must read the declared stamp certificate (k1)`,
   );
 
   const tampered = join(workspace, "tampered.apk");
@@ -613,7 +616,7 @@ try {
   assert.equal(
     tamperedReport.posture.self_consistent,
     false,
-    "REA must report the tampered APK as not self-consistent",
+    `${brand.shortName} must report the tampered APK as not self-consistent`,
   );
 
   const forged = join(workspace, "forged-digest.apk");

@@ -30,6 +30,9 @@ import {
   requireMcpToolError,
 } from "./lib/mcp-verifier-results.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 export async function verifyProjectCoverage(run) {
   const installDir = process.env.GHIDRA_INSTALL_DIR;
@@ -45,7 +48,7 @@ export async function verifyProjectCoverage(run) {
     throw new Error(`Ghidra is unavailable: ${JSON.stringify(installation)}`);
   if (process.platform === "win32")
     throw new Error(
-      "REA selected Ghidra projects are supported on POSIX hosts.",
+      `${brand.shortName} selected Ghidra projects are supported on POSIX hosts.`,
     );
   const scriptRoot = fileURLToPath(
     new URL("../tests/conformance/ghidra/", import.meta.url),

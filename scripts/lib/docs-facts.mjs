@@ -1,5 +1,8 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const leavesRelativeRoot = (path) =>
   path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path);
@@ -198,9 +201,7 @@ export const readmeFactIssues = async (root) => {
 
 export const documentationFactIssues = async (root, catalog) => {
   const issues = [
-    ...(await skillReferenceIssues(
-      join(root, "skills/reverse-engineer-anything"),
-    )),
+    ...(await skillReferenceIssues(join(root, `skills/${brand.skillName}`))),
     ...(await literalToolCountIssues(root)),
     ...(await readmeFactIssues(root)),
   ];
@@ -209,8 +210,7 @@ export const documentationFactIssues = async (root, catalog) => {
   for (const client of catalog.setup_clients)
     requireText(issues, installationPath, installation, client.display_name);
 
-  const repairPath =
-    ".agents/skills/reverse-engineer-anything/references/connection-and-recovery.md";
+  const repairPath = `.agents/skills/${brand.skillName}/references/connection-and-recovery.md`;
   const repair = await readFile(join(root, repairPath), "utf8");
   for (const client of catalog.setup_clients)
     requireText(issues, repairPath, repair, `\`${client.id}\``);

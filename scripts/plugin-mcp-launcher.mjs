@@ -2,6 +2,9 @@
 
 import { access, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const [version, ...extra] = process.argv.slice(2);
 try {
@@ -9,17 +12,17 @@ try {
     extra.length !== 0 ||
     !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/u.test(version ?? "")
   )
-    throw new Error("requires one exact rea-agents@VERSION pin");
+    throw new Error(`requires one exact ${brand.npmName}@VERSION pin`);
 
   const bundledPackage = JSON.parse(
     await readFile(new URL("../package.json", import.meta.url), "utf8"),
   );
   if (
-    bundledPackage.name !== "rea-agents" ||
+    bundledPackage.name !== brand.npmName ||
     bundledPackage.version !== version
   )
     throw new Error(
-      "version pin does not match its installed rea-agents package; reinstall the plugin",
+      `version pin does not match its installed ${brand.npmName} package; reinstall the plugin`,
     );
 
   await access(new URL("../dist/mcp/main.js", import.meta.url)).catch(
@@ -32,7 +35,7 @@ try {
     },
   );
 } catch (cause) {
-  process.stderr.write(`REA plugin ${cause.message}.\n`);
+  process.stderr.write(`${brand.shortName} plugin ${cause.message}.\n`);
   process.exitCode = 1;
 }
 

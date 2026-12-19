@@ -27,6 +27,9 @@ import {
   openGhidraRetainedWorkspaceMcp,
 } from "./lib/ghidra-retained-workspace.mjs";
 import { ghidraCheckpointEnvironment } from "./lib/ghidra-checkpoint-environment.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.platform === "win32")
   throw new Error(
@@ -376,7 +379,7 @@ int main(void) { CheckpointRecord record = { 3, 11 }; return rea_checkpoint_leaf
     return {};
   });
   await phase(
-    "an older immutable REA snapshot refuses the changed checkpoint",
+    `an older immutable ${brand.shortName} snapshot refuses the changed checkpoint`,
     async () => {
       const refusal = await requireCheckpointCliRefusal(
         () => cli("rea_checkpoint_leaf", ["--snapshot", snapshotPath]),

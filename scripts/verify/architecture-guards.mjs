@@ -33,6 +33,9 @@ import {
   toolRegistrationCount,
 } from "./tool-registration-guard.mjs";
 import { findTypedScriptSiblingDeclarations } from "./typed-script-declarations-guard.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 // Architecture guards for the strict-identity / best-effort-inference split.
 // - Composite dedup keys must not NUL-join variable-length or free-form
@@ -545,7 +548,7 @@ checkCounted(
 );
 
 checkCounted(
-  "REA CLI option or command named outside the CLI layer (name the contract field or operation; src/cli owns option and command spellings)",
+  `${brand.shortName} CLI option or command named outside the CLI layer (name the contract field or operation; src/cli owns option and command spellings)`,
   "cli-option-text-outside-cli",
   files.filter(({ path }) => cliTextGuardSelects(path)),
   cliTextOutsideCliCount,
@@ -761,7 +764,7 @@ checkCounted(
 );
 
 checkCounted(
-  "CLI command registered outside REA's command table (use registerCliCommand)",
+  `CLI command registered outside ${brand.shortName}'s command table (use registerCliCommand)`,
   "cli-command-outside-registry",
   files,
   /\bcli\.command\(/gu,

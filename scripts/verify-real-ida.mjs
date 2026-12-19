@@ -25,6 +25,9 @@ import {
   completeEvidenceCliArguments,
   completeEvidenceClient,
 } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { values } = parseArgs({
   options: {
@@ -285,7 +288,7 @@ const verifyPeerCleanup = async (analysis, closeWithPeer, retryClose) => {
     await retryClose();
     await assert.rejects(access(workspace), { code: "ENOENT" });
     report.checks.push(
-      "a second Hex-Rays client retains the private database until its lease is released and REA retries cleanup",
+      `a second Hex-Rays client retains the private database until its lease is released and ${brand.shortName} retries cleanup`,
     );
   }, [releasePeer, () => peer.close()]);
 };

@@ -15,6 +15,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { portableDependencies } from "./lib/portable-dependencies.mjs";
 import { hashPortableFile } from "./lib/portable-inventory.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -83,7 +86,7 @@ for (const path of [
   "dist/cli-runtime/cli.js",
   "dist/mcp/main.js",
   "scripts/rea.mjs",
-  "skills/reverse-engineer-anything/SKILL.md",
+  `skills/${brand.skillName}/SKILL.md`,
 ])
   if (!packagePaths.has(path))
     throw new Error(

@@ -28,6 +28,9 @@ import {
   completeEvidenceClient,
   completeEvidenceToolInput,
 } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.platform !== "win32" || process.arch !== "x64")
   throw new Error(
@@ -133,7 +136,7 @@ try {
         ],
         { timeout: 120_000, maxBuffer: 8 * 1024 * 1024 },
       );
-      packageRoot = join(prefix, "node_modules", "rea-agents");
+      packageRoot = join(prefix, "node_modules", brand.npmName);
     } catch (cause) {
       throw new Error("Packaged Windows verifier installation failed.", {
         cause,

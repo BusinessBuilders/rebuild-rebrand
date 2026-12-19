@@ -11,6 +11,9 @@ import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
 import { completeVerifierRun, createVerifierRun } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const command = process.env.REA_VERIFY_CLINE_COMMAND ?? "cline";
@@ -93,7 +96,7 @@ const report = await withVerifierCleanup(async () => {
   assert.match(
     listed.stdout,
     /rea \[stdio\]/,
-    "Cline must list the REA server REA wrote",
+    `Cline must list the ${brand.shortName} server ${brand.shortName} wrote`,
   );
 
   const mcp = createVerifierMcpOwner();
@@ -129,8 +132,8 @@ const report = await withVerifierCleanup(async () => {
     registration_arguments: registration.args,
     tool_count: connection.definitions.size,
     covered: [
-      "rea setup writes the default Cline registration without path overrides",
-      "Cline lists the REA server from that file",
+      `${brand.cliCommand} setup writes the default Cline registration without path overrides`,
+      `Cline lists the ${brand.shortName} server from that file`,
       "the registered command completes owned MCP discovery and cleanup",
     ],
     unverified: [

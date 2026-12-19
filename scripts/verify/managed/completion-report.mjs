@@ -1,5 +1,8 @@
 import { createEvidence } from "#dist/domain/evidence.js";
 import { unknownTarget } from "#dist/domain/targetIdentity.js";
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 
 /** @typedef {import("#dist/domain/binaryTargetTypes.js").BinaryTarget} BinaryTarget */
 /** @typedef {import("#dist/domain/evidence.js").EvidenceSubjectTarget} EvidenceSubjectTarget */
@@ -31,7 +34,7 @@ import { unknownTarget } from "#dist/domain/targetIdentity.js";
 
 const COMPLETION_PROVIDER = {
   id: "rea-managed-conformance",
-  name: "REA managed conformance verifier",
+  name: `${brand.shortName} managed conformance verifier`,
   version: "1",
 };
 

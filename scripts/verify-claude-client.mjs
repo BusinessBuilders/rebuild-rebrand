@@ -29,6 +29,9 @@ import {
 import { createVerifierRun, completeVerifierRun } from "./lib/verifier-run.mjs";
 import { createAnthropicModelFixture } from "./verify/clients/anthropic-model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const runtimeRoot = process.env.REA_VERIFY_RUNTIME_ROOT ?? repo;
@@ -70,7 +73,7 @@ const { path: lab } = await VerifierFixture.keepArtifacts({
 const profile = join(lab, "selected profile");
 const workspace = join(lab, "workspace");
 const configPath = join(profile, ".claude.json");
-const skillDirectory = join(profile, "skills", "reverse-engineer-anything");
+const skillDirectory = join(profile, "skills", brand.skillName);
 let clientVersion = null;
 let fixture;
 let passed = false;
@@ -141,7 +144,7 @@ await withVerifierCleanup(async () => {
           mode === "scoped-chat" &&
           tools.some((tool) => tool.name === "ToolSearch")
         ) {
-          const prefix = "mcp__rea__";
+          const prefix = `mcp__${brand.mcpServerKey}__`;
           const names = new Set(
             tools
               .map(({ name }) => name)
@@ -172,7 +175,7 @@ await withVerifierCleanup(async () => {
           const wait = tools.find((t) => t.name === "WaitForMcpServers");
           assert(
             wait,
-            "Claude must expose REA tools or its native pending-server wait",
+            `Claude must expose ${brand.shortName} tools or its native pending-server wait`,
           );
           pendingServerWaits++;
           return call(wait.name, { servers: ["rea"] });
@@ -247,7 +250,10 @@ await withVerifierCleanup(async () => {
             const session = tools.find(
               (tool) => tool.name === `${prefix}binary_session`,
             );
-            assert(session, "Claude must expose the REA binary_session tool");
+            assert(
+              session,
+              `Claude must expose the ${brand.shortName} binary_session tool`,
+            );
             sessionRequested = true;
             return call(session.name, {});
           }
@@ -280,11 +286,11 @@ await withVerifierCleanup(async () => {
           const skill = tools.find((t) => t.name === "Skill");
           assert(skill, "Claude must expose its native Skill tool");
           skillRequested = true;
-          return call(skill.name, { skill: "reverse-engineer-anything" });
+          return call(skill.name, { skill: brand.skillName });
         }
         assert(
           skillLoaded,
-          "Claude must load the complete installed personal REA skill",
+          `Claude must load the complete installed personal ${brand.shortName} skill`,
         );
         return call(analysis.name, { input_path: target, format: "directory" });
       },
@@ -333,14 +339,16 @@ await withVerifierCleanup(async () => {
                 allow: [
                   "Skill",
                   "WaitForMcpServers",
-                  "mcp__rea__analyze_javascript_application",
-                  ...(mode === "call" ? ["mcp__rea__binary_session"] : []),
+                  `mcp__${brand.mcpServerKey}__analyze_javascript_application`,
+                  ...(mode === "call"
+                    ? [`mcp__${brand.mcpServerKey}__binary_session`]
+                    : []),
                 ],
               },
             }),
             mode !== "call"
               ? "Say hello briefly."
-              : `Use the REA skill and tools to analyze the JavaScript directory ${target}. Report the result.`,
+              : `Use the ${brand.shortName} skill and tools to analyze the JavaScript directory ${target}. Report the result.`,
           ],
           {
             env: {

@@ -8,6 +8,9 @@ import {
 } from "./lib/release-package-canary.mjs";
 import { completeVerifierRun, createVerifierRun } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const [tarball, version, ...extra] = process.argv.slice(2);
 if (
@@ -47,5 +50,5 @@ await withVerifierCleanup(async () => {
   });
 }, [() => commands.close()]);
 process.stdout.write(
-  `${JSON.stringify({ verifier_run: await completeVerifierRun(verifierRun), package: "rea-agents", version, source, ...result })}\n`,
+  `${JSON.stringify({ verifier_run: await completeVerifierRun(verifierRun), package: brand.npmName, version, source, ...result })}\n`,
 );

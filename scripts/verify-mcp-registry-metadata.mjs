@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = async (path) =>
   JSON.parse(await readFile(join(root, path), "utf8"));
@@ -13,11 +17,11 @@ const packageJson = await readJson("package.json");
 const serverJson = await readJson("server.json");
 const registryPackage = serverJson.packages?.[0];
 
-if (packageJson.name !== "rea-agents") fail("unexpected npm package name");
+if (packageJson.name !== brand.npmName) fail("unexpected npm package name");
 if (typeof packageJson.version !== "string")
   fail("package.json is missing a string version");
-if (packageJson.mcpName !== "io.github.morluto/rea")
-  fail("package.json mcpName does not identify io.github.morluto/rea");
+if (packageJson.mcpName !== brand.mcpRegistryName)
+  fail(`package.json mcpName does not identify ${brand.mcpRegistryName}`);
 if (serverJson.name !== packageJson.mcpName)
   fail("server.json name does not match package.json mcpName");
 if (serverJson.version !== packageJson.version)

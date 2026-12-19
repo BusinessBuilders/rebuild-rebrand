@@ -14,6 +14,9 @@ import {
 } from "./lib/release-package-canary.mjs";
 import { completeVerifierRun, createVerifierRun } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const verifierRun = createVerifierRun();
 
@@ -44,7 +47,7 @@ let surface;
 let update;
 await withVerifierCleanup(async () => {
   const publishedRoot = await installCanaryPackage(
-    `rea-agents@${version}`,
+    `${brand.npmName}@${version}`,
     canaryRoot,
     serverEnvironment,
     commands,
@@ -63,7 +66,7 @@ await withVerifierCleanup(async () => {
   });
 }, [() => commands.close()]);
 process.stdout.write(
-  `${JSON.stringify({ verifier_run: await completeVerifierRun(verifierRun), package: "rea-agents", version, ...surface, update })}\n`,
+  `${JSON.stringify({ verifier_run: await completeVerifierRun(verifierRun), package: brand.npmName, version, ...surface, update })}\n`,
 );
 
 async function verifyPublishedUpdate({
@@ -100,7 +103,7 @@ async function verifyPublishedUpdate({
       "--ignore-scripts",
       "--prefix",
       prefix,
-      `rea-agents@${previousVersion}`,
+      `${brand.npmName}@${previousVersion}`,
     ],
     {
       cwd: canaryRoot,
@@ -124,7 +127,7 @@ async function verifyPublishedUpdate({
     `
 import { runUpdate } from ${JSON.stringify(pathToFileURL(join(updaterRoot, "dist/application/Update.js")).href)};
 import { systemUpdateHost } from ${JSON.stringify(pathToFileURL(join(updaterRoot, "dist/application/UpdateRuntime.js")).href)};
-const result = await runUpdate(${JSON.stringify(previousVersion)}, systemUpdateHost(${JSON.stringify(join(npmRoot, "rea-agents"))}, ${JSON.stringify(home)}), "structured");
+const result = await runUpdate(${JSON.stringify(previousVersion)}, systemUpdateHost(${JSON.stringify(join(npmRoot, brand.npmName))}, ${JSON.stringify(home)}), "structured");
 process.stdout.write(JSON.stringify(result));
 if (result.status === "failed") process.exitCode = 1;
 `,
@@ -141,22 +144,22 @@ if (result.status === "failed") process.exitCode = 1;
     result.previousVersion !== previousVersion ||
     result.latestVersion !== updateVersion ||
     result.installedVersion !== updateVersion ||
-    result.command.at(-1) !== `rea-agents@${updateVersion}`
+    result.command.at(-1) !== `${brand.npmName}@${updateVersion}`
   )
     throw new Error(
-      `Published REA updater did not update ${previousVersion} to stable ${updateVersion}: ${stdout}`,
+      `Published ${brand.shortName} updater did not update ${previousVersion} to stable ${updateVersion}: ${stdout}`,
     );
 
   const installed = JSON.parse(
-    await readFile(join(npmRoot, "rea-agents", "package.json"), "utf8"),
+    await readFile(join(npmRoot, brand.npmName, "package.json"), "utf8"),
   );
   if (installed.version !== updateVersion)
     throw new Error(
-      `REA update installed ${installed.version}, expected stable ${updateVersion}`,
+      `${brand.shortName} update installed ${installed.version}, expected stable ${updateVersion}`,
     );
 
   const help = (
-    await commands.exec(join(prefix, "bin", "rea-agents"), ["--help"], {
+    await commands.exec(join(prefix, "bin", brand.npmName), ["--help"], {
       cwd: canaryRoot,
       env: environment,
       timeout: 30000,
@@ -178,7 +181,7 @@ if (result.status === "failed") process.exitCode = 1;
 
 async function findPreviousPublishedVersion(targetVersion, cwd, environment) {
   const { stdout } = await commands.execNpm(
-    ["view", "rea-agents", "versions", "--json"],
+    ["view", brand.npmName, "versions", "--json"],
     { cwd, env: environment, timeout: 30000, maxBuffer: 16 * 1024 * 1024 },
   );
   const versions = JSON.parse(stdout);
@@ -193,7 +196,7 @@ async function findPreviousPublishedVersion(targetVersion, cwd, environment) {
     .sort(rcompare)[0];
   if (previous === undefined)
     throw new Error(
-      `No published rea-agents version precedes ${targetVersion}`,
+      `No published ${brand.npmName} version precedes ${targetVersion}`,
     );
   return previous;
 }

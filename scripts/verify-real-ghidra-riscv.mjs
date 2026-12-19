@@ -51,6 +51,9 @@ import {
   completeEvidenceCliArguments,
   completeEvidenceClient,
 } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length !== 2)
   throw new Error("Usage: node scripts/verify-real-ghidra-riscv.mjs");
@@ -1067,7 +1070,7 @@ try {
     plan,
   );
   const space = espImage.observations.default_address_space;
-  const outcome = `RISC-V load preparation outcome: before analysis REA moved \`${code.name}\` from overlay space \`${code.name}\` into default space \`${space}\`, with the same file bytes and offsets, and kept \`${reservation.name}\` as uninitialized overlay space \`${reservation.name}\`. Functions in the moved block: 4; entry points: ${codeEntries}; labels in the overlay: 1.`;
+  const outcome = `RISC-V load preparation outcome: before analysis ${brand.shortName} moved \`${code.name}\` from overlay space \`${code.name}\` into default space \`${space}\`, with the same file bytes and offsets, and kept \`${reservation.name}\` as uninitialized overlay space \`${reservation.name}\`. Functions in the moved block: 4; entry points: ${codeEntries}; labels in the overlay: 1.`;
   assert.ok(espLimitations.has(outcome), [...espLimitations].join("\n"));
   assert.ok(
     espSnapshot.evidence_bundle.records.some((record) =>
@@ -1280,7 +1283,7 @@ try {
   assert.ok(
     [...edgeLimitations].some((value) =>
       value.startsWith(
-        "RISC-V load preparation outcome: before analysis REA moved",
+        `RISC-V load preparation outcome: before analysis ${brand.shortName} moved`,
       ),
     ),
     [...edgeLimitations].join("\n"),
@@ -1313,7 +1316,7 @@ try {
   await firstCall("close_binary");
   assert.ok(
     firstLimitations.has(
-      `RISC-V load preparation outcome: Ghidra loaded \`${code.name}\` in default space \`${firstImage.observations.default_address_space}\`, so REA changed nothing.`,
+      `RISC-V load preparation outcome: Ghidra loaded \`${code.name}\` in default space \`${firstImage.observations.default_address_space}\`, so ${brand.shortName} changed nothing.`,
     ),
     [...firstLimitations].join("\n"),
   );

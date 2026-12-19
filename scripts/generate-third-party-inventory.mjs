@@ -4,6 +4,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { checkOnly, ensureGeneratedFile } from "./lib/generated-file.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const check = checkOnly("inventory");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +37,7 @@ const runtimeFingerprint = createHash("sha256")
   .update(JSON.stringify(runtime))
   .digest("hex");
 const source = [
-  "REA npm dependency inventory",
+  `${brand.shortName} npm dependency inventory`,
   "Prepared from the root package-lock.json; refresh this inventory when locked dependencies change.",
   "License identifiers are upstream lockfile declarations, not a legal assessment.",
   "Runtime includes transitive and optional platform packages; development includes build, test and website tooling.",

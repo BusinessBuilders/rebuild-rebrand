@@ -17,7 +17,7 @@ start_setup=true
 verbose=false
 
 fail() {
-  printf 'REA installation failed: %s\n' "$1" >&2
+  printf '%s installation failed: %s\n' "$PRODUCT_NAME" "$1" >&2
   exit 1
 }
 
@@ -41,8 +41,8 @@ node_host_labels() {
 fail_node_version() {
   local observed="$1"
   node_host_labels
-  printf 'REA installation failed: Node.js %s is unsupported.\n\n' "$observed" >&2
-  printf 'REA requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+. Install one via:\n' >&2
+  printf '%s installation failed: Node.js %s is unsupported.\n\n' "$PRODUCT_NAME" "$observed" >&2
+  printf '%s requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+. Install one via:\n' "$PRODUCT_NAME" >&2
   printf '  nvm:  nvm install 24 && nvm use 24      (https://github.com/nvm-sh/nvm)\n' >&2
   printf '  fnm:  fnm install 24 && fnm use 24      (https://github.com/Schniz/fnm)\n' >&2
   printf '  Direct download for %s/%s:\n' "$node_os_label" "$node_arch_label" >&2
@@ -52,13 +52,10 @@ fail_node_version() {
 }
 
 usage() {
-  cat <<'EOF'
-Usage: install.sh [--version VERSION] [--dry-run] [--no-setup] [--no-prompt] [--verbose]
-
-Installs the REA CLI, then starts `rea setup` interactively to configure Hopper
-and agents when a terminal is available. Pass --no-setup (or --no-prompt) to
-skip setup and run `rea setup` later.
-EOF
+  printf 'Usage: install.sh [--version VERSION] [--dry-run] [--no-setup] [--no-prompt] [--verbose]\n\n'
+  printf 'Installs the %s CLI, then starts `%s setup` interactively to configure Hopper\n' "$PRODUCT_NAME" "$COMMAND"
+  printf 'and agents when a terminal is available. Pass --no-setup (or --no-prompt) to\n'
+  printf 'skip setup and run `%s setup` later.\n' "$COMMAND"
 }
 
 main() {
@@ -95,7 +92,7 @@ main() {
   fi
 
   platform="$(uname -s)"
-  [ "$platform" = "Darwin" ] || [ "$platform" = "Linux" ] || fail "REA supports macOS and selected 64-bit Linux distributions."
+  [ "$platform" = "Darwin" ] || [ "$platform" = "Linux" ] || fail "$PRODUCT_NAME supports macOS and selected 64-bit Linux distributions."
   command -v node >/dev/null 2>&1 || fail "Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+ is required; install it from https://nodejs.org and retry."
   command -v npm >/dev/null 2>&1 || fail "npm is required; install it with Node.js and retry."
 
@@ -114,10 +111,10 @@ main() {
   if [ "$version_requested" = true ] || [ -n "$version" ]; then
     matches "$version" "^${version_pattern}$" || fail "version must be an exact semantic version."
   else
-    command -v curl >/dev/null 2>&1 || fail "curl is required to look up the latest REA release. Install curl or pass --version VERSION, then retry."
-    release_json="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPOSITORY/releases/latest")" || fail "the latest REA release could not be resolved. Check network access or pass --version VERSION, then retry."
+    command -v curl >/dev/null 2>&1 || fail "curl is required to look up the latest $PRODUCT_NAME release. Install curl or pass --version VERSION, then retry."
+    release_json="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPOSITORY/releases/latest")" || fail "the latest $PRODUCT_NAME release could not be resolved. Check network access or pass --version VERSION, then retry."
     tag="$(printf '%s' "$release_json" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const v=JSON.parse(s).tag_name;if(typeof v!=="string")process.exit(1);process.stdout.write(v)})' 2>/dev/null)" || fail "the release response was invalid. Retry later or pass --version VERSION."
-    matches "$tag" "^rea-agents-(${version_pattern})$" || fail "the latest release tag was invalid. Retry later or pass --version VERSION."
+    matches "$tag" "^${PACKAGE}-(${version_pattern})$" || fail "the latest release tag was invalid. Retry later or pass --version VERSION."
     version="${BASH_REMATCH[1]}"
   fi
 
@@ -128,14 +125,14 @@ main() {
   install_args=(install --global)
   if [ "$platform" = "Linux" ]; then
     install_args+=(--prefix "$HOME/.local")
-    install_bin="$HOME/.local/bin/rea"
+    install_bin="$HOME/.local/bin/$COMMAND"
   else
     npm_prefix="$(npm prefix --global)" || fail "the npm global prefix could not be read. Repair the npm configuration, then retry."
-    install_bin="$npm_prefix/bin/rea"
+    install_bin="$npm_prefix/bin/$COMMAND"
   fi
   install_args+=("$PACKAGE@$version")
 
-  printf 'REA install plan\n'
+  printf '%s install plan\n' "$PRODUCT_NAME"
   printf '  Version: %s\n' "$version"
   printf '  Runtime: Node.js %s\n' "$node_version"
   printf '  Command:'
@@ -150,24 +147,24 @@ main() {
   fi
 
   printf 'Installing %s@%s...\n' "$PACKAGE" "$version"
-  npm "${install_args[@]}" || fail "npm could not install REA. Check registry access and npm permissions, then retry."
-  [ -x "$install_bin" ] || fail "npm completed without installing the rea command. Check the npm global bin directory and PATH, then retry."
-  installed_version="$("$install_bin" --version 2>/dev/null | tr -d '[:space:]')" || fail "the installed REA version could not be read. Reinstall the requested version, then retry."
-  [ -n "$installed_version" ] || fail "the installed REA version could not be read. Reinstall the requested version, then retry."
+  npm "${install_args[@]}" || fail "npm could not install $PRODUCT_NAME. Check registry access and npm permissions, then retry."
+  [ -x "$install_bin" ] || fail "npm completed without installing the $COMMAND command. Check the npm global bin directory and PATH, then retry."
+  installed_version="$("$install_bin" --version 2>/dev/null | tr -d '[:space:]')" || fail "the installed $PRODUCT_NAME version could not be read. Reinstall the requested version, then retry."
+  [ -n "$installed_version" ] || fail "the installed $PRODUCT_NAME version could not be read. Reinstall the requested version, then retry."
   [ "$installed_version" = "$version" ] || fail "installed version $installed_version does not match $version. Reinstall the requested version, then retry."
 
-  printf 'REA %s is installed.\n' "$version"
-  resolved_rea="$(command -v rea || true)"
+  printf '%s %s is installed.\n' "$PRODUCT_NAME" "$version"
+  resolved_rea="$(command -v "$COMMAND" || true)"
   if [ -z "$resolved_rea" ]; then
     printf 'NOTE: the installed command is not on PATH: %s\n' "$install_bin"
-    printf 'Add %s to PATH to run rea without a path.\n' "$(dirname "$install_bin")"
+    printf 'Add %s to PATH to run %s without a path.\n' "$(dirname "$install_bin")" "$COMMAND"
   elif ! [ "$resolved_rea" -ef "$install_bin" ]; then
-    printf 'NOTE: bare rea resolves to %s instead of the new installation.\n' "$resolved_rea"
+    printf 'NOTE: bare %s resolves to %s instead of the new installation.\n' "$COMMAND" "$resolved_rea"
     printf 'Run %q to use the new version.\n' "$install_bin"
   fi
   if [ "$start_setup" = true ] && [ -t 1 ] && [ -t 2 ] &&
     { exec 3<>/dev/tty; } 2>/dev/null; then
-    printf 'Starting REA setup...\n'
+    printf 'Starting %s setup...\n' "$PRODUCT_NAME"
     "$install_bin" setup <&3 >&3 3>&-
     exec 3>&-
   else
