@@ -23,6 +23,7 @@ import {
   type EvidenceSubjectTarget,
 } from "../../domain/evidence.js";
 import { readEvidence } from "../../domain/evidenceValidation.js";
+import { isRecordedProviderName } from "../../domain/evidenceProviderName.js";
 import type { EvidenceInputPath } from "../../domain/evidenceInputContract.js";
 import { EvidenceIntegrityError } from "../../domain/evidenceErrors.js";
 import {
@@ -410,11 +411,15 @@ const requireProvider = (
   expected: Readonly<CommittedProviderIdentity>,
   path: readonly (string | number)[],
 ): void => {
-  if (!committedProvidersEqual(evidence.provider, expected))
+  if (
+    evidence.provider.id !== expected.id ||
+    evidence.provider.version !== expected.version ||
+    !isRecordedProviderName(evidence.provider.name, expected.name)
+  )
     throw invalidEvidence(
       path,
       "provider",
-      `Expected provider ${expected.id} v${expected.version} for operation ${evidence.operation}.`,
+      `Expected provider ${expected.id} v${expected.version} (${expected.name}) for operation ${evidence.operation}.`,
     );
 };
 

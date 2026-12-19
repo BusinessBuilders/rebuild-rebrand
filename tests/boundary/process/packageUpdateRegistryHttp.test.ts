@@ -52,7 +52,7 @@ const httpRequest = (
 const registryRequest = async (
   target: string,
   method = "GET",
-  upstreamFailure?: Error,
+  upstreamFailure?: Error | RegExp,
 ): Promise<HttpReply> => {
   const root = await createTestTempDirectory("rea-registry-http-");
   const packageRoot = join(root, "package");
@@ -71,7 +71,7 @@ const registryRequest = async (
   ]);
   const finished = new Error("HTTP observation completed");
   let reply: HttpReply | undefined;
-  await expect(
+  const verification = expect(
     verifyPackageUpdate({
       prefix: join(root, "prefix"),
       packageRoot,
@@ -88,7 +88,10 @@ const registryRequest = async (
         },
       },
     }),
-  ).rejects.toBe(upstreamFailure ?? finished);
+  ).rejects;
+  await (upstreamFailure instanceof RegExp
+    ? verification.toThrow(upstreamFailure)
+    : verification.toBe(upstreamFailure ?? finished));
   if (reply === undefined)
     throw new Error("Registry response was not observed");
   return reply;
@@ -98,7 +101,6 @@ it.each([
   ["/unlisted?x=a%20b&x=2", "/unlisted?x=a%20b&x=2"],
   ["http://other.invalid:9999/unlisted?x=%2F", "/unlisted?x=%2F"],
   ["//other.invalid/unlisted?x=1", "//other.invalid/unlisted?x=1"],
-  ["//other.invalid/rea-agents?x=1", "//other.invalid/rea-agents?x=1"],
   ["/%40scope%2fpackage?escaped=%252f", "/%40scope%2fpackage?escaped=%252f"],
 ])(
   "forwards %s to the fixed npm origin with its path and query",
@@ -127,7 +129,28 @@ it.each([
 );
 
 it.each([
-  ["GET", "http://other.invalid/rea-agents", "metadata"],
+  `/${BRAND.packageName}/-/${BRAND.packageName}-99.0.0.tgz`,
+  `/-/package/${BRAND.packageName}/dist-tags`,
+  `//other.invalid/${BRAND.packageName}?x=1`,
+  `/${encodeURIComponent(BRAND.packageName)}%2F-%2Flatest`,
+])("never forwards %s, which names this package, to npm", async (target) => {
+  const upstream = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("public registry reply", { status: 200 }));
+  onTestFinished(() => upstream.mockRestore());
+
+  const reply = await registryRequest(
+    target,
+    "GET",
+    /refused to forward .* to the public npm registry/u,
+  );
+
+  expect(upstream).not.toHaveBeenCalled();
+  expect(reply.status).toBe(500);
+});
+
+it.each([
+  ["GET", `http://other.invalid/${BRAND.packageName}`, "metadata"],
   ["GET", "/release.tgz", "archive"],
   ["POST", "/unlisted", "{}"],
 ])("keeps the local %s %s fixture route", async (method, target, body) => {

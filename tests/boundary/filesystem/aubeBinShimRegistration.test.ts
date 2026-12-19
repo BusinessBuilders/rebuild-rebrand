@@ -34,7 +34,7 @@ fi
 `;
 
 const storeTarget = (version: string): string =>
-  `../.mise/rea-agents@${version}/node_modules/${BRAND.packageName}/scripts/rea.mjs`;
+  `../.mise/${BRAND.packageName}@${version}/node_modules/${BRAND.packageName}/scripts/rea.mjs`;
 
 const installWithMise = async (
   installs: string,
@@ -50,13 +50,15 @@ const installWithMise = async (
   );
   await mkdir(bin, { recursive: true });
   await symlink(process.execPath, join(bin, "node"));
-  await writeFile(join(bin, "rea"), aubeShim(shimTarget), { mode: 0o755 });
+  await writeFile(join(bin, BRAND.cliCommand), aubeShim(shimTarget), {
+    mode: 0o755,
+  });
   await rm(join(installs, "latest"), { force: true });
   await symlink(`./${version}`, join(installs, "latest"));
   const latestBin = join(installs, "latest", "node_modules", ".bin");
   return {
     entrypoint: join(latestBin, storeTarget(version)),
-    shim: join(latestBin, "rea"),
+    shim: join(latestBin, BRAND.cliCommand),
   };
 };
 
@@ -605,9 +607,13 @@ it.skipIf(process.platform === "win32")(
     const nativeBin = join(nativeBase, ".bin");
     await mkdir(join(nativeBase, "sub"), { recursive: true });
     await mkdir(nativeBin);
-    await writeFile(join(nativeBin, "rea"), aubeShim(storeTarget("6.7.0")), {
-      mode: 0o755,
-    });
+    await writeFile(
+      join(nativeBin, BRAND.cliCommand),
+      aubeShim(storeTarget("6.7.0")),
+      {
+        mode: 0o755,
+      },
+    );
     await symlink(join(nativeBase, "sub"), join(lexicalBin, "..", "helper"));
     await rm(shim);
     await symlink(`../helper/../.bin/${BRAND.cliCommand}`, shim);

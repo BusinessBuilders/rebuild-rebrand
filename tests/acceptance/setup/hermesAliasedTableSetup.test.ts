@@ -200,7 +200,10 @@ cliTest(
       enabled: true,
       timeout: 3600,
     };
-    const defaults = { rea: entry, other: { command: "other-server" } };
+    const defaults = {
+      [BRAND.mcpServerKey]: entry,
+      other: { command: "other-server" },
+    };
     const original =
       "server_defaults: &servers\n" +
       stringify(defaults)

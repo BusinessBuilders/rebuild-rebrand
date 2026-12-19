@@ -43,6 +43,7 @@ import {
   searchGuidanceOutputSchema,
   readGuidanceSectionOutputSchema,
 } from "../../../src/contracts/guidanceContracts.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const schemaValidation = createMcpSchemaValidation();
 const ajv = new Ajv2020({ strict: false });
@@ -656,7 +657,7 @@ console.log(JSON.stringify({ result, output, closeCalls, unregistrations }));
     } else {
       expect(JSON.parse(child.stderr)).toMatchObject({
         level: 50,
-        application: "rea",
+        application: BRAND.technicalName,
         mode: "mcp",
         layer: "server",
         error: "transport setup reason",

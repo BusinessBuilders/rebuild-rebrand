@@ -101,6 +101,7 @@ describe("CLI command outcome classification", () => {
       packageRoot: `/fixture/lib/node_modules/${BRAND.packageName}`,
     } as const;
     const updateHost: UpdateHost = {
+      sourceCheckout: () => Promise.resolve(undefined),
       installation: () => Promise.resolve(installation),
       latestVersion: () =>
         Promise.resolve(

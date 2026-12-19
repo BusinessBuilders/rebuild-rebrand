@@ -4,6 +4,7 @@ export interface Brand {
   readonly technicalName: string;
   readonly tagline: string;
   readonly description: string;
+  readonly registryDescription: string;
   readonly pluginDescription: string;
   readonly shortDescription: string;
   readonly keywords: readonly string[];
@@ -36,10 +37,12 @@ export interface Brand {
     readonly copyright: string;
     readonly baseCommit: string;
     readonly baseVersion: string;
+    readonly identifiers: readonly string[];
   };
   readonly compatibility: {
     readonly configFileName: string;
     readonly environmentPrefix: string;
+    readonly formerShortNames: readonly string[];
   };
   readonly repositorySlug: string;
   readonly repositoryOwner: string;
@@ -50,5 +53,7 @@ export const BRAND_FILE: string;
 export function parseBrand(raw: unknown): Brand;
 
 export function readBrand(): Brand;
+
+export function escapeRegExp(text: string): string;
 
 export function formatBrand(brand: Brand, template: string): string;

@@ -7,7 +7,7 @@ import {
   releaseBullets,
   releaseSection,
 } from "./release-markdown.mjs";
-import { readBrand } from "./brand.mjs";
+import { escapeRegExp, readBrand } from "./brand.mjs";
 
 const brand = readBrand();
 
@@ -181,7 +181,7 @@ export function contributionRecord(raw) {
 
 export function contributionSummary(raw) {
   const inventory = releaseInventorySchema.parse(raw);
-  return `Full contribution record: [${inventory.commits.length} commits and ${inventory.pullRequests.length} merged PR${inventory.pullRequests.length === 1 ? "" : "s"}](https://github.com/${inventory.repository}/blob/rea-agents-${inventory.version}/docs/releases/${inventory.version}.contributions.json).\n`;
+  return `Full contribution record: [${inventory.commits.length} commits and ${inventory.pullRequests.length} merged PR${inventory.pullRequests.length === 1 ? "" : "s"}](https://github.com/${inventory.repository}/blob/${brand.npmName}-${inventory.version}/docs/releases/${inventory.version}.contributions.json).\n`;
 }
 
 function readReleaseSection(text, version) {
@@ -374,8 +374,10 @@ export function verifyReleaseNotes(raw, text, body) {
 }
 
 const GITHUB_ACTIONS_EXAMPLE = "examples/github-actions/rea-analysis.yml";
-const GITHUB_ACTIONS_EXAMPLE_PIN =
-  /(?<=--save-exact rea-agents@)\S+(?= # x-release-please-version$)/mu;
+const GITHUB_ACTIONS_EXAMPLE_PIN = new RegExp(
+  `(?<=--save-exact ${escapeRegExp(brand.npmName)}@)\\S+(?= # x-release-please-version$)`,
+  "mu",
+);
 
 const VERSION_ONLY_PLUGIN_METADATA = new Set([
   ".claude-plugin/plugin.json",

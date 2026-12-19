@@ -650,7 +650,9 @@ describe("JSON client configuration shape diagnostics", () => {
       ).toMatchObject({ status: "configured" });
       const document = JSON.parse(await readFile(configPath, "utf8"));
       expect(Object.hasOwn(document, serversKey)).toBe(true);
-      expect(Object.hasOwn(document[serversKey], "rea")).toBe(true);
+      expect(Object.hasOwn(document[serversKey], BRAND.mcpServerKey)).toBe(
+        true,
+      );
       expect(document[serversKey][BRAND.mcpServerKey].command).toEqual(
         format === "json"
           ? "npx"

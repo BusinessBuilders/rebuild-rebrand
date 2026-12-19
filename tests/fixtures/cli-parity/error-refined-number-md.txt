@@ -7,7 +7,7 @@ VALIDATION_ERROR
 
 ## message
 
-R&amp;R could not read the command arguments. Check the named argument and its expected type, then try again.
+R&amp;R could not read the command arguments. Check the named argument and its expected type, then run the command again.
 
 ## fieldErrors
 

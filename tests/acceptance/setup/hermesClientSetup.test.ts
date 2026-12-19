@@ -21,6 +21,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const ownedPackageArgsLine = `    args: [-y, ${PRODUCT_IDENTITY.packageName}, mcp]`;
 const hermesSetupArgs = (mode: "--dry-run" | "--yes") => [
@@ -150,7 +151,7 @@ cliTest(
     const original = [
       "# Caller configuration",
       "mcp_servers:",
-      "  rea: # Registration explanation",
+      `  ${BRAND.mcpServerKey}: # Registration explanation`,
       "    command: npx # Launcher explanation",
       ownedPackageArgsLine,
       "    env:",
@@ -645,8 +646,7 @@ for (const name of ["missing", "deleted", "ghost", "../escape", "root"]) {
       const config = join(root, "profiles", name, "config.yaml");
       const deletionDirectory = join(root, "profiles", ".deleted");
       const tombstone = join(deletionDirectory, name);
-      const original =
-        "model: custom\nmcp_servers: {rea: {command: rea, args: [mcp]}}\n";
+      const original = `model: custom\nmcp_servers: {${BRAND.mcpServerKey}: {command: ${BRAND.cliCommand}, args: [mcp]}}\n`;
       if (name === "deleted" || name === "ghost") {
         await mkdir(join(root, "profiles", name), { recursive: true });
         if (name === "deleted") {

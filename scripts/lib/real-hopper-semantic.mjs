@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 
 import { requireFunctionDossierOracle } from "./real-hopper-assertions.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 export const requireTruthfulMemoryRegions = (segments) => {
   if (!Array.isArray(segments) || segments.length === 0) {
@@ -238,7 +241,7 @@ export function requireSafeDiagnostics(
     if (
       diagnostic === null ||
       typeof diagnostic !== "object" ||
-      diagnostic.application !== "rea" ||
+      diagnostic.application !== brand.technicalName ||
       typeof diagnostic.level !== "number" ||
       diagnostic.level >= 50 ||
       (diagnostic.level >= 40 &&

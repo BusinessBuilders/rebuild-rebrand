@@ -499,7 +499,7 @@ describe("TTY setup dry run", () => {
     expect(prompt, output).toBeGreaterThanOrEqual(0);
     const beforePrompt = output.slice(0, prompt);
     expect(
-      beforePrompt.split(`${BRAND.shortName} setup`).length - 1,
+      beforePrompt.split(`${BRAND.fullName} setup`).length - 1,
       output,
     ).toBe(1);
     expect(beforePrompt).toContain(
@@ -549,7 +549,7 @@ describe("TTY setup dry run", () => {
     expect(output).toContain("Skill directory is a symbolic link.");
     expect(output).toContain(linked);
     expect(output).toContain("--skill=false");
-    expect(output).not.toContain(`${BRAND.shortName} setup plan`);
+    expect(output).not.toContain(`${BRAND.fullName} setup plan`);
     expect(output).not.toContain(
       `Install or update the ${BRAND.shortName} skill`,
     );
@@ -1117,7 +1117,7 @@ describe("interactive setup completion", () => {
   });
 
   it.each([
-    { npmCommand: "", userAgent: "", launcher: "rea" },
+    { npmCommand: "", userAgent: "", launcher: BRAND.cliCommand },
     {
       npmCommand: "exec",
       userAgent: "npm/10.9.0 node/v24.11.0 linux x64",

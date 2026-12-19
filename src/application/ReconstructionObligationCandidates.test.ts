@@ -41,13 +41,19 @@ import {
 } from "../domain/javascript/javascriptApplicationGraph.js";
 import { MANAGED_WORKFLOW_PROVIDER } from "../domain/investigationProviders.js";
 import { createProcessCaptureEvidence } from "./process/ProcessEvidence.js";
+import { BRAND } from "../generatedBrand.js";
 
 const applicationWithUnknowns = (
   keys: readonly string[],
   {
     kind = "unknown",
     label = "Unclassified application boundary",
-  }: { kind?: "unknown" | "package"; label?: string } = {},
+    providerName = MANAGED_WORKFLOW_PROVIDER.name,
+  }: {
+    kind?: "unknown" | "package";
+    label?: string;
+    providerName?: string;
+  } = {},
 ) => {
   const source = createEvidence(
     unknownTarget("not-observed"),
@@ -115,7 +121,7 @@ const applicationWithUnknowns = (
   });
   const application = createEvidence(
     unknownTarget("not-observed"),
-    MANAGED_WORKFLOW_PROVIDER,
+    { ...MANAGED_WORKFLOW_PROVIDER, name: providerName },
     {
       predicateType: "rea.managed-application-graph",
       operation: "project_managed_application_graph",
@@ -183,6 +189,22 @@ describe("reconstruction obligation candidates", () => {
           ({ target }) => target.application_node_id === node.node_id,
         ),
       ).toBe(false);
+  });
+
+  it("derives the same candidates from managed Evidence recorded under a former product name", () => {
+    const current = applicationWithUnknowns(["unclassified"]).generated;
+    for (const former of BRAND.formerShortNames) {
+      const recorded = applicationWithUnknowns(["unclassified"], {
+        providerName: `${former} ${MANAGED_WORKFLOW_PROVIDER.name.slice(BRAND.shortName.length + 1)}`,
+      }).generated;
+      expect(recorded.candidates.length).toBeGreaterThan(0);
+      expect(
+        recorded.candidates.map(({ title, target }) => ({ title, target })),
+      ).toEqual(
+        current.candidates.map(({ title, target }) => ({ title, target })),
+      );
+      expect(recorded.limitations).toEqual(current.limitations);
+    }
   });
 
   it("falls back to a kind-based title when an application node label is blank", () => {

@@ -9,6 +9,15 @@ import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
 import { readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
+const PACKAGE_PATH = `/${brand.npmName}`;
+const namesPackage = (pathname) =>
+  decodeURIComponent(pathname)
+    .split("/")
+    .some(
+      (segment) =>
+        segment === brand.npmName ||
+        (segment.startsWith(`${brand.npmName}-`) && segment.endsWith(".tgz")),
+    );
 
 const transientRegistryReply = (error) => {
   if (!(
@@ -70,7 +79,7 @@ export async function verifyPackageUpdate({
       request.url.startsWith("/") ? `${registry}${request.url}` : request.url,
     );
     const { pathname } = requested;
-    if (pathname === "/rea-agents") {
+    if (pathname === PACKAGE_PATH) {
       response.setHeader("Content-Type", "application/json");
       response.end(
         JSON.stringify({
@@ -92,6 +101,10 @@ export async function verifyPackageUpdate({
     } else if (request.method === "POST") {
       response.setHeader("Content-Type", "application/json");
       response.end("{}");
+    } else if (namesPackage(pathname)) {
+      throw new Error(
+        `The registry fixture refused to forward ${pathname} to the public npm registry: only the fixture may answer for ${brand.npmName}.`,
+      );
     } else {
       const upstreamUrl = new URL("https://registry.npmjs.org");
       upstreamUrl.pathname = pathname;

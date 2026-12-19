@@ -5,7 +5,11 @@ import {
 } from "../../../tests/fixtures/evidenceSubject.js";
 import { expect, it, vi } from "vitest";
 
-import { createEvidence, type Evidence } from "../../domain/evidence.js";
+import {
+  createEvidence,
+  type Evidence,
+  type EvidenceSubjectInput,
+} from "../../domain/evidence.js";
 import { createJavaScriptApplicationGraph } from "../../domain/javascript/javascriptApplicationGraph.js";
 import { createJavaScriptSemanticGraph } from "../../domain/javascript/javascriptSemanticGraph.js";
 import { javascriptApplicationAnalysisResultSchema } from "../../domain/javascript/javascriptApplicationAnalysis.js";
@@ -21,6 +25,8 @@ import {
 import { reconcileJavaScriptRuntimeEvidence } from "./JavaScriptRuntimeReconciliationService.js";
 import { traceJavaScriptSemanticsEvidence } from "./JavaScriptSemanticTraceService.js";
 import { inspectAnalysisView } from "../analysisView/AnalysisViewService.js";
+import { BRAND } from "../../generatedBrand.js";
+import { unknownTarget } from "../../domain/targetIdentity.js";
 
 const reference = ({ evidence_id }: Evidence) => ({
   kind: "retained-evidence" as const,
@@ -74,6 +80,95 @@ const nativeObservation = (address: string) =>
   );
 
 const native = nativeObservation("0x1000");
+
+const recordedUnder = (
+  original: Evidence,
+  name: string,
+  subject: EvidenceSubjectInput = fileSubjectTarget(original.subject),
+): Evidence => {
+  expect(original.provider.name.startsWith(`${BRAND.shortName} `)).toBe(true);
+  return createEvidence(
+    subject,
+    {
+      ...original.provider,
+      name: `${name} ${original.provider.name.slice(BRAND.shortName.length + 1)}`,
+    },
+    {
+      operation: original.operation,
+      predicateType: original.predicate_type,
+      parameters: original.parameters,
+      result: original.normalized_result,
+      confidence: original.confidence,
+      authority: original.authority,
+      evidenceLinks: original.evidence_links,
+    },
+  );
+};
+
+const formerNameRecords = () =>
+  BRAND.formerShortNames.flatMap((former) => [
+    [
+      former,
+      "application analysis",
+      recordedUnder(JAVASCRIPT_FEATURE_TRACE_EXAMPLE.application, former),
+    ] as const,
+    [
+      former,
+      "runtime reconciliation",
+      recordedUnder(
+        JAVASCRIPT_APPLICATION_VERSION_COMPARISON_EXAMPLE.right,
+        former,
+        unknownTarget("derived-from-linked-evidence"),
+      ),
+    ] as const,
+  ]);
+
+it.each(formerNameRecords())(
+  "traces a feature through %s %s Evidence",
+  (_former, _kind, application) => {
+    const result = traceApplicationFeatureEvidence({
+      ...JAVASCRIPT_FEATURE_TRACE_EXAMPLE,
+      application,
+    });
+    if (!result.ok) throw result.error;
+    expect(result.value.evidence.operation).toBe("trace_application_feature");
+    expect(
+      result.value.sources.map(({ evidence_id }) => evidence_id),
+    ).toContain(application.evidence_id);
+  },
+);
+
+it("reconciles runtime Evidence against a static layer recorded under a former product name", () => {
+  for (const former of BRAND.formerShortNames) {
+    const [layer] = JAVASCRIPT_RUNTIME_RECONCILIATION_EXAMPLE.static_layers;
+    if (layer === undefined) throw new Error("Expected an application layer");
+    const result = reconcileJavaScriptRuntimeEvidence({
+      ...JAVASCRIPT_RUNTIME_RECONCILIATION_EXAMPLE,
+      static_layers: [
+        { ...layer, analysis: recordedUnder(layer.analysis, former) },
+      ],
+    });
+    if (!result.ok) throw result.error;
+    expect(result.value.evidence.operation).toBe(
+      "reconcile_javascript_runtime",
+    );
+  }
+});
+
+it("still refuses application Evidence from another provider name", () => {
+  const result = traceApplicationFeatureEvidence({
+    ...JAVASCRIPT_FEATURE_TRACE_EXAMPLE,
+    application: recordedUnder(
+      JAVASCRIPT_FEATURE_TRACE_EXAMPLE.application,
+      "Other",
+    ),
+  });
+  expect(result.ok).toBe(false);
+  if (result.ok) return;
+  expect(JSON.stringify(result.error)).toContain(
+    JAVASCRIPT_FEATURE_TRACE_EXAMPLE.application.provider.name,
+  );
+});
 
 it("preserves the verified application subject in both trace workflows", async () => {
   const original = JAVASCRIPT_FEATURE_TRACE_EXAMPLE.application;

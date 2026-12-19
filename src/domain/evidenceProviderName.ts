@@ -1,7 +1,6 @@
 import { BRAND } from "../generatedBrand.js";
 
 const CURRENT_PREFIX = `${BRAND.shortName} `;
-const UPSTREAM_PREFIX = `${BRAND.upstreamName} `;
 
 export const isRecordedProviderName = (
   recorded: string,
@@ -9,4 +8,7 @@ export const isRecordedProviderName = (
 ): boolean =>
   recorded === current ||
   (current.startsWith(CURRENT_PREFIX) &&
-    recorded === `${UPSTREAM_PREFIX}${current.slice(CURRENT_PREFIX.length)}`);
+    BRAND.formerShortNames.some(
+      (former) =>
+        recorded === `${former} ${current.slice(CURRENT_PREFIX.length)}`,
+    ));

@@ -108,7 +108,7 @@ const registerBundlePublicationCases = () => {
     const { root, input, directory } = await prepare(
       "rea-environment-export-tarball-",
     );
-    const tarball = join(root, "rea-agents-0.0.0.tgz");
+    const tarball = join(root, `${BRAND.packageName}-0.0.0.tgz`);
     await writeFile(tarball, Buffer.from([0x1f, 0x8b, 8, 0, 1, 2, 3]));
     const exported = await exportEnvironmentBundle({
       ...input,

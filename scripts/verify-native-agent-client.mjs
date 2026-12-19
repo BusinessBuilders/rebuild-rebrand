@@ -23,9 +23,11 @@ import {
   toolCallMessage,
 } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
-import { readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
+const TOOL_PREFIX = `mcp__${brand.mcpServerKey}__`;
+const ANALYZE_TOOL = `${TOOL_PREFIX}analyze_javascript_application`;
 
 const client = process.argv[2];
 const mode = process.argv[3] ?? "call";
@@ -242,10 +244,12 @@ await withVerifierCleanup(async () => {
         } else if (client === "hermes") {
           const search = tools.find((t) => t.name === "tool_search");
           const exposed = tools
-            .filter((t) => t.name.startsWith(`mcp__${brand.mcpServerKey}__`))
-            .map((t) => t.name.slice(10));
+            .filter((t) => t.name.startsWith(TOOL_PREFIX))
+            .map((t) => t.name.slice(TOOL_PREFIX.length));
           const deferred = [
-            ...(search?.description ?? "").matchAll(/^- mcp__rea__(\w+):/gmu),
+            ...(search?.description ?? "").matchAll(
+              new RegExp(`^- ${escapeRegExp(TOOL_PREFIX)}(\\w+):`, "gmu"),
+            ),
           ].map((m) => m[1]);
           const native = [...new Set([...exposed, ...deferred])];
           if (native.length)
@@ -280,7 +284,7 @@ await withVerifierCleanup(async () => {
           );
           callRequested = true;
           return call(tool.name, {
-            code: `await describeNamespace("${brand.mcpServerKey}"); const skill = await tools.read({path:${JSON.stringify(skillPath)}}); const result = await tools.mcp__${brand.mcpServerKey}__analyze_javascript_application({input_path:${JSON.stringify(target)},format:"directory"}); if(result.isError) throw new Error(JSON.stringify(result)); const evidence = result.structuredContent ?? JSON.parse(result.content.find(c=>c.type==="text").text); await tools.write({path:${JSON.stringify(artifactPath)},content:JSON.stringify(evidence)}); text({REA_CLIENT_FIXTURE:true,skill_loaded:typeof skill==="string"&&skill.includes("name: ${brand.skillName}"),catalog:ALL_TOOLS.filter(t=>t.name.startsWith("mcp__${brand.mcpServerKey}__")).map(t=>t.name.slice(10))});`,
+            code: `await describeNamespace("${brand.mcpServerKey}"); const skill = await tools.read({path:${JSON.stringify(skillPath)}}); const result = await tools[${JSON.stringify(ANALYZE_TOOL)}]({input_path:${JSON.stringify(target)},format:"directory"}); if(result.isError) throw new Error(JSON.stringify(result)); const evidence = result.structuredContent ?? JSON.parse(result.content.find(c=>c.type==="text").text); await tools.write({path:${JSON.stringify(artifactPath)},content:JSON.stringify(evidence)}); text({REA_CLIENT_FIXTURE:true,skill_loaded:typeof skill==="string"&&skill.includes("name: ${brand.skillName}"),catalog:ALL_TOOLS.filter(t=>t.name.startsWith(${JSON.stringify(TOOL_PREFIX)})).map(t=>t.name.slice(${String(TOOL_PREFIX.length)}))});`,
           });
         }
         if (!skillRequested) {

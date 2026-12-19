@@ -285,7 +285,7 @@ cliTest(
     const { mcp } = JSON.parse(await readFile(config, "utf8")) as {
       mcp: Record<string, unknown> & { servers: Record<string, unknown> };
     };
-    expect(Object.hasOwn(mcp, "rea")).toBe(false);
+    expect(Object.hasOwn(mcp, BRAND.mcpServerKey)).toBe(false);
     expect(mcp.servers).toMatchObject({
       peer: { command: ["/usr/bin/true"] },
       [BRAND.mcpServerKey]: { type: "local" },

@@ -8,6 +8,7 @@ import {
   withVerifierFixture,
 } from "../../lib/verifier-fixture.mjs";
 import { requireLaneToolchain } from "../../../tests/conformance/ghidra/fixture-toolchain.mjs";
+import { escapeRegExp, readBrand } from "../../lib/brand.mjs";
 import {
   ESP8266_SELECTION,
   assertAgrees,
@@ -384,7 +385,10 @@ const verify = async () => {
     path("esp8266-v3.bin"),
     esp8266App,
   ]);
-  const unnamed = /REA reads an ESP8266 image only when the caller names/u;
+  const unnamed = new RegExp(
+    `${escapeRegExp(readBrand().shortName)} reads an ESP8266 image only when the caller names`,
+    "u",
+  );
   const v3Oracle = await imageInfo(path("esp8266-v3.bin"), "esp8266");
   assert.ok((v3Oracle.segments[0]?.address ?? 0) >= 0x4020_0000);
   assert.match(await refusal(path("esp8266-v3.bin")), unnamed);

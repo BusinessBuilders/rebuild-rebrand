@@ -269,9 +269,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     ))
       expect(
         new Set(
-          block.match(
-            new RegExp(String.raw`${BRAND.packageName}@[^\s"\`]+`, "gu"),
-          ),
+          block.match(new RegExp(`${BRAND.packageName}@[^\\s"\`]+`, "gu")),
         ),
       ).toEqual(new Set([`${BRAND.packageName}@${pin}`]));
   }
@@ -283,7 +281,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
       analyze: {
         steps: expect.arrayContaining([
           expect.objectContaining({
-            name: "Install pinned REA",
+            name: `Install pinned ${BRAND.shortName}`,
             run: expect.stringContaining(
               `--save-exact ${BRAND.packageName}@${nextVersion}`,
             ),

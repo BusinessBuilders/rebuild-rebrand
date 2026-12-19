@@ -20,9 +20,10 @@ import {
 import { createVerifierRun, completeVerifierRun } from "./lib/verifier-run.mjs";
 import { createOpenAiModelFixture } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
-import { readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
+const TOOL_NAME = `${escapeRegExp(`mcp__${brand.mcpServerKey}__`)}[A-Za-z0-9_]+`;
 
 assert(
   process.platform !== "win32",
@@ -126,7 +127,10 @@ await withVerifierCleanup(async () => {
     const validateCatalog = async (text) => {
       const entries = [
         ...text.matchAll(
-          /^### (mcp__rea__[A-Za-z0-9_]+)\n[\s\S]*?\nParameters:\n```json\n([\s\S]*?)\n```/gm,
+          new RegExp(
+            `^### (${TOOL_NAME})\\n[\\s\\S]*?\\nParameters:\\n\`\`\`json\\n([\\s\\S]*?)\\n\`\`\``,
+            "gm",
+          ),
         ),
       ];
       assert.deepEqual(
@@ -155,7 +159,7 @@ await withVerifierCleanup(async () => {
           const names = [
             ...new Set(
               strings.flatMap(
-                (text) => text.match(/mcp__rea__[A-Za-z0-9_]+/g) ?? [],
+                (text) => text.match(new RegExp(TOOL_NAME, "g")) ?? [],
               ),
             ),
           ].sort();

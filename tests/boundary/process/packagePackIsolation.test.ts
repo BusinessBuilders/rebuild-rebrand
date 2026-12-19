@@ -18,7 +18,7 @@ it("keeps npm pack output in the owned workspace when package validation fails",
   const packageRoot = join(testRoot, "source");
   const workspace = join(testRoot, "workspace");
   const npmCache = join(testRoot, "npm-cache");
-  const archiveName = "rea-agents-6.0.0.tgz";
+  const archiveName = `${BRAND.packageName}-6.0.0.tgz`;
   const archivePath = join(packageRoot, archiveName);
   const sentinel = Buffer.from("caller-owned archive\n");
   await Promise.all([mkdir(packageRoot), mkdir(workspace), mkdir(npmCache)]);
@@ -29,10 +29,12 @@ it("keeps npm pack output in the owned workspace when package validation fails",
         name: BRAND.packageName,
         version: "6.0.0",
         mcpName: "invalid-owner",
-        bin: {
-          [BRAND.cliCommand]: "scripts/rea.mjs",
-          "rea-agents": "scripts/rea.mjs",
-        },
+        bin: Object.fromEntries(
+          [BRAND.cliCommand, ...BRAND.cliAliases].map((name) => [
+            name,
+            "scripts/rea.mjs",
+          ]),
+        ),
         dependencies: {},
       }),
     ),

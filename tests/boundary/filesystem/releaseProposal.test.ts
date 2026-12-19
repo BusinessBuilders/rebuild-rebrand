@@ -471,7 +471,7 @@ function historyPage(
 }
 
 function releaseRecord(version: string, sha = baseline) {
-  const tagName = `rea-agents-${version}`;
+  const tagName = `${BRAND.packageName}-${version}`;
   return {
     name: version,
     tag: { name: tagName },
@@ -674,7 +674,7 @@ const mergedRelease = {
   merge_commit_sha: latest,
   base: { ref: "main" },
   head: {
-    ref: "release-please--branches--main--components--rea-agents",
+    ref: `release-please--branches--main--components--${BRAND.packageName}`,
     repo: { full_name: "fixture/rea" },
   },
   labels: [],
@@ -1107,7 +1107,7 @@ it("uses a tag-only manifest release and excludes older version overrides", asyn
   const fixture = await releaseFixture({
     releasedVersions: { ".": "6.8.0" },
     releases: [],
-    tags: [{ name: "rea-agents-6.8.0", commit: { sha: baseline } }],
+    tags: [{ name: `${BRAND.packageName}-6.8.0`, commit: { sha: baseline } }],
     commits: [
       { sha: latest, message: "fix: current change", files: ["src/change.ts"] },
       {

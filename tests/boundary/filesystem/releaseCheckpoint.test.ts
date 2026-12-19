@@ -146,9 +146,18 @@ const releaseSeed = (versioning?: string): Promise<ReleaseSeed> => {
     );
     const releasedSha = await git(directory, ["rev-parse", "HEAD"]);
     await git(directory, ["config", "--local", "tag.gpgsign", "true"]);
-    await git(directory, ["-c", "core.editor=true", "tag", "rea-agents-5.0.0"]);
+    await git(directory, [
+      "-c",
+      "core.editor=true",
+      "tag",
+      `${BRAND.packageName}-5.0.0`,
+    ]);
     expect(
-      await git(directory, ["cat-file", "-t", "refs/tags/rea-agents-5.0.0"]),
+      await git(directory, [
+        "cat-file",
+        "-t",
+        `refs/tags/${BRAND.packageName}-5.0.0`,
+      ]),
     ).toBe("commit");
     await git(directory, ["switch", "main"]);
     return { directory, releasedSha };
@@ -1193,7 +1202,7 @@ it("reports other omitted entries for review without inventing a breaking change
 
 it("reports a missing published tag with recovery advice", async () => {
   const f = await fixture();
-  await git(f.directory, ["tag", "-d", "rea-agents-5.0.0"]);
+  await git(f.directory, ["tag", "-d", `${BRAND.packageName}-5.0.0`]);
   await expect(verify(f, "6.0.0", "prepare", "source")).rejects.toMatchObject({
     code: 1,
     stderr: expect.stringContaining("Fetch release tags"),
@@ -1203,7 +1212,7 @@ it("reports a missing published tag with recovery advice", async () => {
 it("rejects a published baseline outside the selected ancestry", async () => {
   const f = await fixture();
   const next = await candidate(f, "6.0.0");
-  await git(f.directory, ["tag", "-f", "rea-agents-5.0.0", next]);
+  await git(f.directory, ["tag", "-f", `${BRAND.packageName}-5.0.0`, next]);
   await expect(verify(f, "6.0.0", "prepare", "source")).rejects.toMatchObject({
     code: 1,
     stderr: expect.stringContaining(

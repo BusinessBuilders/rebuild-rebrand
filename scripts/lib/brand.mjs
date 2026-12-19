@@ -33,6 +33,22 @@ const url = (value, path) => {
   return value.replace(/\/+$/u, "");
 };
 
+const displayName = (value, path) => {
+  if (/["$`\\\r\n]/u.test(text(value, path)))
+    fail(`${path} must not contain ", $, \`, \\ or a line break`);
+  return value;
+};
+
+const REGISTRY_DESCRIPTION_LIMIT = 100;
+
+const registryDescription = (value, path) => {
+  if (text(value, path).length > REGISTRY_DESCRIPTION_LIMIT)
+    fail(
+      `${path} must be at most ${String(REGISTRY_DESCRIPTION_LIMIT)} characters for the MCP Registry`,
+    );
+  return value;
+};
+
 const color = (value, path) => {
   if (!/^#[0-9A-Fa-f]{6}$/u.test(text(value, path)))
     fail(`${path} must be a #RRGGBB color`);
@@ -48,14 +64,18 @@ export const parseBrand = (raw) => {
   const compatibility = raw.compatibility ?? fail("compatibility is missing");
   const publisher = raw.publisher ?? fail("publisher is missing");
   const brand = {
-    fullName: text(name.full, "name.full"),
-    shortName: text(name.short, "name.short"),
+    fullName: displayName(name.full, "name.full"),
+    shortName: displayName(name.short, "name.short"),
     technicalName: npmSafe(
       text(name.technical, "name.technical"),
       "name.technical",
     ),
     tagline: text(raw.tagline, "tagline"),
     description: text(raw.description, "description"),
+    registryDescription: registryDescription(
+      raw.registryDescription,
+      "registryDescription",
+    ),
     pluginDescription: text(raw.pluginDescription, "pluginDescription"),
     shortDescription: text(raw.shortDescription, "shortDescription"),
     keywords: texts(raw.keywords, "keywords"),
@@ -105,6 +125,7 @@ export const parseBrand = (raw) => {
       copyright: text(upstream.copyright, "upstream.copyright"),
       baseCommit: text(upstream.baseCommit, "upstream.baseCommit"),
       baseVersion: text(upstream.baseVersion, "upstream.baseVersion"),
+      identifiers: texts(upstream.identifiers, "upstream.identifiers"),
     },
     compatibility: {
       configFileName: text(
@@ -115,8 +136,19 @@ export const parseBrand = (raw) => {
         compatibility.environmentPrefix,
         "compatibility.environmentPrefix",
       ),
+      formerShortNames: (compatibility.formerShortNames ?? []).map(
+        (former, index) =>
+          text(former, `compatibility.formerShortNames[${String(index)}]`),
+      ),
     },
   };
+  if (brand.compatibility.formerShortNames.includes(brand.shortName))
+    fail("compatibility.formerShortNames must not repeat name.short");
+  if (
+    new Set(brand.compatibility.formerShortNames).size !==
+    brand.compatibility.formerShortNames.length
+  )
+    fail("compatibility.formerShortNames must not repeat a name");
   if (brand.cliAliases.includes(brand.cliCommand))
     fail("package.cliAliases must not repeat package.cliCommand");
   if (new Set(brand.cliAliases).size !== brand.cliAliases.length)
@@ -133,6 +165,9 @@ export const parseBrand = (raw) => {
 
 export const readBrand = () =>
   parseBrand(JSON.parse(readFileSync(BRAND_FILE, "utf8")));
+
+export const escapeRegExp = (text) =>
+  text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
 export const formatBrand = (brand, template) =>
   template

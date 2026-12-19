@@ -50,7 +50,7 @@ cliTest(
     const original =
       "# retained comment\n" +
       'mcp_servers = { other = { command = "other", budget = 9007199254740993 }, ' +
-      `rea = { command = "npx", args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"], tool_timeout_sec = 9223372036854775807 } }\n`;
+      `${BRAND.mcpServerKey} = { command = "npx", args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"], tool_timeout_sec = 9223372036854775807 } }\n`;
     await mkdir(dirname(config), { recursive: true });
     await writeFile(config, original);
     const applied = await tomlSetupCli(cli, home, ["codex"]).apply();

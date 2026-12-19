@@ -11,6 +11,7 @@ import {
 } from "../../../scripts/ci/release-attempt.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { workflowGit } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const source = "a".repeat(40);
 const parent = "b".repeat(40);
@@ -32,7 +33,7 @@ it.each([
       merge_commit_sha: source,
       base: { ref: "main" },
       head: {
-        ref: "release-please--branches--main--components--rea-agents",
+        ref: `release-please--branches--main--components--${BRAND.packageName}`,
         repo: { full_name: "fixture/rea" },
       },
       labels: [pending],
@@ -200,7 +201,7 @@ it("fails closed when a read is denied or the ref has an unknown target", async 
   ).rejects.toThrow("unexpected commit");
 });
 
-const versionTag = "rea-agents-6.10.2";
+const versionTag = `${BRAND.packageName}-6.10.2`;
 
 it.each([
   {

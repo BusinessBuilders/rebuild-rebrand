@@ -1,6 +1,6 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readBrand } from "./brand.mjs";
+import { escapeRegExp, readBrand } from "./brand.mjs";
 
 const brand = readBrand();
 
@@ -97,8 +97,19 @@ export const LIVING_PROSE_ROOTS = [
 ];
 const SKIPPED_PROSE = /^docs\/(?:releases|verification|\.vitepress\/dist)\//u;
 const PROSE_FILE = /\.(?:md|html)$/u;
-const LITERAL_TOOL_COUNT =
-  /\b[1-9]\d*(?:,\d{3})*\s+(?:(?:REA|public|MCP|canonical|registered|advertised|available)\s+)*tools\b/giu;
+const PRODUCT_NAMES = [
+  ...new Set(
+    [brand.shortName, ...brand.compatibility.formerShortNames].flatMap(
+      (name) => [name, name.replaceAll("&", "&amp;")],
+    ),
+  ),
+]
+  .map(escapeRegExp)
+  .join("|");
+const LITERAL_TOOL_COUNT = new RegExp(
+  `\\b[1-9]\\d*(?:,\\d{3})*\\s+(?:(?:${PRODUCT_NAMES}|public|MCP|canonical|registered|advertised|available)\\s+)*tools\\b`,
+  "giu",
+);
 
 export const isLivingProsePath = (path) =>
   PROSE_FILE.test(path) &&
