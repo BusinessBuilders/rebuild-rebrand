@@ -253,7 +253,7 @@ describe("installer PATH report", () => {
 
   it("reports an earlier rea installation that shadows the new command", async () => {
     const fixture = await createFixture();
-    const oldRea = join(fixture.bin, "rea");
+    const oldRea = join(fixture.bin, BRAND.cliCommand);
     await executable(oldRea, "printf '0.2.0\\n'");
     const installDirectory = join(fixture.home, ".local/bin");
     const result = await runInstaller(

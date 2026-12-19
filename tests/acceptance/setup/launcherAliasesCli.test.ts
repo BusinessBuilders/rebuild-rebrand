@@ -125,7 +125,7 @@ cliTest.skipIf(process.platform === "win32").for([
     });
     expect(initial.exitCode, initial.stdout).toBe(0);
     const installed = await read();
-    expect(installed.rea).toMatchObject({
+    expect(installed[BRAND.mcpServerKey]).toMatchObject({
       command: join(durableBin, "node"),
       args: [persistentScript, "mcp"],
     });
@@ -135,7 +135,7 @@ cliTest.skipIf(process.platform === "win32").for([
       [rootKey]: {
         ...installed,
         [BRAND.mcpServerKey]: {
-          ...installed.rea,
+          ...installed[BRAND.mcpServerKey],
           command: interpreter,
           args: [script, "mcp"],
         },
@@ -157,7 +157,7 @@ cliTest.skipIf(process.platform === "win32").for([
     const refresh = await run([...setup, "--yes"]);
     expect(refresh.exitCode, refresh.stdout).toBe(0);
     const repaired = await read();
-    expect(repaired.rea).toMatchObject({
+    expect(repaired[BRAND.mcpServerKey]).toMatchObject({
       command: process.execPath,
       args: [persistentScript, "mcp"],
     });
@@ -165,8 +165,8 @@ cliTest.skipIf(process.platform === "win32").for([
 
     await rm(runtimeDirectory, { recursive: true });
     const transport = new StdioClientTransport({
-      command: repaired.rea!.command,
-      args: repaired.rea!.args!,
+      command: repaired[BRAND.mcpServerKey]!.command,
+      args: repaired[BRAND.mcpServerKey]!.args!,
       cwd: home,
       env: { PATH: subprocessPath },
       stderr: "pipe",
