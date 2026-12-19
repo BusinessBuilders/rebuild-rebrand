@@ -3,7 +3,7 @@
 `inspect-artifact` and `extract-artifact` recognize a legacy Qualcomm MBN
 boot image (`sbl1.mbn`, `aboot.mbn`, `tz.mbn` and similar) by its header
 contents, independent of the file name. The header has no magic number, so
-REA claims it only when the version word is 3, 5 or 6, the image size
+R&R claims it only when the version word is 3, 5 or 6, the image size
 equals the sum of the payload region sizes, and the whole code region lies
 inside the file. Version 3 also checks the signature and certificate-chain
 pointers against the derived layout. Every signature-based format is tried first.
@@ -11,13 +11,13 @@ pointers against the derived layout. Every signature-based format is tried first
 A file named `.mbn` with a known version and a short fixed header reports
 the available and required header byte counts.
 
-REA reads the header offline. It locates the signature and certificate
+R&R reads the header offline. It locates the signature and certificate
 chain and reports their sizes; it does not verify signatures, check
 certificates, recompute hashes, or bypass secure boot.
 
 ```sh
-rea inspect-artifact ./sbl1.mbn --json
-rea extract-artifact ./sbl1.mbn --json
+rebuild-rebrand inspect-artifact ./sbl1.mbn --json
+rebuild-rebrand extract-artifact ./sbl1.mbn --json
 ```
 
 ## Header fields and regions
@@ -34,13 +34,13 @@ signature and certificate-chain pointers and sizes.
 
 In version 3, `image_source` reports the raw flash source offset from header
 offset 8, and `image_source_name` is `null` when not independently established
-(REA does not map `image_src` to a boot-device enum). In version 6, QTI and OEM
+(R&R does not map `image_src` to a boot-device enum). In version 6, QTI and OEM
 metadata follow the header and precede the code. In versions 5 and 6, the QTI
 signature and certificate chain follow the code and precede the OEM signature
 and certificate chain. The image size counts all payload regions and excludes
 the header. Fields absent from a version are reported as null.
 
-`header.ranges` gives the file offset and length REA derived for each
+`header.ranges` gives the file offset and length R&R derived for each
 region. The regions are listed as occurrences:
 
 | Path                             | Bytes                          |
@@ -62,7 +62,7 @@ is `unknown`.
 ## ELF images
 
 A modem or TrustZone ELF image that carries a Qualcomm hash segment is
-inventoried and extracted as `qualcomm-mbn`: REA finds the first program
+inventoried and extracted as `qualcomm-mbn`: R&R finds the first program
 header whose `p_flags` bits 24-26 equal 2. Binary target resolution still
 reads the file as ELF, so native analysis is unchanged. An ELF image
 without a hash segment stays an ELF artifact.

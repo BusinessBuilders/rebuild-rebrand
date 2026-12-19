@@ -61,8 +61,8 @@ For every non-empty entry, the reader probes the first 4 bytes at `dt_offset`:
 ## Extraction and device tree inspection
 
 ```sh
-rea inspect-artifact ./dtbo.img --json
-rea extract-artifact ./dtbo.img --json
+rebuild-rebrand inspect-artifact ./dtbo.img --json
+rebuild-rebrand extract-artifact ./dtbo.img --json
 ```
 
 When one or more uncompressed entries start with `0xd00dfeed`, inspection probes
@@ -73,7 +73,7 @@ propose `extract_artifact` followed by `inspect_devicetree` on the extracted
 
 - `dt_table_header` version other than `0` or `1` returns an unsupported-input
   refusal (`version`).
-- If the file contains only the three bytes `d7 b7 ab`, REA recognizes a
+- If the file contains only the three bytes `d7 b7 ab`, R&R recognizes a
   truncated DTBO image. `inspect-artifact --json` reports `unsupported_target`
   with `details.failure_kind` set to `truncated` and `details.field` set to
   `magic`. The 32 bytes in `details.required_bytes` cover the fixed header,

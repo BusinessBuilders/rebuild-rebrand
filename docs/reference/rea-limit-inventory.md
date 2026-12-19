@@ -1,12 +1,12 @@
-# REA limit inventory
+# R&R limit inventory
 
 Audit for [#9881](https://github.com/morluto/rea/issues/9881). Counts below are
 from this revision. The inventory includes numeric `REA_` launch limits and
 the fixed reconnect control generated into the Hopper bridge.
 `scripts/verify/rea-numeric-limits.mjs` checks recognized TypeScript source
 reads (tests excluded) against the environment seeds of
-[`ANALYSIS_SETTINGS`](https://github.com/morluto/rea/blob/main/src/domain/analysisSettingDefinitions.ts) or an
-exception in [`numericLimitRegistry.ts`](https://github.com/morluto/rea/blob/main/src/domain/numericLimitRegistry.ts)
+[`ANALYSIS_SETTINGS`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/analysisSettingDefinitions.ts) or an
+exception in [`numericLimitRegistry.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/numericLimitRegistry.ts)
 with a reason. Static syntax recognition cannot prove arbitrary dynamic reads
 or how often a function executes.
 
@@ -29,7 +29,7 @@ separately identifies where the reported value came from.
 this process is using. A rejected Windows ChangeTime launch value does not
 establish an accepted configuration, so that failure omits `pending_restart`.
 The other values reported here are in force, so `pending_restart` is false. Prose that only says to
-restart REA is marked `prose`. `mcp_server_restart_required` is a
+restart R&R is marked `prose`. `mcp_server_restart_required` is a
 server-identity alignment state in `src/process/ServerIdentity.ts`, not a setting field.
 
 ## Runtime analysis settings
@@ -112,8 +112,8 @@ These stay out of `update_analysis_settings`.
 | ------------------------------------ | ---------------------------------------- | ------------------: | -------: | ------------------------: | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `REA_DEBUGGER_MAX_PENDING_COMMANDS`  | `src/domain/analysisResourceLimits.ts`   |                  16 |        1 |                       256 | debugger manager construction                                       | Queue capacity of the manager created at startup. `update_mode: "restart"` and `pending_restart: false`.                                                                                        |
 | `REA_DEBUGGER_MAX_SESSIONS`          | `src/domain/analysisResourceLimits.ts`   |                   8 |        1 |                        64 | debugger manager construction                                       | Session-pool size of the manager created at startup. `update_mode: "restart"` and `pending_restart: false`.                                                                                     |
-| `REA_GHIDRA_CANCEL_GRACE_MS`         | `src/config/ghidraCancelGrace.ts`        |                2000 |      100 |                     60000 | REA startup; fixed per Ghidra session at request-queue construction | Bounds how long a cancelled read may take to answer before its session is closed, so a session keeps the grace it opened with. Prose in the session limitation and the queued-request failure.  |
-| `REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS` | `src/config/ghidraCheckpointSaveWait.ts` |               30000 |       50 |                    600000 | REA startup; fixed per Ghidra session at checkpoint construction    | Bounds a close's wait on another session's save, so a session keeps the bound it opened with. Floor is one lease poll; maximum is ten minutes. Environment `details.limit` on the busy refusal. |
+| `REA_GHIDRA_CANCEL_GRACE_MS`         | `src/config/ghidraCancelGrace.ts`        |                2000 |      100 |                     60000 | R&R startup; fixed per Ghidra session at request-queue construction | Bounds how long a cancelled read may take to answer before its session is closed, so a session keeps the grace it opened with. Prose in the session limitation and the queued-request failure.  |
+| `REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS` | `src/config/ghidraCheckpointSaveWait.ts` |               30000 |       50 |                    600000 | R&R startup; fixed per Ghidra session at checkpoint construction    | Bounds a close's wait on another session's save, so a session keeps the bound it opened with. Floor is one lease poll; maximum is ten minutes. Environment `details.limit` on the busy refusal. |
 | `REA_HOPPER_DEMO_DIALOG_TIMEOUT_MS`  | `src/hopper/HopperStartupFailure.ts`     |               10000 |        1 |                2147483647 | Linux private-display adapter start                                 | The helper reads the process environment. Prose restart.                                                                                                                                        |
 | `REA_JADX_ACTIVE_PROCESSOR_COUNT`    | `src/android/JadxConfiguration.ts`       | unset (JVM default) |        1 |                2147483647 | JADX JVM launch                                                     | `-XX:ActiveProcessorCount` is fixed for that JVM. Prose on invalid values.                                                                                                                      |
 | `REA_JADX_HEAP_MIB`                  | `src/android/JadxConfiguration.ts`       | unset (JVM default) |        1 | `Number.MAX_SAFE_INTEGER` | JADX JVM launch                                                     | `-Xmx` is fixed for that JVM. Prose on invalid values.                                                                                                                                          |

@@ -5,8 +5,8 @@ configuration of an explicit local PE32 or PE32+ image. No disassembler, Windows
 host, or target execution is required.
 
 ```sh
-rea inspect-pe-load-config /absolute/path/to/application.exe --json
-rea inspect-pe-load-config /absolute/path/to/application.exe --max-callbacks 256 --json
+rebuild-rebrand inspect-pe-load-config /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-load-config /absolute/path/to/application.exe --max-callbacks 256 --json
 ```
 
 MCP accepts `{ "path": "/absolute/path/to/application.exe" }`. CLI paths may be
@@ -23,7 +23,7 @@ unknown while retaining the stored address range.
 
 `load_config` reports fields only when its declared `Size` covers the entire
 field. MSVC x86 images often declare a 64-byte load-config data directory while
-the structure's own `Size` is larger. REA reads 4 bytes for `Size`, checks
+the structure's own `Size` is larger. R&R reads 4 bytes for `Size`, checks
 that its declared extent is contiguously file-backed, then rereads up to 512
 bytes from the structure's start to decode fields. The highest supported
 field ends at byte 176 for PE32 and byte 288 for PE32+. The report includes
@@ -35,7 +35,7 @@ The report includes the security cookie, PE32 SafeSEH table/count, CFG pointers
 and table/count, address-taken IAT and long-jump tables/counts, EH continuation
 table/count, and XFG check pointer. CHPE and dynamic relocation pointers are raw
 values. The dynamic relocation table offset (DWORD) and section (WORD) are
-reported separately when `Size` covers them, including zero values; REA does
+reported separately when `Size` covers them, including zero values; R&R does
 not infer a VA from that pair or decode the target and mitigation-table entries.
 
 Guard flags retain the raw DWORD, recognized names, unknown bits, and the CFG

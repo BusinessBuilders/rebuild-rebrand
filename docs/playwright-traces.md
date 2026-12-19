@@ -5,8 +5,8 @@ local Playwright **trace v10** ZIP. Import is offline: recorded URLs are not
 requested, and no browser, application or trace viewer is started.
 
 ```sh
-rea inspect-playwright-trace /absolute/trace.zip --json
-rea inspect-playwright-trace /absolute/trace.zip --detail summary \
+rebuild-rebrand inspect-playwright-trace /absolute/trace.zip --json
+rebuild-rebrand inspect-playwright-trace /absolute/trace.zip --detail summary \
   --evidence_output /absolute/new-evidence.bundle.json --json
 ```
 
@@ -15,7 +15,7 @@ The CLI returns complete Evidence inline when it fits the
 [agent result budget](reference/limits-and-recovery.md#agent-result-budget).
 Larger results can return a summary with `delivery` metadata. Pass
 `--detail complete` for the full result inline. `--detail summary` and selected pages
-require `--evidence_output` with a new file path. REA refuses to overwrite
+require `--evidence_output` with a new file path. R&R refuses to overwrite
 an existing bundle.
 
 ```json
@@ -43,7 +43,7 @@ On the CLI, use an `evidence-file` source pointing to the bundle saved above.
 This reads the network events even if the original ZIP has moved:
 
 ```sh
-rea inspect-analysis-view '{
+rebuild-rebrand inspect-analysis-view '{
   "source": {"kind": "evidence-file", "path": "/absolute/new-evidence.bundle.json"},
   "view": {"kind": "playwright-trace", "collection": "events", "kinds": ["network"],
            "fields": ["method", "url", "status"], "limit": 10}

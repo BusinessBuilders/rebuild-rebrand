@@ -1,4 +1,4 @@
-# Releasing REA
+# Releasing R&R
 
 Pushes to main automatically open or refresh a Release Please PR with the next
 version and changelog. The required `CI required` check runs full qualification
@@ -91,7 +91,7 @@ success or failure without replacing your shell's own trap.
   set -eu
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' EXIT
-  gh run download "$RELEASE_RUN_ID" --repo morluto/rea \
+  gh run download "$RELEASE_RUN_ID" --repo BusinessBuilders/rebuild-rebrand \
     --name verified-release-package --dir "$work/verified"
   npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund \
     --prefix "$work/prefix" "$work/verified/package.tgz"
@@ -100,7 +100,7 @@ success or failure without replacing your shell's own trap.
     -r scripts/verify/advertised-schemas/requirements.txt
   REA_REQUIRE_SCHEMA_ENGINES=1 REA_SCHEMA_ENGINES_PYTHON="$work/engines/bin/python" \
     node scripts/verify-advertised-schemas.mjs --complete \
-    --package-root="$work/prefix/node_modules/rea-agents"
+    --package-root="$work/prefix/node_modules/rebuild-rebrand"
 )
 ```
 
@@ -221,14 +221,15 @@ already-applied patch fails closed.
 
 ## Contributor-aware release notes
 
-Use [the rea-changelog-update skill](https://github.com/morluto/rea/blob/main/.agents/skills/rea-changelog-update/SKILL.md)
+Use [the rea-changelog-update skill](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.agents/skills/rea-changelog-update/SKILL.md)
 to turn the bot draft into grouped Highlights, Changes, and Fixes with inline
 `Thanks @...` credit. `npm run release:notes -- inventory` collects the full
 selected Git range and paginated GitHub PR/author/closing-issue metadata;
 `record --summary` produces a compact provenance link for public notes, while
 `record` produces the full record for review. Credit a contribution once even
 when it appears in highlights, details and migrations; omit maintainer
-`@morluto` self-thanks. Keep complete authorship metadata in the inventory
+self-thanks (the maintainer accounts recorded in `MAINTAINER_ACCOUNTS` in
+`scripts/lib/release-notes.mjs`). Keep complete authorship metadata in the inventory
 instead of duplicating a credit ledger in the release body. `check` validates credits
 and optional PR-body equality, and `render` writes the verified release section.
 Run a subcommand without its required options to see its usage. GitHub reads
@@ -298,7 +299,7 @@ registry metadata or changelog disagrees with that version before creating a tag
 Before publishing a candidate, review its changelog's breaking changes and the
 migration notes for the release being prepared.
 
-REA uses Release Please's `always-bump-minor` strategy: every release increments
+R&R uses Release Please's `always-bump-minor` strategy: every release increments
 minor and resets patch, including releases with breaking changes. For example,
 the next release after 6.0.0 is 6.1.0. Version numbers use the SemVer format,
 but a minor increment does not promise backward compatibility.
@@ -439,7 +440,7 @@ the combined contracts with the released package version.
 Before merging, check whether GitHub permits merge commits:
 
 ```bash
-gh api repos/morluto/rea --jq .allow_merge_commit
+gh api repos/BusinessBuilders/rebuild-rebrand --jq .allow_merge_commit
 ```
 
 If disabled, a maintainer must arrange an approved ancestry-preserving merge
@@ -463,7 +464,7 @@ tag is an ancestor of main:
 
 ```bash
 git fetch origin main --tags
-git merge-base --is-ancestor rea-agents-5.0.0 origin/main
+git merge-base --is-ancestor rebuild-rebrand-7.2.0 origin/main
 ```
 
 Close the superseded main proposal before merging the synchronization PR.

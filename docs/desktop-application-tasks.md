@@ -2,24 +2,24 @@
 
 A [desktop application export](desktop-application-export.md) can carry one
 task: a prompt for a computer-use agent and checks that grade what the agent
-left in the application's files. An agent, not REA, writes the prompt and the
-checks from the change the capture recorded. For file checks, REA validates
+left in the application's files. An agent, not R&R, writes the prompt and the
+checks from the change the capture recorded. For file checks, R&R validates
 the task against the capture and keeps it only when its checks fail on the
 seed and all pass on the captured end state. The checks are declarative;
 optional [readers](#readers) run commands to interpret files, and
 [screen judges](#screen-judges) use a model when no file shows the change.
-The exported verifier uses the same checks and reader runner as REA.
+The exported verifier uses the same checks and reader runner as R&R.
 
 ```sh
-rea describe-desktop-application-task ./mousepad-capture --format json > draft.json
+rebuild-rebrand describe-desktop-application-task ./mousepad-capture --format json > draft.json
 # edit the draft's task into task.json: a name, the user's request, the checks
-rea export-desktop-application ./mousepad-capture ./mousepad-bundle --task task.json
+rebuild-rebrand export-desktop-application ./mousepad-capture ./mousepad-bundle --task task.json
 agent-env run ./mousepad-bundle --task add-milk --agent claude-code
 ```
 
 ## Describe the change
 
-`rea describe-desktop-application-task <capture-folder>` reads the capture and
+`rebuild-rebrand describe-desktop-application-task <capture-folder>` reads the capture and
 its [state view](desktop-application-state.md) and returns Evidence with
 operation `describe_desktop_application_task` and predicate type
 `rea.desktop-application-task-draft`:
@@ -98,7 +98,7 @@ operation `describe_desktop_application_task` and predicate type
   A text file gains `lines_present` for its new lines and `lines_absent` for
   lines it lost (when either is at most ten), and `line_count` for each line
   holding a letter whose count changed; a new line holding an XML attribute
-  REA recognizes as generated, such as a named epoch time or `ID_329023692`, gets a
+  R&R recognizes as generated, such as a named epoch time or `ID_329023692`, gets a
   `line_count` of the lines `contains` its text up to that value, as
   `<node TEXT="Water filter" ID="`, at the end's number, where both views
   hold the whole file, instead of a `lines_present` another save would
@@ -467,7 +467,7 @@ operation `describe_desktop_application_task` and predicate type
   database changed, with the database in `files`: no check reads dconf, and
   the export only writes the keys as they were at the seed checkpoint, so
   make the task's change one the app saves in a file; `unreadable_changes`
-  when a dconf database changed but REA could not read it, with the read
+  when a dconf database changed but R&R could not read it, with the read
   failure in `error` (install `dconf-cli` or set `REA_DCONF_COMMAND` when it
   is missing), since whose keys changed is then unknown; and `no_document`
   when no file has the document role, as when no window title shows the
@@ -480,7 +480,7 @@ operation `describe_desktop_application_task` and predicate type
   `pointers`; `long_text` when an element's text changed past the 2,000
   characters a text check compares, the elements in `pointers`; `cut_view`
   when the views hold only part of the file; `unreadable_view` when no
-  check can read it, as a document REA reads as binary;
+  check can read it, as a document R&R reads as binary;
   `volatile_lines` when a text file gained lines holding a value the app
   generates with no text before it to count them by; `generated_reference`
   when an array references a newly generated record ID that cannot be checked
@@ -593,7 +593,7 @@ counter the app bumps on every save, is for the author to leave out.
 
 ## Readers
 
-For a file REA cannot interpret itself, such as an app's binary document,
+For a file R&R cannot interpret itself, such as an app's binary document,
 the task can define `readers`: 1 to 8 commands using the app's own reading
 capability. Each reader has a unique `id` of lowercase letters, digits and
 hyphens, a home-relative `file`, an `argv` array and `output`, either `json`
@@ -602,7 +602,7 @@ the runner replaces it with the path of a private copy of that file.
 The command must be installed where the export runs and in the exported
 computer where the task will be graded.
 
-The command prints its answer in lines starting with `REA `; other stdout
+The command prints its answer in lines starting with `R&R `; other stdout
 is ignored. With `output: "json"`, those marked lines join into one JSON
 value for `value_equals`, `value_absent` and `member_count`. With
 `output: "lines"`, they supply the lines for `lines_present`, `lines_absent`
@@ -885,7 +885,7 @@ that may hold only part of the array.
 
 ## Validation and export
 
-`rea export-desktop-application <capture> <directory> --task <task.json>`
+`rebuild-rebrand export-desktop-application <capture> <directory> --task <task.json>`
 evaluates file checks on the capture's state view: on each file as it was at
 the seed checkpoint, which is the seed, as the bundle ships it with the
 capture host's name and user removed, and at the end checkpoint, the
@@ -929,7 +929,7 @@ plausible wrong edit on top of its change, such as a typo. The export refuses
 the task unless one of its checks fails on what the near miss's views show.
 
 ```sh
-rea export-desktop-application ./notes-capture ./notes-bundle \
+rebuild-rebrand export-desktop-application ./notes-capture ./notes-bundle \
   --seed-checkpoint seed --end-checkpoint end \
   --task add-eggs.json --task add-bread.json --task-end add-bread=end-add-bread
 ```
@@ -950,7 +950,7 @@ the witness, so its `near_checkpoint` is null.
 
 ## Solve rate
 
-REA's CLI runs no agent. On a build host, the MCP tool `measure_build_task`
+R&R's CLI runs no agent. On a build host, the MCP tool `measure_build_task`
 measures a bundle's task for a model, records it in the bundle's
 `difficulty.json`, and keeps the task in the band when it passes 1 to 3 of 5;
 see [measuring a task](desktop-build-witness.md#measure). By hand, run the task

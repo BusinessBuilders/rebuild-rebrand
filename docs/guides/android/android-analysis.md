@@ -1,15 +1,15 @@
 # Static Android APK analysis
 
-REA wraps an existing headless JADX engine through `src/android/`. Its source is
+R&R wraps an existing headless JADX engine through `src/android/`. Its source is
 kept as an unmodified, commit-pinned Git submodule; see
-[upstream provenance](https://github.com/morluto/rea/blob/main/third_party/README.md). CLI and MCP use the same
+[upstream provenance](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/third_party/README.md). CLI and MCP use the same
 application workflow and return artifact-bound Evidence inline.
 
 This family is present on repository main and in npm 4.1.0. Check the
 [released package boundary](../../getting-started/installation.md#released-package-and-main) and the
 connected server's tool list before selecting it.
 
-On Linux, JADX launches an REA-owned process and requires a procps-compatible
+On Linux, JADX launches an R&R-owned process and requires a procps-compatible
 system `ps`; see the shared
 [Linux process prerequisite](../../getting-started/installation.md#linux-owned-process-prerequisite).
 
@@ -167,7 +167,7 @@ type tokens or establish runtime eligibility.
 Use a **full JDK 17 or newer** (including its compiler module) and
 [**jadx-headless-mcp 0.8.0**](https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar).
 Verify the downloaded JAR's SHA-256 against
-[REA's pinned release metadata](https://github.com/morluto/rea/blob/main/src/android/JadxRelease.ts)
+[R&R's pinned release metadata](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/android/JadxRelease.ts)
 before using it. The following download and verification commands work for npm
 package consumers as well as repository checkouts; the repository-only
 `npm run fixtures:android` helper is not included in the npm package.
@@ -192,17 +192,18 @@ On Windows, run the equivalent in PowerShell:
 $jar = Join-Path $HOME '.local\share\rea\android\jadx-headless-mcp-0.8.0-all.jar'
 New-Item -ItemType Directory -Force (Split-Path $jar) | Out-Null
 Invoke-WebRequest -Uri 'https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar' -OutFile $jar
-if ((Get-FileHash -Algorithm SHA256 $jar).Hash.ToLowerInvariant() -ne '4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372') { throw 'JADX JAR SHA-256 does not match REA pinned metadata' }
+if ((Get-FileHash -Algorithm SHA256 $jar).Hash.ToLowerInvariant() -ne '4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372') { throw 'JADX JAR SHA-256 does not match R&R pinned metadata' }
 $env:REA_JADX_MCP_JAR = $jar
 ```
 
-REA runs its packaged Java metadata bridge in source-file mode against the
-unmodified engine JAR. REA does not install Java, an Android SDK, JADX, a device
+R&R runs its packaged Java metadata bridge in source-file mode against the
+unmodified engine JAR. R&R does not install Java, an Android SDK, JADX, a device
 service or an emulator. Set `REA_JADX_MCP_JAR` in the shell or MCP server
 environment, as above. To select an existing JDK rather than `java` on `PATH`,
 also set `JAVA_HOME=/absolute/path/existing-jdk`.
 
-On Windows x64, use a REA package (6.2.0 or later) with its matching bundled
+On Windows x64, use a R&R package (upstream REA 6.2.0 or later; every
+`rebuild-rebrand` release qualifies) with its matching bundled
 Windows native controls **including owned protocol stdin support**. PowerShell
 accepts paths containing spaces without additional escaping inside these
 environment values:
@@ -210,16 +211,16 @@ environment values:
 ```powershell
 $env:REA_JADX_MCP_JAR = 'D:\tools\jadx-headless-mcp-0.8.0-all.jar'
 $env:JAVA_HOME = 'D:\tools\jdk-21'
-rea inspect-android-package 'D:\targets\Example.apk'
+rebuild-rebrand inspect-android-package 'D:\targets\Example.apk'
 ```
 
-REA selects `JAVA_HOME\bin\java.exe`, or resolves `java.exe` on the selected
+R&R selects `JAVA_HOME\bin\java.exe`, or resolves `java.exe` on the selected
 Windows `PATH`. A missing or mismatched native artifact reports the package
 prerequisite rather than attempting an unowned Java launch. Windows arm64 is
 outside this provider's current native boundary.
 
 Readiness checks the selected JAR's ZIP directory for the classes consumed by
-REA's metadata bridge, as well as Java's compiler and version modules. It does
+R&R's metadata bridge, as well as Java's compiler and version modules. It does
 not load an APK or execute engine code. Invalid archives and missing bridge
 classes report JAR-specific recovery; classpath inventory alone does not prove
 that every class or engine operation will load successfully. Discovery limits
@@ -237,14 +238,14 @@ the pinned JADX 0.8.0 JAR; see the real verification lane below.
 ## Answer an analyst question
 
 ```sh
-rea inspect-android-package /path/Example.apk
-rea search-android-classes /path/Example.apk MainActivity
-rea inspect-android-class /path/Example.apk example.MainActivity
-rea inspect-android-method /path/Example.apk example.MainActivity onCreate
-rea inspect-android-method /path/Example.apk example.MainActivity select --overload-index 1
-rea trace-android-references /path/Example.apk example.MainActivity
-rea trace-android-references /path/Example.apk example.MainActivity --method-name onCreate
-rea trace-android-references /path/Example.apk example.MainActivity --method-name select --overload-index 1
+rebuild-rebrand inspect-android-package /path/Example.apk
+rebuild-rebrand search-android-classes /path/Example.apk MainActivity
+rebuild-rebrand inspect-android-class /path/Example.apk example.MainActivity
+rebuild-rebrand inspect-android-method /path/Example.apk example.MainActivity onCreate
+rebuild-rebrand inspect-android-method /path/Example.apk example.MainActivity select --overload-index 1
+rebuild-rebrand trace-android-references /path/Example.apk example.MainActivity
+rebuild-rebrand trace-android-references /path/Example.apk example.MainActivity --method-name onCreate
+rebuild-rebrand trace-android-references /path/Example.apk example.MainActivity --method-name select --overload-index 1
 ```
 
 Equivalent MCP methods are `inspect_android_package`, `search_android_classes`,
@@ -278,7 +279,7 @@ when no match follows this one. Keep the same APK and query when advancing to
 `next_offset`. A page reports `partial` when it omits matching rows, including
 earlier pages. `duplicate_names` counts occurrences within the returned page.
 
-Use `inspect_android_class` to choose an overload. REA rejects an ambiguous
+Use `inspect_android_class` to choose an overload. R&R rejects an ambiguous
 method request rather than silently selecting the first match. Method reference
 queries accept the same `overload_index`; the bridge resolves the selected
 method node and the result reports its index and displayed signature. These
@@ -352,7 +353,7 @@ the 8 MiB protocol frame limit.
 Smali fallbacks select one complete block using the original method name and DEX
 descriptor, before applying the source byte limit. This preserves the selected
 overload even when Java code generation renames a method. If the selected Java
-body was omitted, including a method merged into a synthetic bridge, REA returns
+body was omitted, including a method merged into a synthetic bridge, R&R returns
 its original smali with the `java_body_unavailable` marker. The marker describes
 missing Java; it does not infer why the method was omitted or name a replacement.
 If disassembly cannot establish one complete block for the selected method, the
@@ -378,12 +379,12 @@ build's `mapping.txt` with `mapping_path` on `inspect_android_class` or
 `inspect_android_method`, or `--mapping-path` on the matching CLI command:
 
 ```sh
-rea inspect-android-class /path/Example.apk a.b --mapping-path /path/mapping.txt \
+rebuild-rebrand inspect-android-class /path/Example.apk a.b --mapping-path /path/mapping.txt \
   --detail summary --evidence_output /tmp/class-evidence.json
 ```
 
 Class and method inspection follow the same budget. With `detail` omitted,
-REA returns the result inline when it fits and can return a summary for
+R&R returns the result inline when it fits and can return a summary for
 larger results. A method summary is
 the selected body with its normalized facts and mapping annotations. A class
 summary counts methods, constructors, overloaded method names, fields, encoded
@@ -546,7 +547,7 @@ and delivery facts for larger results, with a summary if it fits. Select
 the full report inline. Explicit `--detail summary` requires an Evidence path:
 
 ```sh
-rea inspect-android-jni-bindings /absolute/Example.apk \
+rebuild-rebrand inspect-android-jni-bindings /absolute/Example.apk \
   --query '{"class_name":"org.conscrypt.NativeCrypto","method_names":["EVP_PKEY_new_RSA"],"abis":["arm64-v8a"]}' \
   --detail summary --evidence_output /absolute/fresh-jni-evidence.json
 ```
@@ -561,7 +562,7 @@ retained Evidence remains historical and independently readable.
 ## Interpret the result
 
 - Package inspection retains decoded manifest XML, summary declarations,
-  permissions and class/resource counts. REA's bridge selects the exact root
+  permissions and class/resource counts. R&R's bridge selects the exact root
   `AndroidManifest.xml` resource by original archive name and manifest type,
   independently of asset order. One namespace-aware JDK XML parse supplies
   summary attributes and direct permission/SDK declarations; namespace prefixes
@@ -595,7 +596,7 @@ retained Evidence remains historical and independently readable.
   the descriptor alone is not a complete raw DEX method ID. Overload indices
   are tied to this artifact and engine, not stable identities across builds.
 - A `mapping` block appears only when the caller selected `mapping_path`. Its
-  names are claims from that file, not observations of the APK. REA does not
+  names are claims from that file, not observations of the APK. R&R does not
   check that the mapping belongs to this build; `pg_map_id` is reported, not
   compared. Evidence keeps the selected path in its parameters and the file's
   SHA-256 in the result.
@@ -659,9 +660,9 @@ inspection with the CLI and `jq`. The `inventory_evidence` array takes complete
 Evidence objects:
 
 ```sh
-rea inspect-artifact Example.apk --detail complete --json > inspection.json
+rebuild-rebrand inspect-artifact Example.apk --detail complete --json > inspection.json
 jq -s '{inventory_evidence: .}' inspection.json > projection-input.json
-rea project-android-application-graph projection-input.json --json
+rebuild-rebrand project-android-application-graph projection-input.json --json
 ```
 
 For MCP, call `inspect_artifact` with the package's absolute `path` and
@@ -705,13 +706,13 @@ managed declaration names, loads, or calls the native library.
 
 ## Resource and lifecycle limits
 
-REA retains one serialized session with private, immutable APK, engine JAR and
+R&R retains one serialized session with private, immutable APK, engine JAR and
 metadata-bridge copies. Matching requests reuse the loaded engine. APK/engine
 digests and JVM configuration are checked before reuse; changed inputs retire
 the previous session. Sessions are cleaned after 60 seconds of inactivity, on
 target/configuration changes, failure, timeout, cancellation, MCP disconnect or
 server shutdown. One-shot CLI commands always join cleanup before returning.
-REA never writes to the original APK or launches target code.
+R&R never writes to the original APK or launches target code.
 
 JNI scans reuse the analyzer process without loading the APK into the
 decompiler. They admit at most 64 MiB per DEX member and 256 MiB of DEX bytes,
@@ -728,25 +729,25 @@ partial observations; the exact reader owner remains available for cleanup retry
 
 On Windows, stdin writes preserve stream backpressure and run outside the Node
 event loop. Cancellation terminates the retained job, including descendants,
-before workspace cleanup. On Windows, a detached REA helper owns the private
+before workspace cleanup. On Windows, a detached R&R helper owns the private
 workspace's native directory handle. An abrupt CLI/server owner termination
 closes the Java job and the helper's input pipe; the helper then removes the
 workspace by handle. The real Windows lane checks both effects. If the helper
 also dies or the host loses power before it finishes, private files can remain.
 
-If Java cannot start the bridge, REA reports the selected executable and retained
+If Java cannot start the bridge, R&R reports the selected executable and retained
 startup diagnostics. Select a full JDK through `JAVA_HOME` or `PATH`, and use
 `java --list-modules` to confirm `jdk.compiler` is present. A runnable JRE alone
 cannot compile the bridge. Missing or ambiguous class and method selections are
 input failures; discover names with `search_android_classes` and
 `inspect_android_class` before correcting the selected argument.
 
-If process cleanup cannot be confirmed, REA retains the workspace and reports its
+If process cleanup cannot be confirmed, R&R retains the workspace and reports its
 location. That provider instance blocks subsequent engine launches until the
 caller resolves the reported resources and starts a fresh instance.
 
 The provider uses one JADX analysis worker independently of JVM processor and
-garbage-collector settings. REA supplies no default heap or visible-CPU override;
+garbage-collector settings. R&R supplies no default heap or visible-CPU override;
 Java uses its normal ergonomics and inherits caller JVM settings. Optional
 provider settings add explicit JVM arguments:
 
@@ -758,8 +759,8 @@ export REA_JADX_ACTIVE_PROCESSOR_COUNT=4
 export JAVA_TOOL_OPTIONS=-Xmx8g
 ```
 
-Both REA settings must be positive safe integers; processor counts must also fit
-the JVM's signed 32-bit range. REA preserves
+Both R&R settings must be positive safe integers; processor counts must also fit
+the JVM's signed 32-bit range. R&R preserves
 `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` and `_JAVA_OPTIONS` rather than replacing
 them. Java's standard precedence applies: explicit command-line heap settings
 override `JAVA_TOOL_OPTIONS`, while `_JAVA_OPTIONS` can override command-line
@@ -773,13 +774,13 @@ heap failures name `REA_JADX_HEAP_MIB` in remediation; other memory regions
 remain unknown. A healthy doctor configuration check does not establish that
 any particular APK fits. If the launcher stops before the bridge answers and
 its retained stderr carries HotSpot's `java.lang.OutOfMemoryError: Java heap
-space` or `GC overhead limit exceeded`, REA reports `resource_constraint` with
+space` or `GC overhead limit exceeded`, R&R reports `resource_constraint` with
 `observed_max_heap_bytes: null`, since no runtime fact measured the heap, and
 the same `REA_JADX_HEAP_MIB` remediation. Other failures before the bridge can
 report a typed result and upstream errors from other operations retain their
 existing diagnostics; error text alone does not establish memory exhaustion.
 
-Independent REA instances have independent queues. Whole
+Independent R&R instances have independent queues. Whole
 operations have a **120-second** execution deadline by default, starting after
 they reach the queue's front. For a known slow cold load, such as a large
 multidex APK, select another finite deadline:
@@ -789,8 +790,8 @@ export REA_JADX_OPERATION_TIMEOUT_MS=600000
 ```
 
 The value must be a decimal millisecond count from 1 to 2147483647; anything
-else is refused before Java starts. REA reads it from the environment captured
-at process start. Changing that environment requires a new REA process. On a
+else is refused before Java starts. R&R reads it from the environment captured
+at process start. Changing that environment requires a new R&R process. On a
 running MCP server, set `jadx.operation_timeout_ms` through
 `update_analysis_settings` to change the default for newly accepted operations;
 queued or running operations retain their accepted budget. The same deadline
@@ -799,7 +800,7 @@ and range, with `details.limit` identifying the runtime setting. An invalid
 provider-local launch value can also be repaired by a runtime override; reset
 exposes that invalid launch value again. See the
 [analysis settings and recovery](../../reference/limits-and-recovery.md#invalid-launch-configuration).
-A passing JADX configuration check in `rea doctor` reports its launch-derived
+A passing JADX configuration check in `rebuild-rebrand doctor` reports its launch-derived
 `operation_timeout_ms`; it does not inspect another running server's overrides. Explicit
 cancellation still ends the operation immediately, and partial observations
 and owned-process cleanup are unchanged. Raising the deadline does not extend
@@ -871,7 +872,7 @@ result or power-loss recovery.
 The download script verifies fixed SHA-256 values, reuses matching files and
 refuses to overwrite a different existing file. APK/JAR files live under ignored
 `_reference/` and are excluded from package contents. The lane exercises actual
-REA CLI and MCP results with the real engine, separately from synthetic protocol
+R&R CLI and MCP results with the real engine, separately from synthetic protocol
 regressions. It needs no Gradle build, emulator, Android SDK or Ghidra.
 
 Direct invoke sites retain exact DEX code-unit offsets separately from each

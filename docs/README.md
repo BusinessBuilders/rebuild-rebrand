@@ -1,7 +1,7 @@
 # Documentation directory
 
 Find an installation step, investigation guide, or contributor reference by task.
-The [REA website](https://rea.tools/) has worked examples and product pages.
+The [R&R website](https://businessbuilders.github.io/rebuild-rebrand/) has worked examples and product pages.
 
 ## Getting started
 
@@ -25,7 +25,7 @@ The [REA website](https://rea.tools/) has worked examples and product pages.
 
 ## Agent environments
 
-- [Build RL environments with REA](agent-environments-quickstart.md)
+- [Build RL environments with R&R](agent-environments-quickstart.md)
 - [Agent environments from recorded captures](agent-environments.md)
 
 ## Native binaries
@@ -225,7 +225,7 @@ The [REA website](https://rea.tools/) has worked examples and product pages.
 - [GameCube DOL analysis through Ghidra](ghidra-dol.md)
 - [PowerPC ELF analysis through Ghidra](ghidra-ppc.md)
 - [Kuna provider](kuna-provider.md)
-- [Reverse-engineering tool integrations](reverse-engineering-tools.md)
+- [Analysis tool integrations](reverse-engineering-tools.md)
 
 ## Contracts and evidence
 
@@ -234,20 +234,20 @@ The [REA website](https://rea.tools/) has worked examples and product pages.
 - [Directory identity](reference/directory-identity.md)
 - [Reconstruction obligation ledgers](reference/reconstruction-obligation-ledgers.md)
 - [Reconstruction coverage](reconstruction-coverage.md)
-- [REA guide](rea-guide.md)
+- [R&R guide](rea-guide.md)
 - [Architecture patterns](architecture-patterns.md)
 
 ## Development and verification
 
 - [Documentation ownership and authoring](development/documentation.md)
 - [Settings and recovery](reference/limits-and-recovery.md)
-- [REA limit inventory](reference/rea-limit-inventory.md)
+- [R&R limit inventory](reference/rea-limit-inventory.md)
 - [MCP tool design](development/tool-design.md)
 - [Adding an artifact format](development/artifact-formats.md)
-- [Testing REA](development/testing.md)
+- [Testing R&R](development/testing.md)
 - [Client and agent verification](development/client-verification.md)
 - [Reconstruction readiness conformance](development/reconstruction-readiness.md)
-- [Releasing REA](development/releasing.md)
+- [Releasing R&R](development/releasing.md)
 - [Testing lanes and provider verification](testing-lanes.md)
 - [Measure MCP catalog costs in Codex](mcp-catalog-evaluation.md)
 - [Static analysis in GitHub Actions](ci-analysis.md)

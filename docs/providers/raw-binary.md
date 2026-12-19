@@ -3,7 +3,7 @@
 Headerless images are covered here. GameCube/Wii DOL images have a header and
 use their own format selection; see [GameCube DOL analysis](../ghidra-dol.md).
 
-REA admits a headerless executable when the caller supplies the CPU family and
+R&R admits a headerless executable when the caller supplies the CPU family and
 the address where file offset 0 should be mapped. That interpretation is not
 inferred from a `.bin` suffix or from unrecognized bytes. ARM M-profile images
 can also name their profile and take their entry from the vector table; see
@@ -12,9 +12,9 @@ can also name their profile and take their entry from the vector table; see
 ## Open and inspect
 
 ```bash
-rea inspect /absolute/path/to/kernel.img --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
-rea function /absolute/path/to/kernel.img 0x8000 --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
-rea inspect-native-load-image /absolute/path/to/kernel.img --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
+rebuild-rebrand inspect /absolute/path/to/kernel.img --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/kernel.img 0x8000 --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
+rebuild-rebrand inspect-native-load-image /absolute/path/to/kernel.img --target-format raw-binary --architecture arm --entry-point 0x8000 --provider ghidra --json
 ```
 
 ```json
@@ -99,7 +99,7 @@ records neither the address it was read from nor the M profile of the core.
 Name both:
 
 ```bash
-rea inspect /absolute/path/to/dump.bin --target-format raw-binary --architecture arm --architecture-variant armv7-m --base-address 0x08000000 --provider ghidra --json
+rebuild-rebrand inspect /absolute/path/to/dump.bin --target-format raw-binary --architecture arm --architecture-variant armv7-m --base-address 0x08000000 --provider ghidra --json
 ```
 
 ```json
@@ -143,7 +143,7 @@ the ARMv8.1-M one.
   dump records neither its load address nor where Reset is, and mapping it at
   the entry would put a vector table at Reset; a code fragment that starts at
   its entry passes that address as `base_address`.
-- Without `entry_point`, REA reads the vector table at `vector_table_address`, or
+- Without `entry_point`, R&R reads the vector table at `vector_table_address`, or
   at `base_address` when that is omitted. Word 1 is the Reset handler with bit 0
   set for Thumb state. The vector value is observed, and the entry is derived by
   clearing bit 0. Word 0, the initial stack pointer, is recorded as observed and
@@ -153,13 +153,13 @@ the ARMv8.1-M one.
   when `entry_point` is omitted. The table, whether named or at the base, must be
   128-byte aligned, as VTOR requires (`TBLOFF` holds address bits 31:7), and it
   must lie inside the mapped image.
-- REA refuses a Reset word that is even, that points outside the mapped image or
+- R&R refuses a Reset word that is even, that points outside the mapped image or
   into the 8 table bytes it read, or that lies past the end of the file. These
   are `load_selection_rejected` refusals with the observed words in
   `details.diagnostics`: a raw dump has no format they can violate, and the usual
   cause is a wrong `base_address`, `vector_table_address` or variant.
 - An explicit `entry_point` must be even. An odd value is a Thumb interworking
-  address, such as a word copied from the vector table. REA refuses it instead
+  address, such as a word copied from the vector table. R&R refuses it instead
   of clearing bit 0; `details.diagnostics` in the error give the even
   `code_address` and suggest omitting `entry_point`.
 - Each refusal of a load selection is an `invalid_request` with
@@ -167,7 +167,7 @@ the ARMv8.1-M one.
   blame, that input in `details.field`, such as `entry_point` for an odd Thumb
   entry. The Reset-word refusals name none.
 
-Before auto-analysis, REA's preparation script requires Ghidra's Thumb context
+Before auto-analysis, R&R's preparation script requires Ghidra's Thumb context
 (`TMode=1`) at the entry and seeds the entry there; `inspect_native_load_image`
 attests that context independently. Ghidra imports the file without its
 processor-defined labels. `ARMCortex.pspec` names the vector table at
@@ -199,7 +199,7 @@ unchanged. Any other raw load:
   words such as `0x080001c5`; the entry holds the canonical code address.
 
 An entry's `role` names its function: `entry` for an entry the caller named,
-`reset` for the Reset handler. Its `basis` records how REA chose it: `caller`
+`reset` for the Reset handler. Its `basis` records how R&R chose it: `caller`
 or `vector-table`. Ghidra names the function it seeds there `entry` whatever
 the role, as its loaders name a program entry; the role, not that name, says
 which handler it is.
@@ -220,27 +220,27 @@ Identity has two levels:
   not produce.
 
 Neither level covers spellings: `0x08000000` and `0x8000000` are the same base,
-an omitted `vector_table_address` equals an explicit one at the base, and REA
+an omitted `vector_table_address` equals an explicit one at the base, and R&R
 reports canonical addresses only. No result retains the spelling a caller used
 yet. A caller that needs its spelling keeps its own request: an MCP client
 already holds its arguments, and a CLI caller can save its command beside the
 Evidence it writes, together with its `evidence_id`.
 
-These inputs leave a load without them exactly as REA loaded it before: its
+These inputs leave a load without them exactly as R&R loaded it before: its
 analysis profile inputs, snapshot target and `raw-binary` load image are
 unchanged, so its saved load images stay readable. Snapshots still follow the
 [producer rule](ghidra-provider.md#admitted-function-analysis-semantics): every
-analysis profile commits to the REA release and its packaged bridge scripts, so
-a snapshot that an earlier REA release saved is refused after an upgrade, with
+analysis profile commits to the R&R release and its packaged bridge scripts, so
+a snapshot that an earlier R&R release saved is refused after an upgrade, with
 or without these inputs. Open the target again and save a fresh snapshot. A
 snapshot of a load that uses these inputs also has a different analysis profile,
-so REA versions without these inputs cannot replay it.
+so R&R versions without these inputs cannot replay it.
 
 ## NMOS 6502
 
 ```bash
-rea function /absolute/path/to/image.bin 0x8001 --target-format raw-binary --architecture 6502 --entry-point 0x8001 --provider ghidra --json
-rea inspect-native-load-image /absolute/path/to/image.bin --target-format raw-binary --architecture 6502 --entry-point 0x8001 --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/image.bin 0x8001 --target-format raw-binary --architecture 6502 --entry-point 0x8001 --provider ghidra --json
+rebuild-rebrand inspect-native-load-image /absolute/path/to/image.bin --target-format raw-binary --architecture 6502 --entry-point 0x8001 --provider ghidra --json
 ```
 
 Select only headerless NMOS 6502 code with a known entry at file offset 0.
@@ -251,7 +251,7 @@ calling conventions are analysis conventions, not a recovered source ABI.
 
 This lane does not interpret iNES headers, cartridge mappers, bank switching,
 or other console-specific memory layouts. 65C02 and 65816 programs need different
-processor semantics and are not admitted as those variants. REA does not infer
+processor semantics and are not admitted as those variants. R&R does not infer
 the CPU from the file suffix, guess the reset vector, or emulate the target.
 
 `npm run verify:ghidra:6502` assembles and links the source-owned fixture with
@@ -270,8 +270,8 @@ Windows run.
 ## Motorola 68000
 
 ```bash
-rea function /absolute/path/to/image.bin 0x1000 --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
-rea inspect-native-load-image /absolute/path/to/image.bin --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/image.bin 0x1000 --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
+rebuild-rebrand inspect-native-load-image /absolute/path/to/image.bin --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
 ```
 
 Select only headerless big-endian 68000-family code with a known, even entry at
@@ -284,7 +284,7 @@ selected language, entry, file digest, and verified source mapping. Register and
 calling conventions are analysis conventions, not a recovered source ABI.
 
 This lane does not interpret Amiga hunks, Atari ST, or other container headers,
-cartridge or console memory maps, or bank switching. REA does not read the
+cartridge or console memory maps, or bank switching. R&R does not read the
 initial stack pointer and reset vector from the first eight bytes; select the
 entry explicitly. Windows Ghidra P0 does not admit m68k.
 
@@ -298,8 +298,8 @@ not been exercised.
 ## Intel 8051 (MCS-51)
 
 ```bash
-rea inspect /absolute/path/to/bank03.bin --target-format raw-binary --architecture 8051 --entry-point 0x0 --provider ghidra --json
-rea decompile /absolute/path/to/bank03.bin 0x1000 --target-format raw-binary --architecture 8051 --entry-point 0x0 --provider ghidra --json
+rebuild-rebrand inspect /absolute/path/to/bank03.bin --target-format raw-binary --architecture 8051 --entry-point 0x0 --provider ghidra --json
+rebuild-rebrand decompile /absolute/path/to/bank03.bin 0x1000 --target-format raw-binary --architecture 8051 --entry-point 0x0 --provider ghidra --json
 ```
 
 Select headerless classic 8051 code mapped into the 16-bit `CODE` space.
@@ -313,7 +313,7 @@ Evidence preserves `architecture: "8051"`, the selected language, entry, file
 digest and verified source mapping.
 
 The lane loads one image of at most 64 KiB, mapped from the entry address.
-REA does not model a bank register, overlay spaces or cross-bank calls, so a
+R&R does not model a bank register, overlay spaces or cross-bank calls, so a
 banked image is opened one bank at a time after splitting it into bank-sized
 files. When each bank is a complete 64 KiB code image, open it at `0x0`. When
 banks share a common area and switch only a window (for example 32 KiB pages
@@ -328,7 +328,7 @@ There is no source-owned `verify:ghidra:8051` lane yet.
 
 ## Limitations
 
-- Headers are not discovered from file bytes. REA does not guess load
+- Headers are not discovered from file bytes. R&R does not guess load
   addresses, profiles, vector-table locations, or memory maps during
   `open_binary`; use
   [`inspect_firmware_architecture_candidates`](../guides/firmware/firmware-architecture-candidates.md)

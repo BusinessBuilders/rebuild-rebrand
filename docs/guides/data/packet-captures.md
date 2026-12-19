@@ -24,7 +24,7 @@ hashed and rechecked after each run, and Evidence records its
 
 ```sh
 export REA_TSHARK_COMMAND=/absolute/path/to/tshark   # optional when tshark is on PATH
-rea inspect-packet-capture /artifacts/device.pcapng \
+rebuild-rebrand inspect-packet-capture /artifacts/device.pcapng \
   --fields ip.addr --fields udp.port --fields data.data \
   --display-filter 'udp' --format json
 ```
@@ -133,7 +133,7 @@ These are not aggregate process-memory or filesystem quotas. The selected
 limiter is trusted; its path, digest and arguments are retained in Evidence.
 No arbitrary process flags are accepted.
 
-Before parsing TShark's JSON, REA charges a conservative estimate of the
+Before parsing TShark's JSON, R&R charges a conservative estimate of the
 decoded object graph against `capture.packet_json_expansion_bytes`
 (`REA_CAPTURE_PACKET_JSON_EXPANSION_BYTES`): default and maximum 137438953472
 bytes (128 GiB), floor 1048576. The estimate is at most 130 bytes per
@@ -153,7 +153,7 @@ to 32 MiB output rather than 4 MiB.
 
 CLI supplies this object as JSON with `--producer-limits`, for example
 `--producer-limits '{"input_bytes":67108864,"output_bytes":8388608,"cpu_seconds":60}'`.
-Values apply to the next call without restarting REA. Effective native ceilings
+Values apply to the next call without restarting R&R. Effective native ceilings
 still preserve any tighter inherited soft and hard limit. Errors identify the
 exhausted producer control in `details.limit` (`parameter:
 "producer_limits.<field>"`, with its effective value and default) and retain
@@ -173,7 +173,7 @@ The verifier generates its own Ethernet/IPv4/UDP/DNS and Bluetooth HCI PCAPs.
 It exercises real compiled CLI/MCP parity, advertised schemas, repeated/missing
 fields, filtering, decode-as, both pass modes, a packet limit before matching
 frames, Evidence persistence, failure diagnostics, source identity and cleanup.
-An optional positional REA entrypoint verifies an installed package.
+An optional positional R&R entrypoint verifies an installed package.
 
 The real-tool lane requires Linux and TShark 4.x or 5.x. A separate kernel-limit
 regression checks the inherited soft/hard limits and verifies an oversized
@@ -193,9 +193,9 @@ failed cleanup remains owned and can be retried.
 registration glossary before selecting fields for capture inspection:
 
 ```sh
-rea inspect-packet-fields --query usb
-rea inspect-packet-fields --kind fields --protocol usb --query idVendor
-rea inspect-packet-fields --kind fields --protocol udp --all
+rebuild-rebrand inspect-packet-fields --query usb
+rebuild-rebrand inspect-packet-fields --kind fields --protocol usb --query idVendor
+rebuild-rebrand inspect-packet-fields --kind fields --protocol udp --all
 ```
 
 `kind` defaults to `protocols`; `fields` selects field definitions. `protocol`

@@ -1,11 +1,11 @@
 # Windows Prefetch files
 
-REA inventories Windows Prefetch (`.pf`) files through `inspect-artifact` /
+R&R inventories Windows Prefetch (`.pf`) files through `inspect-artifact` /
 `inspect_artifact`. Parsing is static, needs no Windows host, and never touches a
 live endpoint.
 
 ```sh
-rea inspect-artifact ./GOOGLE.EXE-1A2B3C4D.pf --json
+rebuild-rebrand inspect-artifact ./GOOGLE.EXE-1A2B3C4D.pf --json
 ```
 
 For MCP, open the file with `open_binary`, then call `inspect_artifact`.
@@ -19,7 +19,7 @@ Larger results include `delivery` information and a summary when the summary
 fits. The summary keeps the Prefetch header fields in `root_format_metadata`;
 check `delivery.retained` to see whether the complete Evidence was saved. When
 `delivery.next` is present, follow it to page the saved result with
-`rea inspect-analysis-view`. To save the complete result in a bundle, pass
+`rebuild-rebrand inspect-analysis-view`. To save the complete result in a bundle, pass
 `--detail summary --evidence_output PATH`. `--detail complete` returns every
 recorded field inline.
 
@@ -44,7 +44,7 @@ or `0x84` (12-byte header including a checksum).
 For example, an 8-byte file starting with `MAM` and `0x84` returns
 `details.failure_kind: "truncated"` with `details.field: "mam_header"` and
 `details.required_bytes: 12`. The same length with `0x04` gives a complete
-header. Both forms of complete header return `unsupported` because REA
+header. Both forms of complete header return `unsupported` because R&R
 does not decode compressed Prefetch files. Use an uncompressed capture
 to inspect the Prefetch fields.
 

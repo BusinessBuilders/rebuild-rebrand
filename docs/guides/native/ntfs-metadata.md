@@ -1,13 +1,13 @@
 # Acquired NTFS metadata and change journals
 
 Use offline acquisitions of the logical `$MFT` stream and `$UsnJrnl:$J`
-stream from the same volume. REA reads the selected files without mounting a
+stream from the same volume. R&R reads the selected files without mounting a
 volume, following data runs, querying Windows, or replaying journal operations.
 Pairing the acquisitions is the caller's responsibility.
 
 ```bash
-rea inspect-artifact ./MFT --json
-rea inspect-ntfs-journal ./MFT ./UsnJrnl-J --max-rows 50 --json
+rebuild-rebrand inspect-artifact ./MFT --json
+rebuild-rebrand inspect-ntfs-journal ./MFT ./UsnJrnl-J --max-rows 50 --json
 ```
 
 MCP accepts absolute local paths:

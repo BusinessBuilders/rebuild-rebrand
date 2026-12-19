@@ -1,13 +1,13 @@
-# REA (Reverse Engineer Anything) — Guide
+# Rebuild & Rebrand (R&R) — Guide
 
-Official sources only: github.com/morluto/rea, rea.tools, npm `rea-agents` (maintainer: morluto).
+Official sources only: the [BusinessBuilders/rebuild-rebrand](https://github.com/BusinessBuilders/rebuild-rebrand) repository, the [Rebuild & Rebrand website](https://businessbuilders.github.io/rebuild-rebrand), and the `rebuild-rebrand` npm package, maintained by Business Builders. Rebuild & Rebrand is an independent distribution based on [REA](https://github.com/morluto/rea) by morluto.
 
-There is no separate "REA agent" process. REA = **MCP server + CLI + `reverse-engineer-anything` skill**, which turns your existing coding agent (Claude Code, Codex, Cursor, Gemini CLI, Grok Build, ...) into an evidence-aware reverse-engineering agent.
+There is no separate "R&R agent" process. R&R = **MCP server + CLI + `rebuild-rebrand` skill**, which turns your existing coding agent (Claude Code, Codex, Cursor, Gemini CLI, Grok Build, ...) into an evidence-aware software-analysis agent.
 
 | Piece                             | What it does                                                                                                                                                | Where it goes                                                         |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| MCP server (`rea mcp`)            | Gives the agent tools (`analyze_javascript_application`, `decompile`, `xrefs`, process capture, ...)                                                        | Agent config (e.g. `~/.cursor/mcp.json`, `~/.claude.json`)            |
-| Skill `reverse-engineer-anything` | `SKILL.md` + references (native, JS, Android, runtime, evidence workflows) telling the agent when/how to use the tools, handle Evidence, page large results | Agent skills dir (e.g. `~/.agents/skills/reverse-engineer-anything/`) |
+| MCP server (`rebuild-rebrand mcp`)            | Gives the agent tools (`analyze_javascript_application`, `decompile`, `xrefs`, process capture, ...)                                                        | Agent config (e.g. `~/.cursor/mcp.json`, `~/.claude.json`)            |
+| Skill `rebuild-rebrand` | `SKILL.md` + references (native, JS, Android, runtime, evidence workflows) telling the agent when/how to use the tools, handle Evidence, page large results | Agent skills dir (e.g. `~/.agents/skills/rebuild-rebrand/`) |
 
 Without the skill the tools exist but get used poorly.
 
@@ -15,7 +15,7 @@ Without the skill the tools exist but get used poorly.
 
 1. [Setup](#setup)
 2. [Usage](#usage)
-   - [Best way to use REA (agent-driven)](#best-way-to-use-rea-agent-driven)
+   - [Best way to use R&R (agent-driven)](#best-way-to-use-rr-agent-driven)
    - [CLI Evidence patterns](#cli-evidence-patterns)
    - [Limits and obfuscation](#limits-and-obfuscation)
 3. [Evidence model](#evidence-model)
@@ -37,30 +37,32 @@ Without the skill the tools exist but get used poorly.
 
 ## Setup
 
-Setup connects a local agent to the REA server and can install the workflow skill. It shows the planned file changes and waits for approval before writing configuration. Ghidra and IDA are bring-your-own; setup can optionally install Hopper with separate approval.
+Setup connects a local agent to the R&R server and can install the workflow skill. It shows the planned file changes and waits for approval before writing configuration. Ghidra and IDA are bring-your-own; setup can optionally install Hopper with separate approval.
 
 Requirements, supported agents, and engine configuration are in [Installation and setup](getting-started/installation.md). Windows analysis has its own boundary in [Windows Ghidra P0](providers/windows-ghidra-p0.md).
 
 ## Usage
 
-### Best way to use REA (agent-driven)
+<a id="best-way-to-use-rr-agent-driven"></a>
 
-1. Run setup once (`npx rea-agents setup` or `rea setup`), pick your agent, review proposed changes, approve.
+### Best way to use R&R (agent-driven)
+
+1. Run setup once (`npx rebuild-rebrand setup` or `rebuild-rebrand setup`), pick your agent, review proposed changes, approve.
 2. Restart the agent so the MCP server and skill load.
 3. Prompt with a **narrow, concrete question plus an acceptance criterion**, e.g.:
    - "Understand how search works in the Notes app, show me the evidence, and build a similar feature for my project."
-   - "Use REA to inspect this binary. Why does 200 + 10% give 220? Cite the Evidence IDs and label each conclusion as observation, inference, or unknown."
+   - "Use R&R to inspect this binary. Why does 200 + 10% give 220? Cite the Evidence IDs and label each conclusion as observation, inference, or unknown."
    - "Analyze this Electron app. Find the renderer-to-main IPC path for clipboard writes, show the evidence, and list what remains uncertain."
 
 #### Practical tips
 
-- One specific behavior/feature at a time, not "reverse engineer the whole app".
+- One specific behavior/feature at a time, not "analyze the whole app in one question".
 - Static analysis first; runtime/process capture only when needed, in a safe environment.
 - Ask the agent to cite Evidence IDs and label observation / inference / unknown, and list limitations.
 - Only software you own or are authorized to examine.
 - Update the installation your agent uses, then restart the affected agent.
-  - For [npx setup](getting-started/installation.md#package-runners-and-global-installation), run `npx rea-agents@latest setup` and review the registration changes before approving them.
-  - For a [global npm or Bun installation](getting-started/installation.md#update-the-owning-installation), run `rea update`. Review any integration maintenance it proposes.
+  - For [npx setup](getting-started/installation.md#package-runners-and-global-installation), run `npx rebuild-rebrand@latest setup` and review the registration changes before approving them.
+  - For a [global npm or Bun installation](getting-started/installation.md#update-the-owning-installation), run `rebuild-rebrand update`. Review any integration maintenance it proposes.
 - For large targets use summaries / paged views instead of loading everything.
 
 ### CLI Evidence patterns
@@ -69,7 +71,7 @@ Each CLI call is a separate process, so save results to reuse them. Import, expo
 
 ### Limits and obfuscation
 
-REA has **no dedicated automatic deobfuscator**.
+R&R has **no dedicated automatic deobfuscator**.
 
 - **Native**: pseudocode, asm, strings, symbols, xrefs. Light protections are often workable. Strong packers, control-flow flattening, virtualization and anti-analysis leave stubs — decompiling an unpacking stub does not recover the program. The agent can write Ghidra/IDA scripts, use Frida runtime observation, and combine static + dynamic evidence.
 - **JS/Electron**: recovers modules, imports, IPC, source maps (Wakaru in some paths). Minified code is partly usable via the semantic graph; heavy obfuscation means more unknowns and manual cleanup.
@@ -99,7 +101,7 @@ Evidence IDs, unknown IDs, and ledger digests are SHA-256 over canonical JSON, s
 
 #### Background: SHA-256 collision resistance
 
-SHA-256 gives a 256-bit digest. Collision resistance is bounded by the birthday paradox at about \(2^{128}\) operations; preimage and second-preimage resistance stay at \(2^{256}\). As of 2026, full 64-round SHA-256 has no known practical collision. Published attacks reach only reduced-round versions (practical collisions around 31 steps, research results around 37–38 steps), and they don't extend to the full algorithm. It remains the standard for integrity, content addressing, Merkle trees, and signatures, which is why REA's IDs can rely on it. (It's unsuitable for password hashing because it's too fast; use memory-hard functions there.)
+SHA-256 gives a 256-bit digest. Collision resistance is bounded by the birthday paradox at about \(2^{128}\) operations; preimage and second-preimage resistance stay at \(2^{256}\). As of 2026, full 64-round SHA-256 has no known practical collision. Published attacks reach only reduced-round versions (practical collisions around 31 steps, research results around 37–38 steps), and they don't extend to the full algorithm. It remains the standard for integrity, content addressing, Merkle trees, and signatures, which is why R&R's IDs can rely on it. (It's unsuitable for password hashing because it's too fast; use memory-hard functions there.)
 
 ### Evidence Bundle
 
@@ -115,7 +117,7 @@ The portable, content-addressed container for the observational layer: what you 
 
 - IDs are content-addressed. `evidence_id` omits subject `name` and `local_path`, and the ID field itself. Paths inside parameters, results, and locations stay in the hash.
 - Import recomputes IDs and rejects tampering or conflicting duplicates.
-- A bundle is not secret-free. REA redacts transport authentication credentials and values the caller explicitly marks sensitive. It does not infer secrecy from names or text. Sensitive process-capture input has its own representation in [Process capture](guides/runtime/process-capture.md). Inspect a capture before sharing its bundle.
+- A bundle is not secret-free. R&R redacts transport authentication credentials and values the caller explicitly marks sensitive. It does not infer secrecy from names or text. Sensitive process-capture input has its own representation in [Process capture](guides/runtime/process-capture.md). Inspect a capture before sharing its bundle.
 - Canonical export is deterministic JSON with stable key order.
 - Snapshots keep exact prior results when target bytes, operation, and parameters match.
 
@@ -139,7 +141,7 @@ The bundle is the source of truth for observations; it doesn't decide whether a 
 
 ### Overview
 
-- Built by `build_reconstruction_obligation_ledger` (MCP) or `rea build-reconstruction-obligation-ledger` (CLI) from an Evidence bundle, reviewed obligations, and a manifest.
+- Built by `build_reconstruction_obligation_ledger` (MCP) or `rebuild-rebrand build-reconstruction-obligation-ledger` (CLI) from an Evidence bundle, reviewed obligations, and a manifest.
 - Application-graph and process-capture records can generate candidate obligations. A manifest binding is supplied by the caller. A reviewed obligation is for a claim the bundle does not already generate.
 - Static graph facts create **candidate** obligations only. They don't prove runtime behavior. The ledger is conservative.
 
@@ -194,7 +196,7 @@ Request shape, reviewed obligations, manifest bindings, proof applicability, and
 
 ## Architecture patterns
 
-A few consistent patterns run through REA's Evidence model, MCP/CLI surface, and session handling.
+A few consistent patterns run through R&R's Evidence model, MCP/CLI surface, and session handling.
 
 ### 1. Content-addressed, immutable Evidence
 
@@ -240,7 +242,7 @@ The patterns reinforce each other: content-addressed Evidence makes both the ses
 
 ### Related patterns
 
-REA's append-only, content-addressed records resemble **event sourcing** (Evidence and unknown revisions as the stream, the obligation ledger as a projection), and its tool surface loosely mirrors **CQRS** (analysis tools append records; summaries, views, and ledgers are read-side projections). Background on event sourcing, CQRS, command handlers, the mediator pattern, the observer pattern, and the factory pattern is in [architecture patterns](./architecture-patterns.md).
+R&R's append-only, content-addressed records resemble **event sourcing** (Evidence and unknown revisions as the stream, the obligation ledger as a projection), and its tool surface loosely mirrors **CQRS** (analysis tools append records; summaries, views, and ledgers are read-side projections). Background on event sourcing, CQRS, command handlers, the mediator pattern, the observer pattern, and the factory pattern is in [architecture patterns](./architecture-patterns.md).
 
 ## Design implications
 

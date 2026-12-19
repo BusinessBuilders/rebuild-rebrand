@@ -5,16 +5,16 @@ Executable Format (PEF) container under any filename when the leading 8 bytes
 match the ASCII signature `Joy!peff` (`0x4a 0x6f 0x79 0x21 0x70 0x65 0x66
 0x66`).
 
-REA reads the container offline per Mac OS Runtime Architectures Chapter 8. All
-multi-byte header, section, and loader fields are big-endian. REA reports the
+R&R reads the container offline per Mac OS Runtime Architectures Chapter 8. All
+multi-byte header, section, and loader fields are big-endian. R&R reports the
 40-byte container header, 28-byte section headers, section names, and Code
 Fragment Manager (CFM) loader tables, and serves stored sections as positional
 byte ranges. Pattern-initialized data (`pidata`) is not expanded, relocations
 are not applied, and code is not executed.
 
 ```sh
-rea inspect-artifact ./ClassicApp.pef --json
-rea extract-artifact ./ClassicApp.pef --json
+rebuild-rebrand inspect-artifact ./ClassicApp.pef --json
+rebuild-rebrand extract-artifact ./ClassicApp.pef --json
 ```
 
 ## Recognize a cut signature

@@ -113,14 +113,14 @@ make coverage `unknown`. The reader names each problem in a limitation.
 - The declared cartridge capacity starts at 128 KiB and doubles for each
   increment of `device_capacity`. A tail limitation reports the byte count
   and first offset. Padding up to capacity can still receive `complete`
-  coverage. REA checks `nds` and `nds-dsi` headers, and `dsi` headers whose
+  coverage. R&R checks `nds` and `nds-dsi` headers, and `dsi` headers whose
   game code starts with `D`.
 
 Repeated limitations of one kind, such as bad FAT entries or unsafe names,
 are itemized up to eight times; one more line counts the rest.
 
 The file and directory ID ranges (61,440 files, 4,096 directories) bound the
-FAT, FNT and overlay table sizes REA reads. Expanded FNT paths are further
+FAT, FNT and overlay table sizes R&R reads. Expanded FNT paths are further
 bounded to 64 directory levels and 16 MiB of aggregate member path text
 before paths are allocated or retained. Aggregate readable member bytes
 (including distinct FAT entries that alias the same ROM range) are admitted
@@ -136,8 +136,8 @@ inputs as truncated or malformed when it is handed one directly.
 ## CLI
 
 ```sh
-rea inspect-artifact game.nds --detail summary --evidence_output nds-evidence.json --json
-rea extract-artifact game.nds --json
+rebuild-rebrand inspect-artifact game.nds --detail summary --evidence_output nds-evidence.json --json
+rebuild-rebrand extract-artifact game.nds --json
 ```
 
 ## Verification scope

@@ -5,7 +5,7 @@
 A managed assembly keeps its embedded resources, including a WPF assembly's
 `<Assembly>.g.resources`, in the CLI Resources directory. When the CLI header
 declares that directory and the file carries no other package, such as a .NET
-single-file bundle, `rea inspect-artifact App.exe --json` or MCP
+single-file bundle, `rebuild-rebrand inspect-artifact App.exe --json` or MCP
 `inspect_artifact` inventories the file as `dotnet-assembly`: each
 ManifestResource row embedded in the directory is a member whose bytes follow
 its 4-byte length prefix. Nothing is decoded. A PE without a CLI header, or one
@@ -22,8 +22,8 @@ then unknown. Managed inspection still leads the next probes; extraction
 follows.
 
 ```sh
-rea extract-artifact App.exe --output-root /absolute/output --json
-rea inspect-artifact /absolute/output/App.g.resources --json
+rebuild-rebrand extract-artifact App.exe --output-root /absolute/output --json
+rebuild-rebrand inspect-artifact /absolute/output/App.g.resources --json
 ```
 
 Reader admission uses `artifact_limits.dotnet_assembly`:
@@ -42,7 +42,7 @@ not read into memory.
 
 ## Resource set files
 
-Use `rea inspect-artifact Strings.resources --json` or MCP `inspect_artifact` to
+Use `rebuild-rebrand inspect-artifact Strings.resources --json` or MCP `inspect_artifact` to
 inventory a `.resources` stream, the format `ResourceWriter` and `resgen`
 produce and `ResourceManager` reads. Recognition uses the `0xBEEFCACE` magic
 and a usable ResourceManager header; the file name does not matter. WPF
@@ -80,7 +80,7 @@ unsorted or mismatched table makes lookups by name fail. A newer
 ResourceManager header version is skipped as the runtime does, leaving
 `reader_type` and `resource_set_type` null.
 
-Use `rea extract-artifact Strings.resources --output-root /absolute/output --json`
+Use `rebuild-rebrand extract-artifact Strings.resources --output-root /absolute/output --json`
 or MCP `extract_artifact` to write the members to files, for example each BAML
 document as `views/mainwindow.baml`. Select individual resources by their
 inventory occurrence IDs.
@@ -95,7 +95,7 @@ outside every resource value encoding also leave coverage unknown, with their
 count and first offset reported when every name and value could be checked.
 Malformed rows and reader-budget failures retain their own limitations.
 ResourceReader may still read the values;
-REA treats those extra bytes as unexplained. Header alignment is unchanged,
+R&R treats those extra bytes as unexplained. Header alignment is unchanged,
 and serialized values retain their entire opaque payload through the next
 value or end of file.
 
@@ -110,7 +110,7 @@ required value; a `retained_name_bytes` failure keeps the members read before
 it. Retry with that field raised.
 
 ```sh
-rea inspect-artifact App.g.resources --artifact-limits '{"dotnet_resources":{"resource_count":200000}}' --json
+rebuild-rebrand inspect-artifact App.g.resources --artifact-limits '{"dotnet_resources":{"resource_count":200000}}' --json
 ```
 
 The layout follows the .NET runtime's

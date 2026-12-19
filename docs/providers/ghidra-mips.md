@@ -24,7 +24,7 @@ specific unsupported constraint rather than guessing a compatible profile.
 
 For MIPS32 release 1, Ghidra also accepts ELF32 `ET_EXEC` files that declare
 o32, including the `0x50001007` flags reported for router firmware. Only
-`NOREORDER`, `PIC` and `CPIC` may accompany the ISA and ABI fields. REA pins the
+`NOREORDER`, `PIC` and `CPIC` may accompany the ISA and ABI fields. R&R pins the
 endian-matched 32-bit language and requires complete inspection of ABI declarations.
 This lane requires an inspected absence of the ABI flags record. The
 profile still identifies o32 as declared, but Evidence does not attest to
@@ -77,7 +77,7 @@ Program and section declarations must agree; duplicate, conflicting, truncated
 or out-of-file records are rejected. Stripped section tables and section-only
 records are supported. Extended table numbering is explicitly unsupported.
 GNU `SHT_GNU_ATTRIBUTES` sections are located by numeric section type; section
-names never control detection. REA validates the full declared file extent before
+names never control detection. R&R validates the full declared file extent before
 applying its 4096-byte payload limit. It parses format version `A`, the `gnu`
 vendor's file-scope `Tag_GNU_MIPS_ABI_FP` (4) and `Tag_GNU_MIPS_ABI_MSA` (8)
 only. Unknown vendors, scopes or tags, repeated declarations, malformed lengths,
@@ -88,7 +88,7 @@ format](https://sourceware.org/binutils/docs/as/Object-Attributes-v1.html) and
 [GNU MIPS tag definitions](https://sourceware.org/binutils/docs/as/GNU-Object-Attributes.html)
 are the format references. The MSA tag describes the vector
 argument ABI, while the ABI flags ASE field describes instruction-set
-extensions; REA does not treat those as interchangeable. The 128-bit MSA
+extensions; R&R does not treat those as interchangeable. The 128-bit MSA
 argument ABI and unknown nonzero MSA values remain unsupported. Without a
 separate ABI flags record, the legacy executable profiles accept absent, `ANY`
 (0), double precision (1), or FPXX (5) attributes. The GNU-attribute-backed
@@ -135,7 +135,7 @@ in either byte order, with the usual [relocation and address limits](#relocatabl
 
 For both encodings, only `NOREORDER`, `PIC` and `CPIC` may accompany the ISA
 and ABI fields.
-REA verifies the byte-order-matched MIPS32 language and the `default` compiler
+R&R verifies the byte-order-matched MIPS32 language and the `default` compiler
 specification at import. A matching `REA_GHIDRA_LANGUAGE_ID` setting with no
 compiler override uses the same verified compiler. The existing o32 soft-float
 storage policy applies when selected. For FPXX the analysis uses the 32-bit
@@ -159,7 +159,7 @@ section relocation tables (including `--emit-relocs` output) remain unsupported.
 Symbol-bearing REL32,
 other relocation types, RELA and PLT declarations remain unsupported. A real
 negative control shows that Ghidra can normalize a symbol-bearing MIPS16 function
-pointer to an even address, losing the source mode tag. REA refuses that shape
+pointer to an even address, losing the source mode tag. R&R refuses that shape
 rather than rewriting the source or silently repairing the analysis result.
 
 The profile pins the endian-matched `MIPS:<LE|BE>:32:default` processor and default
@@ -221,10 +221,10 @@ shared-load coverage unavailable in the MIPS profiles. An Android prelink
 trailer also prevents admission because Ghidra prefers its base over the
 program headers. The support lane is `elf32-dyn-o32-arch32r2-standard` and
 covers either a consistent ABI flags record or an eligible GNU floating-point
-ABI declaration. For the GNU declaration case REA pins the language from the
+ABI declaration. For the GNU declaration case R&R pins the language from the
 declared byte order.
 
-REA imports the image at its own ELF image base (`-loader-imagebase`, the
+R&R imports the image at its own ELF image base (`-loader-imagebase`, the
 lowest `PT_LOAD` address among the first 20 program headers, as Ghidra computes
 it) and commits that base in the analysis profile; the session handshake must
 report it. Ghidra's default moves a library linked at 0 to `0x10000` and then
@@ -236,7 +236,7 @@ and every GOT entry is correct as stored. They are not a process's runtime
 addresses. Because the image base is an import option, checkpoint mode
 (`REA_GHIDRA_CHECKPOINT_DIR`) and caller-selected existing projects refuse this
 lane rather than open a Program placed by another import; unset the setting to
-analyze the library through REA's own import.
+analyze the library through R&R's own import.
 
 Ghidra fills the global GOT itself. Entries for undefined symbols point into its
 `EXTERNAL` block, or, for imported functions with a `.MIPS.stubs` lazy-binding
@@ -262,7 +262,7 @@ registers the code never writes and drop the real dataflow. That applies to
 functions, external functions and indirect calls through typed function
 pointers alike.
 
-For soft-float targets REA commits
+For soft-float targets R&R commits
 `mips_soft_float_storage: o32-soft-float-prototype-v1` in the analysis profile
 and runs `ReaGhidraMipsSoftFloat.java` after auto-analysis. The script encodes
 the program's own default o32 prototype, removes its floating-point parameter
@@ -276,7 +276,7 @@ function, and to every function-pointer definition, whose declared types use
 
 The script fails, and writes no report, if the derived prototype still places a
 float in an FPU register or any reassigned function does. It records the
-function and definition counts last; REA requires that report exactly when the
+function and definition counts last; R&R requires that report exactly when the
 profile commits the policy and refuses the session otherwise, before serving any
 operation. Session Evidence carries the policy and counts as limitations.
 Callables without typed float signatures keep Ghidra's default prototype, under
@@ -302,15 +302,15 @@ An explicit soft-float declaration selects the soft-float storage policy.
 With a caller-installed Ghidra and compatible JDK on a supported Linux/macOS host:
 
 ```bash
-rea analyze /absolute/path/to/mips.elf --provider ghidra --json
-rea function /absolute/path/to/mips.elf function_name --provider ghidra --json
+rebuild-rebrand analyze /absolute/path/to/mips.elf --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/mips.elf function_name --provider ghidra --json
 ```
 
 MCP uses the existing tools, including `open_binary` with an absolute path and
 `provider_id: "ghidra"`. No MIPS-specific tool catalog or emulator is introduced.
 Inspect instructions, caller relationships and data alongside pseudocode. In
 particular, delay-slot semantics are supplied by Ghidra, not reconstructed by
-REA's ELF parser.
+R&R's ELF parser.
 
 ## Verification
 
@@ -322,7 +322,7 @@ optional cross-target lane requires a caller-supplied Clang with MIPS targets,
 LLD, GNU `readelf`, Ghidra and its compatible JDK; ordinary host-native checks
 do not acquire these tools. `REA_MIPS_CLANG` selects Clang and
 `REA_MIPS_READELF` selects GNU readelf (for example `greadelf` on macOS).
-These are test-time prerequisites, not REA runtime providers.
+These are test-time prerequisites, not R&R runtime providers.
 
 ```bash
 GHIDRA_INSTALL_DIR=/absolute/path/to/ghidra npm run verify:ghidra:mips
@@ -331,7 +331,7 @@ GHIDRA_INSTALL_DIR=/absolute/path/to/ghidra npm run verify:ghidra:mips
 The lane compiles both byte orders with hard-float and soft-float ABIs and never
 executes the targets. GNU readelf
 independently supplies header/ABI facts and symbol addresses, compared with the
-production REA target resolver before provider startup. Its version, bounded
+production R&R target resolver before provider startup. Its version, bounded
 command output and selected tool path are retained in the verification report.
 The parser deliberately recognizes only this fixture's GNU output, rejecting
 missing, ambiguous or unexpected fields rather than substituting defaults.
@@ -341,7 +341,7 @@ specification and loaded-file hashes. The source-owned `mips-probe.S` supplies
 fixed ADDIU and conditional-branch encodings: verification checks bytes, length,
 immediate and direct destination, independent of decompiler variable names.
 Global and string bytes are checked at independently reported symbol addresses.
-ELF load-image results retain observations even though REA's independent
+ELF load-image results retain observations even though R&R's independent
 load-image comparison currently covers DOS, not ELF; this lane checks those
 observations and does not relabel the upstream result as verified.
 

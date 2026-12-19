@@ -1,5 +1,10 @@
 # Changelog
 
+> Entries up to and including 7.1.0 are the changelog of the upstream
+> [REA](https://github.com/morluto/rea) project, which Rebuild & Rebrand is
+> based on; they are preserved unchanged as a historical record. Later entries
+> describe Rebuild & Rebrand releases.
+
 ## Unreleased
 
 - Report a VS Code extension (.vsix) cut inside its four-byte ZIP signature as truncated.

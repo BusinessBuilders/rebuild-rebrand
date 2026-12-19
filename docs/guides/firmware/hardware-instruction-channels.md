@@ -1,6 +1,6 @@
 # Non-MMIO hardware instruction channels
 
-`inspect_procedure_hardware_instructions` (`rea inspect-procedure-hardware-instructions`)
+`inspect_procedure_hardware_instructions` (`rebuild-rebrand inspect-procedure-hardware-instructions`)
 is a provider-neutral disassembly workflow that extracts architectural hardware
 instructions outside memory-mapped I/O from one analyzed procedure via
 `read_function_instructions`.
@@ -43,7 +43,7 @@ Supported `hardware_architecture` families:
 ## CLI and MCP usage
 
 ```bash
-rea inspect-procedure-hardware-instructions firmware.elf Reset_Handler \
+rebuild-rebrand inspect-procedure-hardware-instructions firmware.elf Reset_Handler \
   --hardware-architecture arm
 ```
 

@@ -66,7 +66,7 @@ replacement:
 For these two reasons, verify the intended offset and address space, then
 select a consistent read or omit it if you can compare without the bytes.
 Two different offsets or two conflicting explicit spaces contradict the
-request. REA marks that failure with `retry_class: "never"`.
+request. R&R marks that failure with `retry_class: "never"`.
 
 For a matched function, its `evidence_links` include the selected byte reads
 that covered its body. Request the `function-matches` view with
@@ -149,18 +149,18 @@ cannot produce a structural candidate. Empty leaf-function buckets are excluded.
 dossier link preserves the full supporting facts. Group membership does not
 assert that every member pair is a candidate or equivalent.
 
-CLI uses the same service and JSON input. `rea list-procedures` produces each
+CLI uses the same service and JSON input. `rebuild-rebrand list-procedures` produces each
 `list_procedures` inventory. `search --kind procedures` returns a pattern-filtered
 `search_procedures` result, which matching refuses as an inventory.
 
 ```bash
-rea list-procedures left.exe --provider ghidra \
+rebuild-rebrand list-procedures left.exe --provider ghidra \
   --detail summary --evidence_output left-bundle.json --json
-rea list-procedures right.exe --provider ghidra \
+rebuild-rebrand list-procedures right.exe --provider ghidra \
   --detail summary --evidence_output right-bundle.json --json
 # request.json: {"left": {"kind": "retained-evidence", "evidence_id": "<left parent_evidence_id>"},
 #                "right": {"kind": "retained-evidence", "evidence_id": "<right parent_evidence_id>"}}
-rea match-native-functions request.json \
+rebuild-rebrand match-native-functions request.json \
   --source-bundle left-bundle.json --source-bundle right-bundle.json \
   --evidence_output matching-bundle.json --json
 ```
@@ -176,7 +176,7 @@ rows, so the default output is not always a matchable inventory.
 For a budgeted CLI result with `delivery.next`, use `delivery.evidence_id`
 as the `retained-evidence` reference and pass the bundle at
 `delivery.next.arguments.source.path` with `--source-bundle`. Follow
-`delivery.next` with `rea inspect-analysis-view` to page that record. If the
+`delivery.next` with `rebuild-rebrand inspect-analysis-view` to page that record. If the
 summary also exceeds the budget, the CLI keeps the delivery facts and omits the
 summary. If the CLI could not save the bundle, rerun with
 `--detail summary --evidence_output FILE` for a portable bundle or with
@@ -217,13 +217,13 @@ a bound on total process RSS.
 The allowance defaults to 96 MiB and is the runtime setting
 `native.matching_representation_bytes`, from 1 byte to 1 GiB. On MCP, call
 `update_analysis_settings` with that setting and retry; it applies to the next
-operation without restarting REA. For CLI or future REA processes, set
+operation without restarting R&R. For CLI or future R&R processes, set
 `REA_NATIVE_MATCHING_REPRESENTATION_BYTES` in the launch environment; `rea
 setup` copies it into client registrations. An invalid launch value is refused
 by matching only, and a runtime value repairs it. A refusal carries
 `details.limit` with the effective value, its source and bounds. Raising the
-allowance lets matching retain more in the REA process. The 1 GiB maximum is
-an REA policy, not a host-capacity claim, and peak heap during a request can
+allowance lets matching retain more in the R&R process. The 1 GiB maximum is
+an R&R policy, not a host-capacity claim, and peak heap during a request can
 exceed the allowance.
 
 Summary delivery happens after complete matching Evidence is constructed and
@@ -232,7 +232,7 @@ raise the allowance. Repeated provenance remains
 part of the complete member contract; splitting inventories into separate matches
 would change global name/body uniqueness and is not an equivalent workaround.
 
-The self-owned source fixture is [nativeFunctionMatching.c](https://github.com/morluto/rea/blob/main/tests/fixtures/nativeFunctionMatching.c).
+The self-owned source fixture is [nativeFunctionMatching.c](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/tests/fixtures/nativeFunctionMatching.c).
 On Linux x86-64, compile with `cc -O2 -g0 -fno-pie -no-pie -DVERSION=1` and
 `-DVERSION=2`; copy the second binary and run `strip --strip-all` on that copy.
 It includes unchanged/changed code, a byte-identical rename, a removed/added

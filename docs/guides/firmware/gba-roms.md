@@ -4,7 +4,7 @@
 ROM (`.gba`) offline. The file name does not matter. A complete 192-byte
 header is recognized by an ARM `B` at `0x00`, the fixed value `0x96` at
 `0xB2`, and either the boot logo at `0x04..0xA0` or a matching complement
-check. REA compares the logo by SHA-256 digest and does not carry the logo
+check. R&R compares the logo by SHA-256 digest and does not carry the logo
 bytes. For a short header, a matching logo or the combination of the ARM
 branch and fixed value is enough to report truncation at the file's end
 offset.
@@ -41,7 +41,7 @@ Root `format_metadata` (`kind: "gba-rom"`) holds:
   is a multiboot image.
 
 Check each `target_offset` against `rom_bytes` before trying to read the
-target instruction. REA calculates the branch destination even when the
+target instruction. R&R calculates the branch destination even when the
 file ends before it. For example, a 196-byte file can contain the branch
 at `0xC0` and report `multiboot_layout: "possible"` with a `ram_entry`
 target of `0xE0`. The instruction at that destination is outside the file.
@@ -79,8 +79,8 @@ reads the stored members, including `program.bin`, to hash them.
 ## CLI
 
 ```sh
-rea inspect-artifact ./game.gba --detail summary --evidence_output gba-evidence.json --json
-rea extract-artifact ./game.gba --json
+rebuild-rebrand inspect-artifact ./game.gba --detail summary --evidence_output gba-evidence.json --json
+rebuild-rebrand extract-artifact ./game.gba --json
 ```
 
 ## Recover a short cartridge header
@@ -99,9 +99,9 @@ would invent fields such as the complement byte at `0xBD`.
 ## Opening the program image
 
 `program.bin` is ARM7TDMI code with the cartridge mapped at `0x08000000`, and
-REA's `raw-binary` lane admits `arm`. The `base_address` option is available
+R&R's `raw-binary` lane admits `arm`. The `base_address` option is available
 only with an ARM M-profile `architecture_variant`, which the ARM7TDMI is not,
-so REA cannot map the image at `0x08000000` today. Routing a console image
+so R&R cannot map the image at `0x08000000` today. Routing a console image
 through an installed Ghidra language is the open design in
 [#5657](https://github.com/morluto/rea/issues/5657).
 

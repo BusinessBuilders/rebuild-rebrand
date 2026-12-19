@@ -1,6 +1,6 @@
 # Architecture patterns: background reference
 
-General patterns that relate to REA's design. For REA itself, see [the REA guide](./rea-guide.md).
+General patterns that relate to R&R's design. For R&R itself, see [the R&R guide](./rea-guide.md).
 
 ## Contents
 
@@ -58,7 +58,7 @@ public class Order
 - **Costs:** more complexity (event store, projections, eventual consistency, event versioning), replay cost that grows with the stream (mitigated by snapshots), careful schema evolution or upcasting, and poor fit for plain CRUD with no audit needs.
 - **Good fit:** strong audit or compliance needs, reconstructing past states, multiple consumers needing different views, complex domain logic.
 
-**Relation to REA.** Both treat an append-only, immutable record as the source of truth and derive projections from it: REA's Evidence and unknown revisions play the role of the event stream, and the obligation ledger is a derived projection. The difference is emphasis: event sourcing is organized around domain events, while REA focuses on the cryptographic identity of each record.
+**Relation to R&R.** Both treat an append-only, immutable record as the source of truth and derive projections from it: R&R's Evidence and unknown revisions play the role of the event stream, and the obligation ledger is a derived projection. The difference is emphasis: event sourcing is organized around domain events, while R&R focuses on the cryptographic identity of each record.
 
 ## CQRS (and how it compares to event sourcing)
 
@@ -97,7 +97,7 @@ Building blocks: **commands** (validated intent), **queries** (pure reads), **pr
 
 Most systems need neither. Start with a well-modeled write side and ordinary queries; add a read model only when one model hurts performance or clarity, and event sourcing only when history itself is required.
 
-**Relation to REA.** REA loosely mirrors the combined shape: tools that analyze or update unknowns act like commands appending immutable records, while summaries, paged views, comparisons, and the obligation ledger are read-side projections rebuilt from the bundle.
+**Relation to R&R.** R&R loosely mirrors the combined shape: tools that analyze or update unknowns act like commands appending immutable records, while summaries, paged views, comparisons, and the obligation ledger are read-side projections rebuilt from the bundle.
 
 ### Command handlers
 
@@ -301,9 +301,11 @@ public class WordApplication : Application
 | Factory method   | A subclass overriding the factory method                   | Frameworks or hierarchies where each subclass knows its product        |
 | Abstract factory | A family of factories creating families of related objects | Related products that must stay consistent (e.g., UI toolkit families) |
 
-### Example: REA provider factory (illustrative)
+<a id="example-rr-provider-factory-illustrative"></a>
 
-Illustrative C# sketch of the idea; REA itself is a TypeScript/Node package, so this isn't its actual code.
+### Example: R&R provider factory (illustrative)
+
+Illustrative C# sketch of the idea; R&R itself is a TypeScript/Node package, so this isn't its actual code.
 
 ```csharp
 // Product: the provider-neutral contract
@@ -354,7 +356,7 @@ public class IdaProviderFactory : ProviderFactory
 
 Client code and higher-level services depend only on `IBinaryAnalysisProvider` and `ProviderFactory`. Choosing Ghidra or IDA means choosing a concrete factory; everything else stays provider-neutral.
 
-- **Pros:** client and domain code never depend on a concrete adapter; new providers need only a new product and factory, with no client changes; creation logic stays isolated from the analysis pipeline; and it fits REA's provider-neutral contract, so one Evidence-producing workflow runs against different backends.
+- **Pros:** client and domain code never depend on a concrete adapter; new providers need only a new product and factory, with no client changes; creation logic stays isolated from the analysis pipeline; and it fits R&R's provider-neutral contract, so one Evidence-producing workflow runs against different backends.
 - **Cons:** extra classes even when selection is simple; the factory hierarchy must stay in sync with available providers, and a missing or misconfigured factory fails only at creation time; overkill with a single provider; and it doesn't decide _which_ factory to use at runtime, which still needs config, DI, or a simple factory on top.
 
 ## Singleton pattern
@@ -392,7 +394,7 @@ public sealed class ProviderRegistry
 }
 ```
 
-Clients get the same registry through `ProviderRegistry.Instance`; the private constructor and static field guarantee one instance. Like the factory example, this is a C# sketch, not REA's TypeScript code.
+Clients get the same registry through `ProviderRegistry.Instance`; the private constructor and static field guarantee one instance. Like the factory example, this is a C# sketch, not R&R's TypeScript code.
 
 - **Pros:** exactly one instance of a shared resource (registry, configuration, connection pool, logger); a well-known access point without threading the object through every constructor; lazy or eager initialization controlled in one place; a good fit for process-wide caches or registries whose providers are fixed for the process lifetime.
 - **Cons:** global mutable state makes tests interfere with each other; dependencies are hidden because callers don't declare them; heavy unsynchronized mutation can become a concurrency bottleneck; a DI container or explicit context object is often clearer; and it's hard to replace or configure per environment or test.
@@ -410,10 +412,10 @@ A structural pattern where an **adapter** wraps an existing **adaptee** and pres
 
 ### Example: third-party disassembler adapter (illustrative)
 
-Illustrative C# sketch of the idea; REA itself is a TypeScript/Node package, so this isn't its actual code. It uses the same `IBinaryAnalysisProvider` interface as the [factory example](#example-rea-provider-factory-illustrative), for a different purpose: the factory chooses and creates a provider, while the adapter translates a third-party API into that interface.
+Illustrative C# sketch of the idea; R&R itself is a TypeScript/Node package, so this isn't its actual code. It uses the same `IBinaryAnalysisProvider` interface as the [factory example](#example-rr-provider-factory-illustrative), for a different purpose: the factory chooses and creates a provider, while the adapter translates a third-party API into that interface.
 
 ```csharp
-// Target: the interface the rest of REA expects
+// Target: the interface the rest of R&R expects
 public interface IBinaryAnalysisProvider
 {
     string ProviderId { get; }
@@ -445,14 +447,14 @@ public class DisassemblerAdapter : IBinaryAnalysisProvider
 }
 ```
 
-Client code depends only on `IBinaryAnalysisProvider`. The adapter owns the translation between REA's contract and the third-party library's native types.
+Client code depends only on `IBinaryAnalysisProvider`. The adapter owns the translation between R&R's contract and the third-party library's native types.
 
 ### Mapping logic in the adapter
 
 The adapter's job is to translate between two different models:
 
-1. **Inbound:** REA's `AnalysisOptions` → the third-party library's `DisassemblerOptions`.
-2. **Outbound:** the third-party library's `AnalysisResult` → REA's `Evidence`.
+1. **Inbound:** R&R's `AnalysisOptions` → the third-party library's `DisassemblerOptions`.
+2. **Outbound:** the third-party library's `AnalysisResult` → R&R's `Evidence`.
 
 **Inbound mapping (`MapToNativeOptions`)**
 
@@ -473,7 +475,7 @@ private static DisassemblerOptions MapToNativeOptions(AnalysisOptions options)
         TimeoutMs = options.Timeout?.TotalMilliseconds ?? 30_000,
         IncludeXrefs = options.DetailLevel >= DetailLevel.Full,
 
-        // Defaults the third-party library requires but REA does not expose
+        // Defaults the third-party library requires but R&R does not expose
         ArchitectureHint = options.Architecture ?? "auto"
     };
 }
@@ -514,7 +516,7 @@ private static Evidence MapToEvidence(AnalysisResult result)
 }
 ```
 
-- Reshapes the adaptee's result into the Evidence shape the rest of REA expects.
+- Reshapes the adaptee's result into the Evidence shape the rest of R&R expects.
 - Translates success or failure into a confidence score and limitation list.
 - Preserves the raw output so the Evidence remains auditable.
 - Does not leak third-party types outside the adapter.

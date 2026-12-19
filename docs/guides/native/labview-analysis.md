@@ -7,7 +7,7 @@ without running it and requires no LabVIEW installation, active binary target,
 or native-analysis provider.
 
 ```bash
-rea inspect-labview-artifact /absolute/path/to/example.vi --json
+rebuild-rebrand inspect-labview-artifact /absolute/path/to/example.vi --json
 ```
 
 MCP requires an absolute filesystem path and preserves that exact selection:

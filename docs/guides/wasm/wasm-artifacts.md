@@ -2,13 +2,13 @@
 
 `inspect_wasm_artifact` / `inspect-wasm-artifact` inspects explicitly selected
 local WASM bytes using caller-supplied WABT tools
-([accepted releases](#configure-wabt)). No active binary target is required. REA does not install tools or fetch artifacts and does not execute WASM.
+([accepted releases](#configure-wabt)). No active binary target is required. R&R does not install tools or fetch artifacts and does not execute WASM.
 
 `open_binary` is not the WASM inspection route. A recognized WASM v1 header
 returns `target_unavailable` with category `unsupported_target` and constraint
 `wasm_requires_static_inspection`, including the selected path in a valid
 `inspect_wasm_artifact` call. Use that target-free tool or
-`rea inspect-wasm-artifact <path> --format json` with the toolchain below.
+`rebuild-rebrand inspect-wasm-artifact <path> --format json` with the toolchain below.
 Check `binary_session` for configured capability availability. A recognized
 header is not validation of the complete module; missing WABT is reported
 separately as an unavailable capability, not as missing native engine support.
@@ -25,11 +25,11 @@ Set `REA_WABT_BIN_DIRECTORY` to an absolute directory containing executable
 To save the directory for subsequent CLI calls and MCP server launches, run:
 
 ```bash
-rea config --set REA_WABT_BIN_DIRECTORY=/absolute/wabt/bin
+rebuild-rebrand config --set REA_WABT_BIN_DIRECTORY=/absolute/wabt/bin
 ```
 
 A variable set in the CLI or MCP launch environment takes precedence.
-`rea config --get REA_WABT_BIN_DIRECTORY --json` and `rea doctor --json`
+`rebuild-rebrand config --get REA_WABT_BIN_DIRECTORY --json` and `rebuild-rebrand doctor --json`
 report the effective path and its source. Restart an already running MCP server
 after changing the setting. This also configures plugin installs without a
 client-wide environment variable. Missing
@@ -53,12 +53,12 @@ admitted: the observed banner becomes `tool_profile.release` and the
 CLI calls, set the environment before the next invocation. For
 MCP, change the server's launch environment and restart/reconnect that server;
 exporting a variable in a different shell does not update a running server.
-REA never installs tools or relaxes version admission to recover.
+R&R never installs tools or relaxes version admission to recover.
 
 ## Inspect a module
 
 ```bash
-REA_WABT_BIN_DIRECTORY=/absolute/wabt/bin rea inspect-wasm-artifact \
+REA_WABT_BIN_DIRECTORY=/absolute/wabt/bin rebuild-rebrand inspect-wasm-artifact \
   /artifacts/module.wasm --glue-paths /artifacts/glue.js \
   --candidate-paths /artifacts/other/module.wasm --format json
 ```
@@ -117,7 +117,7 @@ malformed. Exact warnings retain their producing tool and text. Older portable
 reports retain their original strict command profile; missing metadata coverage
 is `unknown` and missing warning history is `null`. Decoded WAT retains readable
 custom sections; WABT omits a section whose name is invalid UTF-8. In that case
-REA verifies the selected bytes, retains the section range and exact producer
+R&R verifies the selected bytes, retains the section range and exact producer
 diagnostic, and leaves its identity and debug-name coverage unknown. An uninterpretable name section leaves complete
 debug-name coverage unknown. Module names decoded before a later metadata
 failure remain available for exact objdump framing, including names containing
@@ -145,7 +145,7 @@ correct that argument if it caused the timeout. Runtime defaults do not insert
 omitted arguments into Evidence parameters. See the
 [analysis settings and recovery](../../reference/limits-and-recovery.md#precedence-and-lifetime).
 
-For example, `rea inspect-wasm-artifact /artifacts/module.wasm
+For example, `rebuild-rebrand inspect-wasm-artifact /artifacts/module.wasm
 --command-timeout-ms 60000 --format json` uses a 60-second per-command deadline;
 the equivalent MCP input is `{"path":"/artifacts/module.wasm",
 "command_timeout_ms":60000,"detail":"summary"}`. Summary delivery retains the
@@ -158,10 +158,10 @@ The default input, executable, and combined command-output allowances remain
 inspection. Values are positive integer bytes; the advertised schema maximum
 follows the runtime's single-string or Buffer representation ceiling. Raising a
 budget does not reserve host memory or raise another budget, the command
-deadline, or the client's receive buffer. No REA restart is required. Unset
+deadline, or the client's receive buffer. No R&R restart is required. Unset
 values preserve the defaults, and explicit values remain in Evidence parameters.
 The same effective input/tool limit is used for initial and integrity rereads.
-Before cloning and committing complete Evidence, REA accounts for the actual
+Before cloning and committing complete Evidence, R&R accounts for the actual
 escaped JSON representation and authentication copies. A large command budget
 does not guarantee that the complete report fits the runtime's single-string
 ceiling or available heap. Those refusals name the distinct representation or
@@ -208,12 +208,12 @@ Candidates are caller-selected files; their identity does not imply validation.
 
 Both CLI and MCP use the same typed port and application service. MCP publishes
 SDK-compatible schemas and records Evidence for `get_evidence_bundle` readback.
-See [WABT provenance](https://github.com/morluto/rea/blob/main/third_party/wabt/README.md) and
+See [WABT provenance](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/third_party/wabt/README.md) and
 [testing lanes](../../testing-lanes.md#offline-wasm-artifacts) for real-tool verification.
 
 ## Delivery budget
 
-The one-shot CLI command `rea inspect-wasm-artifact` returns complete Evidence
+The one-shot CLI command `rebuild-rebrand inspect-wasm-artifact` returns complete Evidence
 inline and has no `--detail` option.
 
 On an MCP server that retains Evidence and offers `inspect_analysis_view`, call
@@ -261,7 +261,7 @@ portable inline Evidence in one JSON document, or
 resolves the same retained-reference inputs from an explicit saved bundle:
 
 ```bash
-rea compare-wasm-interfaces comparison-input.json --evidence-bundle /absolute/path/evidence.json --json
+rebuild-rebrand compare-wasm-interfaces comparison-input.json --evidence-bundle /absolute/path/evidence.json --json
 ```
 
 ```json

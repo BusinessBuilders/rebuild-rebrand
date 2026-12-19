@@ -115,9 +115,9 @@ section, or bytes between the sequential layout and a recovery DTBO, are named
 in limitations instead of being invented as entries.
 
 ```sh
-rea inspect-artifact boot.img --detail summary \
+rebuild-rebrand inspect-artifact boot.img --detail summary \
   --evidence_output boot.evidence.json --json
-rea extract-artifact vendor_boot.img --json
+rebuild-rebrand extract-artifact vendor_boot.img --json
 ```
 
 With MCP, `inspect_artifact` with `detail: "summary"` retains the complete

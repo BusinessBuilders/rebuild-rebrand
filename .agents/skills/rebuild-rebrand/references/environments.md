@@ -8,7 +8,7 @@ confirmed. The workflow records the application once with
 again if a hint names a gap, then writes the bundle with
 `export_environment_bundle`. For a HAR the user already has, skip to
 [export](#export-and-hand-off) through `inspect_web_network_capture`, or use
-`rea environment-build <capture.har> <dir>`. For a task in a desktop
+`rebuild-rebrand environment-build <capture.har> <dir>`. For a task in a desktop
 application's exported environment, read
 [its section](#tasks-for-a-desktop-application-environment).
 
@@ -16,11 +16,11 @@ application's exported environment, read
 
 - Record only against an instance the user says is disposable or seeded for
   this purpose: every write step creates, edits or deletes its data. If the
-  user has not said so, ask before any scenario that writes. REA does not
+  user has not said so, ask before any scenario that writes. R&R does not
   start, seed or reset applications.
 - Credentials come from environment variables the user names. Declare each as a
   scenario secret, `{secret_id, environment_variable}`; the variable must be set
-  in the environment REA's MCP server started with. Never ask for a password in
+  in the environment R&R's MCP server started with. Never ask for a password in
   chat. Declared secrets are redacted as the capture records.
 - Use a disposable test account and synthetic app data whenever the recording
   retains request or response bodies. Keep `header_values` off. Body capture
@@ -280,9 +280,9 @@ evidence_id}` (or `{kind: "evidence-file", path}`), an absolute
 `output_directory` that does not exist yet and whose parent does, and a `name`
 (required when the application runs on `localhost` or an IP address). It returns
 the coverage again, `tool_count`, the written files and warnings; `dry_run:
-true` reports without writing. The bundle installs `rea-agents` of this REA's
-version from the registry; when the user runs an unreleased REA build, pass the
-`package_tarball` they give you (a packed `rea-agents` tarball) instead.
+true` reports without writing. The bundle installs `rebuild-rebrand` of this R&R's
+version from the registry; when the user runs an unreleased R&R build, pass the
+`package_tarball` they give you (a packed `rebuild-rebrand` tarball) instead.
 
 Tell the user how many tools answer from the state, which writes are served and
 which are withheld and why, and the run command (`agent-env run <folder>`). Say
@@ -292,23 +292,23 @@ list any `credential-named-members` warning pointers for review. Never publish
 or share the bundle yourself.
 
 See
-[agent environments](https://github.com/morluto/rea/blob/main/docs/agent-environments.md)
+[agent environments](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/agent-environments.md)
 for what the state, replay and the bundle establish, and
 [evidence workflows](evidence-workflows.md) for the manifest and state views.
 
 ## Tasks for a desktop application environment
 
-Use this when the user has a folder from `rea capture-desktop-application` and
-wants a task for the environment `rea export-desktop-application` makes from
+Use this when the user has a folder from `rebuild-rebrand capture-desktop-application` and
+wants a task for the environment `rebuild-rebrand export-desktop-application` makes from
 it: a prompt for a computer-use agent and checks that grade what the agent
-left in the app's files. You write the prompt and the checks; REA validates
+left in the app's files. You write the prompt and the checks; R&R validates
 the task against the capture and exports it. These commands are CLI only. To
 build the environment and its task from a request instead, follow
 [desktop builds](desktop-build.md).
 
 ### Describe the change
 
-Run `rea describe-desktop-application-task CAPTURE --format json`. Read:
+Run `rebuild-rebrand describe-desktop-application-task CAPTURE --format json`. Read:
 
 - `owned_paths`: the only paths whose files the app serves, so the only files
   a check can read.
@@ -350,7 +350,7 @@ Checks must express only the observed change:
   the draft suggests counts of `SECTION`, `ENDSEC` and `CIRCLE`; only
   `CIRCLE` equals 9 is the user's change.
 - Never check unchanged content, whole files, or values the app stamps:
-  times, ids it assigns, window sizes. REA refuses ISO 8601 and `asctime`
+  times, ids it assigns, window sizes. R&R refuses ISO 8601 and `asctime`
   date-times (`Thu Nov  5 09:20:31 2026`); the
   rest is your judgment.
 - Prefer a few robust checks: whole lines over positions, rows by meaningful
@@ -377,15 +377,15 @@ text node: apps such as AbiWord and Writer split a paragraph into runs as they
 save, so its first text node holds only part of it; use `text_contains` for a
 value within a sentence, such as a time. A binary document, such as GIMP's
 `.xcf`, has no view: give the task a `readers` entry, the app's own headless
-command printing `REA ` lines, and a check naming it in `reader`, as
+command printing `R&R ` lines, and a check naming it in `reader`, as
 [desktop builds](desktop-build.md#read-a-binary-file-with-a-reader) shows. The
-[desktop application tasks](https://github.com/morluto/rea/blob/main/docs/desktop-application-tasks.md)
+[desktop application tasks](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/desktop-application-tasks.md)
 guide has the exact rules.
 
 ### Export the task
 
 Write the task as JSON with a `name`, the `prompt` and the `checks`, then run
-`rea export-desktop-application CAPTURE DIRECTORY --task TASK.json`. REA keeps
+`rebuild-rebrand export-desktop-application CAPTURE DIRECTORY --task TASK.json`. R&R keeps
 the task only when its checks fail on the seed and all pass on the captured
 end state. A refusal names the check: one that fails on the end state does not
 match what the user left; "every check already passes on the seed" means no

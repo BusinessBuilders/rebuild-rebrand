@@ -6,7 +6,7 @@ or Fortran. It works on stripped images that carry no DWARF producer. It does no
 execute the image and does not need the compiler.
 
 ```bash
-rea identify-native-toolchain /absolute/path/to/program --json
+rebuild-rebrand identify-native-toolchain /absolute/path/to/program --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP

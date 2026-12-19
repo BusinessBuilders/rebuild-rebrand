@@ -9,7 +9,7 @@ metadata and CIL, even when type and member names are obfuscated:
   owns each piece of text;
 - hard-coded GUIDs identify default items, COM classes and interfaces.
 
-Use `rea inventory-managed-features App.exe --json` or MCP
+Use `rebuild-rebrand inventory-managed-features App.exe --json` or MCP
 `inventory_managed_features` to list them without loading or running the
 assembly. The inventory identifies and lists for orientation; it offers no
 way to modify, patch or enable anything.

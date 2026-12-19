@@ -2,17 +2,17 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest published version of REA. Upgrade to the latest release before reporting a problem that may already have been resolved.
+Security fixes are provided for the latest published version of R&R. Upgrade to the latest release before reporting a problem that may already have been resolved.
 
 ## Security boundary
 
-REA is a local reverse-engineering and automation tool. CLI and MCP use the
+R&R is a local software-analysis and automation tool. CLI and MCP use the
 same application workflows and run with the host process's permissions.
-REA is not a general-purpose sandbox or a multi-tenant authorization service.
+R&R is not a general-purpose sandbox or a multi-tenant authorization service.
 
 ### Threat model
 
-- **Trusted authority:** the operating-system account running REA, the caller
+- **Trusted authority:** the operating-system account running R&R, the caller
   or agent host that selects operations, and configured analysis providers,
   their executables and extensions, and service endpoints. An MCP client can
   invoke the operations exposed to it; its host must enforce the user's tool
@@ -45,7 +45,7 @@ security concern. Analysis engines themselves are executable software trusted
 with the host account's permissions; parsing an input in an external engine
 does not isolate that engine from the host.
 
-REA authenticates its managed Hopper and Ghidra bridges with per-session random
+R&R authenticates its managed Hopper and Ghidra bridges with per-session random
 capability tokens transferred through private session files, rather than
 process arguments or environment variables. POSIX uses current-user Unix
 sockets. Windows Ghidra uses authenticated loopback TCP and a private NTFS
@@ -55,20 +55,20 @@ endpoint. See [Windows Ghidra transport and lifecycle](docs/providers/windows-gh
 
 Provider ownership and mutation rules remain specific to each workflow:
 
-- Ghidra's working projects are temporary and owned by REA. Opt-in
+- Ghidra's working projects are temporary and owned by R&R. Opt-in
   [checkpoints](docs/getting-started/installation.md#automatically-checkpoint-an-owned-ghidra-program)
-  retain REA-owned Program state. A
+  retain R&R-owned Program state. A
   [caller-selected existing project](docs/getting-started/installation.md#reuse-an-existing-ghidra-project)
   is fingerprinted and copied into an owned runtime for read-only processing;
   Ghidra does not open or save the original database through that workflow.
 - [IDA analysis](docs/providers/ida-provider.md) is read-only. An attached GUI
-  database is never saved or closed by REA; owned headless sessions have a
+  database is never saved or closed by R&R; owned headless sessions have a
   separate lifecycle.
-- Cleanup must stay within resources REA owns. Failed or unverified cleanup
+- Cleanup must stay within resources R&R owns. Failed or unverified cleanup
   can retain a workspace or session for retry; closing a session
   does not imply that every investigation artifact has been erased.
 
-`rea setup` shows planned configuration and installation changes and requires
+`rebuild-rebrand setup` shows planned configuration and installation changes and requires
 approval before applying them. Ghidra, Java and IDA are user-managed. Approved
 Linux Hopper installation authenticates the package's detached PGP signature
 against the pinned publisher identity and checks the signed launcher against
@@ -82,9 +82,9 @@ from that authenticated identity. See [installation and publisher verification](
   user, or a compromised trusted client or provider. Use an appropriately
   isolated account, VM or restricted environment when handling hostile targets.
 - **Resource bounds:** timeouts, cancellation, streaming and size limits are
-  operation-specific. Provider bridge message limits apply between REA and that
+  operation-specific. Provider bridge message limits apply between R&R and that
   provider. The [MCP result budget and stdio frame limit](docs/reference/limits-and-recovery.md#agent-result-budget)
-  apply when delivering results to a client. REA does not impose a universal CPU,
+  apply when delivering results to a client. R&R does not impose a universal CPU,
   memory, disk or wall-time limit on every target and third-party tool. Enforce hard host resource limits
   externally when needed. Failures of a documented boundary or cancellation
   control still warrant investigation.
@@ -113,7 +113,7 @@ can also be security-relevant without code execution.
 Incorrect analysis, unsupported formats, crashes, hangs and high resource use
 without a security-boundary impact are generally ordinary bug reports. Effects
 explicitly requested through an execution or interaction workflow are not by
-themselves a vulnerability. A dependency advisory needs its actual REA exposure
+themselves a vulnerability. A dependency advisory needs its actual R&R exposure
 assessed; a complete exploit or diagnosis is not required to report a concern.
 If you are unsure whether a boundary is affected, use the private channel below.
 
@@ -123,9 +123,9 @@ Do not disclose vulnerabilities, proof-of-concept exploits, credentials,
 private binaries, Hopper documents, or private Ghidra projects in a public
 issue.
 
-Use **Report a vulnerability** in the repository's **Security** tab as the preferred way to submit the report privately. If GitHub private reporting is unavailable to you, email [morluto@outlook.com](mailto:morluto@outlook.com). Do not open a public issue to request a private contact channel.
+Use **Report a vulnerability** in the repository's **Security** tab as the preferred way to submit the report privately, at [github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new](https://github.com/BusinessBuilders/rebuild-rebrand/security/advisories/new). Do not open a public issue to request a private contact channel.
 
-Include the affected REA version, operating system/distribution, selected
+Include the affected R&R version, operating system/distribution, selected
 provider and version, impact, reproduction conditions, and any suggested
 mitigation in the private report. Remove credentials, proprietary binaries,
 Hopper documents, Ghidra project contents, socket capability tokens, and

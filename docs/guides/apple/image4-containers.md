@@ -5,19 +5,19 @@
 is a DER SEQUENCE whose first element is the IA5String `IM4P`, `IMG4` or
 `IM4M`.
 
-REA reads the container offline. It reports the payload type and description,
+R&R reads the container offline. It reports the payload type and description,
 whether a keybag is present, and the manifest properties it can decode. It
 does not decrypt payloads, expand compressed payloads, or check signatures
 or certificates.
 
 ```sh
-rea inspect-artifact ./kernelcache.im4p --json
-rea extract-artifact ./kernelcache.im4p --json
+rebuild-rebrand inspect-artifact ./kernelcache.im4p --json
+rebuild-rebrand extract-artifact ./kernelcache.im4p --json
 ```
 
 ## Interpret a cut identifier
 
-If the file ends inside the four-byte IA5String, REA can still recognize
+If the file ends inside the four-byte IA5String, R&R can still recognize
 Image4 from one to three matching identifier bytes. For example, a file
 consisting of `30 27 16 04 49 4d 34` declares a four-byte string but
 contains only `IM4`.
@@ -64,9 +64,9 @@ agree with that algorithm. Another algorithm is a limitation and
 four, such as `complzss`, disagrees with algorithm 1: that is a limitation
 and the declared algorithm is kept. An encrypted payload without a compression
 field, or a declared algorithm other than 1 with no recognizable magic, has
-compression `unknown`: encrypted bytes carry no readable magic, so REA does
+compression `unknown`: encrypted bytes carry no readable magic, so R&R does
 not report them as uncompressed. LZFSE and `complzss` payloads are marked
-compressed and returned as stored. REA does not expand them. A `complzss`
+compressed and returned as stored. R&R does not expand them. A `complzss`
 header stores a big-endian adler32 at offset 8 and the big-endian
 uncompressed size at offset 12.
 

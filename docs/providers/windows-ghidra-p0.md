@@ -7,7 +7,7 @@ Native x86 (32-bit) PE support is available on repository main; npm releases
 through 5.0.0 admit x86-64 PE targets on Windows.
 
 Status: experimental Windows x64 support for the read-only P0 boundary. Windows
-package builds bundle native process, filesystem, and DACL controls. REA
+package builds bundle native process, filesystem, and DACL controls. R&R
 uses them automatically when the analyst selects a Ghidra operation; no
 additional permission flag or degraded mode is required.
 
@@ -45,10 +45,10 @@ uses its separate execution-free provider.
 
 Windows Ghidra P0 declines ELF executables and shared libraries, including
 Android native libraries, with `target_format_unsupported`. For an ELF
-import, run REA, Linux Ghidra, and a supported Linux JDK inside WSL2 or on a
+import, run R&R, Linux Ghidra, and a supported Linux JDK inside WSL2 or on a
 supported Linux host. Follow the
 [Ghidra installation instructions](../getting-started/installation.md#ghidra),
-then reopen the target using its Linux path. Launch the REA MCP server in that
+then reopen the target using its Linux path. Launch the R&R MCP server in that
 environment so it uses the Linux provider.
 
 Raw 6502 imports retain the same native filesystem and process ownership
@@ -57,16 +57,16 @@ console-specific cartridge loader, CPU variant, or bank-switching model is
 implied. Run `npm run verify:ghidra:6502` with caller-installed `ca65`/`ld65`
 to check the source-built fixture through real CLI and MCP workflows.
 
-REA does not install or upgrade Ghidra, Java, Python, npm, Node.js, Hopper, or a
+R&R does not install or upgrade Ghidra, Java, Python, npm, Node.js, Hopper, or a
 compiler. The adapter uses the packaged Java `HeadlessScript`; Python and
 PyGhidra are not prerequisites. Users do not build the native addon.
 
-REA selects its packaged bridge scripts by explicit path. Same-named files or
+R&R selects its packaged bridge scripts by explicit path. Same-named files or
 directories in the caller's working directory do not select a different
 script or require users to clean that directory before analysis.
 
 Native DLL analysis preserves the PE shared-library role in the analysis profile.
-REA imports an immutable copy for static analysis; it does not load the library
+R&R imports an immutable copy for static analysis; it does not load the library
 into the analyst process or execute its entry routine. The source-owned DLL
 fixtures have no entry routine or imports and expose two exported functions.
 The same native snapshot, path-admission and cleanup requirements apply to EXEs
@@ -98,8 +98,8 @@ They return `capability_unavailable` before an edit starts. No configuration
 flag enables them, and changing the Windows MCP registration does not change
 the bridge's mutation boundary.
 
-For annotations from a Windows machine, run a separate Linux REA session inside
-WSL2. Install REA, Linux Ghidra and a supported Linux JDK in that environment
+For annotations from a Windows machine, run a separate Linux R&R session inside
+WSL2. Install R&R, Linux Ghidra and a supported Linux JDK in that environment
 using the [Ghidra setup instructions](../getting-started/installation.md#ghidra),
 and meet the [Linux process requirements](../getting-started/installation.md#linux-owned-process-prerequisite).
 Use Linux paths and reopen the target as a fresh import. Run the MCP server
@@ -114,17 +114,17 @@ checkpoint behavior.
 ## Configuration
 
 ```powershell
-npm install --global rea-agents
+npm install --global rebuild-rebrand
 $env:GHIDRA_INSTALL_DIR = "C:\tools\ghidra_12.2_PUBLIC"
 $env:JAVA_HOME = "C:\tools\jdk-25"
 $env:REA_ANALYSIS_PROVIDER = "ghidra"
 
-rea doctor --json
-rea providers --json
-rea inspect "C:\fixtures\sample.exe" --provider ghidra --format json
+rebuild-rebrand doctor --json
+rebuild-rebrand providers --json
+rebuild-rebrand inspect "C:\fixtures\sample.exe" --provider ghidra --format json
 ```
 
-`rea doctor` distinguishes installation prerequisites from native artifact or
+`rebuild-rebrand doctor` distinguishes installation prerequisites from native artifact or
 OS failures. It checks the Ghidra release, headless launcher, full JDK, x64
 host, and native controls. A missing or mismatched addon requires the matching
 Windows x64 package; changing MCP registration cannot supply that artifact.
@@ -149,7 +149,7 @@ failures remain stable for the process lifetime.
 Other doctor checks, including unconfigured agent integrations, can remain
 unready while Ghidra itself is available.
 
-`rea setup` can register supported agent integrations and the bundled skill.
+`rebuild-rebrand setup` can register supported agent integrations and the bundled skill.
 Its existing preview and approval apply to configuration writes. Setup
 preserves valid Ghidra and Java settings even when a separate runtime
 prerequisite is unavailable.
@@ -159,7 +159,7 @@ For MCP, register the resolved Node entry point and the same provider settings:
 ```json
 {
   "mcpServers": {
-    "rea": {
+    "rebuild-rebrand": {
       "command": "C:\\tools\\node\\node.exe",
       "args": ["C:\\tools\\rea\\scripts\\rea.mjs", "mcp"],
       "env": {
@@ -180,7 +180,7 @@ short default request timeout; the real verification lane allows the existing
 ## Native authority and target identity
 
 The verified boundary excludes SUBST aliases and changing drive-letter/DOS-device
-namespaces. REA does not claim a separate SUBST detector. Mounted-folder entries
+namespaces. R&R does not claim a separate SUBST detector. Mounted-folder entries
 that expose reparse tags fail component admission; broader namespace variants
 have not been established by this lane. Requested paths, final handle paths,
 volume serials, and file IDs remain separate observations.
@@ -288,21 +288,21 @@ Each session's private runtime root is created under the Ghidra session root:
 `os.tmpdir()`, which follows `TMP`/`TEMP` on Windows, or, when that path has a
 dot-prefixed element that Ghidra rejects, its nearest ancestor without one. Some
 sandboxed agent hosts deny writes by child processes such as the JVM outside an
-allowed tree even when REA itself can write there. Ghidra's LaunchSupport then
+allowed tree even when R&R itself can write there. Ghidra's LaunchSupport then
 cannot create `java_home.save` and the provider exits at startup with
 `java.io.FileNotFoundException: ...\java_home.save (Access is denied)`.
 
-When startup output names `java_home.save` with that denial, REA reports the
+When startup output names `java_home.save` with that denial, R&R reports the
 path, Win32 error 5, and this remediation without attributing the denial to
-antivirus or REA's directory ACL: set `TMP` and `TEMP` to a directory inside the
+antivirus or R&R's directory ACL: set `TMP` and `TEMP` to a directory inside the
 host's allowed tree, with no dot-prefixed path element, in the environment that
-starts REA (your shell or the MCP client's registration), restart REA, and
+starts R&R (your shell or the MCP client's registration), restart R&R, and
 retry. Creating `java_home.save` in advance does not help because LaunchSupport
 rewrites it.
 
-On Windows, `rea doctor` also reports a `temp_directory` check under the Ghidra
+On Windows, `rebuild-rebrand doctor` also reports a `temp_directory` check under the Ghidra
 provider. It creates and deletes one file under that same session root from the
-REA process and fails the provider when either step fails. If the file cannot
+R&R process and fails the provider when either step fails. If the file cannot
 be removed, doctor reports its path and retries removal when it finishes. A
 passing result does not test writes by Ghidra's child JVM, so a host that
 restricts only child processes can still pass doctor and fail at startup with
@@ -310,9 +310,9 @@ the message above.
 The startup-output match is limited to the English `Access is denied` text.
 
 Windows cannot open an existing Ghidra project. When the client's registration
-sets `REA_GHIDRA_PROJECT_PATH`, `rea doctor` reports a failed
+sets `REA_GHIDRA_PROJECT_PATH`, `rebuild-rebrand doctor` reports a failed
 `existing_project` check and the Ghidra provider as unavailable, the same
-refusal REA returns at runtime. Unset the setting to import targets into an
+refusal R&R returns at runtime. Unset the setting to import targets into an
 ephemeral project.
 
 Process creation assigns a suspended child atomically to an owned Job Object.
@@ -331,7 +331,7 @@ private runtime files; crash-time transactional deletion is not claimed.
 
 ## Verification
 
-See [native controls](https://github.com/morluto/rea/blob/main/native/windows/README.md) for the separate artifact
+See [native controls](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/native/windows/README.md) for the separate artifact
 build lane and native boundary checks. Development tarballs without the built
 artifact report native controls unavailable; publishing requires the verified
 artifact and manifest.

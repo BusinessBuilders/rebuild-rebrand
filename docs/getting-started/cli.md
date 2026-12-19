@@ -1,7 +1,7 @@
 # CLI and Evidence
 
 Use the CLI for a direct inspection or a script. It uses the same application
-workflows and evidence contracts as REA's MCP server. Each CLI invocation is a
+workflows and evidence contracts as R&R's MCP server. Each CLI invocation is a
 separate process; save results when you want to use them in a later command.
 For a pinned, noninteractive workflow with retained reports, see
 [static analysis in GitHub Actions](../ci-analysis.md).
@@ -12,17 +12,17 @@ Use the flag spellings shown by `rea COMMAND --help`. For example,
 `inspect-desktop-application` shows `--max-entries`. Older scripts can still
 use `--max_entries`. Evidence export uses `--evidence_output`.
 
-After [installing REA](installation.md), use `rea`. You can also run a command
+After [installing R&R](installation.md), use `rebuild-rebrand`. You can also run a command
 without a global installation:
 
 ```bash
-npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json
+npx -y rebuild-rebrand@latest analyze-javascript-application /absolute/path/to/app --json
 ```
 
 Use an extracted application directory or an ASAR as the target. The CLI applies the
 agent result budget by default. A large graph can produce a summary with a
 reference to the complete Evidence.
-Generic `rea analyze PATH` selects this workflow for directories and `.asar`
+Generic `rebuild-rebrand analyze PATH` selects this workflow for directories and `.asar`
 files when neither `--provider` nor `--snapshot` is supplied. See
 [JavaScript artifact reconstruction](../guides/javascript/javascript-artifact-reconstruction.md)
 for results, integrity checks and coverage.
@@ -32,19 +32,19 @@ application. When an agent or a person reads the result, save it to a file and
 project a summary, a module page or one module from the saved Evidence:
 
 ```bash
-rea analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
-rea inspect-analysis-view '{"source":{"kind":"evidence-file","path":"app-evidence.json"},"view":{"kind":"summary"}}'
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
+rebuild-rebrand inspect-analysis-view '{"source":{"kind":"evidence-file","path":"app-evidence.json"},"view":{"kind":"summary"}}'
 ```
 
 The CLI resolves the Evidence file path against the working directory. MCP
-clients pass an absolute path. REA reads and validates the saved record, then
+clients pass an absolute path. R&R reads and validates the saved record, then
 projects the requested view. The request stays small even for a large graph.
 
 For the request argument, `inspect-analysis-view` tries inline JSON before
 opening a file. If the request file has a name that is valid JSON, prefix it
-with `./`. For example, `rea inspect-analysis-view 123` treats `123` as a
+with `./`. For example, `rebuild-rebrand inspect-analysis-view 123` treats `123` as a
 number and rejects it because the request must be an object. Use
-`rea inspect-analysis-view ./123` to read the request from the file.
+`rebuild-rebrand inspect-analysis-view ./123` to read the request from the file.
 To read a file named `-`, use `./-` to avoid selecting standard input.
 
 An argument that accepts inline JSON or a JSON file path also accepts `-`, which
@@ -52,7 +52,7 @@ reads the request from standard input, so a generated request needs no
 temporary file:
 
 ```bash
-jq -nc '{source: {kind: "evidence-file", path: "app-evidence.json"}, view: {kind: "summary"}}' | rea inspect-analysis-view -
+jq -nc '{source: {kind: "evidence-file", path: "app-evidence.json"}, view: {kind: "summary"}}' | rebuild-rebrand inspect-analysis-view -
 ```
 
 Standard input is read once as a single UTF-8 JSON document without a
@@ -74,8 +74,8 @@ An option shown as `<array>` in help takes one value per flag: repeat the
 flag for each value, as in `--allowed-origins https://example.com
 --allowed-origins https://example.org`. A JSON array string counts as one
 value, not several. The word after an option that takes a value is that
-value, even when it is spelled like one of REA's own flags:
-`rea instrument-with-frida spawn ./program --script-file probe.js --argument
+value, even when it is spelled like one of R&R's own flags:
+`rebuild-rebrand instrument-with-frida spawn ./program --script-file probe.js --argument
 --version` passes `--version` to the program.
 
 For a numeric option whose `--schema` also accepts decimal strings, the string
@@ -94,12 +94,12 @@ module page. See
 views, feature traces and comparisons that take the same saved Evidence.
 
 Add `--timings` to a command to write one JSON timing record to stderr. For
-example, `rea inspect-elf-notes program --json --timings > result.json` keeps
+example, `rebuild-rebrand inspect-elf-notes program --json --timings > result.json` keeps
 stdout as a parseable result and writes
 `{"rea_timings":{"version":1,"command_ms":42}}` to stderr. `command_ms`
 measures CLI command dispatch and result delivery; it is not provider-only or
 analysis-only time. The flag is off by default, and the record omits stages
-that REA did not measure. Root version reporting does not dispatch a command
+that R&R did not measure. Root version reporting does not dispatch a command
 and has no command timing record.
 
 Commands such as `analyze-javascript-application` can also write
@@ -108,7 +108,7 @@ read it one line at a time. To extract the timing object with `jq` while
 keeping the original diagnostics:
 
 ```bash
-rea analyze-javascript-application /absolute/path/to/app --json --timings > result.json 2> diagnostics.log
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app --json --timings > result.json 2> diagnostics.log
 jq -R 'fromjson? | .rea_timings? // empty' diagnostics.log
 ```
 
@@ -120,7 +120,7 @@ Use `--format jsonl` to consume row-oriented results one record per line:
 cat > observations-view.json <<'JSON'
 {"source":{"kind":"evidence-file","path":"app-evidence.json"},"view":{"kind":"javascript-facts","property_keys":[],"offset":0,"limit":32}}
 JSON
-rea inspect-analysis-view observations-view.json --format jsonl > observations.jsonl
+rebuild-rebrand inspect-analysis-view observations-view.json --format jsonl > observations.jsonl
 ```
 
 This request selects up to 32 observation identities and their provenance,
@@ -207,12 +207,12 @@ in JSON Lines mode. MCP application results and Evidence contracts are unchanged
 
 ## Shell completion
 
-The CLI includes optional shell completion. Run `rea completions --help` to
+The CLI includes optional shell completion. Run `rebuild-rebrand completions --help` to
 see the available shells and their setup commands. For Bash, load the hook
 into the current shell:
 
 ```bash
-eval "$(rea completions bash)"
+eval "$(rebuild-rebrand completions bash)"
 ```
 
 For zsh, initialize completion before loading the hook. If your shell already
@@ -221,13 +221,13 @@ runs `compinit`, place the hook after that existing initialization:
 ```zsh
 autoload -Uz compinit
 compinit
-eval "$(rea completions zsh)"
+eval "$(rebuild-rebrand completions zsh)"
 ```
 
 The Bash hook supports macOS system Bash 3.2. It uses optional completion
 features when the shell provides them and falls back to portable registration.
 Completion includes standard global options and the active command's options;
-`rea mcp ` offers only `add` and `doctor`. Output-option values remain data when
+`rebuild-rebrand mcp ` offers only `add` and `doctor`. Output-option values remain data when
 resolving the command scope.
 
 For future interactive non-login Bash sessions, add the command to
@@ -248,9 +248,9 @@ Language (CIL) without loading or executing the assembly and require no native
 analysis engine:
 
 ```bash
-rea inspect-managed-artifact /absolute/path/Assembly.dll --json
-rea inspect-managed-members /absolute/path/Assembly.dll --json
-rea inspect-managed-members /absolute/path/Assembly.dll --type Example.Parser --json
+rebuild-rebrand inspect-managed-artifact /absolute/path/Assembly.dll --json
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --json
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --type Example.Parser --json
 ```
 
 Replace `Example.Parser` with an exact `full_name` from the member inspection,
@@ -279,7 +279,7 @@ with the same `--type`, `--max-snapshot-bytes` and
 MCP `compare_managed_members` does:
 
 ```bash
-rea compare-managed-members /absolute/path/v1/Assembly.dll /absolute/path/v2/Assembly.dll --type Example.Parser --json
+rebuild-rebrand compare-managed-members /absolute/path/v1/Assembly.dll /absolute/path/v2/Assembly.dll --type Example.Parser --json
 ```
 
 The comparison Evidence records both selected paths and those options. Two
@@ -304,9 +304,9 @@ WPF assembly's `.g.resources` with its BAML documents, is an artifact too:
 inventory its named resources and extract them.
 
 ```bash
-rea extract-artifact /absolute/path/App.exe --output-root /absolute/path/assembly --json
-rea inspect-artifact /absolute/path/App.g.resources --json
-rea extract-artifact /absolute/path/App.g.resources --output-root /absolute/path/resources --json
+rebuild-rebrand extract-artifact /absolute/path/App.exe --output-root /absolute/path/assembly --json
+rebuild-rebrand inspect-artifact /absolute/path/App.g.resources --json
+rebuild-rebrand extract-artifact /absolute/path/App.g.resources --output-root /absolute/path/resources --json
 ```
 
 Serialized objects are listed by type and never deserialized. See
@@ -316,7 +316,7 @@ Decode an extracted `.baml` view's element tree, names, bindings and resource
 references without loading WPF:
 
 ```bash
-rea inspect-baml /absolute/path/resources/views/mainwindow.baml --json
+rebuild-rebrand inspect-baml /absolute/path/resources/views/mainwindow.baml --json
 ```
 
 See [WPF BAML documents](../guides/managed/baml.md).
@@ -325,7 +325,7 @@ Recover the protobuf descriptors a managed assembly embeds, and a
 FileDescriptorSet for decoding captured payloads:
 
 ```bash
-rea recover-protobuf-descriptors /absolute/path/App.Client.dll --json
+rebuild-rebrand recover-protobuf-descriptors /absolute/path/App.Client.dll --json
 ```
 
 See [protobuf descriptors](../guides/managed/protobuf-descriptors.md).
@@ -334,14 +334,14 @@ List a managed assembly's enums, the enum constants its calls pass, and its
 GUID literals:
 
 ```bash
-rea inventory-managed-features /absolute/path/App.exe --json
+rebuild-rebrand inventory-managed-features /absolute/path/App.exe --json
 ```
 
 See [feature inventory](../guides/managed/feature-inventory.md).
 
 ## SQLite snapshots
 
-For a local database snapshot, use `rea inspect-sqlite-database PATH --json`.
+For a local database snapshot, use `rebuild-rebrand inspect-sqlite-database PATH --json`.
 Add `--table NAME --row-limit 20` to read a bounded sample from an ordinary
 table. This command does not require a native analysis provider. See
 [SQLite database snapshots](../guides/data/sqlite-databases.md) for database/WAL identity,
@@ -353,7 +353,7 @@ Inspect embedded Go build metadata without installing Go or configuring a
 disassembler:
 
 ```bash
-rea inspect-go-binary /absolute/path/to/program --json
+rebuild-rebrand inspect-go-binary /absolute/path/to/program --json
 ```
 
 The shared CLI/MCP workflow reports compiler version, modules, replacements,
@@ -368,8 +368,8 @@ error. Check each exit status with `&&` and publish `sbom.cdx.json` only
 after `jq` finds a CycloneDX document.
 
 ```bash
-rea inspect-go-binary /absolute/path/to/program --detail complete --json > go-evidence.json &&
-  rea inspect-analysis-view \
+rebuild-rebrand inspect-go-binary /absolute/path/to/program --detail complete --json > go-evidence.json &&
+  rebuild-rebrand inspect-analysis-view \
     '{"source":{"kind":"evidence-file","path":"go-evidence.json"},"view":{"kind":"cyclonedx"}}' \
     --json > projection.json &&
   jq -e '.normalized_result.document | select(.bomFormat == "CycloneDX")' projection.json > sbom.tmp &&
@@ -381,8 +381,8 @@ See [CycloneDX dependencies](../guides/native/cyclonedx-view.md).
 Inspect a Godot PCK without running the game:
 
 ```sh
-rea inspect-artifact game.pck --detail summary --evidence_output evidence.json --json
-rea extract-artifact game.pck --json
+rebuild-rebrand inspect-artifact game.pck --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact game.pck --json
 ```
 
 Formats 1, 2, 3 and 4 retain header, directory and integrity facts. Compact delivery
@@ -392,8 +392,8 @@ for embedded packs, batch queries and unknown encrypted coverage.
 Inspect a UnityFS AssetBundle without running Unity:
 
 ```sh
-rea inspect-artifact content.bundle --detail summary --evidence_output evidence.json --json
-rea extract-artifact content.bundle --json
+rebuild-rebrand inspect-artifact content.bundle --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact content.bundle --json
 ```
 
 Format versions 6 through 8 retain header, block and directory facts with
@@ -403,8 +403,8 @@ and LZMA coverage boundaries.
 Inspect a WeChat mini-program package without WeChat or an unpacker:
 
 ```sh
-rea inspect-artifact app.wxapkg --detail summary --evidence_output evidence.json --json
-rea extract-artifact app.wxapkg --json
+rebuild-rebrand inspect-artifact app.wxapkg --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact app.wxapkg --json
 ```
 
 Plaintext packages retain header, table and member facts with verbatim member
@@ -414,8 +414,8 @@ extraction. See [wxapkg](../wxapkg.md) for layout and coverage boundaries.
 Inspect an ESP32-family app or bootloader image without esptool:
 
 ```sh
-rea inspect-artifact firmware.bin --json
-rea extract-artifact firmware.bin --json
+rebuild-rebrand inspect-artifact firmware.bin --json
+rebuild-rebrand extract-artifact firmware.bin --json
 ```
 
 The inventory lists each segment with its ESP-IDF load classification, the
@@ -424,8 +424,8 @@ blocks. An ESP8266 image shares the ESP32 magic and is never detected; name
 the chip to read its header, segments and checksum:
 
 ```sh
-rea inspect-artifact 0x00000.bin --target-format esp8266-image --json
-rea extract-artifact 0x00000.bin --target-format esp8266-image --json
+rebuild-rebrand inspect-artifact 0x00000.bin --target-format esp8266-image --json
+rebuild-rebrand extract-artifact 0x00000.bin --target-format esp8266-image --json
 ```
 
 See [ESP images](../esp-image.md) for recognition, coverage and refusals.
@@ -433,9 +433,9 @@ See [ESP images](../esp-image.md) for recognition, coverage and refusals.
 Inspect an ESP flash dump, or one read from a flash address other than 0:
 
 ```sh
-rea inspect-artifact flash.bin --json
-rea inspect-artifact dump.bin --target-format esp-flash-image --flash-offset 0x1000 --json
-rea extract-artifact flash.bin --json
+rebuild-rebrand inspect-artifact flash.bin --json
+rebuild-rebrand inspect-artifact dump.bin --target-format esp-flash-image --flash-offset 0x1000 --json
+rebuild-rebrand extract-artifact flash.bin --json
 ```
 
 The inventory lists the bootloader, the partition table and each partition,
@@ -445,8 +445,8 @@ with ESP image facts for app partitions and the OTA records. See
 Inspect a Node.js SEA carrier without running it:
 
 ```sh
-rea inspect-artifact ./application --json
-rea extract-artifact ./application --json
+rebuild-rebrand inspect-artifact ./application --json
+rebuild-rebrand extract-artifact ./application --json
 ```
 
 See [Node.js SEA](../node-sea.md) for supported layouts, script and asset paths,
@@ -455,8 +455,8 @@ fuse observations, and the real-fixture verification lane.
 Inventory and extract Intel HEX or S-record regions:
 
 ```sh
-rea inspect-artifact ./firmware.hex --json
-rea extract-artifact ./firmware.hex --json
+rebuild-rebrand inspect-artifact ./firmware.hex --json
+rebuild-rebrand extract-artifact ./firmware.hex --json
 ```
 
 See [Intel HEX and S-record images](../hex-records.md) for recognition, region
@@ -465,8 +465,8 @@ names, metadata and limits.
 Inspect and extract stored U-Boot legacy uImage payloads and components:
 
 ```sh
-rea inspect-artifact ./firmware.bin --detail summary --evidence_output firmware.json --json
-rea extract-artifact ./firmware.bin --json
+rebuild-rebrand inspect-artifact ./firmware.bin --detail summary --evidence_output firmware.json --json
+rebuild-rebrand extract-artifact ./firmware.bin --json
 ```
 
 See [U-Boot uImage](../uimage.md) for verified CRCs, physical component ranges,
@@ -476,8 +476,8 @@ Inspect a macOS flat installer package without `pkgutil` or installer
 execution:
 
 ```sh
-rea inspect-artifact installer.pkg --detail summary --evidence_output evidence.json --json
-rea extract-artifact installer.pkg --json
+rebuild-rebrand inspect-artifact installer.pkg --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact installer.pkg --json
 ```
 
 The portable XAR reader reports header and TOC facts, Distribution/PackageInfo
@@ -488,8 +488,8 @@ payloads or truncated archives. XAR signatures are not verified. See
 Inspect an Android A/B OTA `payload.bin` (CrAU v2) without applying the update:
 
 ```sh
-rea inspect-artifact ./payload.bin --detail summary --evidence_output payload.json --json
-rea extract-artifact ./payload.bin --json
+rebuild-rebrand inspect-artifact ./payload.bin --detail summary --evidence_output payload.json --json
+rebuild-rebrand extract-artifact ./payload.bin --json
 ```
 
 See [Android OTA update payloads](../guides/firmware/android-ota-payload.md) for manifest
@@ -499,8 +499,8 @@ Inventory an Android sparse image and expand it to one raw partition image
 without `simg2img`:
 
 ```sh
-rea inspect-artifact ./system.img --json
-rea extract-artifact ./system.img --json
+rebuild-rebrand inspect-artifact ./system.img --json
+rebuild-rebrand extract-artifact ./system.img --json
 ```
 
 See [Android sparse images](../guides/firmware/android-sparse-image.md) for chunk
@@ -509,8 +509,8 @@ facts, DONT_CARE handling, unverified checksums and the expansion allowance.
 Inventory the volumes of a UBI image or NAND dump and reassemble each one:
 
 ```sh
-rea inspect-artifact ./nand.ubi --detail summary --evidence_output nand.json --json
-rea extract-artifact ./nand.ubi --json
+rebuild-rebrand inspect-artifact ./nand.ubi --detail summary --evidence_output nand.json --json
+rebuild-rebrand extract-artifact ./nand.ubi --json
 ```
 
 See [UBI images](../guides/firmware/ubi-images.md) for eraseblock layout, the volume
@@ -525,18 +525,18 @@ as archive corruption. The cap cannot be raised at runtime: recompress with a
 window of at most 128 MiB, or decompress externally before retrying.
 Deprecated method 20 and other unregistered ZIP codecs remain unsupported.
 
-Extraction verifies each written file before publishing the output. REA syncs
+Extraction verifies each written file before publishing the output. R&R syncs
 the file, reopens it, and checks its size and SHA-256 against the bytes it wrote.
 Each file adds filesystem work, so archives with many small files can take
 longer to extract even when their total size is modest. If you only need the
-archive inventory, run `rea inspect-artifact <path> --json` to get it without
+archive inventory, run `rebuild-rebrand inspect-artifact <path> --json` to get it without
 writing an extracted tree.
 
 Inventory and extract UF2 or DfuSe regions:
 
 ```sh
-rea inspect-artifact ./firmware.uf2 --json
-rea extract-artifact ./firmware.dfu --json
+rebuild-rebrand inspect-artifact ./firmware.uf2 --json
+rebuild-rebrand extract-artifact ./firmware.dfu --json
 ```
 
 See [UF2 and DfuSe images](../uf2-dfuse.md) for recognition, families, numbering,
@@ -545,8 +545,8 @@ the DfuSe suffix CRC and limits.
 Inventory and extract U-Boot FIT images:
 
 ```sh
-rea inspect-artifact ./boot.itb --json
-rea extract-artifact ./boot.itb --json
+rebuild-rebrand inspect-artifact ./boot.itb --json
+rebuild-rebrand extract-artifact ./boot.itb --json
 ```
 
 See [U-Boot FIT images](../fit-images.md) for recognition, data sources, hashes
@@ -555,8 +555,8 @@ and limits.
 Inspect and extract an Android boot or vendor_boot image:
 
 ```sh
-rea inspect-artifact ./boot.img --detail summary --evidence_output boot.json --json
-rea extract-artifact ./vendor_boot.img --json
+rebuild-rebrand inspect-artifact ./boot.img --detail summary --evidence_output boot.json --json
+rebuild-rebrand extract-artifact ./vendor_boot.img --json
 ```
 
 See [Android boot images](../android-boot-image.md) for header versions 0 through
@@ -566,8 +566,8 @@ footer. `ANDROID!` does not record boot versus init_boot versus recovery.
 Inspect a standalone Android Verified Boot vbmeta image:
 
 ```sh
-rea inspect-artifact ./vbmeta.img --json
-rea extract-artifact ./vbmeta.img --json
+rebuild-rebrand inspect-artifact ./vbmeta.img --json
+rebuild-rebrand extract-artifact ./vbmeta.img --json
 ```
 
 See [Android Verified Boot vbmeta images](../guides/firmware/android-vbmeta.md)
@@ -580,8 +580,8 @@ and extracted with `inspect-artifact` and `extract-artifact`; see [Android DTBO 
 Inventory and extract an ISO 9660 disc image without mounting it:
 
 ```sh
-rea inspect-artifact ./installer.iso --detail summary --evidence_output installer.json --json
-rea extract-artifact ./installer.iso --json
+rebuild-rebrand inspect-artifact ./installer.iso --detail summary --evidence_output installer.json --json
+rebuild-rebrand extract-artifact ./installer.iso --json
 ```
 
 See [ISO 9660 disc images](../guides/firmware/iso9660-images.md) for volume facts, Joliet
@@ -590,8 +590,8 @@ names, multi-extent and interleaved files, and what is not decoded.
 Inventory and extract a Nintendo Switch NSO module or NRO executable:
 
 ```sh
-rea inspect-artifact ./main.nso --json
-rea extract-artifact ./main.nso --json
+rebuild-rebrand inspect-artifact ./main.nso --json
+rebuild-rebrand extract-artifact ./main.nso --json
 ```
 
 See [Switch executables](../guides/firmware/switch-executables.md) for header facts, segment
@@ -600,8 +600,8 @@ hashes, LZ4 decompression limits and NRO assets.
 Inventory and extract a uClinux bFLT flat executable:
 
 ```sh
-rea inspect-artifact ./busybox.bflt --detail summary --evidence_output busybox.json --json
-rea extract-artifact ./busybox.bflt --json
+rebuild-rebrand inspect-artifact ./busybox.bflt --detail summary --evidence_output busybox.json --json
+rebuild-rebrand extract-artifact ./busybox.bflt --json
 ```
 
 See [uClinux bFLT flat executables](../bflt-executables.md) for header facts,
@@ -610,8 +610,8 @@ segments, gzip and gzdata bodies, and the limitations kept beside the facts.
 Inventory and extract an AmigaOS Hunk load file or object file:
 
 ```sh
-rea inspect-artifact ./program.hunk --json
-rea extract-artifact ./program.hunk --json
+rebuild-rebrand inspect-artifact ./program.hunk --json
+rebuild-rebrand extract-artifact ./program.hunk --json
 ```
 
 See [Amiga Hunk executables](../guides/native/amiga-hunk-executables.md) for
@@ -621,8 +621,8 @@ raw big-endian m68k.
 Inventory and extract a Linux romfs filesystem image without mounting it:
 
 ```sh
-rea inspect-artifact ./rootfs.romfs --detail summary --evidence_output rootfs.json --json
-rea extract-artifact ./rootfs.romfs --json
+rebuild-rebrand inspect-artifact ./rootfs.romfs --detail summary --evidence_output rootfs.json --json
+rebuild-rebrand extract-artifact ./rootfs.romfs --json
 ```
 
 See [Linux romfs images](../guides/firmware/romfs-images.md) for superblock and
@@ -632,8 +632,8 @@ traversal bounds.
 Inventory and extract a Game Boy, Game Boy Color or Game Boy Advance ROM:
 
 ```sh
-rea inspect-artifact ./game.gb --detail summary --evidence_output gameboy-evidence.json --json
-rea extract-artifact ./game.gba --json
+rebuild-rebrand inspect-artifact ./game.gb --detail summary --evidence_output gameboy-evidence.json --json
+rebuild-rebrand extract-artifact ./game.gba --json
 ```
 
 See [Game Boy ROMs](../guides/firmware/game-boy-roms.md) and
@@ -643,8 +643,8 @@ checksums, logo match, and the limitations kept beside them.
 Inventory and extract a Nintendo DS ROM's CPU binaries, overlays, and files:
 
 ```sh
-rea inspect-artifact ./game.nds --detail summary --evidence_output nds-evidence.json --json
-rea extract-artifact ./game.nds --json
+rebuild-rebrand inspect-artifact ./game.nds --detail summary --evidence_output nds-evidence.json --json
+rebuild-rebrand extract-artifact ./game.nds --json
 ```
 
 See [Nintendo DS ROMs](../guides/firmware/nds-roms.md) for header detection, member paths,
@@ -653,8 +653,8 @@ checksum and range limitations, and what is not decoded.
 Inventory and extract a Sega Mega Drive or Genesis ROM, including an SMD dump:
 
 ```sh
-rea inspect-artifact ./game.bin --detail summary --evidence_output megadrive-evidence.json --json
-rea extract-artifact ./game.smd --json
+rebuild-rebrand inspect-artifact ./game.bin --detail summary --evidence_output megadrive-evidence.json --json
+rebuild-rebrand extract-artifact ./game.smd --json
 ```
 
 See [Sega Mega Drive ROMs](../guides/firmware/mega-drive-roms.md) for the vector
@@ -663,8 +663,8 @@ Inventory and extract a Nintendo 64 ROM. z64, v64 and n64 dumps all yield a
 big-endian `program.z64`:
 
 ```sh
-rea inspect-artifact ./game.z64 --detail summary --evidence_output n64-evidence.json --json
-rea extract-artifact ./game.z64 --json
+rebuild-rebrand inspect-artifact ./game.z64 --detail summary --evidence_output n64-evidence.json --json
+rebuild-rebrand extract-artifact ./game.z64 --json
 ```
 
 See [Nintendo 64 ROMs](../guides/firmware/n64-roms.md) for byte order, the
@@ -674,8 +674,8 @@ Inventory and extract a Lua precompiled chunk (`luac` output for Lua 5.1 to
 5.4). Each function prototype's instruction array is one member:
 
 ```sh
-rea inspect-artifact ./game.luac --detail summary --evidence_output lua-evidence.json --json
-rea extract-artifact ./game.luac --json
+rebuild-rebrand inspect-artifact ./game.luac --detail summary --evidence_output lua-evidence.json --json
+rebuild-rebrand extract-artifact ./game.luac --json
 ```
 
 See [Lua precompiled chunks](../guides/artifacts/lua-bytecode.md) for header
@@ -684,8 +684,8 @@ facts, member paths, limitations and the fixed ceilings.
 Inventory and extract a PlayStation executable (PS-X EXE):
 
 ```sh
-rea inspect-artifact ./SLUS_000.01 --detail summary --evidence_output psx-evidence.json --json
-rea extract-artifact ./SLUS_000.01 --json
+rebuild-rebrand inspect-artifact ./SLUS_000.01 --detail summary --evidence_output psx-evidence.json --json
+rebuild-rebrand extract-artifact ./SLUS_000.01 --json
 ```
 
 See [PlayStation executables](../guides/firmware/psx-exe.md) for the header
@@ -694,8 +694,8 @@ fields, the region marker, and the size check against the declared text.
 Inventory and extract a Qualcomm MBN boot image or an ELF image with a hash segment:
 
 ```sh
-rea inspect-artifact ./sbl1.mbn --json
-rea extract-artifact ./sbl1.mbn --json
+rebuild-rebrand inspect-artifact ./sbl1.mbn --json
+rebuild-rebrand extract-artifact ./sbl1.mbn --json
 ```
 
 See [Qualcomm MBN images](../guides/firmware/qualcomm-mbn-images.md) for header
@@ -704,8 +704,8 @@ recognition, regions, hash segments and what is not verified.
 Inventory and extract an Image4 firmware container:
 
 ```sh
-rea inspect-artifact ./kernelcache.im4p --json
-rea extract-artifact ./kernelcache.im4p --json
+rebuild-rebrand inspect-artifact ./kernelcache.im4p --json
+rebuild-rebrand extract-artifact ./kernelcache.im4p --json
 ```
 
 See [Image4 containers](../guides/apple/image4-containers.md) for IM4P, IM4M
@@ -714,8 +714,8 @@ and IMG4 facts, keybag reporting, and what is not decrypted.
 Inventory and extract a Classic Mac OS PEF (`Joy!peff`) container:
 
 ```sh
-rea inspect-artifact ./ClassicApp.pef --json
-rea extract-artifact ./ClassicApp.pef --json
+rebuild-rebrand inspect-artifact ./ClassicApp.pef --json
+rebuild-rebrand extract-artifact ./ClassicApp.pef --json
 ```
 
 See [Classic Mac OS PEF containers](../guides/apple/pef-containers.md) for
@@ -725,8 +725,8 @@ section extraction.
 Inventory a MetaTrader 4 or 5 compiled program and extract its stored ranges:
 
 ```sh
-rea inspect-artifact ./Expert.ex5 --json
-rea extract-artifact ./Indicator.ex4 --json
+rebuild-rebrand inspect-artifact ./Expert.ex5 --json
+rebuild-rebrand extract-artifact ./Indicator.ex4 --json
 ```
 
 See [MetaTrader compiled programs](../guides/artifacts/mql-programs.md) for
@@ -735,8 +735,8 @@ header facts, properties, resources and what is not decoded.
 Inventory and extract an MCUboot (`0x96f3b83d`) firmware image:
 
 ```sh
-rea inspect-artifact ./zephyr.signed.bin --json
-rea extract-artifact ./zephyr.signed.bin --json
+rebuild-rebrand inspect-artifact ./zephyr.signed.bin --json
+rebuild-rebrand extract-artifact ./zephyr.signed.bin --json
 ```
 
 See [MCUboot images](../guides/firmware/mcuboot-images.md) for header and TLV
@@ -746,8 +746,8 @@ hand-off.
 Inspect local model declarations without loading weights:
 
 ```bash
-rea inspect-model-artifact /absolute/path/model.gguf --json
-rea inspect-model-artifact /absolute/path/model.safetensors --hash full --json
+rebuild-rebrand inspect-model-artifact /absolute/path/model.gguf --json
+rebuild-rebrand inspect-model-artifact /absolute/path/model.safetensors --hash full --json
 ```
 
 Default hashing reads only headers and leaves full-file identity unknown.
@@ -761,7 +761,7 @@ type-total pages. For a CLI summary and saved bundle, use
 Inspect Unity IL2CPP metadata names without Unity or a disassembler:
 
 ```bash
-rea inspect-il2cpp-metadata /absolute/path/global-metadata.dat --json
+rebuild-rebrand inspect-il2cpp-metadata /absolute/path/global-metadata.dat --json
 ```
 
 The command decodes a version 24, 27, 29, 31 or 39 `global-metadata.dat` and reports assembly
@@ -781,8 +781,8 @@ Inspect an embedded cargo-auditable Rust dependency list without installing
 Rust or configuring a disassembler:
 
 ```bash
-rea inspect-rust-binary /absolute/path/to/program --json
-rea inspect-uniffi-library /absolute/path/to/engine.dll --json
+rebuild-rebrand inspect-rust-binary /absolute/path/to/program --json
+rebuild-rebrand inspect-uniffi-library /absolute/path/to/engine.dll --json
 ```
 
 The same workflow reports package names, versions, sources, the root package,
@@ -794,7 +794,7 @@ Inspect a PE Authenticode certificate table without executing the image or
 verifying signatures:
 
 ```bash
-rea inspect-pe-certificates /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-certificates /absolute/path/to/application.exe --json
 ```
 
 The workflow reports `WIN_CERTIFICATE` entries and, for PKCS#7 signedData,
@@ -805,7 +805,7 @@ directory is observed absence of that table. See
 Inspect PE import and delay-load tables without executing the image:
 
 ```bash
-rea inspect-pe-imports /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-imports /absolute/path/to/application.exe --json
 ```
 
 The workflow reports DLL names, named and ordinal functions, delay-load
@@ -817,7 +817,7 @@ Inspect a Windows Shell Link (`.lnk`) without resolving or executing the
 target:
 
 ```bash
-rea inspect-windows-shortcut /absolute/path/to/shortcut.lnk --json
+rebuild-rebrand inspect-windows-shortcut /absolute/path/to/shortcut.lnk --json
 ```
 
 The workflow reports header flags and FILETIMEs, IDList items, LinkInfo volume
@@ -830,7 +830,7 @@ Inspect a Windows Prefetch (`.pf`) header without executing the recorded
 program:
 
 ```bash
-rea inspect-artifact /absolute/path/to/GOOGLE.EXE-1A2B3C4D.pf --json
+rebuild-rebrand inspect-artifact /absolute/path/to/GOOGLE.EXE-1A2B3C4D.pf --json
 ```
 
 The workflow reports the executable name and its hash, the declared size beside
@@ -842,7 +842,7 @@ lists stay unknown. See [Windows Prefetch files](../guides/native/windows-prefet
 Inspect ELF PT_NOTE and SHT_NOTE tables without executing the image:
 
 ```bash
-rea inspect-elf-notes /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-notes /absolute/path/to/program --json
 ```
 
 The workflow reports note owners, types, descriptor hashes, and supported
@@ -852,7 +852,7 @@ observed absence of those declarations. See [ELF note tables](../elf-notes.md).
 Inspect DWARF compile units without executing the image:
 
 ```bash
-rea inspect-dwarf-units /absolute/path/to/program --json
+rebuild-rebrand inspect-dwarf-units /absolute/path/to/program --json
 ```
 
 The workflow reads DWARF 2 through 5 unit headers and the unit DIE from an
@@ -866,7 +866,7 @@ opened; pass the DWARF file inside it. See
 Identify a Nim, Zig, GHC, OCaml, D or Fortran toolchain, including in a stripped image:
 
 ```bash
-rea identify-native-toolchain /absolute/path/to/program --json
+rebuild-rebrand identify-native-toolchain /absolute/path/to/program --json
 ```
 
 The workflow lists each observed runtime symbol, message, mangled name, path
@@ -880,8 +880,8 @@ the bytes searched, `--max-version-bytes` bounds the stated versions kept, and
 Inspect ELF separate debug-file linkage without executing the image:
 
 ```bash
-rea inspect-elf-debug-link /absolute/path/to/program --json
-rea inspect-elf-debug-link /absolute/path/to/program --candidate-path /absolute/path/to/program.debug --json
+rebuild-rebrand inspect-elf-debug-link /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-debug-link /absolute/path/to/program --candidate-path /absolute/path/to/program.debug --json
 ```
 
 The workflow reports `.gnu_debuglink` name and CRC32, `.gnu_debugaltlink`
@@ -895,7 +895,7 @@ Inspect ELF needed libraries and required symbol versions without executing
 the image or invoking the dynamic loader:
 
 ```bash
-rea inspect-elf-dependencies /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-dependencies /absolute/path/to/program --json
 ```
 
 The fields, coverage rules and delivery options are documented in
@@ -905,7 +905,7 @@ List ELF and Mach-O initializer and finalizer functions without executing the
 image:
 
 ```bash
-rea inspect-native-initializers /absolute/path/to/program --json
+rebuild-rebrand inspect-native-initializers /absolute/path/to/program --json
 ```
 
 The workflow reports `DT_INIT`, init/fini arrays, legacy `.ctors`/`.dtors`, and
@@ -916,7 +916,7 @@ their resolved targets. Universal Mach-O files need `--architecture`. See
 Inspect ELF unwind function ranges without executing the image:
 
 ```bash
-rea inspect-elf-unwind-ranges /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-unwind-ranges /absolute/path/to/program --json
 ```
 
 The workflow reports FDE start, end, and size, the containing section, an exact
@@ -931,7 +931,7 @@ List Mach-O function starts and data-in-code entries without executing the
 image:
 
 ```bash
-rea inspect-macho-function-starts /absolute/path/to/program --json
+rebuild-rebrand inspect-macho-function-starts /absolute/path/to/program --json
 ```
 
 The workflow reports `LC_FUNCTION_STARTS` VM addresses and `LC_DATA_IN_CODE`
@@ -942,7 +942,7 @@ need `--architecture`. Counts cover every entry. See
 Inspect an Apple `.ips` crash report without executing a target:
 
 ```bash
-rea inspect-apple-ips /absolute/path/to/report.ips --json
+rebuild-rebrand inspect-apple-ips /absolute/path/to/report.ips --json
 ```
 
 The workflow reports first-line metadata, process/exception/termination facts,
@@ -953,7 +953,7 @@ Inspect Linux kernel module metadata without executing the module or requiring
 `modinfo`:
 
 ```bash
-rea inspect-kernel-module /absolute/path/to/module.ko --json
+rebuild-rebrand inspect-kernel-module /absolute/path/to/module.ko --json
 ```
 
 The workflow reports ordered `.modinfo` keys (duplicate `alias` and `parm`
@@ -973,8 +973,8 @@ Read a Linux kernel image's version banner and embedded `CONFIG_IKCONFIG`
 build config without executing it:
 
 ```bash
-rea inspect-kernel-build-config /absolute/path/to/vmlinux --json
-rea inspect-kernel-build-config /absolute/path/to/bzImage --name CONFIG_MODULE_SIG --json
+rebuild-rebrand inspect-kernel-build-config /absolute/path/to/vmlinux --json
+rebuild-rebrand inspect-kernel-build-config /absolute/path/to/bzImage --name CONFIG_MODULE_SIG --json
 ```
 
 The workflow reports the banner version, builder, and compiler, the config
@@ -989,7 +989,7 @@ Inspect a CPython 3.7–3.15 `.pyc` header and nested marshal code objects
 without executing bytecode or installing Python:
 
 ```bash
-rea inspect-python-pyc /absolute/path/to/module.pyc --json
+rebuild-rebrand inspect-python-pyc /absolute/path/to/module.pyc --json
 ```
 
 The workflow reports the pinned CPython version for the magic, PEP 552 hash or
@@ -1000,7 +1000,7 @@ Inspect a Python wheel (`.whl`) without installing it, importing it or
 contacting a package index:
 
 ```bash
-rea inspect-python-wheel /absolute/path/to/demo_pkg-1.2.3-py3-none-any.whl --json
+rebuild-rebrand inspect-python-wheel /absolute/path/to/demo_pkg-1.2.3-py3-none-any.whl --json
 ```
 
 The workflow reports the file name's tags, `METADATA` and `WHEEL` fields,
@@ -1012,7 +1012,7 @@ Inspect a local Debian `.deb` without installing it or running maintainer
 scripts:
 
 ```bash
-rea inspect-deb-package /absolute/path/to/hello_2.03-1_all.deb --json
+rebuild-rebrand inspect-deb-package /absolute/path/to/hello_2.03-1_all.deb --json
 ```
 
 The workflow reports the ar members, control identity and parsed
@@ -1023,7 +1023,7 @@ lzma are unsupported. See [Debian package inspection](../deb-package.md).
 Inspect an Erlang BEAM file without executing bytecode:
 
 ```bash
-rea inspect-erlang-beam /absolute/path/to/app.beam --json
+rebuild-rebrand inspect-erlang-beam /absolute/path/to/app.beam --json
 ```
 
 The workflow reports IFF chunk names, atom tables, exports, imports, lambdas,
@@ -1034,8 +1034,8 @@ Inspect a Maven POM or Gradle module-metadata file without running Maven or
 Gradle, resolving a tree, or contacting a repository:
 
 ```bash
-rea inspect-maven-gradle-metadata /absolute/path/to/pom.xml --json
-rea inspect-maven-gradle-metadata /absolute/path/to/demo-1.2.3.module --json
+rebuild-rebrand inspect-maven-gradle-metadata /absolute/path/to/pom.xml --json
+rebuild-rebrand inspect-maven-gradle-metadata /absolute/path/to/demo-1.2.3.module --json
 ```
 
 The workflow reports coordinates as spelled, dependency and
@@ -1046,7 +1046,7 @@ unresolved property or parent references. See
 Inspect a NuGet `.nupkg` without restoring the package or contacting a feed:
 
 ```bash
-rea inspect-nuget-nupkg /absolute/path/to/Demo.Package.1.2.3.nupkg --json
+rebuild-rebrand inspect-nuget-nupkg /absolute/path/to/Demo.Package.1.2.3.nupkg --json
 ```
 
 The workflow reports package identity, license and repository fields as present,
@@ -1058,7 +1058,7 @@ Inspect a VS Code `.vsix` without installing the extension or contacting a
 marketplace:
 
 ```bash
-rea inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --json
+rebuild-rebrand inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --json
 ```
 
 The workflow reports identity from `extension.vsixmanifest` and
@@ -1071,7 +1071,7 @@ Inspect an OCI image-layout directory without unpacking a tar, decompressing
 layers, or contacting a registry:
 
 ```bash
-rea inspect-oci-image-layout /absolute/path/to/busybox.oci --json
+rebuild-rebrand inspect-oci-image-layout /absolute/path/to/busybox.oci --json
 ```
 
 The workflow reports layout version, index entries, image config facts, layers,
@@ -1084,17 +1084,17 @@ Scan a local file with YARA rule files you supply, using the installed `yara`
 command or YARA-X's `yr`:
 
 ```bash
-rea inspect-yara-matches /absolute/path/to/sample.bin \
+rebuild-rebrand inspect-yara-matches /absolute/path/to/sample.bin \
   --rule-paths /absolute/path/to/packers.yar --json
 ```
 
 The workflow reports matching rules with tags, metadata and string match
-offsets, bound to the SHA-256 of the file and of each rule file. REA uses
+offsets, bound to the SHA-256 of the file and of each rule file. R&R uses
 `REA_YARA_COMMAND` when set, else `yara` on `PATH`, else `yr` on `PATH`
 (`brew install yara-x` on macOS). A rule that does not compile is an input
 error naming its file. See [YARA rule matches](../guides/native/yara-matches.md).
 
-Complete `rea decompile --json` Evidence can be saved and inspected through
+Complete `rebuild-rebrand decompile --json` Evidence can be saved and inspected through
 `inspect-analysis-view` with an inline source and
 `view: {kind: "native", facet: "pseudocode", offset: 0, limit: 20000}`.
 The projection reads that saved observation without starting a provider;
@@ -1109,20 +1109,20 @@ native target. Substitute
 your target, search text and function name or address in these examples:
 
 ```bash
-rea analyze /absolute/path/to/program --provider ghidra --json
-rea search /absolute/path/to/program "search" --provider ghidra --json
-rea function /absolute/path/to/program main --provider ghidra --json
-rea decompile /absolute/path/to/program 0x1000 --provider ghidra --json
-rea xrefs /absolute/path/to/program 0x1000 --provider ghidra --json
-rea trace /absolute/path/to/program "search" --provider ghidra --json
+rebuild-rebrand analyze /absolute/path/to/program --provider ghidra --json
+rebuild-rebrand search /absolute/path/to/program "search" --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/program main --provider ghidra --json
+rebuild-rebrand decompile /absolute/path/to/program 0x1000 --provider ghidra --json
+rebuild-rebrand xrefs /absolute/path/to/program 0x1000 --provider ghidra --json
+rebuild-rebrand trace /absolute/path/to/program "search" --provider ghidra --json
 ```
 
 `analyze` and `inspect` share the native overview workflow. `function` returns
 a function dossier; `decompile` returns pseudocode. For assembly instructions
-alone, use `rea instructions`. A macOS `.app` bundle can be supplied directly.
+alone, use `rebuild-rebrand instructions`. A macOS `.app` bundle can be supplied directly.
 
 A complete dossier can reach several megabytes of value-flow and references.
-`rea function ... --detail summary --evidence_output /absolute/path/dossier.json` returns the
+`rebuild-rebrand function ... --detail summary --evidence_output /absolute/path/dossier.json` returns the
 compact summary and saves the complete dossier as an Evidence bundle, never
 overwriting an existing file. Page that bundle without reanalysis by naming it
 as an `inspect-analysis-view` source, selecting the summary's
@@ -1131,7 +1131,7 @@ as an `inspect-analysis-view` source, selecting the summary's
 MCP `analyze_function` defaults to the same summary and retains the complete
 dossier in the session for `inspect_analysis_view`.
 
-Run `rea --help` or a command's `--help` for arguments and output options.
+Run `rebuild-rebrand --help` or a command's `--help` for arguments and output options.
 The [generated catalog](../reference/mcp-contracts.md#generated-catalog) lists all CLI commands and MCP
 tools. Provider-specific target support is described in the
 [native guide](../guides/native/native-investigation.md), [DOS guide](../providers/ghidra-dos.md),
@@ -1143,19 +1143,19 @@ tools. Provider-specific target support is described in the
 List the available providers and their supported operations:
 
 ```bash
-rea providers --json
-rea capabilities --json
+rebuild-rebrand providers --json
+rebuild-rebrand capabilities --json
 ```
 
 These commands describe binary-session providers and auxiliary capabilities.
 For the complete MCP surface, use the connected server's tool list and the
 session's advertised availability; individual guides describe prerequisites.
 
-With automatic selection, REA uses the single available provider that supports
+With automatic selection, R&R uses the single available provider that supports
 the target. When several providers support it, select one explicitly:
 
 ```bash
-rea analyze /absolute/path/to/program --provider hopper
+rebuild-rebrand analyze /absolute/path/to/program --provider hopper
 ```
 
 Set `REA_ANALYSIS_PROVIDER` for a standing preference. An explicit `--provider`
@@ -1179,7 +1179,7 @@ entries record a refused kind, format, architecture, or role. An availability-on
 message describes the recorded rejections without claiming that every provider
 is unconfigured or that target support is known.
 For Hopper, Ghidra, IDA, JADX, and Kuna, run
-`rea doctor --provider ID --json` to diagnose the selected engine;
+`rebuild-rebrand doctor --provider ID --json` to diagnose the selected engine;
 `--provider desktop_build` checks the desktop application build host instead of
 an analysis engine. Other adapters,
 such as `pwntools-elf`, report their configuration requirements directly and are
@@ -1210,7 +1210,7 @@ For one-shot commands, `details.limit` reports `scope: "rea-invocation"` and
 `parameter`) for a new invocation and rerun. For example, a Ghidra decompile
 deadline names `REA_GHIDRA_DECOMPILE_TIMEOUT_SECONDS`.
 
-`rea debug-with-gdb` and `rea debug-with-rizin` hold their debugger only for the
+`rebuild-rebrand debug-with-gdb` and `rebuild-rebrand debug-with-rizin` hold their debugger only for the
 command's own process. GDB's optional `--executable ./program` hashes and loads
 that initial file before running the caller's console command, without starting
 the inferior automatically. The Evidence target retains this initial file
@@ -1222,7 +1222,7 @@ If cleanup cannot confirm the debugger stopped, they print
 names the process, as does `retained_debugger_pids` in `details.diagnostics`, or
 in `details.diagnostics.cleanup_error.details.diagnostics` when the command also
 failed or was interrupted. Exiting closes the debugger's command and output pipes.
-REA does not establish what the debugger or its target does next, so check that
+R&R does not establish what the debugger or its target does next, so check that
 process. An MCP server that shuts down likewise exits with status 1 instead of
 waiting on a debugger it could not stop. It names the process on stderr and as
 `retained_debugger_pids` in its error log.
@@ -1235,7 +1235,7 @@ output and partial observations remain in the original details.
 
 ## Save and reuse analysis snapshots
 
-A snapshot retains successful analysis results for later queries. REA reuses
+A snapshot retains successful analysis results for later queries. R&R reuses
 an exact result when the target bytes, operation, parameters, provider and
 settings match. Mutations and cursor-dependent calls are excluded from the
 cache. Snapshot files are local and use owner-only permissions.
@@ -1274,9 +1274,9 @@ cannot be retained, the entire history is excluded instead of reverting the
 question to an earlier revision or disposition.
 
 ```bash
-rea analyze /absolute/path/to/program --provider ghidra --snapshot /absolute/path/to/analysis/program.json
+rebuild-rebrand analyze /absolute/path/to/program --provider ghidra --snapshot /absolute/path/to/analysis/program.json
 # Repeat the same query to reuse its saved result.
-rea analyze /absolute/path/to/program --provider ghidra --snapshot /absolute/path/to/analysis/program.json
+rebuild-rebrand analyze /absolute/path/to/program --provider ghidra --snapshot /absolute/path/to/analysis/program.json
 ```
 
 An exact CLI cache hit is normally read before starting a provider process.
@@ -1376,7 +1376,7 @@ known profile facts. Unknown version or profile facts remain unknown.
 Generic retention, imports, and snapshot replay preserve supplied metadata,
 including its absence; opening another provider does not rewrite history.
 Artifact, browser, managed, and capture output does not acquire native selection
-metadata. REA-derived summaries and views cite their attributed native sources
+metadata. R&R-derived summaries and views cite their attributed native sources
 without claiming to be native observations themselves.
 
 Selection metadata on an Evidence envelope does not change its `evidence_id`.
@@ -1389,21 +1389,21 @@ inferences and unresolved findings. Validate an existing bundle, export its
 canonical form, or compare two supplied bundles:
 
 ```bash
-rea evidence-import /absolute/path/to/evidence/bundle.json
-rea evidence-export /absolute/path/to/evidence/bundle.json /absolute/path/to/evidence/canonical.json
-rea compare /absolute/path/to/evidence/left.json /absolute/path/to/evidence/right.json
-rea compare left.json right.json --record-pairs '[{"left_evidence_id":"ev_<left-sha256>","right_evidence_id":"ev_<right-sha256>"}]' --json
+rebuild-rebrand evidence-import /absolute/path/to/evidence/bundle.json
+rebuild-rebrand evidence-export /absolute/path/to/evidence/bundle.json /absolute/path/to/evidence/canonical.json
+rebuild-rebrand compare /absolute/path/to/evidence/left.json /absolute/path/to/evidence/right.json
+rebuild-rebrand compare left.json right.json --record-pairs '[{"left_evidence_id":"ev_<left-sha256>","right_evidence_id":"ev_<right-sha256>"}]' --json
 ```
 
-`rea compare` is the CLI form of the MCP `compare_bundles` tool.
+`rebuild-rebrand compare` is the CLI form of the MCP `compare_bundles` tool.
 
-`rea evidence-import` performs process-local bundle authentication and
+`rebuild-rebrand evidence-import` performs process-local bundle authentication and
 validation, reporting record and Unknown-revision counts. `unknowns_added`
 counts revisions, not distinct Unknown IDs. It does not retain records in a
 separate or background MCP server process. To retain records across calls in an
 active MCP session, use the MCP tool `import_evidence_bundle` in that session.
 
-`rea compare` compares records by Evidence identity and explicit pairs. It does
+`rebuild-rebrand compare` compares records by Evidence identity and explicit pairs. It does
 not read artifact contents: the inventories of two builds are unresolved
 records, or one opaque change when you pair them. Use `compare-artifacts`,
 described at the end of this section, to compare their contents.
@@ -1414,9 +1414,9 @@ to export its Evidence for comparison.
 
 `--record-pairs` accepts an inline JSON array or the path to a local JSON
 file containing that array, matching MCP `compare_bundles.record_pairs`. For a
-file, use `rea compare left.json right.json --record-pairs pairs.json --json`.
+file, use `rebuild-rebrand compare left.json right.json --record-pairs pairs.json --json`.
 Pair IDs must exist on their named sides and be one-to-one. Without pairs,
-one-sided membership remains unknown; REA does not infer correspondence from
+one-sided membership remains unknown; R&R does not infer correspondence from
 position or display names.
 
 Exports preserve an existing destination unless `--overwrite` is explicit.
@@ -1425,7 +1425,7 @@ To discover records in a saved bundle without returning their payloads, page
 its metadata with `inspect-evidence-bundle`:
 
 ```bash
-rea inspect-evidence-bundle '{"path":"/absolute/path/to/evidence/bundle.json","detail":"summary","filters":{"operation":"analyze_function"},"offset":0,"limit":64}' --json
+rebuild-rebrand inspect-evidence-bundle '{"path":"/absolute/path/to/evidence/bundle.json","detail":"summary","filters":{"operation":"analyze_function"},"offset":0,"limit":64}' --json
 ```
 
 For paging defaults, continuation, ordering and counts, see the
@@ -1436,7 +1436,7 @@ still reads and authenticates the complete selected bundle before producing the
 metadata page.
 
 Atomic Evidence output stages on the selected destination's filesystem. If the
-OS pathname ceiling prevents its internal staging name, REA retries in a shorter
+OS pathname ceiling prevents its internal staging name, R&R retries in a shorter
 ancestor on that same filesystem and removes the unused stage. Existing output
 protection still applies. A genuine pathname refusal uses `resource_constraint`
 with `details.reason: path-limit` and `boundary: filesystem-path`.
@@ -1495,9 +1495,9 @@ can leave a summary in the redirected file. Neither command can use that file
 as a complete inventory.
 
 ```bash
-rea inspect-artifact old.zip --detail complete --json > old.json
-rea inspect-artifact new.zip --detail complete --json > new.json
-rea compare-artifacts '{"left":{"kind":"evidence-file","path":"old.json"},"right":{"kind":"evidence-file","path":"new.json"}}' --json
+rebuild-rebrand inspect-artifact old.zip --detail complete --json > old.json
+rebuild-rebrand inspect-artifact new.zip --detail complete --json > new.json
+rebuild-rebrand compare-artifacts '{"left":{"kind":"evidence-file","path":"old.json"},"right":{"kind":"evidence-file","path":"new.json"}}' --json
 ```
 
 A one-shot `compare-artifacts` command keeps no session Evidence, so it refuses a
@@ -1507,7 +1507,7 @@ For an artifact summary selected from a bundle, include its complete parent
 inventory in the same bundle. The command resolves that parent from the
 authenticated file records; a summary-only file cannot supply missing facts.
 
-`rea cluster-artifacts` reads two or more complete inventory or inspection
+`rebuild-rebrand cluster-artifacts` reads two or more complete inventory or inspection
 Evidence files and partitions them by exact root content digest. It indexes
 byte-identified content as shared, partially shared, unique or unresolved.
 `--shared-member-minimum` sets how many members establish sharing;
@@ -1521,7 +1521,7 @@ Incomplete inventories cannot establish uniqueness; unresolved singleton
 groups remain distinct from proven unique content.
 
 ```bash
-rea cluster-artifacts --member old.json --member new.json \
+rebuild-rebrand cluster-artifacts --member old.json --member new.json \
   --detail summary --evidence_output clusters.json --json
 ```
 
@@ -1542,9 +1542,9 @@ load that filename or apply Node's runtime file-URL admission policy.
 Import an older source tree to compare with the current artifact:
 
 ```bash
-rea import-reference-source /absolute/path/to/source
-rea import-reference-source /absolute/path/to/source --detail summary --outline-depth 2 --json
-rea import-reference-source /absolute/path/to/source --exclude-paths '["vendor/","*.generated","!keep.generated"]'
+rebuild-rebrand import-reference-source /absolute/path/to/source
+rebuild-rebrand import-reference-source /absolute/path/to/source --detail summary --outline-depth 2 --json
+rebuild-rebrand import-reference-source /absolute/path/to/source --exclude-paths '["vendor/","*.generated","!keep.generated"]'
 ```
 
 The default (`--detail full`) returns the complete `HistoricalSourceGraph`.
@@ -1629,14 +1629,14 @@ the graph keeps its observed children and records the root failure as a
 top-level limitation. That partial inventory does not establish absence among
 unexamined children. POSIX directory-entry bytes that are not valid UTF-8 cannot
 be represented as graph paths; the containing directory (or root) is marked
-unsupported, and REA does not access the entry through a replacement-character
+unsupported, and R&R does not access the entry through a replacement-character
 name. Symlink targets are read as bytes too: a target that is not valid UTF-8
 is retained as an unreadable symlink with its bytes reported in the limitation,
 and is never resolved through a replacement-character path. Readable siblings
 remain inventoried.
 
 JavaScript and TypeScript import parsing requires valid UTF-8. Malformed source
-bytes retain their original hashes and sizes with a decoding diagnostic; REA
+bytes retain their original hashes and sizes with a decoding diagnostic; R&R
 does not infer module targets from replacement characters. Exact dynamic-import
 strings, expression-free templates and runtime-transparent TypeScript wrappers
 retain their targets; computed imports remain unknown. TypeScript import-equals
@@ -1646,7 +1646,7 @@ and `typeof import("./dep")`) and declarations inside ambient module bodies;
 these source relationships do not assert runtime loading. Language labels retain
 the conventional case-sensitive `.C` (C++) and `.M` (Objective-C++) suffixes.
 
-REA derives historical CommonJS paths only when the selected loader and its
+R&R derives historical CommonJS paths only when the selected loader and its
 base are proven: this includes the exact
 `createRequire(new URL("./file.cjs", import.meta.url))` form and
 `require.resolve` with `{ paths: [__dirname] }`. Exact optional-call forms such
@@ -1677,7 +1677,7 @@ when they name the same file. CommonJS requests retain literal filename semantic
 for percent signs, query marks and fragments.
 
 Historical-source import requires safe no-follow file opens on Linux or
-macOS. Native Windows returns `unsupported_host`; use Linux REA inside WSL
+macOS. Native Windows returns `unsupported_host`; use Linux R&R inside WSL
 or another supported host. See
 [source-to-bundle comparison](../guides/javascript/javascript-application-workflows.md#historical-source-to-bundle-comparison)
 for mapping identities, inferences and unknowns.
@@ -1702,18 +1702,18 @@ user permissions; consult the chosen guide for host requirements and effects.
 
 ## Start the MCP server
 
-Start REA's MCP server with `rea mcp` (or `rea --mcp`). The per-command
+Start R&R's MCP server with `rebuild-rebrand mcp` (or `rebuild-rebrand --mcp`). The per-command
 `rea <command> --mcp` form returns `MCP_MODE_REMOVED` and points to
-`rea mcp`.
+`rebuild-rebrand mcp`.
 
 ## Serve MCP over streamable HTTP
 
-`rea mcp` speaks stdio to the client that launched it. To serve the same MCP
+`rebuild-rebrand mcp` speaks stdio to the client that launched it. To serve the same MCP
 catalog over streamable HTTP for one local client, such as an agent environment
 runtime, start the dispatcher entry with `--http`:
 
 ```sh
-rea mcp --http --port 8765
+rebuild-rebrand mcp --http --port 8765
 ```
 
 `--host` and `--port` default to `MCP_HOST` and `MCP_PORT` from the environment,
@@ -1729,14 +1729,14 @@ after hostname normalization; the explicit list replaces `MCP_ALLOWED_HOSTS`.
 For example:
 
 ```sh
-rea mcp --http --host 0.0.0.0 --allowed-hosts 127.0.0.1,rea.lan
+rebuild-rebrand mcp --http --host 0.0.0.0 --allowed-hosts 127.0.0.1,rea.lan
 ```
 
 Requests with a different `Host` or browser `Origin` receive `403`; a missing
 `Origin` is accepted. The announced client URL uses the bound hostname when
 admitted, otherwise the first declared hostname, with the actual bound port.
 It is written to stderr as one JSON log line (`"msg":"MCP transport listening"`) whatever `REA_LOG_LEVEL`
-is set to; nothing is written to stdout. `rea mcp --http --help` lists the accepted options. The listener serves
+is set to; nothing is written to stdout. `rebuild-rebrand mcp --http --help` lists the accepted options. The listener serves
 one client at a time: a session ends with the client's `DELETE`, and a client
 that connects while another session is open takes it over, so a client that
 exited without ending its session needs no restart. The listener runs until
@@ -1747,7 +1747,7 @@ entry keep stdio.
 
 ## Serve an environment manifest
 
-`rea environment-serve <manifest.json> --evidence <capture.json>
+`rebuild-rebrand environment-serve <manifest.json> --evidence <capture.json>
 [--replay-only] [--host H] [--port N]` serves an environment manifest
 projected by `inspect-analysis-view` as an agent environment: an MCP server at
 `/mcp`, the environment card at `/.well-known/agent-env.json`, and a
@@ -1769,17 +1769,17 @@ member is `{"served": true, "evidence_id": …}`,
 [serve from the state](../agent-environments.md#serve-from-the-state).
 
 ```sh
-rea environment-serve manifest.json --evidence capture.json --port 8765
+rebuild-rebrand environment-serve manifest.json --evidence capture.json --port 8765
 ```
 
-`--host` and `--port` resolve like `rea mcp --http`: flags, then `MCP_HOST` and
+`--host` and `--port` resolve like `rebuild-rebrand mcp --http`: flags, then `MCP_HOST` and
 `MCP_PORT`, then `127.0.0.1` and an ephemeral port. A non-loopback bind requires
 `MCP_ALLOWED_HOSTS` with the same hostname rules and Host/Origin gates as above.
 `environment-serve` uses this environment setting; `--allowed-hosts` belongs to
-`rea mcp --http`. For example:
+`rebuild-rebrand mcp --http`. For example:
 
 ```sh
-MCP_ALLOWED_HOSTS=127.0.0.1,rea.lan rea environment-serve manifest.json --evidence capture.json --host 0.0.0.0
+MCP_ALLOWED_HOSTS=127.0.0.1,rea.lan rebuild-rebrand environment-serve manifest.json --evidence capture.json --host 0.0.0.0
 ```
 
 `ENVIRONMENT_NAME` renames
@@ -1791,7 +1791,7 @@ return and do not establish.
 
 ## Build an environment bundle
 
-`rea environment-build <capture> [dir] [--name <name>] [--template-rule <rule> ...]
+`rebuild-rebrand environment-build <capture> [dir] [--name <name>] [--template-rule <rule> ...]
 [--format-rules-only] [--package-tarball <path>] [--capture-timeout-ms <ms>] [--dry-run]` builds the bundle
 `environment-export` writes from one recorded capture: a `.har` file, which it
 inspects as `inspect-web-network-capture` does, or capture Evidence JSON from
@@ -1808,7 +1808,7 @@ and why each write is withheld with a hint, the files, warnings and the next
 command. `--dry-run` writes nothing and may omit the directory.
 
 ```sh
-rea environment-build grafana.har ./grafana --json
+rebuild-rebrand environment-build grafana.har ./grafana --json
 ```
 
 See [agent environments](../agent-environments.md#build-a-bundle-in-one-step)
@@ -1816,7 +1816,7 @@ for the report, the hints and what the bundle ships.
 
 ## Export an environment bundle
 
-`rea environment-export <manifest.json> --evidence <capture.json> <dir>
+`rebuild-rebrand environment-export <manifest.json> --evidence <capture.json> <dir>
 [--package-tarball <path>] [--name <override>]` writes the same manifest and
 capture pair as a bundle folder the agentenv framework runs with
 `agent-env run <dir>`. It reads each file once, authenticates and cross-checks
@@ -1827,16 +1827,16 @@ copies the bytes it authenticated, refuses to write into a directory that
 exists and is not empty, and never overwrites a file.
 
 ```sh
-rea environment-export manifest.json --evidence capture.json ./grafana-example --json
+rebuild-rebrand environment-export manifest.json --evidence capture.json ./grafana-example --json
 ```
 
 The folder holds a `README.md` with the bundle's provenance, an env folder
-`envs/<name>/` with a `Dockerfile` that installs this exact `rea-agents`
+`envs/<name>/` with a `Dockerfile` that installs this exact `rebuild-rebrand`
 version and serves the copied `manifest.json` and `evidence.json` (written
 with mode `0600` on POSIX; Windows retains inherited ACLs) with
 `environment-serve` (from the state by default), a Python verifier under
 `artifacts/check_<name>/` that checks the served tool count and one served
-answer, and the smoke task `tasks/smoke.json`. `--package-tarball` copies a packed `rea-agents`
+answer, and the smoke task `tasks/smoke.json`. `--package-tarball` copies a packed `rebuild-rebrand`
 tarball into the env folder and installs it instead of the registry package,
 which is how the hosted lane proves a checkout rather than a release. `--name`
 replaces the manifest's kebab-case name as the env folder and env id; a device
@@ -1847,7 +1847,7 @@ of the serve command's stopped document. See
 [agent environments](../agent-environments.md#export-a-bundle) for the folder
 layout and what the smoke task checks.
 
-`rea environment-export` prints the written files and exits `0` on success.
+`rebuild-rebrand environment-export` prints the written files and exits `0` on success.
 Input-pair refusals, an occupied destination, a missing package tarball, and
 invalid labels fail before writing output. Host permission failures identify
 whether reading or writing was denied and retain the affected path.
@@ -1868,7 +1868,7 @@ separate obligation.
 
 ## Compare an environment with its application
 
-`rea environment-compare <manifest.json> --evidence <capture.json> --probe <probe.json> [--probe <probe.json> ...]`
+`rebuild-rebrand environment-compare <manifest.json> --evidence <capture.json> --probe <probe.json> [--probe <probe.json> ...]`
 compares the environment the pair serves with probe captures of the application it came from. Each probe is capture
 Evidence of one call sequence recorded against the application after a reset; the environment's state is reset before
 each probe, every request to the application's origin is answered as the served environment answers it, and the
@@ -1879,24 +1879,24 @@ without response bodies, or without the request bodies its writes need. See
 [agent environments](../agent-environments.md#measure-fidelity-against-the-application) for the report.
 
 ```sh
-rea environment-compare manifest.json --evidence capture.json --probe probe.json --json
+rebuild-rebrand environment-compare manifest.json --evidence capture.json --probe probe.json --json
 ```
 
 ## Report version and runtime
 
-`rea --version` prints the package version. Add an output format to get the
+`rebuild-rebrand --version` prints the package version. Add an output format to get the
 version with the runtime and platform context that a support request needs:
 
 Version reports do not initialize analysis providers. Invalid global settings
 or output options still report their usual errors.
 
 ```bash
-rea --version --json
+rebuild-rebrand --version --json
 ```
 
 ```json
 {
-  "name": "rea-agents",
+  "name": "rebuild-rebrand",
   "version": "6.7.0",
   "runtime": { "id": "node", "version": "24.22.1" },
   "platform": "linux",
@@ -1916,7 +1916,7 @@ rea --version --json
 | `runtime.node_compatibility_version` | Bun only: the Node.js version it reports compatibility with.                                                   |
 | `platform`, `architecture`           | Node.js `process.platform` and `process.arch`, such as `linux` and `x64`.                                      |
 | `supported_runtime.range`            | Supported Node.js range.                                                                                       |
-| `supported_runtime.satisfied`        | Whether this runtime is supported, judged as `rea doctor` judges it; Bun by its Node.js compatibility version. |
+| `supported_runtime.satisfied`        | Whether this runtime is supported, judged as `rebuild-rebrand doctor` judges it; Bun by its Node.js compatibility version. |
 
 The field names are stable. The report contains no paths, environment values,
 user or host names, and it starts no provider and reads no target.
@@ -1924,25 +1924,25 @@ user or host names, and it starts no provider and reads no target.
 For a version report, `--format` accepts `json`, `jsonl`, `yaml`, `md`, and `toon`.
 JSON is indented on a terminal and compact when piped or redirected. JSONL
 writes one record. CSV and TSV require a row collection, so
-`rea --version --format csv` and its TSV equivalent exit with status `1` and
+`rebuild-rebrand --version --format csv` and its TSV equivalent exit with status `1` and
 `UNSUPPORTED_OUTPUT_COMBINATION`. To get a tab-separated row with the package
 version, runtime version, and platform, pass the JSON report to `jq`:
 
 ```bash
-rea --version --json | jq -r '[.version, .runtime.version, .platform] | @tsv'
+rebuild-rebrand --version --json | jq -r '[.version, .runtime.version, .platform] | @tsv'
 ```
 
-`--help` takes precedence. Both `rea --version --json --filter-output version`
-and `rea --version --json --full-output` print the plain version.
-`rea --version --json --token-limit 5` returns
-`UNSUPPORTED_OUTPUT_COMBINATION`. Use `rea doctor` for provider and host readiness.
+`--help` takes precedence. Both `rebuild-rebrand --version --json --filter-output version`
+and `rebuild-rebrand --version --json --full-output` print the plain version.
+`rebuild-rebrand --version --json --token-limit 5` returns
+`UNSUPPORTED_OUTPUT_COMBINATION`. Use `rebuild-rebrand doctor` for provider and host readiness.
 
 ## Output and exit status
 
 Commands reject surplus positional arguments before execution, including commands
 that accept no positionals. Use `rea <command> --help` for the declared argument
 shape; a final variadic argument continues to accept multiple values.
-`rea mcp add` accepts options only and rejects unknown options before reading or
+`rebuild-rebrand mcp add` accepts options only and rejects unknown options before reading or
 backing up client settings or starting registration. Its `--agent` and
 `--command`/`-c` options accept spaced and equals forms. Values must be nonempty; a following flag does not satisfy a spaced option's
 missing value.
@@ -1954,17 +1954,17 @@ arguments are preserved, including an empty argument after the executable. An
 empty executable, unfinished quote or NUL character fails before registration. For example:
 
 ```sh
-rea mcp add --agent cursor --command '"/path with spaces/server" "" --mcp' --json
+rebuild-rebrand mcp add --agent cursor --command '"/path with spaces/server" "" --mcp' --json
 ```
 
 The registered executable is `/path with spaces/server`, with arguments `""` and
 `--mcp`. Windows backslashes use the same literal rules after the invoking shell
-has passed the option value. With no `--command`, REA uses its exact current
+has passed the option value. With no `--command`, R&R uses its exact current
 runtime and entrypoint arguments without converting them to text and parsing them
 again. No package acquisition or server execution occurs during registration.
 `--no-global` refuses any selection requiring global storage before writing files.
 
-`rea mcp add --schema --json` returns the named input and output JSON Schemas.
+`rebuild-rebrand mcp add --schema --json` returns the named input and output JSON Schemas.
 Successful and partial registration reports contain the exact `command`, `args`
 and a `clients` outcome list. `ok` is true only when every selected client is
 configured or unchanged. Failed clients retain actionable errors; cancellation
@@ -1985,12 +1985,12 @@ source must be updated before registration can succeed; readonly layers are neve
 copied into the selected file. An unknown project root fails before writing and
 does not fall back to global settings.
 
-`rea mcp add --command` accepts stdio launcher text. An HTTP(S) URL in the
+`rebuild-rebrand mcp add --command` accepts stdio launcher text. An HTTP(S) URL in the
 executable position is refused before any settings change; configure remote MCP
 transport in the client's own settings. Launcher arguments that happen to
 contain URLs remain arguments.
 
-`rea mcp doctor --json` checks production MCP startup and reports child logs in
+`rebuild-rebrand mcp doctor --json` checks production MCP startup and reports child logs in
 `diagnostics`. It drains stderr while retaining at most its first 64 KiB of raw
 bytes as text, omitting a final UTF-8 code point if it crosses that byte limit.
 `stderr_bytes` counts all observed bytes, including omitted output;
@@ -2042,7 +2042,7 @@ redirected, which keeps large results smaller for agents and scripts; pipe
 through `jq .` for indented files. A formatting refusal exits nonzero even when
 the underlying operation succeeded.
 
-In `--format md` headings, dots separate nested keys. REA quotes a key as a
+In `--format md` headings, dots separate nested keys. R&R quotes a key as a
 JSON string if it is empty, contains a dot, or starts with a double quote.
 For example, a literal key named `build.id` appears as `"build.id"`, while
 `id` under `build` appears as `build.id`.
@@ -2072,11 +2072,11 @@ For an artifact inventory request that selects the `occurrences` collection
 and includes `logical_path` and `artifact_id` in its view fields:
 
 ```bash
-rea inspect-analysis-view request.json --format csv \
+rebuild-rebrand inspect-analysis-view request.json --format csv \
   --filter-output normalized_result.items --columns logical_path,artifact_id
 ```
 
-The first line is a REA metadata record,
+The first line is a R&R metadata record,
 `# rea-delimited-v1 <JSON>`. It carries the selected path, view request, limitations and unknowns,
 coverage, source coverage and completeness, command, and duration. A metadata
 value of `null` means that the selected row collection did not provide that
@@ -2138,11 +2138,11 @@ the CLI result should use JSON; either argument order is accepted.
 | `3`       | `audit-release-exposure` completed with `--fail-on` and an exposed check meets that severity. Unknown and unassessed checks do not change this status.                                                                                                                                                                                                                                 |
 | `128 + N` | Signal-derived status. An unhandled signal may have ended the process, with the shell or runtime preserving the conventional status; a command may instead have handled the signal, waited for its operation and cleanup to settle, and assigned the same status (`130` for SIGINT, `143` for SIGTERM). In the handled case, it may also have printed a structured `cancelled` result. |
 
-`rea mcp --http` is long-running and prints no structured result. It exits
+`rebuild-rebrand mcp --http` is long-running and prints no structured result. It exits
 `130` on SIGINT or `143` on SIGTERM after closing the listener, the session and
 its providers, and `1` when that cleanup fails.
 
-`rea environment-serve` is also long-running: it serves until SIGINT or
+`rebuild-rebrand environment-serve` is also long-running: it serves until SIGINT or
 SIGTERM, closes the listener, then prints one structured
 `{"status":"stopped", …}` document naming the URL, environment and tool count
 and exits `130` or `143` through the shared cancellation handler below.
@@ -2156,7 +2156,7 @@ server resources. It preserves a primary listener diagnostic, or a
 tool count and Evidence identifiers. The successful `stopped` document is
 returned only after cleanup is confirmed. The same in-process server owner
 retains failed stages for retry; the CLI exposes no separate retry command.
-`rea environment-build` is one-shot too: it prints its report and exits `0`,
+`rebuild-rebrand environment-build` is one-shot too: it prints its report and exits `0`,
 or prints the refusing stage's structured error and exits `1`, writing nothing
 when the refusal comes before the bundle is written. SIGINT cancels it with a
 `cancelled` error; a cancellation before the bundle stage writes nothing.
@@ -2215,11 +2215,11 @@ A cancelled setup also exits
 unavailable optional providers remain informational for unrelated tasks.
 
 Enable `pipefail` in a supporting shell so a downstream formatter preserves
-REA's failure status:
+R&R's failure status:
 
 ```bash
 set -o pipefail
-rea inspect-artifact ./app.asar --json | jq . > inspection.json
+rebuild-rebrand inspect-artifact ./app.asar --json | jq . > inspection.json
 ```
 
 `--token-count` reports a tokenx estimate for the selected emitted document,
@@ -2240,14 +2240,14 @@ selected phandle references. See [devicetree inspection](../devicetree.md) for
 limits and retained-view pagination.
 
 ```bash
-rea inspect-devicetree /artifacts/board.dtb --json
-rea inspect-devicetree /artifacts/board.dtb --detail summary --evidence_output /artifacts/board-evidence.json --json
+rebuild-rebrand inspect-devicetree /artifacts/board.dtb --json
+rebuild-rebrand inspect-devicetree /artifacts/board.dtb --detail summary --evidence_output /artifacts/board-evidence.json --json
 ```
 
 ### PE TLS and load configuration
 
 ```sh
-rea inspect-pe-load-config /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-load-config /absolute/path/to/application.exe --json
 ```
 
 Reports TLS callbacks and size-covered load-config fields without execution.
@@ -2257,7 +2257,7 @@ Use `--max-callbacks` and `--max-file-bytes` to set read budgets. See
 ### PE overlay
 
 ```sh
-rea inspect-pe-overlay /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-overlay /absolute/path/to/application.exe --json
 ```
 
 Reports where the PE image ends on disk and the bytes appended after it. A
@@ -2267,7 +2267,7 @@ certificate table inside that span is split from the other ranges. Use
 ### Binary hardening
 
 ```sh
-rea inspect-binary-hardening /absolute/path/to/program --json
+rebuild-rebrand inspect-binary-hardening /absolute/path/to/program --json
 ```
 
 Reports ELF, PE, and Mach-O hardening rows without execution. A missing import
@@ -2282,8 +2282,8 @@ sourcemaps and bytecode without running the executable. See
 ### Release exposure
 
 ```sh
-rea audit-release-exposure /absolute/path/to/MyApp.app --json
-rea audit-release-exposure ./dist/MyApp.app --fail-on high --json
+rebuild-rebrand audit-release-exposure /absolute/path/to/MyApp.app --json
+rebuild-rebrand audit-release-exposure ./dist/MyApp.app --fail-on high --json
 ```
 
 Reports what static analysis of a shipped `.app`, install directory, ASAR, or

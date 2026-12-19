@@ -4,31 +4,31 @@ Read this guide only for an observed connection, command, approval or provider
 blocker. Keep the user's target and question in view. Explain what prevented the
 operation and the next useful step; after repair, continue the investigation.
 
-Commands below use an installed `rea`. If none is available, use the package
-invocation in `SKILL.md` when acquiring REA is authorized. Follow the connected
+Commands below use an installed `rebuild-rebrand`. If none is available, use the package
+invocation in `SKILL.md` when acquiring R&R is authorized. Follow the connected
 server's schemas and the installed CLI's help rather than assuming repository
 main and an older release expose the same arguments. Tool-name prefixes belong
-to the client: find the canonical REA operation in its actual tool listing and
+to the client: find the canonical R&R operation in its actual tool listing and
 server association before concluding that it is absent. A shared prefix alone
 does not establish which server an approval wildcard covers. See
-[client tool names and discovery](https://github.com/morluto/rea/blob/main/docs/getting-started/client-configuration.md#client-tool-names-and-discovery).
+[client tool names and discovery](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/getting-started/client-configuration.md#client-tool-names-and-discovery).
 
 ## Choose the remedy from the observed failure
 
 | Observation                                                     | Meaning and next step                                                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No REA tools in the active session                              | If REA was installed as a client plugin, follow the plugin section below. Otherwise inspect registration with `rea doctor --client codex --json`. A skill installation alone does not register MCP.                                                                                                                                                                                   |
+| No R&R tools in the active session                              | If R&R was installed as a client plugin, follow the plugin section below. Otherwise inspect registration with `rebuild-rebrand doctor --client codex --json`. A skill installation alone does not register MCP.                                                                                                                                                                                   |
 | Missing, malformed or stale registration                        | Prepare a scoped setup plan; apply only authorized changes with backups.                                                                                                                                                                                                                                                                                                              |
 | Aligned registration, but no connected tools                    | Restart/reconnect the client. Doctor checks registration; it cannot establish the current agent's connection. Inspect the client's launch error if reconnection fails.                                                                                                                                                                                                                |
-| MCP connection dropped or REA could not start                   | Follow the [recovery ladder](#recovery-ladder). Doctor cannot restore a live connection by itself.                                                                                                                                                                                                                                                                                    |
-| `MCP tool call requires approval, but approval policy is never` | Codex rejected the call before REA executed it. Do not install an engine or repeat setup to solve this client-policy decision. See the approval section below.                                                                                                                                                                                                                        |
-| REA returns `provider_unavailable` or an unavailable tool entry | Read that operation's provider diagnostics or `binary_session.result.tool_availability`. Expand each group's tool names and inherit the shared client requirements unless overridden. Use the operation's availability, reason, and remediation; a complete tool catalog does not imply every operation is available. Request `{"detail": "complete"}` only for provider diagnostics. |
-| `rea` is missing in a child shell, or Node is incompatible      | Inspect the actual shell PATH and launcher/runtime. A prefix installation may be absent from a login shell's PATH; this does not establish a broken MCP registration.                                                                                                                                                                                                                 |
+| MCP connection dropped or R&R could not start                   | Follow the [recovery ladder](#recovery-ladder). Doctor cannot restore a live connection by itself.                                                                                                                                                                                                                                                                                    |
+| `MCP tool call requires approval, but approval policy is never` | Codex rejected the call before R&R executed it. Do not install an engine or repeat setup to solve this client-policy decision. See the approval section below.                                                                                                                                                                                                                        |
+| R&R returns `provider_unavailable` or an unavailable tool entry | Read that operation's provider diagnostics or `binary_session.result.tool_availability`. Expand each group's tool names and inherit the shared client requirements unless overridden. Use the operation's availability, reason, and remediation; a complete tool catalog does not imply every operation is available. Request `{"detail": "complete"}` only for provider diagnostics. |
+| `rebuild-rebrand` is missing in a child shell, or Node is incompatible      | Inspect the actual shell PATH and launcher/runtime. A prefix installation may be absent from a login shell's PATH; this does not establish a broken MCP registration.                                                                                                                                                                                                                 |
 
 If the client cannot launch its shell/sandbox helper or read the installed skill,
 inspect its launch diagnostic. For example, Codex can refuse helper aliases when
 CODEX_HOME is under `/tmp`; use an authorized profile outside the OS temporary
-directory. REA setup cannot repair the client's executor. Preserve the sandbox
+directory. R&R setup cannot repair the client's executor. Preserve the sandbox
 instead of silently disabling it to make an analysis command work.
 
 Static JavaScript and ordinary ZIP inventory need neither Hopper nor Ghidra.
@@ -37,13 +37,13 @@ decompilation, Android analysis and firmware extraction have their own
 bring-your-own prerequisites. Use supported inventory/static evidence when it
 answers part of the question, and name the unavailable evidence separately.
 Do not substitute another target. Label observations from ordinary shell tools
-as such; only actual REA output supplies REA Evidence.
+as such; only actual R&R output supplies R&R Evidence.
 
 ## Distinguish client and server deadlines
 
-A host message such as `timed out awaiting tools/call` with no REA result means
+A host message such as `timed out awaiting tools/call` with no R&R result means
 the client's deadline expired before a result arrived. It does not establish
-that REA finished, canceled successfully, or released all resources. Do not
+that R&R finished, canceled successfully, or released all resources. Do not
 repeat the unchanged analysis. Inspect available session/provider state and
 retained Evidence only when useful; an idle `binary_session` is not proof that
 every target-free operation stopped. Never invent a missing Evidence reference.
@@ -59,12 +59,12 @@ unrelated entries and backups; reconnect/restart as required by the host.
 When configuration is not editable, report the setting needed or use an
 authorized CLI fallback. Do not silently broaden permissions or switch targets.
 
-A returned REA `provider_timeout` instead means the **server/provider** reached
+A returned R&R `provider_timeout` instead means the **server/provider** reached
 its deadline. Follow its `remediation.action` under the
 [recovery ladder](#recovery-ladder) rules, reuse accessible partial Evidence,
 and resolve reported incomplete cleanup before retrying. Raising only the client
 deadline does not change this server budget. For static JavaScript,
-`analysis_timeout_ms` (CLI `rea analyze-javascript-application <path>
+`analysis_timeout_ms` (CLI `rebuild-rebrand analyze-javascript-application <path>
 --analysis-timeout-ms <milliseconds>`) controls each source's
 startup, analysis and transfer deadline in **milliseconds**. Increase that
 budget or reduce semantic work / select exact inventoried `source_paths` when
@@ -73,7 +73,7 @@ the task permits. Omit `source_paths` for all sources; `[]` is invalid.
 does not bound the elapsed time for an entire multi-source application.
 Partial-Evidence inspection can avoid recomputation; an unavailable reader is
 not itself a reason to block a corrected static-analysis retry.
-The `rea analyze <path>` shorthand accepts `--analysis-timeout-ms` for a static
+The `rebuild-rebrand analyze <path>` shorthand accepts `--analysis-timeout-ms` for a static
 JavaScript ASAR or directory target too.
 
 For invalid arguments, use the connected tool's current input schema, or the
@@ -84,17 +84,17 @@ all reported fields before retrying.
 ## Recovery ladder
 
 Follow the returned remediation. Change a request field or a `REA_*` setting
-only when that text explicitly recommends the change. Restart REA when it says
+only when that text explicitly recommends the change. Restart R&R when it says
 the value is read at startup. A mention that a control does not raise a limit
 is not a recommendation to change it. Do not invent a setting. Host memory and
-`NODE_OPTIONS` do not raise a REA admission unless that remediation says so.
+`NODE_OPTIONS` do not raise a R&R admission unless that remediation says so.
 
 - MCP connection dropped: retry that call once only when it is safe to repeat
   or known not to have started. If it may already have changed the target, or
-  it fails again, tell the user REA's connection failed and ask them to restart
-  the MCP client. Do not run `rea doctor` for the drop itself.
-- REA could not start its connection: retry once, then tell the user and ask
-  them to restart the MCP client. Run `rea doctor` when REA could not start or
+  it fails again, tell the user R&R's connection failed and ask them to restart
+  the MCP client. Do not run `rebuild-rebrand doctor` for the drop itself.
+- R&R could not start its connection: retry once, then tell the user and ask
+  them to restart the MCP client. Run `rebuild-rebrand doctor` when R&R could not start or
   tools stay missing after that restart. Do not retry a startup failure that
   returns the same unchanged result.
 - `cleanup_incomplete`, or retained cleanup owners in the error details: retry
@@ -103,13 +103,13 @@ is not a recommendation to change it. Do not invent a setting. Host memory and
   retry.
 - Capacity, when the result is `resource_constraint` and `retryable` is true:
   wait for the active admission to finish, then retry within the reported
-  limits. Do not restart REA to free the slot.
+  limits. Do not restart R&R to free the slot.
 - `configuration_invalid`: when the error reports `update_mode: "runtime"`,
   call `update_analysis_settings` for that setting. When it reports
   `update_mode: "parameter"`, change that call's argument; the setter does not
   accept it. Otherwise correct the named setting in the environment that starts
-  REA (the shell or the MCP registration) and start REA again. Run `rea doctor`
-  to see the `runtime-configuration:` check. Re-run `rea setup` for that client
+  R&R (the shell or the MCP registration) and start R&R again. Run `rebuild-rebrand doctor`
+  to see the `runtime-configuration:` check. Re-run `rebuild-rebrand setup` for that client
   when the registration must carry the new setting, then reconnect.
 - `invalid_request`: correct the reported fields from the current schema. Do
   not repeat the unchanged call.
@@ -119,7 +119,7 @@ is not a recommendation to change it. Do not invent a setting. Host memory and
 When `details.failure_kind` is present, use it to identify the failure and
 the top-level `retry_class` to decide whether to repeat the call. Use
 `details.path` to identify the affected input and `details.reason` to explain
-the failure to the user. REA 7.0 replaced `details.format_failure` with
+the failure to the user. R&R 7.0 replaced `details.format_failure` with
 `details.failure_kind`. For example, `unsupported_target` can identify a
 `malformed` or `truncated` input. A `host_io_failed` result identifies an I/O
 failure. For partial results, read the reported coverage and limits before
@@ -133,30 +133,32 @@ deciding whether more work is needed.
   the selected target no longer matches the one the session opened. Confirm
   the intended target and reopen it before retrying the operation.
 
-## REA installed as a client plugin
+<a id="rr-installed-as-a-client-plugin"></a>
 
-A Claude Code, Codex, or Cursor Marketplace plugin owns its `rea` server and
-this skill. Doctor's `--client` and `--skill` checks and `rea setup` read and
+## R&R installed as a client plugin
+
+A Claude Code, Codex, or Cursor Marketplace plugin owns its `rebuild-rebrand` server and
+this skill. Doctor's `--client` and `--skill` checks and `rebuild-rebrand setup` read and
 write only setup-owned state, so for a plugin-only install they report
-`missing`, and applying setup would add a second `rea` server. If this skill
-was loaded from a plugin, or the client lists a `rea` plugin, do not prepare a
+`missing`, and applying setup would add a second `rebuild-rebrand` server. If this skill
+was loaded from a plugin, or the client lists a `rebuild-rebrand` plugin, do not prepare a
 setup plan for missing tools. Instead:
 
 - Check that the plugin is installed and enabled with the client's own
   listing: `claude plugin list` and `/mcp` in Claude Code, `codex plugin list`
   in Codex, and Cursor's plugin settings for a Marketplace install.
-- Restart or reconnect the client, then read its launch error for the `rea`
+- Restart or reconnect the client, then read its launch error for the `rebuild-rebrand`
   server if tools are still absent. Claude Code and Codex start the plugin's
   bundled runtime; a missing build or version mismatch requires a reinstall,
   or a fresh build when developing from source. A Cursor Marketplace install
   starts `npx` at the version pinned in the plugin's `mcp.json`. A failed
   download needs network access to that published version.
 - Check analysis engines through the connected server's
-  `binary_session.result.tool_availability`. `rea doctor --provider <id> --json`
+  `binary_session.result.tool_availability`. `rebuild-rebrand doctor --provider <id> --json`
   from a shell reports that shell's environment, which can differ from the
   environment the client gave the plugin server. If you still run it through
   the package runner, use the version pinned in the plugin manifest's server
-  entry (`rea-agents@<version>`), not `@latest`, so it matches the server the
+  entry (`rebuild-rebrand@<version>`), not `@latest`, so it matches the server the
   plugin starts.
 
 Use the setup repair below only when the user wants a setup-owned registration
@@ -167,8 +169,8 @@ instead of the plugin, and remove or disable the plugin first.
 For Codex:
 
 ```bash
-rea doctor --client codex --json
-rea setup --client codex --dry-run --json
+rebuild-rebrand doctor --client codex --json
+rebuild-rebrand setup --client codex --dry-run --json
 ```
 
 Use the current supported client's ID: `claude_code`, `claude_desktop`, `codex`,
@@ -189,15 +191,15 @@ package-runner installation and its runtime available while registrations use it
 
 Show the plan's exact paths, backups, changes and bundled-skill replacement.
 Obtain approval for writes when that concrete scope is not already authorized,
-then apply the same scope with `rea setup --client codex --yes`. Add
+then apply the same scope with `rebuild-rebrand setup --client codex --yes`. Add
 `--install-hopper` only when separately needed and explicitly approved. Do not
 install or upgrade unrelated prerequisites. Restart/reconnect, verify tools
 actually appear, and resume the original task. If they remain absent, inspect
 the launch failure rather than looping through setup.
 
-## Codex tool approval is separate from REA readiness
+## Codex tool approval is separate from R&R readiness
 
-REA tools have no permission-grant handshake. Codex can still require approval
+R&R tools have no permission-grant handshake. Codex can still require approval
 because an operation creates owned resources, launches a helper or has cleanup
 effects. An advertised tool or successful doctor result does not override that
 client policy. `workspace-write` alone does not resolve an MCP approval
@@ -215,10 +217,10 @@ disposable Codex profile, current Codex supports per-tool configuration. For
 example, opening and closing an analysis session can be scoped independently:
 
 ```toml
-[mcp_servers.rea.tools.open_binary]
+[mcp_servers.rebuild-rebrand.tools.open_binary]
 approval_mode = "approve"
 
-[mcp_servers.rea.tools.close_binary]
+[mcp_servers.rebuild-rebrand.tools.close_binary]
 approval_mode = "approve"
 ```
 
@@ -228,9 +230,9 @@ Show the proposed config edit and preserve unrelated entries and backups before
 writing. Managed policy can constrain client settings. Consult the
 [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 for the installed client's supported settings. This is an optional recovery
-choice, not a prerequisite for every REA task.
+choice, not a prerequisite for every R&R task.
 
-## Repair an editable REA limit
+## Repair an editable R&R limit
 
 When a budget refusal returns `details.refusal` or `details.limit`, use the
 reported control and `remediation.action` to choose the next step.
@@ -247,9 +249,9 @@ reported control and `remediation.action` to choose the next step.
 
 Runtime defaults affect new work only; explicit per-call arguments take
 precedence and must be corrected directly when selected. Reset restores launch
-values. Updates survive target close/open but disappear on REA restart. They do
+values. Updates survive target close/open but disappear on R&R restart. They do
 not edit host deadlines, response buffers, registrations or fixed limits. See
-[limits and recovery](https://github.com/morluto/rea/blob/main/docs/reference/limits-and-recovery.md#what-agents-do).
+[limits and recovery](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/reference/limits-and-recovery.md#what-agents-do).
 
 ## Continue through an installed CLI
 
@@ -259,20 +261,20 @@ Check the command environment only if the launcher fails:
 command -v rea
 command -v node
 node --version
-rea --version
+rebuild-rebrand --version
 ```
 
 Use the public launcher at its known installation path with a supported existing
 Node on PATH when the child shell loses a prefix installation. Avoid internal
 `dist/cli.js` entrypoints or global toolchain changes. MCP may have its own valid
-launcher even when a shell cannot resolve `rea`.
+launcher even when a shell cannot resolve `rebuild-rebrand`.
 
 For a user-supplied JavaScript tree or ASAR, select output files in the authorized
 workspace and save complete Evidence before reading a view:
 
 ```bash
-rea analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
-rea inspect-analysis-view '{"source":{"kind":"evidence-file","path":"app-evidence.json"},"view":{"kind":"summary"}}'
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
+rebuild-rebrand inspect-analysis-view '{"source":{"kind":"evidence-file","path":"app-evidence.json"},"view":{"kind":"summary"}}'
 ```
 
 The first command writes the complete Evidence to disk. The second reads that

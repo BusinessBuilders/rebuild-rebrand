@@ -63,8 +63,8 @@ reads the stored members, including `text.bin`, to hash them.
 ## CLI
 
 ```sh
-rea inspect-artifact ./SLUS_000.01 --detail summary --evidence_output psx-evidence.json --json
-rea extract-artifact ./SLUS_000.01 --json
+rebuild-rebrand inspect-artifact ./SLUS_000.01 --detail summary --evidence_output psx-evidence.json --json
+rebuild-rebrand extract-artifact ./SLUS_000.01 --json
 ```
 
 ## Opening the text image
@@ -82,8 +82,8 @@ ends before all four bytes.
 
 In a loader that accepts raw little-endian MIPS R3000A images, map `text.bin`
 at `text.address` and start at `initial_pc` if the instruction is present.
-Set GP to `initial_gp` when it is non-zero. REA's `raw-binary` does not admit MIPS,
-and the MIPS Ghidra lane admits ELF images, so REA does not disassemble
+Set GP to `initial_gp` when it is non-zero. R&R's `raw-binary` does not admit MIPS,
+and the MIPS Ghidra lane admits ELF images, so R&R does not disassemble
 this image. First-party PS1 analysis is discussed in
 [#4138](https://github.com/morluto/rea/issues/4138).
 

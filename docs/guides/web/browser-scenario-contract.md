@@ -10,14 +10,14 @@ liveness deadlines. Both `capture-browser-scenario` and
 to read the scenario from standard input.
 
 In launch mode, the CLI resolves a relative `browser.executable_path` from
-the working directory where you run REA, even when the scenario file lives
+the working directory where you run R&R, even when the scenario file lives
 elsewhere. For MCP, supply an absolute executable path.
 
 The minimal request contains only browser launch/connect selection, `start_url`,
 and at least one `actions` entry. Launch `headless` defaults to `true` and can
 be set to `false` where the host supports a visible browser. Launched Chromium
 keeps its sandbox; on hosts that cannot provide one, such as root in a
-container, set `REA_BROWSER_NO_SANDBOX=true` for the REA process. Termux on
+container, set `REA_BROWSER_NO_SANDBOX=true` for the R&R process. Termux on
 Android always launches without it. Navigations follow
 the destinations named by the scenario and the page's ordinary browser requests,
 and [request steps](#request-steps) send only to the start URL's origin;
@@ -34,11 +34,11 @@ For attached browsers, `block` rejects captures when the selected page or its
 frames are controlled by a service worker or already have a registration,
 including after navigation. Policy checks bracket each artifact capture, including
 the final step. If an external worker takes control while artifacts are being
-captured, REA rejects the capture and retains the completed artifacts in
+captured, R&R rejects the capture and retains the completed artifacts in
 `details.diagnostics.collected_artifacts`; they do not establish policy-compliant
 completion. Existing caller registrations are never removed.
 Navigation can run destination code before a newly discovered worker is rejected;
-that rejection does not roll back browser effects. REA removes its owned
+that rejection does not roll back browser effects. R&R removes its owned
 future-document scripts, restores live frame methods, then disconnects.
 Add secret declarations, storage seeds, and additional artifact or event
 capture only when needed. Missing environment-backed secrets fail as input errors before browser acquisition, naming the declaration and required variable. An explicitly set empty string is a resolved value. Action, secret, and storage counts are not capped.
@@ -67,7 +67,7 @@ budgets; it does not change those liveness deadlines.
 stops there.
 
 ```bash
-rea validate-browser-scenario ./browser-scenario.json --json
+rebuild-rebrand validate-browser-scenario ./browser-scenario.json --json
 ```
 
 A valid scenario reports `{"valid":true,"actions":<count>,"secrets":<count>}`
@@ -106,7 +106,7 @@ already-installed Chrome-family browser and the URL with your running fixture:
 ```
 
 ```bash
-rea capture-browser-scenario ./browser-scenario.json --detail complete --json > browser-capture.json
+rebuild-rebrand capture-browser-scenario ./browser-scenario.json --detail complete --json > browser-capture.json
 ```
 
 Use `--detail complete` to save the full Evidence in the redirected JSON
@@ -115,7 +115,7 @@ information in that file. See [retained views](#summary-delivery-and-retained-vi
 to page a saved capture.
 
 The default capture includes the final URL. Select DOM, screenshots, or events
-only when they help answer the question. REA launches and cleans up the browser
+only when they help answer the question. R&R launches and cleans up the browser
 profile for this request; it does not start your fixture server or install a
 browser.
 
@@ -164,12 +164,12 @@ Save it as `browser-search.json` and run it the same way as the minimal
 example:
 
 ```bash
-rea capture-browser-scenario ./browser-search.json --detail complete --json > browser-search-capture.json
+rebuild-rebrand capture-browser-scenario ./browser-search.json --detail complete --json > browser-search-capture.json
 ```
 
 Through MCP, add `detail: "complete"` to the `capture_browser_scenario`
 arguments to request the final step's DOM and accessibility artifacts
-inline, subject to the transport limit. REA still launches and cleans up the browser profile.
+inline, subject to the transport limit. R&R still launches and cleans up the browser profile.
 
 Action `timeout_ms` and `wait_for_timeout.duration_ms` accept integers from 1
 through 2,147,483,647 milliseconds, matching the underlying timer representation.
@@ -179,7 +179,7 @@ to keep an action pending until completion or request cancellation.
 The click's `timeout_ms` covers the click action. A non-navigating `fetch` or
 delayed render can finish later, so use `wait_for` to observe a page-specific
 ready condition before final capture. A page that updates synchronously can
-omit that wait. REA does not infer application readiness from capture selection.
+omit that wait. R&R does not infer application readiness from capture selection.
 
 Choose captures by the question being asked:
 
@@ -198,7 +198,7 @@ Choose captures by the question being asked:
   logged. Select only the event families you need.
 
 Capture states are reported per artifact. An artifact you did not request is
-`not_requested`, which means REA did not look, not that the page had nothing
+`not_requested`, which means R&R did not look, not that the page had nothing
 to show. A step's `completeness` of `complete` covers only the sections that
 were requested. A URL-only capture can be `complete` and still be unable to
 answer a question about rendered content, so add the relevant artifact and run
@@ -229,11 +229,11 @@ retries their cleanup. Completed actions alone are insufficient: unsettled
 selected content or privacy finalization keeps the failure and partial observation.
 Existing capture gaps still prevent complete or equality-eligible claims.
 
-That cleanup requires REA to remain running. Abrupt termination, including
+That cleanup requires R&R to remain running. Abrupt termination, including
 Windows process-tree termination or POSIX `SIGKILL`, can leave the launch
 profile and Playwright artifacts behind. A profile can retain cookies, history,
-cache and origin storage. Later REA runs currently do not reclaim these paths.
-REA supplies an artifacts directory inside the owned launch profile. When no
+cache and origin storage. Later R&R runs currently do not reclaim these paths.
+R&R supplies an artifacts directory inside the owned launch profile. When no
 artifacts directory is supplied, Playwright 1.65.2 can leave its default
 directory after a launch preparation failure, such as a missing executable.
 POSIX wrappers can request awaited cancellation with `SIGINT` or `SIGTERM`;
@@ -244,7 +244,7 @@ and wrapper-cancellation work.
 
 Keeping that browser alive does not guarantee its emulation state survives.
 Chromium can clear caller-owned `navigator.platform` emulation when a page CDP
-session disconnects, including sessions that sent no emulation commands. REA
+session disconnects, including sessions that sent no emulation commands. R&R
 cannot snapshot the other client's complete user-agent/client-hint settings and
 does not replay a partial reconstruction. Use launch mode to keep this effect
 inside a provider-owned browser, or have the external owning client reapply its
@@ -302,12 +302,12 @@ local storage seeds even when they share an origin. The pre-script mechanism
 uses CDP debugger instrumentation. The observer resumes only pauses whose top
 frame belongs to its private seed script; page breakpoints and `debugger`
 statements remain under the attached debugger client's control.
-If Chromium leaves the private isolated world's origin empty, REA looks up
+If Chromium leaves the private isolated world's origin empty, R&R looks up
 that exact frame's reported security origin before selecting a seed. It does
 not infer the origin from a frame URL or serialized storage key. Unresolved
 frame identity or security origin fails initialization rather than silently
 running with an unknown initial state.
-In `connect` mode, REA does not install browser-wide target auto-attach on an
+In `connect` mode, R&R does not install browser-wide target auto-attach on an
 external browser, so popup first-script storage initialization is not guaranteed.
 When non-cookie seeds are declared and an uninstrumented popup is discovered (all
 popups in `connect` mode, or any popup in `launch` mode that bypassed
@@ -345,7 +345,7 @@ event, 16 MiB estimated allocation across retained events, 1,024 network
 transactions, 64 KiB of body bytes per transaction phase, 1 MiB estimated
 allocation for body redaction/base64, 1 MiB for retained header values, and
 1 MiB for network metadata. The same limits are included in the capture
-Evidence. Playwright materializes response bodies before REA can inspect their
+Evidence. Playwright materializes response bodies before R&R can inspect their
 byte length; `max_network_body_bytes` bounds subsequent retained copies and
 does not bound the browser API read itself. A body that exceeds its selected
 limit has an explicit `body-size-limit` or `body-allocation-limit` unavailable
@@ -361,7 +361,7 @@ when the currently available event budget already rejects the body.
 Concurrent reads may each pass that check before their events are retained;
 their retained-copy work is bounded by 16 times the selected per-body
 allocation limit. The Playwright response Buffer itself is materialized before
-REA can apply that limit. Requested artifacts and retained events are returned
+R&R can apply that limit. Requested artifacts and retained events are returned
 inline within the declared limits.
 Attach-mode captures also declare the unavoidable pre-attach event gap.
 
@@ -377,7 +377,7 @@ and are omitted; attach coverage remains incomplete.
 Playwright reports new popup Pages after their first navigation has committed.
 It buffers early console messages and page errors, but the pinned API cannot
 recover every earlier frame, worker, WebSocket, or download event. If one of
-those families is selected and a popup is discovered, REA reports the family gap
+those families is selected and a popup is discovered, R&R reports the family gap
 in `limitations`, marks `events` missing, and disables equality eligibility.
 Later events remain available; no initial navigation is synthesized from the
 popup's current URL.
@@ -387,7 +387,7 @@ actions, and capture behavior. Origin filters and environment-variable names
 are included when the scenario needs them.
 Launch owns a temporary profile; connect mode disconnects from the selected
 external browser without closing it. The request itself defines the operation;
-there is no additional REA grant step. The browser and host still enforce their
+there is no additional R&R grant step. The browser and host still enforce their
 own access and process rules.
 
 ## Request steps
@@ -693,17 +693,17 @@ and unfinished-request metadata. Select content independently:
 All three options default to `false`. Any selected network content also enables
 network metadata observation; listing `network` in `events` is then optional.
 Each observed request object receives a capture-scoped `transaction_id`.
-Each `request` event carries `observed_at`, the wall-clock time REA observed the
+Each `request` event carries `observed_at`, the wall-clock time R&R observed the
 request start. Playwright reports the browser's own start only once a request
 ends, so each `request-finished` or `request-failed` event carries `started_at`,
 the browser's wall-clock start, and `elapsed_ms`, its time from that start to
 the end of the response, when the browser reports them. The environment views
 time scenario records from these, as HAR entries are timed: the browser's start
 where it reported one, else `observed_at`, which trails it by up to tens of
-milliseconds while REA reads other responses. A duration is retained only from a
+milliseconds while R&R reads other responses. A duration is retained only from a
 unique terminal event that reports it; missing or ambiguous durations stay
 omitted, while an explicitly reported zero remains zero. Captures made before these fields existed lack them and
-are read in record order. REA versions before them refuse captures that carry
+are read in record order. R&R versions before them refuse captures that carry
 them. Scenario comparisons ignore all three (`ignore_network_request_timing`).
 Requests sharing a URL remain distinct. Redirects link to the preceding
 transaction only when it was observed; a null predecessor does not establish
@@ -736,7 +736,7 @@ the duplicate-preserving header read and carry `media_type_source` set to
 Conflicting, unavailable or redacted declarations leave the type null.
 Selecting a body allows that lookup even when full header values are omitted
 from Evidence. Views use any retained type declarations to interpret captures
-that predate `media_type_source`. Earlier REA versions can reject captures
+that predate `media_type_source`. Earlier R&R versions can reject captures
 that include the new field.
 Headers preserve producer order and duplicates. Authorization,
 Proxy-Authorization, Cookie, and Set-Cookie values are null with
@@ -871,7 +871,7 @@ change scenario parameters or identity.
 With `detail` omitted, an MCP session that retains Evidence and offers
 `inspect_analysis_view` returns the complete capture inline when it fits the
 [agent result budget](../../reference/limits-and-recovery.md#agent-result-budget).
-For a larger capture, REA retains the complete Evidence and returns a summary
+For a larger capture, R&R retains the complete Evidence and returns a summary
 if it fits with the delivery metadata and can be retained.
 
 If the summary also exceeds the budget or cannot be retained, MCP returns
@@ -890,7 +890,7 @@ with capture omissions reported separately.
 For the one-shot CLI, save the complete Evidence before selecting a summary:
 
 ```bash
-rea capture-browser-scenario scenario.json --detail summary --evidence_output /absolute/path/scenario-evidence.json --json
+rebuild-rebrand capture-browser-scenario scenario.json --detail summary --evidence_output /absolute/path/scenario-evidence.json --json
 ```
 
 Use the returned `normalized_result.parent_evidence_id` with

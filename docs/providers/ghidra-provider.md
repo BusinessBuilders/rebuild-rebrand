@@ -1,6 +1,6 @@
 # Ghidra provider semantics
 
-REA imports one target into an ephemeral Ghidra database. Linux/macOS support
+R&R imports one target into an ephemeral Ghidra database. Linux/macOS support
 read-only analysis and atomic function-name/entry-comment edits; Windows P0 is
 read-only. The [Windows database-edit boundary and WSL2 fallback](windows-ghidra-p0.md#database-edit-boundary)
 explain unavailable annotation, name and type-definition calls. GUI controls and
@@ -30,16 +30,16 @@ snapshot parser and a separate optional annotation extension. The
 See [import language and analysis seeds](../getting-started/installation.md#ghidra-import-language-and-analysis-seeds)
 to override the header-detected language or seed analysis. An override that conflicts with a fixed raw, DOS, PSP, MIPS, RISC-V or GameCube DOL import
 is a configuration error naming the conflicting settings. It does not make an
-otherwise admitted target unsupported; REA preserves the requested settings.
+otherwise admitted target unsupported; R&R preserves the requested settings.
 An inaccessible language
 catalog remains a read failure; it does not prove that a configured language is
 undefined. Installation `application.properties` has a fixed 1 MiB read allowance
 with no runtime override. The failure retains that allowance and directs recovery
 at the selected installation metadata.
 
-If `rea doctor --provider ghidra --json` fails, find the `java` check in
+If `rebuild-rebrand doctor --provider ghidra --json` fails, find the `java` check in
 `providerInspections[].checks[]`. Even when `detail` identifies a full JDK,
-`ok: false` with `code: "version_unresolved"` can mean REA could not read
+`ok: false` with `code: "version_unresolved"` can mean R&R could not read
 Ghidra's Java requirements. If `remediation` names an unavailable
 `application.properties` or a missing `application.java.min`, point
 `GHIDRA_INSTALL_DIR` at the extracted release root containing
@@ -51,17 +51,17 @@ language and report the canonical `xtensa` architecture in CLI/MCP results.
 Ghidra opens an Xtensa ELF only when its `.xtensa.info` section declares
 PC-relative literals (`USE_ABSOLUTE_LITERALS=0`) and the windowed (`ABI=0`) or
 call0 (`ABI=1`) ABI. GNU as writes this section and GNU ld keeps it in the
-linked file. REA refuses a file that declares absolute literals, because
+linked file. R&R refuses a file that declares absolute literals, because
 Ghidra's Xtensa language computes every L32R address from the instruction's
 address and never reads `LITBASE`. It also refuses a file whose section is
 missing or unreadable or declares other values. No setting changes this check.
-For a call0 file, REA assigns Ghidra's `__call0` prototype to every function,
+For a call0 file, R&R assigns Ghidra's `__call0` prototype to every function,
 external function and function definition after a fresh import's analysis.
 Ghidra then assumes that a12-a15 keep their values across a call and that
 a8-a11 may change, as call0 specifies; its default prototype assumes that
 a8-a11 keep theirs. A call to an address with no function, such as an ESP8266
 mask-ROM routine, keeps the default prototype. In existing-project mode
-(`REA_GHIDRA_PROJECT_PATH`), REA reads the project as the caller left it: it
+(`REA_GHIDRA_PROJECT_PATH`), R&R reads the project as the caller left it: it
 does not assign `__call0`, and a limitation says so. A `0`
 declaration states the toolchain's literal mode; it does not prove that
 hand-written code never sets `LITBASE`. Processor extensions and
@@ -69,7 +69,7 @@ calling-convention compatibility remain specific to the selected Ghidra
 language; family recognition alone does not establish them.
 
 Retained process diagnostics can report termination by `SIGKILL`; the signal alone
-cannot establish an OOM kill. REA gives neutral recovery guidance and preserves the
+cannot establish an OOM kill. R&R gives neutral recovery guidance and preserves the
 signal. Confirm resource causes from process output or host/container records;
 operation-scoped JVM `OutOfMemoryError` observations retain their separate resource
 classification. Automatic kernel or cgroup OOM attribution is not implemented.
@@ -95,14 +95,14 @@ not equivalence with another engine's pseudocode or analysis database.
 ## Request payload ceiling
 
 Ghidra requests use `REA_BRIDGE_MAX_REQUEST_BYTES`: default 16 MiB, with a
-configurable range of 7,464–536,870,887 bytes. REA measures UTF-8 JSON, including
+configurable range of 7,464–536,870,887 bytes. R&R measures UTF-8 JSON, including
 escaping, before allocating the serialized request or sending it. The framing
 newline is excluded. An oversized request returns `resource_constraint` with
 the effective setting, its source, and the exact payload byte count.
 
 `bridge.max_request_bytes` can be changed at runtime with
 `update_analysis_settings`. The launch seed is `REA_BRIDGE_MAX_REQUEST_BYTES`.
-This setting is enforced by the REA client; the Java bridge has no corresponding
+This setting is enforced by the R&R client; the Java bridge has no corresponding
 request ceiling.
 
 ## Admitted inventory semantics
@@ -139,12 +139,12 @@ Use `inspect_analysis_settings` or a result's named recovery to inspect
 `ghidra.value_flow_max_inputs_per_operation` (default 64), and
 `ghidra.value_flow_max_edges` (default 12000). Each accepts a positive Java
 integer count. `update_analysis_settings` applies changes to the next operation
-on the same Program without restarting REA. Launch seeds use the corresponding
+on the same Program without restarting R&R. Launch seeds use the corresponding
 `REA_GHIDRA_VALUE_FLOW_MAX_OPERATIONS`,
 `REA_GHIDRA_VALUE_FLOW_MAX_INPUTS_PER_OPERATION`, and
 `REA_GHIDRA_VALUE_FLOW_MAX_EDGES` environment settings.
 For a one-shot CLI retry, set the named seed in the environment that launches
-the next `rea` invocation; the completed invocation's Program is no longer
+the next `rebuild-rebrand` invocation; the completed invocation's Program is no longer
 active. Runtime MCP changes preserve the current Program. A changed launch seed
 only affects a running MCP server after that server restarts.
 
@@ -170,7 +170,7 @@ client's deadline or receive buffer.
 
 `annotate_native_function` `signature` and `define_native_data_types`
 `declarations` are parsed by Ghidra's C parser, which cannot be cancelled, so
-REA bounds that text before parsing it. Each bound has a per-call parameter;
+R&R bounds that text before parsing it. Each bound has a per-call parameter;
 `parenthesis_max_depth` applies to `signature`; a `declarations` text admits parentheses only in a function-pointer declarator, `ret (*name)(parameters)`, which nests one level and needs no bound.
 
 | Bound                                         | Default | Floor | Maximum | Slowest measured parse at the maximum      |
@@ -229,7 +229,7 @@ locator budget. This observation is independent of Ghidra's reported filename.
 Original names and types may be missing even when auto-analysis completes.
 An empty name search does not establish that a function is absent; use
 `list_procedures` and address-based analysis to inspect recovered functions.
-REA imports a private executable copy and does not admit a caller-selected
+R&R imports a private executable copy and does not admit a caller-selected
 PDB companion. This reporting does not search symbol servers, copy a sibling
 PDB, or change analyzer settings.
 
@@ -243,11 +243,11 @@ string bytes. Complete inventories remain available through the list tools.
 Overview reuse follows the target/profile snapshot lifetime and is invalidated
 by session metadata edits.
 
-`rea analyze <path> --provider ghidra --json` and MCP `binary_overview` report
+`rebuild-rebrand analyze <path> --provider ghidra --json` and MCP `binary_overview` report
 the observed loaded `image_base` in `normalized_result`. They retain each
 segment's reported `image_base` and `address_space`. A provider that does not
 report a base, or whose segments disagree, omits the overview field, following
-the existing contract on main. REA does not substitute zero or the first
+the existing contract on main. R&R does not substitute zero or the first
 segment's address. All reported bases and address spaces remain visible in the
 complete segment inventory, including conflicting observations.
 
@@ -298,7 +298,7 @@ finished result for its function, including a failure or timeout, without
 decompiling it again; waits for one still running, whose own decompile deadline
 bounds the wait; or decompiles a queued one itself. Cancelling that request
 cancels the read-ahead. Selectors beyond 32 are ignored. The workers run on
-REA's own threads, separate from Ghidra's shared pools, and close their
+R&R's own threads, separate from Ghidra's shared pools, and close their
 decompiler processes after 30 seconds without work, a Program edit, a
 payload-limit change, cancellation or shutdown. Each worker is a native
 decompiler process, so a large batch uses more CPU and memory while it runs.
@@ -318,14 +318,14 @@ session. Cancelling the request Ghidra is working on depends on the operation:
 
 | Active operation                                                             | Cancellation                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reads: every operation except the edits below                                | REA sends the bridge a `cancel` frame naming the request and waits up to the cancel grace (2,000 ms by default) for that request's reply. A decompilation (`procedure_pseudo_code`, `analyze_function`) stops its native decompiler and answers at once; other reads answer when they reach a cancellation check or finish. Once the reply arrives the call returns a cancellation, and the session, its annotations and the requests queued behind it stay. |
-| Edits: `annotate_native_function`, `set_address_name`, `set_addresses_names` | Not interrupted. REA closes the session, so a reply that raced the cancel cannot leave a committed edit behind a cancelled call.                                                                                                                                                                                                                                                                                                                             |
+| Reads: every operation except the edits below                                | R&R sends the bridge a `cancel` frame naming the request and waits up to the cancel grace (2,000 ms by default) for that request's reply. A decompilation (`procedure_pseudo_code`, `analyze_function`) stops its native decompiler and answers at once; other reads answer when they reach a cancellation check or finish. Once the reply arrives the call returns a cancellation, and the session, its annotations and the requests queued behind it stay. |
+| Edits: `annotate_native_function`, `set_address_name`, `set_addresses_names` | Not interrupted. R&R closes the session, so a reply that raced the cancel cannot leave a committed edit behind a cancelled call.                                                                                                                                                                                                                                                                                                                             |
 
 The bridge reads the connection on one extra thread, which only cancels the
 named request's Ghidra `TaskMonitor`; requests still run one at a time on the
 script thread, and a `cancel` frame has no reply of its own. The reply to the
 cancelled request is the confirmation. If none arrives within the cancel grace,
-or the request fails without a bridge reply, REA closes the session exactly as it
+or the request fails without a bridge reply, R&R closes the session exactly as it
 does for an edit: the Ghidra process is stopped, queued requests fail, session
 annotations are discarded, and the next provider query starts a new session
 (restoring the last checkpoint when one is configured). A result that raced the
@@ -334,13 +334,13 @@ other than the cancellation that raced it stays the reported failure, with the
 session kept.
 
 The cancel grace is 2,000 ms by default. Set `REA_GHIDRA_CANCEL_GRACE_MS` to
-an integer from 100 to 60,000 milliseconds in the environment that starts REA
+an integer from 100 to 60,000 milliseconds in the environment that starts R&R
 to change it. The floor is about five times the slowest acknowledgement
 measured with real Ghidra 12.2 (19 ms); a shorter grace closes sessions that
 would have answered. The maximum is one minute, the pinned MCP client SDK's
 default tool-call deadline: while the grace runs, the cancelled call has not
 returned and the requests queued behind it wait, so a stuck bridge delays all
-of them by the whole grace. REA reads the value when it starts and each session
+of them by the whole grace. R&R reads the value when it starts and each session
 keeps the grace it opened with, so a change needs a restart;
 `update_analysis_settings` does not change it and `inspect_analysis_settings`
 does not list it. A fresh-import session's cancellation limitation states the
@@ -348,7 +348,7 @@ value applied and whether it is the default or was set at launch. When the
 grace expires, the requests queued behind the cancelled one fail with a message
 naming the control, the value applied, its source and the range. An empty,
 malformed or out-of-range value does not fall back to the default:
-`rea doctor` and registration validation report it, REA still starts, and a
+`rebuild-rebrand doctor` and registration validation report it, R&R still starts, and a
 Ghidra session refuses to open with `configuration_invalid` until it is
 corrected.
 
@@ -369,11 +369,11 @@ Use `list_procedures` to select an observed procedure address. To relate file
 bytes to loaded memory, call MCP `inspect_native_load_image` or:
 
 ```sh
-rea search <path> . --kind procedures --mode regex --provider ghidra --json
-rea inspect-native-load-image <path> --provider ghidra --json
-rea decompile <path> <observed-procedure-address> --provider ghidra --json
-rea decompile <path> --file-offset=0x1013 --provider ghidra --json
-rea address-to-file-offset <path> <observed-procedure-address> --provider ghidra --json
+rebuild-rebrand search <path> . --kind procedures --mode regex --provider ghidra --json
+rebuild-rebrand inspect-native-load-image <path> --provider ghidra --json
+rebuild-rebrand decompile <path> <observed-procedure-address> --provider ghidra --json
+rebuild-rebrand decompile <path> --file-offset=0x1013 --provider ghidra --json
+rebuild-rebrand address-to-file-offset <path> <observed-procedure-address> --provider ghidra --json
 ```
 
 The load-image result preserves source-file indexes, file offsets, address
@@ -422,7 +422,7 @@ of its page coverage.
 CLI summary delivery requires a complete Evidence bundle:
 
 ```sh
-rea inspect-native-load-image <path> --provider ghidra --detail summary --evidence_output /new/load-image.json --json
+rebuild-rebrand inspect-native-load-image <path> --provider ghidra --detail summary --evidence_output /new/load-image.json --json
 ```
 
 Read selected pages later through `inspect-analysis-view` using the returned
@@ -496,9 +496,9 @@ same function can be retried after raising the limit. See the
 [analysis settings and recovery](../reference/limits-and-recovery.md#precedence-and-lifetime)
 for precedence and lifetime.
 
-Every Ghidra analysis profile commits `producer`: the REA release and a SHA-256
+Every Ghidra analysis profile commits `producer`: the R&R release and a SHA-256
 of the packaged bridge scripts. A snapshot replays only under the same
-producer, so after an REA upgrade or a bridge script change an older snapshot is
+producer, so after an R&R upgrade or a bridge script change an older snapshot is
 refused; open the target without it and save a fresh snapshot.
 
 When `inspect_native_instruction` selects a byte inside a listed instruction,
@@ -535,7 +535,7 @@ imported `operator new` thunk, so a constructor may decompile to a few lines. To
 compare, open a fresh import with
 `REA_GHIDRA_DISABLED_ANALYZERS='Non-Returning Functions - Discovered'`; an
 existing project (`REA_GHIDRA_PROJECT_PATH`) keeps the flags its analysis
-already stored. A flag without that bookmark keeps an unknown origin; REA does
+already stored. A flag without that bookmark keeps an unknown origin; R&R does
 not treat it as declared. Analysis profiles version this observation contract so older
 snapshots cannot replay unqualified results.
 
@@ -601,7 +601,7 @@ serialized concurrency, malformed-target rejection, profile identity, and
 process/project cleanup. Its namespace-annotation check also needs the host's
 GNU demangler native component (`demangler_gnu_v2_41` under
 `GPL/DemanglerGnu/os/<platform>/`); the Ghidra 12.2 release ships it only for
-`linux_x86_64` and `win_x86_64`, and REA does not build it. Recorded on Ghidra
+`linux_x86_64` and `win_x86_64`, and R&R does not build it. Recorded on Ghidra
 12.1.4 (no longer accepted); not yet re-run on 12.2. A 12.2 run on macOS arm64
 stopped at that missing demangler. Unit fixtures separately cover startup deadlines, process
 exit, queued cancellation, and malformed wire output.
@@ -621,7 +621,7 @@ for real-provider coverage and exclusions.
 These lanes check all 27 read-only operations, target/snapshot/import SHA-256 linkage,
 and project, endpoint, process, and runtime cleanup. The independent native
 lane checks DACLs, handle admission, cancellation, and Job Object lifecycle.
-`npm run verify:ghidra:windows:package` packs and installs REA into an isolated
+`npm run verify:ghidra:windows:package` packs and installs R&R into an isolated
 prefix, then checks ordinary-user CLI/MCP operations against canonical contracts.
 It accepts the same architecture and DLL flags and verifies the selected PE role
 in the analysis profile.
@@ -630,7 +630,7 @@ only package compatibility.
 
 ## Masked byte search
 
-`search_bytes` (`rea search-bytes PATH '48 8B ?? ?? 89' --provider ghidra`)
+`search_bytes` (`rebuild-rebrand search-bytes PATH '48 8B ?? ?? 89' --provider ghidra`)
 searches initialized analyzed memory, including loader fixups. Supply hexadecimal
 byte pairs, with `??` for any byte. An optional equal-length hexadecimal `mask`
 selects bits: `pattern: "a0"`, `mask: "f0"` matches bytes from `a0` through `af`.
@@ -676,7 +676,7 @@ Hopper byte search remains unavailable until its implementation is verified.
 ## Instruction search
 
 `search_instructions`
-(`rea search-instructions PATH --scalar 0x5a827999 --provider ghidra`) finds
+(`rebuild-rebrand search-instructions PATH --scalar 0x5a827999 --provider ghidra`) finds
 analyzed instructions in Ghidra's Listing by mnemonic, operand text and decoded
 immediate value, without the decompiler. Supply at least one of `mnemonic`,
 `operand` and `scalar`; every supplied criterion must match one instruction.
@@ -715,6 +715,6 @@ providers report the operation unavailable.
 
 MIPS16 shared-image admission requires examined dynamic REL declarations.
 RELR dynamic tags or nonempty `SHT_RELR` sections leave relocation coverage
-unavailable and the profile unsupported; REA does not infer an empty relocation
+unavailable and the profile unsupported; R&R does not infer an empty relocation
 set from the absence of REL declarations. RELR loader semantics have not been
 verified for this lane.

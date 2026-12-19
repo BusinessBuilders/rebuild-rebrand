@@ -9,7 +9,7 @@ portable: Linux and Windows hosts inventory the same bytes as macOS.
 A flat package is an XAR archive. The 28-byte header names the zlib-compressed
 table of contents (TOC). The TOC XML lists each stored file's name, type, heap
 offset, archived and extracted sizes, encoding, and the checksum values the
-archive recorded. REA reports those recorded checksums; it does not treat them
+archive recorded. R&R reports those recorded checksums; it does not treat them
 as verified identities. Heap ranges that extend past the file are refused and
 omitted; other TOC files stay visible.
 
@@ -55,7 +55,7 @@ when there is none); the ticket is not verified. Evidence written before
 tickets were recognized omits `stapled_ticket`.
 
 Check whether inspection reached inventory. For example, if `installer.pkg`
-contains only `xar`, `rea inspect-artifact installer.pkg --json` returns
+contains only `xar`, `rebuild-rebrand inspect-artifact installer.pkg --json` returns
 `target_unavailable` before opening the package. With all four bytes of
 `xar!`, the same command returns an inventory whose root
 `format_metadata.refusals` includes `truncated-header`. The XAR header
@@ -137,9 +137,9 @@ pipelines before releasing the descriptor.
 Prefer a retained summary when only a few facts are needed:
 
 ```sh
-rea inspect-artifact installer.pkg --detail summary \
+rebuild-rebrand inspect-artifact installer.pkg --detail summary \
   --evidence_output installer.evidence.json --json
-rea extract-artifact installer.pkg --json
+rebuild-rebrand extract-artifact installer.pkg --json
 ```
 
 With MCP, `inspect_artifact` with `detail: "summary"` retains the complete

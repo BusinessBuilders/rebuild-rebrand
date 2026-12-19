@@ -1,6 +1,6 @@
 # Kubernetes audit logs
 
-REA inventories exported Kubernetes API audit logs locally. It reports line,
+R&R inventories exported Kubernetes API audit logs locally. It reports line,
 stage and verb totals, plus a bounded sample of requests joined by `auditID`.
 It does not contact a cluster or run `kubectl`.
 
@@ -8,11 +8,11 @@ It does not contact a cluster or run `kubectl`.
 
 Use a JSON-lines file with one audit event per line. The first non-empty record
 must contain a string `auditID` and a recognized stage: `RequestReceived`,
-`ResponseStarted`, `ResponseComplete` or `Panic`. REA accepts leading blank lines,
+`ResponseStarted`, `ResponseComplete` or `Panic`. R&R accepts leading blank lines,
 JSON whitespace and a leading UTF-8 BOM.
 
 ```bash
-rea inspect-artifact /artifacts/audit.jsonl --json
+rebuild-rebrand inspect-artifact /artifacts/audit.jsonl --json
 ```
 
 The format name is `kubernetes-audit-log`. In the `inventory_artifact` substep,
@@ -78,7 +78,7 @@ contribute to event, stage or verb totals. Raise the allowance on the next call,
 up to 16 MiB:
 
 ```bash
-rea inspect-artifact /artifacts/audit.jsonl \
+rebuild-rebrand inspect-artifact /artifacts/audit.jsonl \
   --artifact-limits '{"kubernetes_audit_log":{"line_bytes":8388608}}' --json
 ```
 
@@ -111,7 +111,7 @@ event sample.
 
 The reader interprets `audit.k8s.io/v1` and `audit.k8s.io/v1beta1` records.
 A missing `apiVersion` uses the same interpretation. For other declared
-versions, REA counts the event and stage but ignores the verb, request fields
+versions, R&R counts the event and stage but ignores the verb, request fields
 and response code on that line.
 
 When versions differ across stages of one `auditID`, `unsupported_version: true`
@@ -131,4 +131,4 @@ The reader skips unknown fields, annotations, impersonation details and
 request/response bodies when it interprets valid records. There is no raw-record
 collection or body-inspection control. Diagnostic excerpts can include source
 text. Usernames, groups, source IPs and user agents can remain in the metadata.
-This output is not a redacted export. REA does not modify the source file.
+This output is not a redacted export. R&R does not modify the source file.

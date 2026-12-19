@@ -134,8 +134,8 @@ declared byte range and is never loaded during inventory.
 ## CLI
 
 ```sh
-rea inspect-artifact sample.opus --detail summary --evidence_output opus-evidence.json --json
-rea extract-artifact voice.xma --json
+rebuild-rebrand inspect-artifact sample.opus --detail summary --evidence_output opus-evidence.json --json
+rebuild-rebrand extract-artifact voice.xma --json
 ```
 
 ## Verification scope

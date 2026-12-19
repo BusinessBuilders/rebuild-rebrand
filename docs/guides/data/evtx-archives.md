@@ -1,10 +1,10 @@
 # Offline Windows event log inventory
 
-`inspect_evtx_archive` / `rea inspect-evtx-archive` reads one local Windows
+`inspect_evtx_archive` / `rebuild-rebrand inspect-evtx-archive` reads one local Windows
 Event Log (`.evtx`) file and lists its records. It never contacts a live Event
 Log service, boots the source system, or executes event-provided content.
 
-`rea inspect-artifact ./capture.data` recognizes the complete `ElfFile` signature
+`rebuild-rebrand inspect-artifact ./capture.data` recognizes the complete `ElfFile` signature
 and recommends `inspect_evtx_archive`, regardless of the filename. Recognition
 names the format; the dedicated reader reports malformed or incomplete structure.
 
@@ -74,7 +74,7 @@ When records remain, a `record-limit-reached` diagnostic names the
 `page.total` minus `max_records`. For a 33,227-record log:
 
 ```sh
-rea inspect-evtx-archive ./Application.evtx --offset 13227 --max-records 20000 --json
+rebuild-rebrand inspect-evtx-archive ./Application.evtx --offset 13227 --max-records 20000 --json
 ```
 
 File order is oldest first only in a log that has not wrapped. A wrapped log
@@ -137,11 +137,11 @@ the source digest, so identical paths or positions do not conflate different log
 
 The chunk's last-record offset bounds the last record's start. The free-space
 offset marks the end of the used region. Stale bytes at or beyond that
-boundary can remain after a log wraps. REA skips those bytes.
+boundary can remain after a log wraps. R&R skips those bytes.
 
-If the last declared record ends before the free-space offset, REA accepts
+If the last declared record ends before the free-space offset, R&R accepts
 zero padding in the gap. Nonzero bytes there trigger `invalid-chunk` and
-partial coverage even when the chunk checksum matches. REA keeps the records
+partial coverage even when the chunk checksum matches. R&R keeps the records
 it read, leaves `last_event_record_id` and `last_timestamp_ms` null and
 does not count another record in the gap. Check the byte range in the
 diagnostic before treating the last listed event as the chunk's final event.
@@ -184,8 +184,8 @@ the agent result budget. The MCP transport limit still applies.
 Evidence. On the CLI, pass `--evidence_output` to save the complete bundle:
 
 ```sh
-rea inspect-evtx-archive /absolute/path/to/Application.evtx --json
-rea inspect-evtx-archive /absolute/path/to/Application.evtx --detail summary \
+rebuild-rebrand inspect-evtx-archive /absolute/path/to/Application.evtx --json
+rebuild-rebrand inspect-evtx-archive /absolute/path/to/Application.evtx --detail summary \
   --evidence_output /absolute/path/to/page-0.json --json
 ```
 
@@ -196,7 +196,7 @@ offset 0 and write a **new bundle for each page**. For the 33,227-record
 log above, run this command to save the first page.
 
 ```sh
-rea inspect-evtx-archive ./Application.evtx --offset 0 --max-records 20000 \
+rebuild-rebrand inspect-evtx-archive ./Application.evtx --offset 0 --max-records 20000 \
   --detail summary --evidence_output "$PWD/page-0.json" --json
 ```
 

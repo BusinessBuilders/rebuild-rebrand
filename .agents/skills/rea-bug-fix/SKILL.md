@@ -1,9 +1,9 @@
 ---
 name: rea-bug-fix
-description: Fix a reproduced REA defect at its owning boundary; use when a tool, contract, recovery, lifecycle, or result is wrong, not for new features or suite-wide CI audits.
+description: Fix a reproduced R&R defect at its owning boundary; use when a tool, contract, recovery, lifecycle, or result is wrong, not for new features or suite-wide CI audits.
 ---
 
-# REA bug fix
+# R&R bug fix
 
 Fix the cause once, where the fact is produced, and remove what the fix makes
 redundant. Follow the checkout's `AGENTS.md`, the

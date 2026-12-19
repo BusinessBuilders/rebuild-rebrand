@@ -9,7 +9,7 @@ byte[] descriptorData = global::System.Convert.FromBase64String(
     string.Concat("Cg1ncmVldGVyLnByb3RvEgRkZW1v...", "..."));
 ```
 
-Use `rea recover-protobuf-descriptors App.dll --json` or MCP
+Use `rebuild-rebrand recover-protobuf-descriptors App.dll --json` or MCP
 `recover_protobuf_descriptors` to recover those descriptors from a managed
 assembly without loading or running it. For each static constructor, the
 string literals the CIL loads are joined in order up to each call to
@@ -73,7 +73,7 @@ This example requests `--detail complete` and stops before writing if the set
 is missing or the file already exists.
 
 ```sh
-rea recover-protobuf-descriptors /absolute/App.Client.dll --detail complete --json \
+rebuild-rebrand recover-protobuf-descriptors /absolute/App.Client.dll --detail complete --json \
   | node --input-type=module -e '
     import { json } from "node:stream/consumers"
     import { writeFile } from "node:fs/promises"

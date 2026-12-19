@@ -1,4 +1,4 @@
-# Testing REA
+# Testing R&R
 
 Use this guide when choosing coverage, pruning tests, or running a verification
 lane. Start with the commands below; use [real-toolchain lanes](#real-toolchain-verification-lanes)
@@ -6,8 +6,8 @@ for engine prerequisites and [client verification](client-verification.md) for
 installed-client and agent runs.
 
 Historical verification records may refer to `experiments/analysis-efficiency`.
-Those experiment scripts are available in the [archived source tree](https://github.com/morluto/rea/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency);
-they are not included in current checkouts. The retained [test support](https://github.com/morluto/rea/blob/main/tests/support/analysis-efficiency/README.md)
+Those experiment scripts are available in the [archived source tree](https://github.com/BusinessBuilders/rebuild-rebrand/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency);
+they are not included in current checkouts. The retained [test support](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/tests/support/analysis-efficiency/README.md)
 contains deterministic checkers and fixtures. The [allocation report](../verification/analysis-efficiency/mcp-integer-allocation.md)
 and its original receipt JSON remain documentation, checked by the report producer.
 
@@ -100,7 +100,7 @@ npm run test:changed -- --dry-run
 
 Pass exact repository-relative test file paths to `test:focused`. Each file
 must belong to exactly one project in
-[`scripts/lib/test-projects.mjs`](https://github.com/morluto/rea/blob/main/scripts/lib/test-projects.mjs).
+[`scripts/lib/test-projects.mjs`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/scripts/lib/test-projects.mjs).
 If `test:focused` reports `No test project owns`, it stopped before building
 or running tests. Check the include and exclude patterns for the intended
 project and move the new file to a matching directory.
@@ -160,7 +160,7 @@ TypeScript versions.
 On FreeBSD and other hosts without a Turborepo binary, `npm run build:direct`
 runs the same `metadata:check`, `compile`, and `artifacts:skills` stages
 directly without Turborepo; see
-[FreeBSD and other non-Turborepo source checkouts](https://github.com/morluto/rea/blob/main/CONTRIBUTING.md#freebsd-and-other-non-turborepo-source-checkouts).
+[FreeBSD and other non-Turborepo source checkouts](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/CONTRIBUTING.md#freebsd-and-other-non-turborepo-source-checkouts).
 The build also records `dist/mcp-catalog.json` from the canonical SDK
 registrations, including each tool's compact output advertisement, and binds
 it to the runtime with its SHA-256 digest. Target-free stdio MCP startup with
@@ -171,7 +171,7 @@ and `REA_MCP_OUTPUT_SCHEMA_PROFILE=compact` when the catalog contains
 compact output schemas falls back to eager composition.
 The internal catalog stores object roots for the SDK's result codec, preserves
 non-object output schemas for legacy wrapping, and retains the complete
-`binary_session` output schema for `rea mcp doctor`.
+`binary_session` output schema for `rebuild-rebrand mcp doctor`.
 The first tool or guided-workflow request materializes the canonical runtime
 on that same SDK server. It preserves the advertised schemas throughout
 materialization. Initial-target, HTTP, and family-scoped hot/cold startup
@@ -215,7 +215,7 @@ Use `npm run jscpd -- --list` to list supported formats without replacing the
 last report. Use `--semantic-models` instead for the model list, or `--debug`
 for the merged configuration.
 Both duplicate commands scan production and test code using the limit in
-[`.jscpd.json`](https://github.com/morluto/rea/blob/main/.jscpd.json).
+[`.jscpd.json`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.jscpd.json).
 The summary commands preserve checker failures and restore reports from cached
 static tasks. Both lint caches include the website, documentation configuration,
 and experiment code scanned by the checker; a regression compares the actual
@@ -243,7 +243,7 @@ the caller's reason. Keep focused boundary and lifecycle tests for those facts.
 Build a cancellation with `cancelledBy` from `src/domain/analysisErrorCore.ts`.
 Its reason argument is required: an aborted `AbortSignal`, an earlier
 `AnalysisCancelledError`, a `carriedReason(...)` recovered from an inner
-failure, or an `OwnerCancellation` when REA itself closed the work's owner. The
+failure, or an `OwnerCancellation` when R&R itself closed the work's owner. The
 architecture guard rejects a direct `new AnalysisCancelledError(` outside that
 module. No file is allowed one, so this guard has no baseline file; a guard
 without one allows zero copies. Other counted guards still list the files that
@@ -313,7 +313,7 @@ does not cap the complete process family's memory; measure the full invocation
 when enforcing a host budget.
 
 Routine iterations and rebases need focused regressions and relevant checks.
-Follow the [contributor checks](https://github.com/morluto/rea/blob/main/CONTRIBUTING.md#development-feedback-and-pr-verification)
+Follow the [contributor checks](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/CONTRIBUTING.md#development-feedback-and-pr-verification)
 before handing off a PR. Use `check:pr` for broad changes or CI diagnosis.
 Architecture guards run in `check`, `check:fast`, and `check:ci:deep`.
 In CI, the required fast static job runs the guards before installing
@@ -437,8 +437,8 @@ whose validators cannot run here keep their documented rejections as rules in
 `advertisedDialect.ts`, each citing its report: the keyword allowlist and type
 rules encode Gemini's function-declaration subset, and the root-shape rule the
 Anthropic and OpenAI function-calling root. OpenAI strict mode (`strict: true`)
-is not covered: it requires every property to be required, which REA's
-optional inputs do not meet, and REA does not claim strict-mode support.
+is not covered: it requires every property to be required, which R&R's
+optional inputs do not meet, and R&R does not claim strict-mode support.
 
 ### Worker and subprocess limits
 
@@ -447,7 +447,7 @@ coverage. Ordinary CI also exhausted the former 384 MiB budget after earlier
 files loaded the shared source/contract graph, while later command registration
 and schema/help rendering still needed transient allocation space. This is a
 measured capacity control, not a suite-wide speedup claim. The worker count
-remains bounded, and spawned REA processes retain their own heap settings.
+remains bounded, and spawned R&R processes retain their own heap settings.
 Coverage enablement still controls instrumentation, test deadlines and coverage
 thresholds; explicitly disabling it or selecting only a provider does not enable
 instrumentation.
@@ -555,7 +555,7 @@ the worker reports a resident set of at least 1 GiB. A fatal worker failure
 or a broken session frame retires that process and waits for it to exit before
 the next command starts.
 In a `cliTest` file, `cli.run` uses that shared process when it reports the
-command exactly as a fresh `rea` process would. Both run the same one-shot
+command exactly as a fresh `rebuild-rebrand` process would. Both run the same one-shot
 owner (`src/cliOneShot.ts`), and the shared process presents the launcher's
 entrypoint. A command starts a fresh process instead when it supplies stdin or
 an explicit deadline, enters MCP or the MCP doctor (which the launcher routes
@@ -599,7 +599,7 @@ instrumentation remains equivalent.
 
 ### Verifier scripts
 
-Compilers, linkers, `readelf`, and the REA CLI that a verifier starts go through
+Compilers, linkers, `readelf`, and the R&R CLI that a verifier starts go through
 `createVerifierCommands()` in `scripts/lib/verify-commands.mjs`. The helper loads
 `scripts/lib/verifier-command-owner.mts` and runs each command with
 `runOwnedCommand` (`src/process/OwnedCommand.ts`). POSIX commands spawn through
@@ -642,7 +642,7 @@ touched verifier uses these helpers.
 
 ## CodeQL production scope
 
-[The production configuration](https://github.com/morluto/rea/blob/main/.github/codeql/production.yml) excludes
+[The production configuration](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.github/codeql/production.yml) excludes
 `tests/`, `scripts/fixtures/`, `*.test.*`, `*.fixture.*`, `test_*.py`, and `*_test.py` inputs
 during extraction. It retains the default queries and the existing `local`
 threat model. Production source, bridges, runtime scripts, installation and
@@ -658,7 +658,7 @@ These exclusions do not change which behavioral tests CI executes. CodeQL's
 JavaScript/TypeScript, Python, and Actions lanes do not add shell, Java, or Swift
 analysis; their existing checks remain responsible for those languages.
 
-[The production workflow](https://github.com/morluto/rea/blob/main/.github/workflows/codeql.yml) is inactive until a
+[The production workflow](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.github/workflows/codeql.yml) is inactive until a
 repository administrator disables CodeQL **default setup** and sets the Actions
 repository variable `REA_CODEQL_ADVANCED` to `true`. Disable default setup first:
 it rejects advanced CodeQL uploads. Then enable the variable and manually run
@@ -721,7 +721,7 @@ affected consumer.
 
 - Use a controlled target with independently known facts and a meaningful
   counterexample. Compare native provider output with the target or a
-  format-aware oracle; a provider label, a mock, or another REA projection is
+  format-aware oracle; a provider label, a mock, or another R&R projection is
   not independent proof of the underlying fact.
 - Exercise the affected public CLI/MCP workflow, including handoffs between
   calls. Assert the requested result, caller-selected inputs, source identity,
@@ -755,14 +755,14 @@ producer's repair instructions, including which launch environment must change.
 When feasible, follow the advice and verify that the same operation now works.
 Report unexecuted recovery steps explicitly.
 
-Real-provider scripts that start compilers, linkers, readers, or the REA CLI
+Real-provider scripts that start compilers, linkers, readers, or the R&R CLI
 follow [Verifier scripts](#verifier-scripts).
 
 ### Public-corpus checks
 
 Synthetic fixtures prove the cases you thought of. Published files from
 well-known projects find the ones you didn't: unusual but valid headers,
-large real images and formats REA doesn't recognise yet. Use them for routing,
+large real images and formats R&R doesn't recognise yet. Use them for routing,
 parser-robustness and output-size checks, and download them during the check.
 Never commit them. Never execute downloaded files.
 
@@ -775,11 +775,11 @@ Never commit them. Never execute downloaded files.
 | x64dbg snapshot with its symbols archive          | 32- and 64-bit PEs with matching PDBs                          |
 | Orama-Interactive/Pixelorama releases             | Godot 3 and 4 `.pck`, embedded packs, a known two-version diff |
 
-For each file record the REA revision, the asset (repository, release tag,
+For each file record the R&R revision, the asset (repository, release tag,
 name, SHA-256), the command, whether it was accepted or refused, the
 suggested next probes, and the output size. Compare facts with an independent
 parser or the format specification where one exists. A count of accepted files
-says nothing about correctness. A refusal is a finding only when REA has a
+says nothing about correctness. A refusal is a finding only when R&R has a
 reader for that format or the refusal hides facts it already parsed.
 
 ### Checking installers and publisher downloads
@@ -787,9 +787,9 @@ reader for that format or the refusal hides facts it already parsed.
 When changing setup or investigating an install failure, check the stages affected
 by the change:
 
-1. **Does REA support installation on this host?** Check the distribution and CPU
+1. **Does R&R support installation on this host?** Check the distribution and CPU
    architecture, including an unsupported case. Recognizing RPM or DEB packages
-   does not mean REA can install on every related distribution. Check prompts in
+   does not mean R&R can install on every related distribution. Check prompts in
    a terminal and with redirected output; image builds cannot answer interactive
    prompts. `doctor` checks health; `setup` installs.
 2. **Does the downloaded package match the publisher's metadata?** Record the
@@ -799,19 +799,19 @@ by the change:
    about the RPM. Old fixtures cannot catch a newly published package mismatch.
    Test both an invalid signature and a valid signature with a mismatched launcher
    hash; setup must reject either before running the package manager.
-3. **Can download failures be diagnosed?** Use REA's request headers and timeout.
+3. **Can download failures be diagnosed?** Use R&R's request headers and timeout.
    Check whether the setup result identifies the failed URL, HTTP status or
    timeout, and next action; report missing details. Use controlled failures for
    repeatable tests. A fast download on one network does not rule out a timeout
    elsewhere, and curl with different headers may get a different response.
 4. **Does the installed provider run?** Check package-manager prerequisites and
-   run doctor for the selected provider. For Linux Hopper, check Python and REA's
+   run doctor for the selected provider. For Linux Hopper, check Python and R&R's
    private Xvfb display separately from package installation. Where relevant,
    test an unusable `/tmp/.X11-unix` and a blocked user/mount namespace fallback.
-   Starting an extra X server does not test the display REA creates and cleans up.
+   Starting an extra X server does not test the display R&R creates and cleans up.
 
 For a full Linux Hopper setup check, run `npm run verify:setup:linux` on a clean
-root Linux runner. Set `REA_VERIFY_SERVER_COMMAND` to the installed REA command.
+root Linux runner. Set `REA_VERIFY_SERVER_COMMAND` to the installed R&R command.
 This checks setup, doctor, CLI/MCP analysis and repeated setup on that runner.
 Report which host, package format and steps you tested. Inspecting a Linux package
 on macOS verifies package contents, not a working Linux installation.
@@ -900,7 +900,7 @@ For format compatibility, identify the producer revision that establishes each
 rule. Include an accepted boundary case beside the rejected case so a stricter
 parser cannot pass by refusing both. Keep source-derived behavior, synthetic
 fixtures, and executed producer or runtime oracles distinct in validation
-reports. A fixture accepted by REA proves its reader behavior; it does not prove
+reports. A fixture accepted by R&R proves its reader behavior; it does not prove
 that a real loader accepts the artifact. If multiple producer revisions share a
 format identifier but differ in behavior, record that ambiguity rather than
 using one installed version as an oracle for all of them.
@@ -1014,7 +1014,7 @@ Artifact verification uses `artifactMcpCall` for both lifecycle and analysis
 calls. A fresh SDK client has no held tool listing, so a bare `callTool` can
 skip output-schema validation. The helper discovers actual advertised
 definitions, rejects missing or ambiguous schemas, and validates the requested
-tool without compiling unrelated catalog schemas. REA registers process-static
+tool without compiling unrelated catalog schemas. R&R registers process-static
 tool contracts; bindings share one discovery per negotiated connection and are
 discarded on reconnect or failed discovery. Keep raw artifact calls on this
 shared path and retain explicit request options such as timeouts.
@@ -1068,7 +1068,7 @@ To assert that a POSIX process or process group has stopped, use
 `tests/support/process/observePosixProcess.ts`, not signal 0. Signal 0 still
 reaches a zombie, and an orphan stays one wherever PID 1 does not reap it, as in
 a container started without an init process. For the opposite claim, that a
-process REA must not signal is still running, use `expectProcessRunning` from
+process R&R must not signal is still running, use `expectProcessRunning` from
 the same module. Assert a removed path with `expectRemoved` from
 `tests/support/expectRemoved.ts`, which fails when no path was recorded;
 `access(list[0] ?? "")` passes then, because an empty path is also ENOENT.
@@ -1238,11 +1238,11 @@ does not check those calls; run their orchestration tests against the built
 modules, including the verifier's failure and cleanup paths.
 
 Representative regressions include
-[process cleanup-time SIGINT](https://github.com/morluto/rea/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/process/processCaptureCancellationAdapters.test.ts),
-[late authenticated cleanup](https://github.com/morluto/rea/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/providers/hopper/hopperClient.handshakeRecovery.test.ts),
-[LLDB launch and finalization](https://github.com/morluto/rea/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/providers/native/lldbCallTracerFailures.test.ts),
-[composed child ownership](https://github.com/morluto/rea/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/src/application/binary/CompositeProvider.test.ts),
-and [public CLI cleanup denial](https://github.com/morluto/rea/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/cli/wasmCleanupCli.test.ts).
+[process cleanup-time SIGINT](https://github.com/BusinessBuilders/rebuild-rebrand/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/process/processCaptureCancellationAdapters.test.ts),
+[late authenticated cleanup](https://github.com/BusinessBuilders/rebuild-rebrand/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/providers/hopper/hopperClient.handshakeRecovery.test.ts),
+[LLDB launch and finalization](https://github.com/BusinessBuilders/rebuild-rebrand/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/providers/native/lldbCallTracerFailures.test.ts),
+[composed child ownership](https://github.com/BusinessBuilders/rebuild-rebrand/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/src/application/binary/CompositeProvider.test.ts),
+and [public CLI cleanup denial](https://github.com/BusinessBuilders/rebuild-rebrand/blob/e78455338fe2d06c4cd03d59cbf33473d754998b/tests/boundary/cli/wasmCleanupCli.test.ts).
 These controlled probes do not replace the matching real-provider lane. Record
 the base failure, passing control, exact host/provider, verified cleanup, and
 unavailable coverage; a missing engine is not a pass.
@@ -1285,7 +1285,7 @@ exceptions.
 
 The shared temporary-directory and workspace helpers preserve caller labels
 under an owned `rea-` prefix when needed. Their
-[cleanup ownership differs](https://github.com/morluto/rea/blob/main/CONTRIBUTING.md#temporary-files-and-diagnostics):
+[cleanup ownership differs](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/CONTRIBUTING.md#temporary-files-and-diagnostics):
 `createTestTempDirectory` registers `onTestFinished` deletion, while
 `createTestWorkspace` requires caller cleanup. Close resources before removing
 their directory. `npm run verify:test-temp-hygiene`
