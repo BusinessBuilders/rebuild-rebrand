@@ -18,6 +18,8 @@ import {
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
 
+const SERVER_KEY = PRODUCT_IDENTITY.mcpServerKey;
+const UPPERCASE_SERVER_KEY = SERVER_KEY.toUpperCase();
 let sharedProfileHome = "";
 
 beforeAll(async () => {
@@ -452,8 +454,8 @@ cliTest(
         environment,
       });
     for (const [systemSpelling, defaultSpelling] of [
-      ["REA", "rea"],
-      ["rea", "REA"],
+      [UPPERCASE_SERVER_KEY, SERVER_KEY],
+      [SERVER_KEY, UPPERCASE_SERVER_KEY],
     ]) {
       await writeFile(
         system,
@@ -493,7 +495,10 @@ cliTest(
         environment,
       });
     await writeFile(defaults, JSON.stringify({ mcp: {} }));
-    await writeFile(system, JSON.stringify({ mcp: { excluded: [" REA "] } }));
+    await writeFile(
+      system,
+      JSON.stringify({ mcp: { excluded: [` ${UPPERCASE_SERVER_KEY} `] } }),
+    );
     const blocked = await run();
     expect(blocked.exitCode).toBe(1);
     expect(blocked.json).toMatchObject({
@@ -502,7 +507,10 @@ cliTest(
       appliedActions: [],
       remediation: expect.stringContaining("mcp.excluded"),
     });
-    await writeFile(system, JSON.stringify({ mcp: { allowed: [" REA "] } }));
+    await writeFile(
+      system,
+      JSON.stringify({ mcp: { allowed: [` ${UPPERCASE_SERVER_KEY} `] } }),
+    );
     const allowed = await run();
     expect(allowed.exitCode).toBe(0);
     expect(allowed.json).toMatchObject({ status: "ready" });

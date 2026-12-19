@@ -942,7 +942,7 @@ describe("Pi project-scoped package launcher repair", () => {
       );
       if (!enabled)
         expect(piStatus?.remediation).toContain(
-          `Update or remove the rea registration in ${projectConfigPath}`,
+          `Update or remove the ${PRODUCT_IDENTITY.mcpServerKey} registration in ${projectConfigPath}`,
         );
       else {
         await writeFile(

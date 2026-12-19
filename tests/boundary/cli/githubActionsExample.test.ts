@@ -150,7 +150,10 @@ describe.skipIf(process.platform === "win32")(
           for (const directory of [workspace, runner, home, bin])
             await mkdir(directory);
           await writeFile(outputs, "");
-          await symlink(resolve("scripts/rea.mjs"), join(bin, "rea"));
+          await symlink(
+            resolve("scripts/rea.mjs"),
+            join(bin, BRAND.cliCommand),
+          );
           const env = {
             PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(
               delimiter,

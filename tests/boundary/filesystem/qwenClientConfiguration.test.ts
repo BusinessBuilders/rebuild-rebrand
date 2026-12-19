@@ -28,6 +28,10 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 const command = currentClientRegistrationCommand();
+const SERVER_KEY = PRODUCT_IDENTITY.mcpServerKey;
+const WILDCARD_KEY = `${SERVER_KEY.slice(0, 1)}?${SERVER_KEY.slice(2)}`;
+const LITERAL_DOT_KEY = `${SERVER_KEY.slice(0, 1)}.${SERVER_KEY.slice(2)}`;
+const WILDCARD_OTHER_KEY = `${WILDCARD_KEY.slice(0, -1)}${SERVER_KEY.endsWith("b") ? "c" : "b"}`;
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -412,7 +416,7 @@ describe("Qwen Code effective settings", () => {
   it("applies a lower-layer MCP exclusion even when a higher layer defines the server", async () => {
     const { client, defaults, status, write } = await qwenSettings(true);
     await write(defaults, {
-      mcp: { excluded: ["r.a", "r?b"] },
+      mcp: { excluded: [LITERAL_DOT_KEY, WILDCARD_OTHER_KEY] },
     });
     await write(client.configPath, {
       mcpServers: {
@@ -424,7 +428,7 @@ describe("Qwen Code effective settings", () => {
     });
     expect(await status()).toMatchObject({ state: "aligned" });
     await write(defaults, {
-      mcp: { excluded: ["r?a"] },
+      mcp: { excluded: [WILDCARD_KEY] },
     });
     expect(await status()).toMatchObject({
       config_path: defaults,

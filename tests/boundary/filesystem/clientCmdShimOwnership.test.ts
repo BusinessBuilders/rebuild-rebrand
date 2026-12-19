@@ -11,6 +11,8 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 
 import { npmCmdShim } from "../../fixtures/npmCmdShim.js";
 
+const CMD_SHIM = `${PRODUCT_IDENTITY.cliBinary}.cmd`;
+
 const writePackageDispatcher = async (
   directory: string,
   contents = "// owned dispatcher\n",
@@ -51,11 +53,11 @@ describe("npm CMD registration ownership", () => {
   });
 
   it.each(["legacy", "v9"] as const)(
-    "reads the script an npm rea.cmd shim launches (%s)",
+    "reads the script an npm command shim launches (%s)",
     async (template) => {
       const root = await createTestTempDirectory("rea-cmd-shim-");
       const { script } = await writePackageDispatcher(root);
-      const cmd = join(root, "rea.cmd");
+      const cmd = join(root, CMD_SHIM);
       await writeFile(
         cmd,
         npmCmdShim(
@@ -113,7 +115,7 @@ describe("npm CMD registration ownership", () => {
         );
       const current = join(root, "selected.mjs");
       await writeFile(current, "// selected dispatcher\n");
-      const cmd = join(root, "rea.cmd");
+      const cmd = join(root, CMD_SHIM);
       await writeFile(
         cmd,
         npmCmdShim(
@@ -150,7 +152,7 @@ describe("npm CMD registration ownership", () => {
         directory,
         "// selected dispatcher\n",
       );
-      const cmd = join(directory, "rea.cmd");
+      const cmd = join(directory, CMD_SHIM);
       await writeFile(
         cmd,
         npmCmdShim(
@@ -165,13 +167,13 @@ describe("npm CMD registration ownership", () => {
   );
 
   it.each(["rem", "@rem"] as const)(
-    "ignores %s comments when reading an npm rea.cmd shim",
+    "ignores %s comments when reading an npm command shim",
     async (comment) => {
       const root = await createTestTempDirectory("rea-cmd-rem-");
       const { script } = await writePackageDispatcher(root);
       const foreign = join(root, "other.mjs");
       await writeFile(foreign, "// foreign\n");
-      const cmd = join(root, "rea.cmd");
+      const cmd = join(root, CMD_SHIM);
       await writeFile(
         cmd,
         [
@@ -190,7 +192,7 @@ describe("npm CMD registration ownership", () => {
   it("ignores echoed npm launch text when a later launch is foreign", async () => {
     const root = await createTestTempDirectory("rea-cmd-echo-");
     const { script } = await writePackageDispatcher(root);
-    const cmd = join(root, "rea.cmd");
+    const cmd = join(root, CMD_SHIM);
     await writeFile(
       cmd,
       [
@@ -208,7 +210,7 @@ describe("npm CMD registration ownership", () => {
   it("ignores conditional echo of npm launch text before a foreign launch", async () => {
     const root = await createTestTempDirectory("rea-cmd-if-echo-");
     const { script } = await writePackageDispatcher(root);
-    const cmd = join(root, "rea.cmd");
+    const cmd = join(root, CMD_SHIM);
     await writeFile(
       cmd,
       [
@@ -223,10 +225,10 @@ describe("npm CMD registration ownership", () => {
     );
   });
 
-  it("keeps rea.cmd wrappers unknown when launches are chained or followed by other commands", async () => {
+  it("keeps command shim wrappers unknown when launches are chained or followed by other commands", async () => {
     const root = await createTestTempDirectory("rea-cmd-chained-");
     const { script } = await writePackageDispatcher(root);
-    const cmd = join(root, "rea.cmd");
+    const cmd = join(root, CMD_SHIM);
 
     await writeFile(
       cmd,
@@ -294,7 +296,7 @@ describe("npm CMD registration ownership", () => {
 
     const localBin = join(root, "node_modules", ".bin");
     await mkdir(localBin, { recursive: true });
-    const localCmd = join(localBin, "rea.cmd");
+    const localCmd = join(localBin, CMD_SHIM);
     await writeFile(
       localCmd,
       npmCmdShim(`..\\${PRODUCT_IDENTITY.packageName}\\scripts\\rea.mjs`),

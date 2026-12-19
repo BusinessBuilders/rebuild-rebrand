@@ -49,7 +49,9 @@ it.each(["unresolved", "symbol"] as const)(
       expect(cli.remediation.action).toContain(`${BRAND.cliCommand} xrefs`);
       expect(cli.remediation.action).not.toContain("procedure_callers");
       expect(cli.remediation.action).not.toContain(" and incoming ");
-      expect(cli.remediation.action).toContain("Use incoming rea ");
+      expect(cli.remediation.action).toContain(
+        `Use incoming ${BRAND.cliCommand} `,
+      );
     } else {
       expect(cli.remediation.action).toContain(
         `${BRAND.cliCommand} search --kind procedures`,

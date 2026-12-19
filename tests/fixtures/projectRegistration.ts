@@ -7,6 +7,7 @@ import {
 } from "../../src/application/ClientConfigurationDocument.js";
 import { readEffectiveClientRegistrationConfiguration } from "../../src/application/ClientConfigurationFiles.js";
 import type { SetupClient } from "../../src/application/SupportedClients.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export const writeProjectConfiguration = async (
   path: string,
@@ -18,7 +19,7 @@ export const writeProjectConfiguration = async (
 
 export const projectServer = (
   document: ClientConfigurationDocument | undefined,
-  name = "rea",
+  name: string = BRAND.mcpServerKey,
 ) =>
   document === undefined ? undefined : effectiveClientServer(document, name);
 

@@ -170,7 +170,7 @@ describe("Hermes inherited registration removal", () => {
   );
 
   it("updates a registration selected through an aliased YAML key", async () => {
-    const original = `server_name: &server_name rea\nmcp_servers:\n  ? *server_name\n  :\n    ${ownedYamlBlock}\n    marker: retained\n`;
+    const original = `server_name: &server_name ${BRAND.mcpServerKey}\nmcp_servers:\n  ? *server_name\n  :\n    ${ownedYamlBlock}\n    marker: retained\n`;
     const { path, client } = await writeHermesConfiguration(
       "key-alias",
       original,

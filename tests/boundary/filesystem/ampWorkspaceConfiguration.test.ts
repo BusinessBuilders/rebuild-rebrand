@@ -138,7 +138,9 @@ it("reports an ancestor Amp workspace registration through a regular .amp file a
       state: "unknown",
     });
     expect(status?.remediation).toContain(`${BRAND.packageName}@0.0.1`);
-    expect(status?.remediation).toContain("amp mcp doctor rea");
+    expect(status?.remediation).toContain(
+      `amp mcp doctor ${BRAND.mcpServerKey}`,
+    );
   } finally {
     cwd.mockRestore();
   }

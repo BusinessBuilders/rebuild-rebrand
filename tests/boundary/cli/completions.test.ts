@@ -11,6 +11,9 @@ import { workspaceCliTest } from "../../support/cli/workspaceCliFixture.js";
 import { serveInProcessCli } from "../../support/cli/serveInProcessCli.js";
 import { BRAND } from "../../../src/generatedBrand.js";
 
+const COMMAND = BRAND.cliCommand;
+const COMPLETE_FUNCTION = `_incur_complete_${COMMAND.replace(/[^a-zA-Z0-9_]/gu, "_")}`;
+
 const registry = () => {
   const cli = createCommandCli();
   registerCliCommand(cli, "instructions", {
@@ -60,7 +63,7 @@ const complete = (words: string[], index = words.length - 1) => {
 };
 
 const completeInstructions = (...words: string[]) =>
-  complete(["rea", "instructions", ...words]);
+  complete([COMMAND, "instructions", ...words]);
 
 const completeBash = (
   line: string,
@@ -68,17 +71,21 @@ const completeBash = (
   words: readonly string[],
   index = words.length,
 ) =>
-  completionOutput("bash", ["rea", ...words], index, {
-    _COMPLETE_BASH_LINE: `rea ${line}`,
+  completionOutput("bash", [COMMAND, ...words], index, {
+    _COMPLETE_BASH_LINE: `${COMMAND} ${line}`,
     _COMPLETE_BASH_FRAGMENT: fragment,
   });
 
 it("resolves enabled builtin scopes in the same tree as registered commands", () => {
-  expect(complete([BRAND.cliCommand, "mcp", "d"])).toEqual(["doctor"]);
-  expect(complete([BRAND.cliCommand, "mcp"], 2)).toEqual(["add", "doctor"]);
-  expect(complete(["rea", ""])).toEqual(["instructions", "mcp", "completions"]);
-  expect(complete(["rea", "completions", "b"])).toEqual(["bash"]);
-  expect(complete([BRAND.cliCommand, "mcp", "add", "--c"])).toEqual([
+  expect(complete([COMMAND, "mcp", "d"])).toEqual(["doctor"]);
+  expect(complete([COMMAND, "mcp"], 2)).toEqual(["add", "doctor"]);
+  expect(complete([COMMAND, ""])).toEqual([
+    "instructions",
+    "mcp",
+    "completions",
+  ]);
+  expect(complete([COMMAND, "completions", "b"])).toEqual(["bash"]);
+  expect(complete([COMMAND, "mcp", "add", "--c"])).toEqual([
     "--command",
     "--columns",
   ]);
@@ -101,14 +108,16 @@ it("uses canonical global flag metadata and retains command options and enum hin
     "dos-com",
     "raw-binary",
   ]);
-  expect(complete([BRAND.cliCommand, "mcp", "doctor", "--format", ""])).toEqual(
-    ["toon", "json", "yaml", "md", "jsonl"],
-  );
-  expect(complete([BRAND.cliCommand, "mcp", "doctor", "--t"])).toEqual([
-    "--timings",
+  expect(complete([COMMAND, "mcp", "doctor", "--format", ""])).toEqual([
+    "toon",
+    "json",
+    "yaml",
+    "md",
+    "jsonl",
   ]);
-  expect(complete([BRAND.cliCommand, "mcp", "doctor", "-h"])).toEqual(["-h"]);
-  expect(complete(["rea", "--filter-output", "mcp", ""])).toEqual([
+  expect(complete([COMMAND, "mcp", "doctor", "--t"])).toEqual(["--timings"]);
+  expect(complete([COMMAND, "mcp", "doctor", "-h"])).toEqual(["-h"]);
+  expect(complete([COMMAND, "--filter-output", "mcp", ""])).toEqual([
     "instructions",
     "mcp",
     "completions",
@@ -118,7 +127,7 @@ it("uses canonical global flag metadata and retains command options and enum hin
 });
 
 it("completes canonical and legacy underscore-key options", () => {
-  const command = [BRAND.cliCommand, "instructions"];
+  const command = [COMMAND, "instructions"];
   for (const flag of ["--fail-on", "--fail_on"]) {
     expect(complete([...command, flag, "w"])).toEqual(["warning"]);
     expect(complete([...command, `${flag}=w`])).toEqual([`${flag}=warning`]);
@@ -130,7 +139,7 @@ it("completes canonical and legacy underscore-key options", () => {
 it("completes whole-word inline values with their option spelling", () => {
   expect(
     JSON.parse(
-      completionOutput("nushell", ["rea", "instructions", "--format=j"]),
+      completionOutput("nushell", [COMMAND, "instructions", "--format=j"]),
     ),
   ).toEqual([{ value: "--format=json" }, { value: "--format=jsonl" }]);
   expect(completeInstructions("--target-format=")).toEqual([
@@ -163,7 +172,7 @@ it("completes whole-word inline values with their option spelling", () => {
   expect(
     JSON.parse(
       completionOutput("nushell", [
-        "rea",
+        COMMAND,
         "instructions",
         "--filter-output",
         "--format=j",
@@ -334,7 +343,7 @@ it("serves the Bash script through both public generation routes", async () => {
     "--help",
   ]);
   expect(help.exitCode).toBe(0);
-  expect(help.stdout).toContain(`Usage: ${BRAND.cliCommand} completions`);
+  expect(help.stdout).toContain(`Usage: ${COMMAND} completions`);
   expect(help.stdout).not.toContain('export COMPLETE="bash"');
 });
 
@@ -388,11 +397,11 @@ workspaceCliTest.skipIf(process.platform !== "darwin")(
         "-f",
         "-c",
         `
-rea() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
+${COMMAND}() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
 autoload -Uz compinit
 compinit -i -D
-eval "$(${BRAND.cliCommand} completions zsh)" || exit
-print -r -- "association=\${+_comps[rea]}"
+eval "$(${COMMAND} completions zsh)" || exit
+print -r -- "association=\${+_comps[${COMMAND}]}"
 `,
       ],
       { env: environment },
@@ -413,39 +422,39 @@ workspaceCliTest.skipIf(process.platform === "win32")(
         "--norc",
         "-c",
         `
-rea() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
-eval "$(${BRAND.cliCommand} completions bash)" || exit
-COMP_WORDS=(${BRAND.cliCommand} mcp "")
+${COMMAND}() { "$REA_TEST_NODE" "$REA_TEST_DISPATCHER" "$@"; }
+eval "$(${COMMAND} completions bash)" || exit
+COMP_WORDS=(${COMMAND} mcp "")
 COMP_CWORD=2
-_incur_complete_rea || exit
+${COMPLETE_FUNCTION} || exit
 printf 'mcp=%s\\n' "\${COMPREPLY[*]}"
-COMP_WORDS=(rea instructions --format "")
+COMP_WORDS=(${COMMAND} instructions --format "")
 COMP_CWORD=3
-_incur_complete_rea || exit
+${COMPLETE_FUNCTION} || exit
 printf 'format=%s\\n' "\${COMPREPLY[*]}"
-COMP_LINE='rea instructions --format=j'
+COMP_LINE='${COMMAND} instructions --format=j'
 COMP_POINT=\${#COMP_LINE}
-COMP_WORDS=(rea instructions --format = j)
+COMP_WORDS=(${COMMAND} instructions --format = j)
 COMP_CWORD=4
-_incur_complete_rea rea j = || exit
+${COMPLETE_FUNCTION} ${COMMAND} j = || exit
 printf 'inline=%s\\n' "\${COMPREPLY[*]}"
-COMP_LINE='rea instructions --format='
+COMP_LINE='${COMMAND} instructions --format='
 COMP_POINT=\${#COMP_LINE}
-COMP_WORDS=(rea instructions --format =)
+COMP_WORDS=(${COMMAND} instructions --format =)
 COMP_CWORD=3
-_incur_complete_rea rea '' --format || exit
+${COMPLETE_FUNCTION} ${COMMAND} '' --format || exit
 printf 'empty-inline=%s\\n' "\${COMPREPLY[*]}"
-COMP_LINE='rea instructions --format = j'
+COMP_LINE='${COMMAND} instructions --format = j'
 COMP_POINT=\${#COMP_LINE}
-COMP_WORDS=(rea instructions --format = j)
+COMP_WORDS=(${COMMAND} instructions --format = j)
 COMP_CWORD=4
-_incur_complete_rea rea j = || exit
+${COMPLETE_FUNCTION} ${COMMAND} j = || exit
 printf 'separate-equals=%s\\n' "\${COMPREPLY[*]}"
-COMP_LINE='${BRAND.cliCommand} mcp doctor --'
+COMP_LINE='${COMMAND} mcp doctor --'
 COMP_POINT=\${#COMP_LINE}
-COMP_WORDS=(${BRAND.cliCommand} mcp doctor --)
+COMP_WORDS=(${COMMAND} mcp doctor --)
 COMP_CWORD=3
-_incur_complete_rea || exit
+${COMPLETE_FUNCTION} || exit
 printf 'doctor=%s\\n' "\${COMPREPLY[*]}"
 `,
       ],
@@ -475,7 +484,7 @@ printf 'doctor=%s\\n' "\${COMPREPLY[*]}"
 );
 
 it("defaults an omitted cursor to the last word and rejects malformed indices", () => {
-  const words = [BRAND.cliCommand, "mcp", "d"];
+  const words = [COMMAND, "mcp", "d"];
   const invoke = (input: string[], cursor?: string) => {
     const callback = createCliCompletions(registry(), {
       COMPLETE: "bash",
