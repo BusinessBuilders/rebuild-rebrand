@@ -36,6 +36,14 @@ import {
 } from "../../../src/application/Uninstall.js";
 import type { UninstallFileSystem } from "../../../src/application/UninstallShared.js";
 
+const SERVER_KEY = PRODUCT_IDENTITY.mcpServerKey;
+const codePoint = (index: number, width: number): string =>
+  SERVER_KEY.charCodeAt(index).toString(16).padStart(width, "0");
+const HEX_ESCAPE = `\\x${codePoint(0, 2)}`;
+const HEX_ESCAPED_KEY = `${HEX_ESCAPE}${SERVER_KEY.slice(1)}`;
+const UNICODE_ESCAPED_KEY = `\\u${codePoint(0, 4)}${SERVER_KEY.slice(1)}`;
+const SECOND_LETTER_ESCAPED_KEY = `${SERVER_KEY.slice(0, 1)}\\u${codePoint(1, 4)}${SERVER_KEY.slice(2)}`;
+
 const codexConfigAt = (configPath: string) =>
   ({
     name: "codex",
@@ -501,13 +509,13 @@ it("reenables Grok Build REA without changing other disable-list entries", async
     [
       "disabled_mcp_servers = [",
       '  "other",',
-      '  "r\\u0065a",',
+      `  "${SECOND_LETTER_ESCAPED_KEY}",`,
       `  "${PRODUCT_IDENTITY.mcpServerKey}", # was off`,
       `  """${PRODUCT_IDENTITY.mcpServerKey}""",`,
-      "  '''rea''',",
+      `  '''${PRODUCT_IDENTITY.mcpServerKey}''',`,
       '  """',
-      'rea""",',
-      '  """rea',
+      `${PRODUCT_IDENTITY.mcpServerKey}""",`,
+      `  """${PRODUCT_IDENTITY.mcpServerKey}`,
       '""",',
       '  "github",',
       "]",
@@ -525,7 +533,11 @@ it("reenables Grok Build REA without changing other disable-list entries", async
   expect(configured).toContain(scopedList);
   const active = parseToml(configured);
   expect(active).toMatchObject({
-    disabled_mcp_servers: ["other", "rea\n", "github"],
+    disabled_mcp_servers: [
+      "other",
+      `${PRODUCT_IDENTITY.mcpServerKey}\n`,
+      "github",
+    ],
     mcp_servers: {
       [PRODUCT_IDENTITY.mcpServerKey]: {
         command: PRODUCT_IDENTITY.cliBinary,
@@ -575,7 +587,7 @@ describe("Grok Build text that resembles a server table", () => {
       `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
       "",
       "# Production server: preserve this configuration",
-      '[mcp_servers."rea.env"]',
+      `[mcp_servers."${PRODUCT_IDENTITY.mcpServerKey}.env"]`,
       'command = "other"',
       'args = ["serve"]',
       "",
@@ -594,14 +606,19 @@ describe("Grok Build text that resembles a server table", () => {
     expect(configured).toContain(
       "# Production server: preserve this configuration",
     );
-    expect(configured).toContain('[mcp_servers."rea.env"]');
+    expect(configured).toContain(
+      `[mcp_servers."${PRODUCT_IDENTITY.mcpServerKey}.env"]`,
+    );
     expect(configured).toContain('[mcp_servers."other[prod]"]');
     expect(configured).toContain('[[marketplace."sources[prod]"]]');
     expect(configured).not.toContain(`${PRODUCT_IDENTITY.packageName}@6.1.0`);
     expect(parseToml(configured)).toMatchObject({
       banner: `welcome\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\nkeep this text\n[privacy]\n`,
       mcp_servers: {
-        "rea.env": { command: "other", args: ["serve"] },
+        [`${PRODUCT_IDENTITY.mcpServerKey}.env`]: {
+          command: "other",
+          args: ["serve"],
+        },
         "other[prod]": { command: "other", args: ["serve"] },
         [PRODUCT_IDENTITY.mcpServerKey]: {
           command: PRODUCT_IDENTITY.cliBinary,
@@ -624,7 +641,7 @@ describe("Grok Build text that resembles a server table", () => {
     expect(removed).toContain('[mcp_servers."other[prod]"]');
     expect(parseToml(removed)).toMatchObject({
       mcp_servers: {
-        "rea.env": { command: "other" },
+        [`${PRODUCT_IDENTITY.mcpServerKey}.env`]: { command: "other" },
         "other[prod]": { command: "other" },
       },
     });
@@ -639,19 +656,21 @@ describe("Grok Build text that resembles a server table", () => {
     await writeFile(
       configPath,
       [
-        "[ mcp_servers . rea ]",
+        `[ mcp_servers . ${PRODUCT_IDENTITY.mcpServerKey} ]`,
         'command = "npx"',
         `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
         "",
-        '[mcp_servers."\\u0072ea".env]',
+        `[mcp_servers."${UNICODE_ESCAPED_KEY}".env]`,
         'OLD = "1"',
         "",
       ].join("\n"),
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
-    expect(configured).not.toContain("mcp_servers . rea");
-    expect(configured).not.toContain("\\u0072ea");
+    expect(configured).not.toContain(
+      `mcp_servers . ${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
+    expect(configured).not.toContain(UNICODE_ESCAPED_KEY);
     expect(configured).toContain('OLD = "1"');
     expect(
       configured
@@ -729,11 +748,11 @@ describe("Grok Build multiline and escaped headers", () => {
     const { home, configPath, configure } =
       await createGrokFixture("rea-grok-hex-");
     const original = [
-      '[mcp_servers."\\x72ea"]',
+      `[mcp_servers."${HEX_ESCAPED_KEY}"]`,
       `command = "${PRODUCT_IDENTITY.cliBinary}"`,
       'args = ["mcp"]',
       "",
-      '[mcp_servers."rea\\x2Eenv"]',
+      `[mcp_servers."${PRODUCT_IDENTITY.mcpServerKey}\\x2Eenv"]`,
       'command = "other"',
       'args = ["serve"]',
       "",
@@ -743,10 +762,17 @@ describe("Grok Build multiline and escaped headers", () => {
       "complete",
     );
     const removed = await readFile(configPath, "utf8");
-    expect(removed).toContain('[mcp_servers."rea\\x2Eenv"]');
-    expect(removed).not.toContain("\\x72");
+    expect(removed).toContain(
+      `[mcp_servers."${PRODUCT_IDENTITY.mcpServerKey}\\x2Eenv"]`,
+    );
+    expect(removed).not.toContain(HEX_ESCAPE);
     expect(parseToml(removed)).toMatchObject({
-      mcp_servers: { "rea.env": { command: "other", args: ["serve"] } },
+      mcp_servers: {
+        [`${PRODUCT_IDENTITY.mcpServerKey}.env`]: {
+          command: "other",
+          args: ["serve"],
+        },
+      },
     });
     expect(parseToml(removed)).not.toHaveProperty(
       `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
@@ -755,8 +781,10 @@ describe("Grok Build multiline and escaped headers", () => {
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
-    expect(configured).not.toContain("\\x72");
-    expect(configured).toContain('[mcp_servers."rea\\x2Eenv"]');
+    expect(configured).not.toContain(HEX_ESCAPE);
+    expect(configured).toContain(
+      `[mcp_servers."${PRODUCT_IDENTITY.mcpServerKey}\\x2Eenv"]`,
+    );
     expect(
       configured
         .split("\n")
@@ -767,7 +795,10 @@ describe("Grok Build multiline and escaped headers", () => {
     ).toHaveLength(1);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
-        "rea.env": { command: "other", args: ["serve"] },
+        [`${PRODUCT_IDENTITY.mcpServerKey}.env`]: {
+          command: "other",
+          args: ["serve"],
+        },
         [PRODUCT_IDENTITY.mcpServerKey]: {
           command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
@@ -784,7 +815,7 @@ describe("Grok Build inline and dotted assignments", () => {
       await createGrokFixture("rea-grok-assign-");
     const inline = [
       "[mcp_servers]",
-      'rea = """',
+      `${PRODUCT_IDENTITY.mcpServerKey} = """`,
       `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       'command = "keep? no, this is the old value"',
       '"""',
@@ -808,7 +839,7 @@ describe("Grok Build inline and dotted assignments", () => {
       configPath,
       [
         "[mcp_servers]",
-        `rea = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] }`,
+        `${PRODUCT_IDENTITY.mcpServerKey} = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] }`,
         'other = { command = "other" }',
         "",
         "# next table",
@@ -876,8 +907,8 @@ describe("Grok Build inline and dotted assignments", () => {
       configPath,
       [
         "[mcp_servers]",
-        'rea.command = "npx"',
-        `rea.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
+        `${PRODUCT_IDENTITY.mcpServerKey}.command = "npx"`,
+        `${PRODUCT_IDENTITY.mcpServerKey}.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
         'other.command = "other"',
         "",
       ].join("\n"),
@@ -908,7 +939,7 @@ describe("Grok Build closed inline tables", () => {
     );
     const original = [
       "# preamble",
-      `mcp_servers = { other = { command = "other" }, "\\x72ea" = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] } }`,
+      `mcp_servers = { other = { command = "other" }, "${HEX_ESCAPED_KEY}" = { command = "npx", args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"] } }`,
       "",
       "# next table",
       "[privacy]",
@@ -922,8 +953,13 @@ describe("Grok Build closed inline tables", () => {
     expect(configured).toContain("# next table");
     expect(configured).toContain("[privacy]");
     expect(configured).toContain("mcp_servers =");
-    expect(configured).not.toMatch(/^\[mcp_servers\.rea\]$/mu);
-    expect(configured).not.toContain("\\x72");
+    expect(configured).not.toMatch(
+      new RegExp(
+        String.raw`^\[mcp_servers\.${PRODUCT_IDENTITY.mcpServerKey}\]$`,
+        "mu",
+      ),
+    );
+    expect(configured).not.toContain(HEX_ESCAPE);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
@@ -940,7 +976,7 @@ describe("Grok Build closed inline tables", () => {
     await writeFile(
       configPath,
       [
-        `mcp_servers = { other = { command = "other" }, rea = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } }`,
+        `mcp_servers = { other = { command = "other" }, ${PRODUCT_IDENTITY.mcpServerKey} = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } }`,
         "",
       ].join("\n"),
     );
@@ -961,7 +997,12 @@ describe("Grok Build closed inline tables", () => {
     expect(await configure()).toMatchObject({ status: "configured" });
     const created = await readFile(configPath, "utf8");
     expect(created).toContain("mcp_servers =");
-    expect(created).not.toMatch(/^\[mcp_servers\.rea\]$/mu);
+    expect(created).not.toMatch(
+      new RegExp(
+        String.raw`^\[mcp_servers\.${PRODUCT_IDENTITY.mcpServerKey}\]$`,
+        "mu",
+      ),
+    );
     expect(parseToml(created)).toMatchObject({
       mcp_servers: {
         [PRODUCT_IDENTITY.mcpServerKey]: {
@@ -1045,11 +1086,16 @@ describe("Grok Build scalar and nested values", () => {
       await createGrokFixture("rea-grok-scalar-");
     await writeFile(
       configPath,
-      `mcp_servers = { rea.command = "npx", rea.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"], rea.startup_timeout_sec = 45 }\n`,
+      `mcp_servers = { ${PRODUCT_IDENTITY.mcpServerKey}.command = "npx", ${PRODUCT_IDENTITY.mcpServerKey}.args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"], ${PRODUCT_IDENTITY.mcpServerKey}.startup_timeout_sec = 45 }\n`,
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
-    expect(configured).not.toMatch(/^\[mcp_servers\.rea\]$/mu);
+    expect(configured).not.toMatch(
+      new RegExp(
+        String.raw`^\[mcp_servers\.${PRODUCT_IDENTITY.mcpServerKey}\]$`,
+        "mu",
+      ),
+    );
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         [PRODUCT_IDENTITY.mcpServerKey]: {
@@ -1205,8 +1251,8 @@ describe("Grok Build inline comments", () => {
     );
     const original = [
       'mcp_servers = { other = {command="other"}, # keep other note',
-      `  rea.command = "${PRODUCT_IDENTITY.cliBinary}", # command note`,
-      '  rea.args = ["mcp"] }',
+      `  ${PRODUCT_IDENTITY.mcpServerKey}.command = "${PRODUCT_IDENTITY.cliBinary}", # command note`,
+      `  ${PRODUCT_IDENTITY.mcpServerKey}.args = ["mcp"] }`,
       "",
     ].join("\n");
     await writeFile(configPath, original);
@@ -1244,7 +1290,7 @@ describe("Grok Build inline comments", () => {
     const { home, configPath, configure } = await createGrokFixture(
       "rea-grok-inline-before-",
     );
-    const original = `mcp_servers = { other = {command="other"}, # important other-server note\n  rea = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]} }\n`;
+    const original = `mcp_servers = { other = {command="other"}, # important other-server note\n  ${PRODUCT_IDENTITY.mcpServerKey} = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]} }\n`;
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
@@ -1280,7 +1326,7 @@ describe("Grok Build inline comments", () => {
     );
     await writeFile(
       configPath,
-      `mcp_servers = { rea = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]}, # other: one, two\n  other = {command="other"} }\n`,
+      `mcp_servers = { ${PRODUCT_IDENTITY.mcpServerKey} = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]}, # other: one, two\n  other = {command="other"} }\n`,
     );
     expect(
       await configure({ HOPPER_LAUNCHER_PATH: "/tmp/path\u007fwith-del" }),
@@ -1306,7 +1352,7 @@ describe("Grok Build inline comments", () => {
     );
     await writeFile(
       configPath,
-      `mcp_servers = { # policy\n  rea = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } # owned\n}\n`,
+      `mcp_servers = { # policy\n  ${PRODUCT_IDENTITY.mcpServerKey} = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } # owned\n}\n`,
     );
     expect((await runUninstall(false, systemUninstallHost(home))).status).toBe(
       "complete",
