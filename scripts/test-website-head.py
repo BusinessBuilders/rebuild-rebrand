@@ -107,6 +107,17 @@ class SelfClosingStructureChecks(unittest.TestCase):
             self.assertEqual(payload["name"], "Late guide")
             self.assertLess(result.index(marker), result.index("</head>"))
 
+    def test_titles_and_descriptions_strip_and_collapse_html_whitespace(self):
+        source = (
+            '<html lang="fr"><head><title>\n  Qu\u2019est-ce que\n\t l\u2019analyse\u00a0? \r\n</title>'
+            '<meta name="description" content=" \n  Une introduction\n  simple.\u202f "></head></html>'
+        )
+        metadata = WEBSITE.PageMetadata()
+        metadata.feed(source)
+        self.assertEqual(metadata.titles, ["Qu\u2019est-ce que l\u2019analyse\u00a0?"])
+        self.assertEqual(metadata.descriptions, ["Une introduction simple.\u202f"])
+        self.assertEqual(metadata.meta["description"], [" \n  Une introduction\n  simple.\u202f "])
+
     def test_self_closing_body_keeps_the_implicit_document_end(self):
         source = '<html lang="en"><head><title>Guide</title></head><body/><main>Body</main></html>'
         metadata = WEBSITE.PageMetadata()

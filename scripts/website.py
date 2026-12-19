@@ -272,6 +272,12 @@ def link_relations(attributes):
 
 HTML_RAW_TEXT = (*HTMLParser.CDATA_CONTENT_ELEMENTS, "xmp", "iframe", "noembed", "noframes")
 HTML_TEXT_WITH_ENTITIES = ("title", "textarea")
+HTML_WHITESPACE = " \t\n\f\r"
+HTML_WHITESPACE_RUN = re.compile(f"[{HTML_WHITESPACE}]+")
+
+
+def collapse_html_whitespace(text):
+    return HTML_WHITESPACE_RUN.sub(" ", text).strip(HTML_WHITESPACE)
 
 
 class ElementContext:
@@ -359,7 +365,7 @@ class HeadTitleParser(HTMLParser):
         self._elements = ElementContext()
         self._svg_style = None
         self.in_title = False
-        self.titles = []
+        self._title_texts = []
         self.implicit_head_start_position = None
         self.head_end_position = None
         self.body_end_position = None
@@ -368,6 +374,10 @@ class HeadTitleParser(HTMLParser):
     @property
     def template_depth(self):
         return len(self._templates)
+
+    @property
+    def titles(self):
+        return [collapse_html_whitespace(text) for text in self._title_texts]
 
     def _start_template_content(self, tag, attrs, self_closing):
         namespace = self._templates[-1].start(tag, attrs, self_closing)
@@ -401,7 +411,7 @@ class HeadTitleParser(HTMLParser):
             return namespace
         if self.in_head and tag == "title":
             self.in_title = True
-            self.titles.append("")
+            self._title_texts.append("")
         if self.in_head:
             self.handle_head_tag(tag, attrs)
         return namespace
@@ -502,7 +512,7 @@ class HeadTitleParser(HTMLParser):
         if self.cdata_elem in self.TEXT_WITH_ENTITIES:
             data = unescape(data)
         if self.in_title:
-            self.titles[-1] += data
+            self._title_texts[-1] += data
         elif not self.body_started and self.cdata_elem is None and data.strip(" \t\r\n\f"):
             self._start_body()
         self.handle_page_text(data)
@@ -551,7 +561,7 @@ class PageMetadata(HeadTitleParser):
 
     @property
     def descriptions(self):
-        return self.meta.get("description", [])
+        return [collapse_html_whitespace(content) for content in self.meta.get("description", [])]
 
     def handle_head_tag(self, tag, attrs):
         if tag != "meta":
@@ -597,7 +607,7 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
     metadata = PageMetadata()
     metadata.feed(source)
     for name, values in (("title", metadata.titles), ("description", metadata.descriptions)):
-        if len(values) != 1 or not values[0].strip():
+        if len(values) != 1 or not values[0]:
             raise ValueError(f"{path.relative_to(site)}: needs one nonempty head {name}")
     depth = len(path.relative_to(site).parent.parts)
     base = "../" * depth or "./"
@@ -608,7 +618,7 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
         if route.startswith(destination):
             attributes += ' aria-current="page"'
         links.append(f'      <a href="{base}{destination}"{attributes}>{label}</a>')
-    title = " ".join(metadata.titles[0].split())
+    title = metadata.titles[0]
     values = {
         "base": base,
         "navigation": "\n" + "\n".join(links) + "\n    ",
@@ -621,7 +631,7 @@ def shared_blocks(root, path, source, *, templates=None, inventory=None):
         "image_alt": escape(title, quote=True) if route in SOCIAL_FIGURES else DEFAULT_IMAGE_ALT,
         "og_type": "article" if route.startswith("blog/") and route != "blog/" else "website",
         "title": escape(title, quote=True),
-        "description": escape(metadata.descriptions[0].strip(), quote=True),
+        "description": escape(metadata.descriptions[0], quote=True),
     }
     from website_i18n import language_markup
     selector, alternates = language_markup(root, path.relative_to(site).as_posix(), inventory=inventory)

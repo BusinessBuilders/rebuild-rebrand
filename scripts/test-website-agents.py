@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
+import yaml
 
 from website import SITE_URL
 from website_agents import PUBLIC_SKILL_NAME, prepare_discovery, prepare_markdown
@@ -285,6 +286,17 @@ class AgentPublishingChecks(unittest.TestCase):
             self.assertEqual(guide["title"], "Guide")
             self.assertEqual(guide["sections"], [["Get started", "intro"]])
             self.assertIn("<span hidden>Draft<i hidden>Nested</i></span>", page.read_text())
+
+    def test_markdown_front_matter_uses_the_single_line_head_title(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            page = site / "guides/demo/index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text('<html><head><title>\n      Demo guide for a\n      wrapped title\n    </title></head>'
+                            '<body><main><h1>Demo</h1><p>Body</p></main></body></html>')
+            prepare_markdown(site)
+            front_matter = page.with_suffix(".md").read_text().split("---\n")[1]
+            self.assertEqual(yaml.safe_load(front_matter)["title"], "Demo guide for a wrapped title")
 
     def test_hidden_main_does_not_replace_the_active_guide(self):
         with tempfile.TemporaryDirectory() as directory:

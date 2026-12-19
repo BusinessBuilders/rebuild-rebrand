@@ -410,7 +410,7 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
     previews = {DEFAULT_SOCIAL_CARD}
     for path, page in pages.items():
         label = path.relative_to(site).as_posix()
-        title = page.titles[0].strip() if len(page.titles) == 1 else ""
+        title = page.titles[0] if len(page.titles) == 1 else ""
         if not title:
             errors.append(f"{label}: needs exactly one nonempty head title")
         first = path.relative_to(site).parts[0]
@@ -439,8 +439,8 @@ def check_search_metadata(site, pages, unreadable=(), *, resolve_target=None):
         if title_identity in titles:
             errors.append(f"{label}: duplicate search title {title!r}")
         titles.add(title_identity)
-        descriptions = page.meta.get("description", [])
-        description = descriptions[0].strip() if len(descriptions) == 1 else ""
+        descriptions = page.descriptions
+        description = descriptions[0] if len(descriptions) == 1 else ""
         if not description:
             errors.append(f"{label}: needs exactly one nonempty head description")
         relative = path.relative_to(site)
