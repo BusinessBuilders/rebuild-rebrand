@@ -449,9 +449,8 @@ for live editing and `npm run docs:preview` to serve an existing build at
 checks; the manual VitePress workflow in `.github/workflows/pages.yml` builds
 these guides for verification.
 
-The product website in `website/public/` has a separate
-[publishing workflow](website/README.md#synchronized-production-publishing),
-described in the website's own README.
+The product website in `website/public/` is published separately; see
+[publishing](website/README.md#publishing) in the website's README.
 
 ### Translation corrections
 
