@@ -1,4 +1,4 @@
-# REA website
+# Rebuild & Rebrand website
 
 > A good website is like a good paper: easy to follow, clear and concise, with a clean, refined presentation.
 >
@@ -11,7 +11,10 @@ catalogs in `website/locales/`. The site uses HTML, CSS and small
 scripts for copying code, following code comparisons and playing the dinosaur
 speed reconstruction. Small Python commands maintain shared HTML, prepare
 downloads and check the site. The site uses ordinary static files without a
-frontend framework or bundler. A build generates all editions in
+frontend framework or bundler. The product name, addresses and palette come
+from `brand/brand.json`: English sources name the product through
+`{{brand.*}}` tokens, and the build renders them once ([Brand tokens](#brand-tokens)).
+A build generates all editions in
 `website/_site/`. Language switching needs no JavaScript. When the browser's
 languages prefer another complete edition of the page, a small floating offer
 links to it in that language until the reader picks a language or dismisses it.
@@ -33,7 +36,7 @@ visual system and review process. Read it before adding or revising a page.
 
 From the repository root, use the Node.js version pinned in `.nvmrc`.
 Preparing and checking the site uses the repository's locked YAML parser
-without building the REA package.
+without building the R&R package. The scripts need Python 3.12 or newer.
 
 ```sh
 python3 -m venv website/.venv
@@ -90,9 +93,59 @@ before `arch` gets purged and the preview fails again. For other systems, see
 [CairoSVG's installation instructions](https://cairosvg.org/documentation/#installation).
 CI installs both packages explicitly before rendering the card.
 
-To test the GitHub Pages prefix, use
-`python3 scripts/website.py serve --port 4174 --base-path /rea/` and open
-<http://127.0.0.1:4174/rea/>.
+The public address is `links.website` in `brand/brand.json`, a GitHub Pages
+project path. To test that prefix, use
+`python3 scripts/website.py serve --port 4174 --base-path /rebuild-rebrand/` and open
+<http://127.0.0.1:4174/rebuild-rebrand/>. The accepted prefix is derived from
+the brand file.
+
+## Brand tokens
+
+Never type the product name, package, command, repository or site address in
+page text, templates or scripts. Use a token; `scripts/website_brand.py` reads
+`brand/brand.json` and renders every token in the built site:
+
+| Token                     | Value from `brand/brand.json`  |
+| ------------------------- | ------------------------------ |
+| `{{brand.full}}`          | `name.full`                    |
+| `{{brand.short}}`         | `name.short`                   |
+| `{{brand.technical}}`     | `name.technical`               |
+| `{{brand.tagline}}`       | `tagline`                      |
+| `{{brand.description}}`   | `description`                  |
+| `{{brand.package}}`       | `package.npmName`              |
+| `{{brand.command}}`       | `package.cliCommand`           |
+| `{{brand.mcp}}`           | `package.mcpServerKey`         |
+| `{{brand.skill}}`         | `package.skillName`            |
+| `{{brand.publisher}}`     | `publisher.name`               |
+| `{{brand.publisher_url}}` | `publisher.url`                |
+| `{{brand.repo}}`          | `links.repository`             |
+| `{{brand.repo_slug}}`     | owner and name of the above    |
+| `{{brand.issues}}`        | `links.issues`                 |
+| `{{brand.website}}`       | `links.website`                |
+| `{{brand.upstream}}`      | `upstream.name`                |
+| `{{brand.upstream_repo}}` | `upstream.repository`          |
+| `{{brand.upstream_slug}}` | owner and name of the above    |
+| `{{brand.upstream_version}}` | `upstream.baseVersion`      |
+
+Values are escaped for where they land: HTML and SVG text and attributes are
+HTML-escaped (`R&R` becomes `R&amp;R`), text inside `<script>` blocks and
+`.js`/`.json` files is escaped for a string literal, and `.txt`, `.md`, `.css`
+and `.py` files receive the plain value. An unknown or malformed token stops
+`sync`, `translations check` and the build. Use the full name in titles and
+first-level headings and the short name in running text.
+
+Tokens are protected text in translations. A token is not a gettext
+placeholder: translators keep it as written, and `translations check` rejects
+a translation that drops a token its English message uses. A message made only
+of tokens and punctuation is not extracted.
+
+After changing `brand/brand.json`, run `python3 scripts/website.py sync`
+(canonical URLs and image names in the shared regions) and
+`python3 scripts/website.py translations extract` (the catalog header), then
+`check`. Images that picture the name, the palette in
+`public/assets/styles.css` and `wrangler.toml` are edited by hand; `check`
+fails when the Workers names or the stylesheet's brand colors differ from the
+brand file.
 
 ## Contribute a page or correction
 
@@ -164,7 +217,7 @@ offline after the Python dependencies are installed.
 For an optional external-link audit, with GitHub CLI available:
 
 ```sh
-python3 scripts/website.py links --report /tmp/rea-website-links.json
+python3 scripts/website.py links --report /tmp/rebuild-rebrand-website-links.json
 ```
 
 GitHub source links are checked through `gh`, including pinned commits and
@@ -185,9 +238,9 @@ describe its recorded investigation; update them only when repeating that work.
 - `public/examples/dino-lab/index.html`: adjustable-speed mini-game, recovered rule, original-game check and browser analysis steps.
 - `public/first-investigation/index.html`: a guided Notes export investigation, from setup to a checked CSV prediction.
 - `public/showcase/index.html`: the case-study index.
-- `public/blog/index.html`: articles about reconstruction methods, ports, mods and reverse engineering.
+- `public/blog/index.html`: articles about reconstruction methods, ports, mods and software analysis.
 - `public/blog/touhou-reconstruction/index.html`: a personal essay about agent autonomy, oracle quality, knowledge carried between TH08 and TH095, PC-98 TH04, and the path from exact reconstruction to readable source and modern ports.
-- `public/blog/reverse-engineering-models/index.html`: an essay on general models, compiler specialization and learning useful reconstruction experiments, with historical evidence from TH08, TH095, TH04 and TH09. Model attribution and verification scope are in [evidence/reverse-engineering-models.md](evidence/reverse-engineering-models.md).
+- `public/blog/software-analysis-models/index.html`: an essay on general models, compiler specialization and learning useful reconstruction experiments, with historical evidence from TH08, TH095, TH04 and TH09. Model attribution and verification scope are in [evidence/software-analysis-models.md](evidence/software-analysis-models.md).
 - `public/showcase/aegis/index.html`: Aegis's Android login-code calculation, with an adjustable clock and reference checks.
 - `public/showcase/dx-ball/index.html`: sound-pan investigation and project status.
 - `public/showcase/notion/index.html`: Notion's Electron clipboard bridge and rich clipboard format.
@@ -195,22 +248,24 @@ describe its recorded investigation; update them only when repeating that work.
 - `public/showcase/ctf/index.html`: DownUnderCTF's masked-squares flag checker, extracted equations and real process captures.
 - `public/get-started/index.html`: agent setup, first CLI result and provider guides.
 - `public/faq/index.html`: concise answers about setup, updates, analysis and troubleshooting.
-- `public/contributors/index.html`: one searchable, commit-ranked grid of GitHub contributors, with profile links and contribution guidance.
+- `public/contributors/index.html`: one searchable, commit-ranked grid of the upstream project's GitHub contributors, with profile links, upstream attribution and contribution guidance.
 - `public/guides/`: a guide hub and native, JavaScript/Electron and browser examples.
-- `public/guides/what-is-reverse-engineering/index.html`: a plain-English explanation of reverse engineering, its uses, methods and legal caveats.
-- `public/guides/reverse-engineering-with-ai/index.html`: how an AI agent reverse engineers software with REA, how to check its answers, limits and setup.
-- `public/guides/ghidra-ida-ai-agent/index.html`: connecting a coding agent to Ghidra or IDA through REA, with setup commands and safety boundaries.
+- `public/guides/what-is-software-analysis/index.html`: a plain-English explanation of studying a program without its source code, its uses, methods and legal caveats.
+- `public/guides/software-analysis-with-ai/index.html`: how an AI agent analyzes software with R&R, how to check its answers, limits and setup.
+- `public/guides/ghidra-ida-ai-agent/index.html`: connecting a coding agent to Ghidra or IDA through R&R, with setup commands and safety boundaries.
 - `public/guides/rl-environments/index.html`: recording a web app, exporting a runnable environment, and adding tasks and reward checks.
 - `public/examples/`: downloadable Electron source and an interactive Notes browser app.
 - `public/assets/`: shared styles, interactions, favicon and explanatory figures.
 
 Navigation and assets use relative paths, so the same files work at the local
-root and a GitHub Pages project path such as `/rea/`.
+root and the GitHub Pages project path `/rebuild-rebrand/`.
 
 ### Update contributors
 
-`public/contributors/people.json` is a dated snapshot of the repository's public
-commit authors and co-authors on `main`. Profiles appear in descending commit
+`public/contributors/people.json` is a dated snapshot of the upstream
+repository's public commit authors and co-authors on `main`; the repository is
+`upstream.repository` in `brand/brand.json`. The page credits them as upstream
+contributors. Profiles appear in descending commit
 order, with ties sorted by username. The website and README avatar grid use the
 same snapshot. Usernames and profile links work without images or JavaScript.
 
@@ -239,11 +294,11 @@ and open pull requests so CI starts on them. Without it, the workflow uses
 
 ## Search and sharing metadata
 
-`https://rea.tools/` is the preferred public origin. Each content page has one
-absolute canonical URL for its own route, including its trailing slash. The
-same HTML on GitHub Pages points to the corresponding rea.tools page. Ordinary
-navigation and asset references remain relative so both hosts and local previews
-keep working.
+`https://businessbuilders.github.io/rebuild-rebrand/` (`links.website` in
+`brand/brand.json`) is the public address. Each content page has one absolute
+canonical URL for its own route below that address, including its trailing
+slash. Ordinary navigation and asset references remain relative so the Pages
+project path and local previews keep working.
 
 Maintain a descriptive `<title>` and a short meta description in each page's
 `<head>`, then run `sync`. The title names the page's subject; visible headings
@@ -254,7 +309,7 @@ writing standard as the page.
 
 `scripts/prepare-website.py` renders `public/` and the PO catalogs into `_site/`,
 then scans `_site/**/*.html` and generates `_site/sitemap.xml` with absolute
-rea.tools URLs. An `index.html` maps to its
+URLs below the public address. An `index.html` maps to its
 directory route; other HTML filenames retain their extension. Pages with
 `noindex` or `none` in a head `robots` or `googlebot` meta directive are excluded.
 The two Notes example applications use `noindex`; their guides and the dinosaur
@@ -262,16 +317,16 @@ lab remain indexable. Downloads, scripts and other non-HTML files are not listed
 The sitemap has no guessed modification dates, priority or change frequency.
 It is ignored by Git and regenerated before checks and publication.
 
-`public/robots.txt` allows crawling and names the canonical sitemap. Keep example
-applications crawlable so search engines can read their `noindex` directives.
-Cloudflare may prepend managed rules or comments to the served file; inspect the
-live response after publication. The mirrored `/rea/robots.txt` is not the
-hostname-root robots file for `morluto.github.io`; canonical HTML tags establish
-the mirror's preference.
+`public/robots.txt` allows crawling and names the canonical sitemap through the
+`{{brand.website}}` token. Keep example applications crawlable so search engines
+can read their `noindex` directives. On a GitHub Pages project path the file is
+served below `/rebuild-rebrand/`, which is not the hostname-root robots file;
+canonical HTML tags and the sitemap carry the indexing intent. Cloudflare may
+prepend managed rules or comments to the served file; inspect the live response
+after publication.
 
-The default card uses the original blue REA wordmark and the refined analysis panel. `SOCIAL_FIGURES` in `scripts/website.py` maps
-individual routes to their figures. The build renders 1200 × 630 PNGs for both
-hosts. Each language edition uses its own title and description and shares the
+The default card is `artwork/rebuild-rebrand-social-preview.png`, the monogram with the full name and tagline. `SOCIAL_FIGURES` in `scripts/website.py` maps
+individual routes to their figures. The build renders 1200 × 630 PNGs. Each language edition uses its own title and description and shares the
 same artwork for a given route. Open Graph, X Cards and Google structured data
 reference the same image. Pages permit large image previews, and blog posts
 also include `BlogPosting` structured data.
@@ -289,12 +344,13 @@ python3 scripts/website.py check
 ### After publishing an SEO change
 
 1. Check the served `robots.txt`, `sitemap.xml`, HTML head and preview PNG at
-   rea.tools. Confirm that both hosts contain the same page-specific canonicals.
-2. In the domain's Google Search Console property, submit
-   `https://rea.tools/sitemap.xml`.
+   the public address. Confirm that every host serving the site contains the
+   same page-specific canonicals.
+2. In the site's Google Search Console property, submit
+   `https://businessbuilders.github.io/rebuild-rebrand/sitemap.xml`.
 3. Inspect the homepage, a guide and a case study. Check crawl access, indexing
-   and Google's selected canonical; inspect a GitHub Pages URL as well if that
-   property is available. Track indexing and search performance there afterward.
+   and Google's selected canonical. Track indexing and search performance there
+   afterward.
 
 These Search Console checks require the property owner's access. Local checks
 verify the website inputs; Google's indexing reports show how they were used.
@@ -326,8 +382,8 @@ tool names. Setup commands and runtime requirements should match the released
 package. Keep the core learning path inside the site. Source, issue and evidence
 reference links may point to the corresponding repositories.
 
-[evidence/guide-examples.md](evidence/guide-examples.md) records the published
-REA package, example digests and observed results behind the guides. The Notes
+[evidence/guide-examples.md](evidence/guide-examples.md) records the upstream
+REA package versions, example digests and observed results behind the guides. The Notes
 Electron fixture is for static analysis; Electron is not a prerequisite for
 following that example. The separate Notes browser app runs in the local preview
 and constructs a CSV download after fetching its JSON data.
@@ -349,18 +405,23 @@ Agent terminals show example prompts, not transcripts of previous
 investigations. All cursors blink continuously with the same CSS animation,
 respecting reduced-motion preferences. Both the prompt and animation work
 without JavaScript. The homepage and agent setup section share a copyable
-installation prompt; setup still presents its plan for approval.
+installation prompt; setup still presents its plan for approval. The prompt
+and the commands install from source, because the npm package is not published
+yet; the pages say that `npx rebuild-rebrand@latest setup` works once it is.
 
 The header's sun/moon button switches the color theme. A first visit starts in
 dark, whatever the system preference. Manual
-choices are saved in browser storage under `rea-theme` and apply across pages,
+choices are saved in browser storage under `rea-theme` (a storage key kept
+from upstream) and apply across pages,
 language editions and tabs on the same host. If storage is blocked, the button
 still works for the current page. Without JavaScript, the site stays light and
 the button stays hidden.
 
 The shared `theme` head region applies the saved choice inline before the first
 paint. The deferred `assets/theme.js` then synchronizes the resolved
-`data-theme`, browser `theme-color` and `website-theme-change` event. The CSS
+`data-theme`, browser `theme-color` and `website-theme-change` event. Both
+theme colors are data attributes on the `theme-color` meta tag, written by
+`sync` from the brand file; the scripts carry no color values. The CSS
 palette, embedded SVGs and dinosaur canvas follow that choice. Keep the theme
 region in the page scaffold and run `sync` after editing its template.
 
@@ -382,7 +443,7 @@ together when moving to another checkpoint. Case-study source excerpts come
 from the MIT-licensed DX-Ball reconstruction repository.
 
 The assembly excerpts were transcribed from the project's saved REA/Ghidra
-Evidence. [evidence/dx-ball-sound-pan.md](evidence/dx-ball-sound-pan.md) records
+Evidence (REA is the upstream project R&R is based on). [evidence/dx-ball-sound-pan.md](evidence/dx-ball-sound-pan.md) records
 their provenance and the scope of the validation claims. The original executable
 and complete private Evidence records are not website assets.
 
@@ -402,9 +463,10 @@ cases. The full Calculator manual/agent comparison is visible by default.
 Each example's supporting investigation flow and verification details are folded. Plain
 paragraphs introduce the cases without repeating goal and purpose panels.
 Three case-study previews lead to further investigations. The closing sections
-offer a guided first task and target-specific guides. FAQ, Discord and issue
+offer a guided first task and target-specific guides. The FAQ and issue
 links each have their own line explaining their purpose.
-Every content page's header and footer link GitHub, Discord and X. The main
+Every content page's header shows the monogram with the full name and links
+GitHub; the footer links GitHub, GitHub Issues and Contributors. The main
 navigation contains Get started, Showcases, Blog, Guides and Contributors. FAQ
 is in the footer, and Contributors is also linked there. Utility controls use
 quiet borders with visible hover and keyboard focus states.
@@ -432,7 +494,7 @@ The original-instruction panel stays expanded when the comparison is opened,
 including on mobile; its native disclosure can still be closed manually.
 Dinosaur is the first example; Calculator follows as the native example.
 Each introduces the goal, then follows three named steps: ask a question,
-find the rule, and try a reconstruction. The question and plain-language finding
+find the rule, and use a reconstruction. The question and plain-language finding
 are on the left, with the demo on the right; mobile keeps that reading order.
 Code excerpts and source details join the optional investigation flow and checks
 in each disclosure. Calculator's excerpt
@@ -459,7 +521,7 @@ explanations based on findings.
 The general investigation and DX-Ball overview diagrams are maintained as SVG source. Initial layout references were
 created with the built-in image generation tool; [figures.md](figures.md) retains
 their prompts and the current asset notes. Figures provide an overview;
-REA requests, assembly and C remain selectable HTML text. On narrow
+R&R requests, assembly and C remain selectable HTML text. On narrow
 screens, the diagrams scroll horizontally and can also be opened at full size.
 The worked guides use semantic HTML flows that stack vertically on smaller
 screens. The Electron teaching example uses CommonJS, matching its preload
@@ -472,12 +534,13 @@ collapsed details. Only selected source details and generic
 example data belong on the site. Machine paths, account identifiers, local
 configuration, complete vendor bundles and raw captured results stay outside
 the website.
-[evidence/notion-clipboard.md](evidence/notion-clipboard.md) records the REA
-package version, selected findings, source anchors and module-probe scope.
+[evidence/notion-clipboard.md](evidence/notion-clipboard.md) records the upstream
+REA package version, selected findings, source anchors and module-probe scope.
 
 ## Aegis Android case study
 
-The Aegis case inspects the official 3.4.3 APK through REA 6.1.0. It follows
+The Aegis case was recorded on the official 3.4.3 APK with upstream REA 6.1.0;
+the page says so with the `{{brand.upstream}}` token. It follows
 the default login-code calculation from class search and display references to
 the time block, keyed hash and six-digit output. Selected decompiled Java is
 paired with a readable summary; the original app and excerpts are credited to
@@ -492,7 +555,8 @@ analysis-provider JAR remain official external downloads.
 
 ## TH04 case study
 
-The TH04 case inspects the original PC-98 DOS angle helper through REA 4.1.0.
+The TH04 case was recorded on the original PC-98 DOS angle helper with upstream
+REA 4.1.0.
 Its selected instructions are paired with readable C++ and a source SVG of
 fixed and aimed rings. [evidence/th04-bullet-ring.md](evidence/th04-bullet-ring.md)
 records the fresh load-image/function evidence and separately credited TH04
@@ -504,9 +568,9 @@ original game assets and executable bytes are not website downloads.
 The DownUnderCTF 2023 case follows the official `ms_flag_checker` handout from
 prompt references to checking functions, compressed masks, equations and an
 accepted flag. [evidence/ctf-masked-squares.md](evidence/ctf-masked-squares.md)
-records the REA analysis, extracted data and positive/negative process captures.
-The downloadable `public/showcase/ctf/solve.py` uses Python and `z3-solver`;
-its constants come from REA's byte reads. The original executable stays in the
+records the upstream REA analysis, extracted data and positive/negative process
+captures. The downloadable `public/showcase/ctf/solve.py` uses Python and
+`z3-solver`; its constants come from those byte reads. The original executable stays in the
 organizers' repository and is linked from the page.
 
 The mask SVG is drawn from the seventh decoded mask. It selects zero-based
@@ -520,7 +584,8 @@ It generates these public files in ignored `_site/`:
 
 - `.well-known/agent-skills/index.json`: the draft v0.2.0 skills discovery index.
   Its archive contains the maintained
-  `.agents/skills/reverse-engineer-anything/SKILL.md` and Markdown references.
+  `.agents/skills/rebuild-rebrand/SKILL.md` and Markdown references; the folder
+  is `package.skillName` in `brand/brand.json`.
   The name and description come from the same authored manifest reader used
   during packaging. The website archives the original manifest as it appears in
   the repository. SHA-256 covers the complete, reproducible ZIP, so reference
@@ -581,7 +646,14 @@ one small Worker (`worker.mjs`) for Markdown content negotiation and no frontend
 framework. Before a preview or deployment, Wrangler
 runs the Python scripts to build the language editions, prepare the example ZIP and verify the
 website. Node.js and Python 3 must be available; the commands below use a pinned
-Wrangler version without adding it to REA's package dependencies.
+Wrangler version without adding it to R&R's package dependencies.
+
+The Worker names come from the technical name in `brand/brand.json`:
+`rebuild-rebrand-website-preview` for the default deployment and
+`rebuild-rebrand-website` for the `production` environment. `website.py check`
+fails when `wrangler.toml` and the brand file disagree, when the watched skill
+folder is not `.agents/skills/rebuild-rebrand`, or when a route names the
+upstream project's domain.
 
 Cloudflare documents static-asset requests as free and unlimited, with no
 additional storage cost. See [billing and limitations](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
@@ -606,83 +678,53 @@ To publish a preview:
 npx wrangler@4.149.0 deploy --cwd website --env ""
 ```
 
-This creates `rea-website-preview` at the `workers.dev` URL printed by Wrangler.
-It does not attach `rea.tools`. Check the homepage, a nested guide, case studies,
-the Notes browser example and the Electron ZIP at that URL.
+This creates `rebuild-rebrand-website-preview` at the `workers.dev` URL printed
+by Wrangler. Check the homepage, a nested guide, case studies, the Notes browser
+example and the Electron ZIP at that URL.
 
-### Connect rea.tools
+A page served from a Workers host still names the GitHub Pages address in its
+canonical URL, sitemap and sharing metadata, because those come from
+`links.website`. Change that field first if a Workers host becomes the public
+address.
 
-Serving the custom hostname requires an
-[active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
-When DNS is managed elsewhere:
+### Production hostname
 
-1. Add `rea.tools` to your Cloudflare account and choose the Free plan.
-2. Export or save the current DNS records. Review Cloudflare's imported records
-   against them, including subdomains, MX and TXT records for email and domain
-   verification; the automatic scan can miss records.
-3. If DNSSEC is enabled, follow Cloudflare's instructions to disable it at the
-   registrar before changing nameservers.
-4. At the domain registrar, replace the current nameservers with the two assigned
-   by Cloudflare. The domain can remain registered with the current registrar.
-5. Wait for Cloudflare to report the zone as Active. Re-enable DNSSEC through
-   Cloudflare afterward if required.
+No custom domain is configured. The `production` environment in `wrangler.toml`
+has a Worker name and no `routes`, so a production deployment is reachable at
+its `workers.dev` address only. The owner decides the production hostname. The
+upstream project's domain is not ours and must not be attached.
 
-See Cloudflare's [nameserver setup procedure](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
-for the complete migration steps. A CNAME to the preview's `workers.dev` hostname
-at the current DNS provider does not configure a Workers Custom Domain.
+To attach a hostname later, add a route to `[env.production]`, for example
+`routes = [{ pattern = "<your-hostname>", custom_domain = true }]`, and set `links.website` in `brand/brand.json` to the address
+readers should use. Serving a custom hostname requires an
+[active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/);
+see Cloudflare's [nameserver setup procedure](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
+when DNS is managed elsewhere. Export the existing DNS records before changing
+nameservers, and disable DNSSEC at the registrar first if it is enabled.
 
-The production environment creates or updates `rea-website`, attaches `rea.tools`, and lets Cloudflare
-manage its DNS record and HTTPS certificate. Deployment can succeed while the
-zone is pending; verify public HTTPS after activation and certificate issuance.
-An existing CNAME at `rea.tools`
-must be resolved before adding the Custom Domain. The production Worker also
-retains its `workers.dev` address for direct checks. Only `rea.tools` is attached;
-`www.rea.tools` is not configured by this file.
-
-Verify <https://rea.tools/>, <https://rea.tools/guides/javascript/>,
-<https://rea.tools/examples/notes-web/> and the Electron ZIP. Unknown paths return
-404, and directory pages retain trailing slashes so relative assets and links
-resolve correctly. The root README and browser guide use `https://rea.tools/`
-as the public website URL.
+Unknown paths return 404, and directory pages retain trailing slashes so
+relative assets and links resolve correctly.
 
 The build minifies the shared stylesheet. It also publishes permanent redirects
 from `/showcases` to `/showcase/` and from `/environments` to
 `/guides/rl-environments/`. GitHub Pages serves static redirects for the same URLs.
 
-Production publication uses the synchronized GitHub Actions workflow below.
-Local Wrangler commands above publish only the separate preview Worker.
+## Publishing
 
-## Synchronized production publishing
-
-`.github/workflows/website-pages.yml` prepares `website/_site` once and deploys
-the same artifact to Cloudflare (`rea.tools`) and GitHub Pages. It is the sole
-production publisher, manually triggered and restricted to `main`;
-ordinary pushes and pull requests do not publish the site.
-
-Configure these repository **Actions secrets** before publishing:
-
-- `CLOUDFLARE_API_TOKEN`: a Cloudflare token using the **Edit Cloudflare Workers**
-  template, scoped to the website's account and zone.
-- `CLOUDFLARE_ACCOUNT_ID`: that Cloudflare account's ID.
-
-See Cloudflare's [GitHub Actions authentication instructions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
-The default `both` target checks that both secrets are present before preparing
-a release. Cloudflare deploys first; GitHub Pages deploys after that step succeeds.
-
-Preparation adds `deployment.json` with the workflow's commit SHA. Cloudflare
-receives the extracted Pages artifact through Wrangler's explicit assets path;
-the production environment disables Wrangler's preview custom build, so deployment
-uses the prepared artifact directly. The workflow then
-checks the selected public version markers and reports success only when they
-match that commit. A failed publication remains failed; fix its cause and rerun the
-workflow to complete both deployments. The two hosts can update at different
-times while a run is in progress.
+Nothing in this folder publishes the site. `.github/workflows/website-pages.yml`
+is the single GitHub Pages publisher and `verify-website.py` rejects a second
+one. That workflow was written for the upstream project: it still names the
+upstream domain and repository, defaults to publishing to both Cloudflare and
+GitHub Pages, and joins the skill archive's path onto the Pages address in a
+way that assumes a site at the hostname root. Update it for this repository
+and the `/rebuild-rebrand/` project path before the first publication; the
+publish target, secrets and Pages settings are the owner's decisions.
 
 Website checks run only for pull requests that change `website/`, the website
 scripts or workflow definitions. They check local links, HTML fragments, SVG XML,
-search/sharing metadata and the single Pages publisher without installing npm
-dependencies. The same asset preparation and verification run before each manual
-deployment. With the preview environment active, run them locally:
+search/sharing metadata, the brand file's agreement with `wrangler.toml` and
+the stylesheet, and the single Pages publisher without installing npm
+dependencies. With the preview environment active, run them locally:
 
 ```sh
 python3 scripts/website.py check
@@ -690,32 +732,6 @@ python3 scripts/website.py check
 
 `.github/workflows/pages.yml` is a separate, manual-only VitePress build. It
 has no Pages artifact upload, deployment job or deployment permissions. This
-prevents documentation updates from replacing the public website. The legacy
-publishing job has been removed, so enabling this build workflow cannot publish
-the old site.
-
-After the site is approved and merged, select **GitHub Actions** under the
-repository's **Settings → Pages → Build and deployment**. Then run **Publish REA
-website** from the Actions tab on `main`. This publishes both production hosts.
-The workflow uses the `github-pages` environment, the official Pages actions and
-Cloudflare's Wrangler action.
-
-The equivalent CLI command publishes both hosts:
-
-```sh
-gh workflow run website-pages.yml --repo morluto/rea --ref main
-```
-
-While Cloudflare credentials are being configured, an explicitly requested
-Pages-only publication uses the same workflow with `target=pages`:
-
-```sh
-gh workflow run website-pages.yml --repo morluto/rea --ref main -f target=pages
-```
-
-This mode verifies the Pages commit marker. The default remains `both` for
-synchronized production releases.
+prevents documentation updates from replacing the public website.
 
 Local development does not change Pages settings or run the deployment workflow.
-Any environment protection rules are configured separately when publication is
-approved.

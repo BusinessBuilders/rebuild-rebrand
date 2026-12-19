@@ -1,5 +1,10 @@
 # Guide example evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 The native guide reuses the recorded DX-Ball observations in
 [dx-ball-sound-pan.md](dx-ball-sound-pan.md). No new native-provider claim is
 introduced by this iteration.

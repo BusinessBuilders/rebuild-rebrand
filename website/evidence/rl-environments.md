@@ -1,5 +1,10 @@
 # RL environment guide evidence
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 The homepage section, showcase-index entry, and
 `public/guides/rl-environments/index.html` explain the existing capture, build,
 export, and verification workflow. The README links to the website guide,

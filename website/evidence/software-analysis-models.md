@@ -1,6 +1,11 @@
 # General models and specialist models: article evidence
 
-Supporting record for `public/blog/reverse-engineering-models/index.html`.
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
+Supporting record for `public/blog/software-analysis-models/index.html`.
 The article is published from the English source and translated through the
 website's gettext catalogs.
 

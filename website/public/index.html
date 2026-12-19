@@ -136,7 +136,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="{{brand.short}} home"
-          ><img class="brand-mark" src="./assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.short}}</span
+          ><img class="brand-mark" src="./assets/favicon.svg?v=4" alt="" width="28" height="28" /><span class="brand-name">{{brand.full}}</span
           ><span class="brand-caption" data-i18n-skip>{{brand.tagline}}</span></a
         >
         <nav class="navigation" aria-label="Main navigation">
@@ -243,14 +243,17 @@
             <details class="home-setup-command" open>
               <summary>Or run this in your terminal:</summary>
               <div class="code-block">
-                <button
-                  class="copy-button"
-                  type="button"
-                  data-copy="setup-command"
-                  aria-label="Copy setup commands"
-                >
-                  Copy
-                </button>
+                <div class="code-header">
+                  <span translate="no">Terminal</span
+                  ><button
+                    class="copy-button"
+                    type="button"
+                    data-copy="setup-command"
+                    aria-label="Copy setup commands"
+                  >
+                    Copy
+                  </button>
+                </div>
                 <pre><code id="setup-command">git clone {{brand.repo}}.git
 cd {{brand.technical}}
 npm ci --include=dev

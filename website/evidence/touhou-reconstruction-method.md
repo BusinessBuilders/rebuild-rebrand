@@ -1,5 +1,10 @@
 # Touhou reconstruction method: evidence notes
 
+> Provenance: this record was written for REA, the upstream project that
+> Rebuild & Rebrand (R&R) is based on, and is kept as recorded. Tool names,
+> versions, commands, paths and addresses below are the upstream ones in use
+> when the evidence was gathered.
+
 Checked on 10 October 2026. This document supports the full English essay
 at `public/blog/touhou-reconstruction/index.html`.
 

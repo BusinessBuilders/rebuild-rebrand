@@ -9,6 +9,9 @@ from unittest.mock import patch
 
 import polib
 
+from website import SITE_URL
+from website_brand import BRAND
+
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -29,8 +32,8 @@ class SelfClosingStructureChecks(unittest.TestCase):
     def test_self_closing_head_keeps_metadata_for_sharing(self):
         source = (
             '<!doctype html><html lang="en"><head/><title>Guide</title>'
-            '<meta property="og:image" content="https://rea.tools/assets/preview.png">'
-            '<meta property="og:url" content="https://rea.tools/guides/demo/">'
+            f'<meta property="og:image" content="{SITE_URL}/assets/preview.png">'
+            f'<meta property="og:url" content="{SITE_URL}/guides/demo/">'
             '<meta property="og:title" content="Guide">'
             '<meta property="og:type" content="website"></head>'
             '<body><main><h1>Guide</h1></main></body></html>'
@@ -38,7 +41,7 @@ class SelfClosingStructureChecks(unittest.TestCase):
         metadata = WEBSITE.PageMetadata()
         metadata.feed(source)
         self.assertEqual(metadata.titles, ["Guide"])
-        self.assertEqual(metadata.properties["og:image"], ["https://rea.tools/assets/preview.png"])
+        self.assertEqual(metadata.properties["og:image"], [f"{SITE_URL}/assets/preview.png"])
         self.assertEqual(metadata.head_end_offset(source), source.index("</head>"))
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
@@ -57,7 +60,7 @@ class SelfClosingStructureChecks(unittest.TestCase):
         source = (
             '<!doctype html><html lang="en"><head><title>Guide</title></head>'
             '<meta name="description" content="Late description">'
-            '<meta property="og:image" content="https://rea.tools/assets/preview.png">'
+            f'<meta property="og:image" content="{SITE_URL}/assets/preview.png">'
             '<meta name="robots" content="noindex"><title>Guide copy</title>'
             '<body><main><h1>Guide</h1></main></body></html>'
         )
@@ -65,7 +68,7 @@ class SelfClosingStructureChecks(unittest.TestCase):
         metadata.feed(source)
         self.assertEqual(metadata.titles, ["Guide", "Guide copy"])
         self.assertEqual(metadata.descriptions, ["Late description"])
-        self.assertEqual(metadata.properties["og:image"], ["https://rea.tools/assets/preview.png"])
+        self.assertEqual(metadata.properties["og:image"], [f"{SITE_URL}/assets/preview.png"])
         self.assertTrue(metadata.noindex)
         self.assertEqual(metadata.head_end_offset(source), source.index("</head>"))
 
@@ -90,7 +93,7 @@ class SelfClosingStructureChecks(unittest.TestCase):
             source = source.replace(
                 '<meta name="description" content="Late description">',
                 '<meta name="description" content="Late description">'
-                '<meta property="og:url" content="https://rea.tools/guides/late/">'
+                f'<meta property="og:url" content="{SITE_URL}/guides/late/">'
                 '<meta property="og:title" content="Late guide">'
                 '<meta property="og:type" content="website">',
             )
@@ -100,7 +103,7 @@ class SelfClosingStructureChecks(unittest.TestCase):
             marker = '<script type="application/ld+json">'
             self.assertEqual(result.count(marker), 1)
             payload = json.loads(result.split(marker, 1)[1].split("</script>", 1)[0])
-            self.assertEqual(payload["url"], "https://rea.tools/guides/late/")
+            self.assertEqual(payload["url"], f"{SITE_URL}/guides/late/")
             self.assertEqual(payload["name"], "Late guide")
             self.assertLess(result.index(marker), result.index("</head>"))
 
@@ -111,19 +114,19 @@ class SelfClosingStructureChecks(unittest.TestCase):
         self.assertEqual(metadata.body_end_offset(source), source.index("</html>"))
 
     def test_linked_current_breadcrumb_keeps_the_visible_trail(self):
-        url = "https://rea.tools/guides/setup/"
+        url = f"{SITE_URL}/guides/setup/"
         trail = ('<p class="breadcrumb"><a href="../">Guides</a> / '
                  '<span><a href="./" aria-current="PAGE">Quick <em>setup</em></a></span></p>')
         data = PREPARE.breadcrumb_list(trail, url)
         self.assertIsNotNone(data)
         self.assertEqual(data["itemListElement"], [
-            {"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://rea.tools/guides/"},
+            {"@type": "ListItem", "position": 1, "name": "Guides", "item": f"{SITE_URL}/guides/"},
             {"@type": "ListItem", "position": 2, "name": "Quick setup"},
         ])
         self.assertIsNone(PREPARE.breadcrumb_list(trail.replace("PAGE", "false"), url))
 
     def test_self_closing_foreign_templates_do_not_hide_breadcrumbs(self):
-        url = "https://rea.tools/guide/"
+        url = f"{SITE_URL}/guide/"
         visible = '<p class="breadcrumb"><a href="/">Home</a> / Guide</p>'
         for foreign in ("<svg><template/></svg>", "<math><template/></math>", "<svg><g><template/></g></svg>"):
             with self.subTest(foreign=foreign):
@@ -134,22 +137,22 @@ class SelfClosingStructureChecks(unittest.TestCase):
         self.assertIsNone(PREPARE.breadcrumb_list(hidden, url))
 
     def test_self_closing_breadcrumb_parts_stay_open(self):
-        url = "https://rea.tools/guide/"
+        url = f"{SITE_URL}/guide/"
         trails = (
-            '<p class="breadcrumb"/><a href="/">Home</a> / Guide</p>',
-            '<p class="breadcrumb"><a href="/"/>Home</a> / Guide</p>',
+            '<p class="breadcrumb"/><a href="../">Home</a> / Guide</p>',
+            '<p class="breadcrumb"><a href="../"/>Home</a> / Guide</p>',
         )
         expected = [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rea.tools/"},
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
             {"@type": "ListItem", "position": 2, "name": "Guide"},
         ]
         for trail in trails:
             with self.subTest(trail=trail):
                 data = PREPARE.breadcrumb_list(f"<html><body><main>{trail}</main></body></html>", url)
                 self.assertEqual(data["itemListElement"], expected)
-        visible = '<p hidden/><p class="breadcrumb"><a href="/">Home</a> / Guide</p>'
+        visible = '<p hidden/><p class="breadcrumb"><a href="../">Home</a> / Guide</p>'
         self.assertEqual(PREPARE.breadcrumb_list(visible, url)["itemListElement"], expected)
-        hidden = '<nav hidden/><p class="breadcrumb"><a href="/">Home</a> / Guide</p>'
+        hidden = '<nav hidden/><p class="breadcrumb"><a href="../">Home</a> / Guide</p>'
         self.assertIsNone(PREPARE.breadcrumb_list(hidden, url))
 
 
@@ -254,9 +257,9 @@ class DuplicateSharingAttributeChecks(unittest.TestCase):
         source = (
             '<!doctype html><html lang="en" lang="fr"><head><title>Guide</title>'
             '<meta property="og:image" property="og:url" '
-            'content="https://rea.tools/assets/first.png" '
-            'content="https://rea.tools/guides/dup/">'
-            '<meta property="og:url" content="https://rea.tools/guides/dup/">'
+            f'content="{SITE_URL}/assets/first.png" '
+            f'content="{SITE_URL}/guides/dup/">'
+            f'<meta property="og:url" content="{SITE_URL}/guides/dup/">'
             '<meta property="og:title" content="Guide">'
             '<meta property="og:type" content="website">'
             '</head><body><main><h1>Guide</h1></main></body></html>'
@@ -272,7 +275,7 @@ class DuplicateSharingAttributeChecks(unittest.TestCase):
         self.assertEqual(result.count(marker), 1)
         payload = json.loads(result.split(marker, 1)[1].split("</script>", 1)[0])
         self.assertEqual(payload["inLanguage"], "en")
-        self.assertEqual(payload["primaryImageOfPage"], "https://rea.tools/assets/first.png")
+        self.assertEqual(payload["primaryImageOfPage"], f"{SITE_URL}/assets/first.png")
 
 
 class LanguagePickerReferenceChecks(unittest.TestCase):
