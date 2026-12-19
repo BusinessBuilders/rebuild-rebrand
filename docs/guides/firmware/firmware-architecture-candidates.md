@@ -1,15 +1,15 @@
 # Firmware CPU architecture and load-base candidates
 
 `inspect_firmware_architecture_candidates` /
-`rea inspect-firmware-architecture-candidates` inspects one local firmware blob,
+`rebuild-rebrand inspect-firmware-architecture-candidates` inspects one local firmware blob,
 flash dump, or container image and returns ranked CPU family, word-size,
 byte-order, and ARM M-profile load-base candidates without opening a
 disassembler session or changing [`open_binary`](../../providers/raw-binary.md)'s
 explicit-choice contract.
 
 ```sh
-rea inspect-firmware-architecture-candidates /artifacts/firmware.bin --json
-rea inspect-firmware-architecture-candidates /artifacts/flash.bin --max-scan-bytes 8388608 --json
+rebuild-rebrand inspect-firmware-architecture-candidates /artifacts/firmware.bin --json
+rebuild-rebrand inspect-firmware-architecture-candidates /artifacts/flash.bin --max-scan-bytes 8388608 --json
 ```
 
 ```json

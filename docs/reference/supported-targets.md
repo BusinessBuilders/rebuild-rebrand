@@ -1,13 +1,13 @@
 # Supported targets and requirements
 
-REA requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+, plus npm.
+R&R requires Node.js 22.x (>=22.23.4), 24.x (>=24.22.1), or 26.12.1+, plus npm.
 Check [your computer](#host-compatibility) first, then [the file or app](#target-types)
 you want to inspect.
 
 ## Host compatibility
 
-Use the row for the computer **running REA**. Ask your agent to check it, or run
-`node -p "process.platform + ' ' + process.arch"` in the same terminal as REA.
+Use the row for the computer **running R&R**. Ask your agent to check it, or run
+`node -p "process.platform + ' ' + process.arch"` in the same terminal as R&R.
 For example, `win32 x64` means Windows with x64 Node.js. The file can use a
 different operating system or processor. A Windows x64 computer can inspect
 an ARM64 program without running ARM64 Node.js.
@@ -24,7 +24,7 @@ an ARM64 program without running ARM64 Node.js.
 These version numbers describe what the programs need to run.
 [Node.js supports an OS release only while its vendor does](https://github.com/nodejs/node/blob/v24.22.1/BUILDING.md#platform-list).
 
-- REA checks for **macOS 12 or newer**. On macOS 12 through 13.4,
+- R&R checks for **macOS 12 or newer**. On macOS 12 through 13.4,
   use [Node.js 22](https://github.com/nodejs/node/blob/v22.23.4/BUILDING.md#platform-list)
   at 22.23.4 or later in that series. The official
   [Node.js 24](https://github.com/nodejs/node/blob/v24.22.1/BUILDING.md#platform-list)
@@ -32,40 +32,41 @@ These version numbers describe what the programs need to run.
   builds require macOS 13.5 or newer. SQLite inspection is unavailable on Node.js 22.
 - For **JavaScript analysis and other tools that start a process**, Linux needs
   a [procps-compatible `ps`](../getting-started/installation.md#linux-owned-process-prerequisite).
-  On macOS, REA uses a packaged helper when available. Otherwise, it checks
+  On macOS, R&R uses a packaged helper when available. Otherwise, it checks
   the Swift toolchain and reuses a verified helper or builds one.
   [Terminal capture](../guides/runtime/process-capture.md) also
   needs the native terminal module. Comparing saved captures works on Windows.
-- On **Windows**, the [native helper](https://github.com/morluto/rea/blob/main/native/windows/README.md) uses
+- On **Windows**, the [native helper](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/native/windows/README.md) uses
   Windows 10 or newer system APIs. Use **WSL2** for Linux workflows such as
   [ELF analysis](../providers/windows-ghidra-p0.md#elf-targets-on-windows)
-  or [Kuna](../kuna-provider.md#windows-with-wsl2). Run Node.js, REA and the
+  or [Kuna](../kuna-provider.md#windows-with-wsl2). Run Node.js, R&R and the
   provider inside the same Linux distribution. Use Linux paths and start your
-  agent's REA server there. For Mach-O, see
+  agent's R&R server there. For Mach-O, see
   [Windows Ghidra's recovery guidance](../providers/windows-ghidra-p0.md#mach-o-targets-on-windows).
 - On **Linux**, the Node.js platform tables above list kernel 4.18 and
   glibc 2.28 as the baseline for the standard x64 and arm64 builds.
-  REA checks the distribution separately. `rea doctor` recognizes the
+  R&R checks the distribution separately. `rebuild-rebrand doctor` recognizes the
   apt, dnf and pacman families.
 - Alpine uses musl. [Node.js 26 has a separate Linux x64 musl build](https://github.com/nodejs/node/blob/v26.12.1/BUILDING.md#official-binary-platforms-and-toolchains).
   [Alpine 3.24 checks](https://github.com/morluto/rea/actions/runs/50081800227)
-  exercised package startup and built-in ELF inspection on x64 and arm64 with
-  REA 7.1.0 and Node.js 26.12.1. MCP doctor passed with `procps-ng`.
+  in the upstream REA project exercised package startup and built-in ELF
+  inspection on x64 and arm64 with REA 7.1.0, the release R&R is based on, and
+  Node.js 26.12.1. MCP doctor passed with `procps-ng`.
   To use MCP on Alpine, run `apk add procps-ng` as an administrator.
   Live terminal capture needs a glibc-based Node.js runtime on Linux.
-  NixOS, Android/Termux and FreeBSD lack full REA host verification.
+  NixOS, Android/Termux and FreeBSD lack full R&R host verification.
   Some built-in readers may still work on these systems.
 
-A package test checks that REA can start and perform selected tasks.
+A package test checks that R&R can start and perform selected tasks.
 Check optional tools separately. For example, ask your agent to check Ghidra
-or run `npx rea-agents@latest doctor --provider ghidra` before using it.
+or run `npx rebuild-rebrand@latest doctor --provider ghidra` before using it.
 See [provider setup](#choosing-a-deep-analysis-provider) for other options.
 
 ## Target types
 
-For worked examples by target type, see the [guides on rea.tools](https://rea.tools/guides/).
+For worked examples by target type, see the [guides on the Rebuild & Rebrand website](https://businessbuilders.github.io/rebuild-rebrand/guides/).
 
-| Target                  | What REA returns                                                                                                                   | Requirements and guide                                                                                                                                           |
+| Target                  | What R&R returns                                                                                                                   | Requirements and guide                                                                                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop installations   | Runtime candidates, supporting files, component markers and next probes                                                            | Built-in bounded directory/header inspection; [desktop applications](../desktop-applications.md)                                                                 |
 | Native binaries         | Pseudocode, assembly, strings, symbols, calls and references                                                                       | Hopper, Ghidra, IDA or Kuna; [native analysis](../guides/native/native-investigation.md)                                                                         |
@@ -120,11 +121,11 @@ For worked examples by target type, see the [guides on rea.tools](https://rea.to
 | WASM artifact           | Validation, sections, exact import/export WAT forms and decoded WAT                                                                | Caller-supplied [WABT](../guides/wasm/wasm-artifacts.md#configure-wabt); `inspect_wasm_artifact`                                                                 |
 | YARA rule matches       | Matching rules, tags, metadata and string offsets from caller-supplied rule files                                                  | Caller-supplied yara 4.x or YARA-X `yr`; [YARA rule matches](../guides/native/yara-matches.md)                                                                   |
 | EVM bytecode            | Dispatch selectors, byte offsets, inferred arguments and mutability                                                                | Local raw/hex carrier on Linux x64; [offline EVM guide](../guides/evm/evm-bytecode.md)                                                                           |
-| SQLite databases        | Tables, columns, indexes, views, triggers and selected ordinary-table rows                                                         | Local database/WAL snapshot; REA on Node.js 24.x or 26.x (unavailable on 22.x)                                                                                   |
+| SQLite databases        | Tables, columns, indexes, views, triggers and selected ordinary-table rows                                                         | Local database/WAL snapshot; R&R on Node.js 24.x or 26.x (unavailable on 22.x)                                                                                   |
 | Kubernetes audit logs   | Line, stage and verb totals, plus a bounded request sample joined by auditID                                                       | Built-in static JSON-lines reader; no cluster contact; [Kubernetes audit logs](../guides/artifacts/kubernetes-audit-logs.md)                                     |
 | Windows event logs      | Record inventory with chunk, offset, EventRecordID and record-header timestamps                                                    | Built-in static EVTX reader; [Windows event logs](../guides/data/evtx-archives.md)                                                                               |
 | Recorded Linux crashes  | Raw notes, every recorded thread's registers/signals and optional mapping candidates                                               | Caller-supplied pwntools on Linux x64; optional GDB/pwndbg; [recorded crashes](../guides/native/recorded-crashes.md)                                             |
-| JavaScript / Electron   | Modules, imports, source maps, routes, IPC, native add-ons, `rea audit-release-exposure`                                           | [Host prerequisites](#host-compatibility) and [application analysis](../guides/javascript/javascript-application-workflows.md)                                   |
+| JavaScript / Electron   | Modules, imports, source maps, routes, IPC, native add-ons, `rebuild-rebrand audit-release-exposure`                               | [Host prerequisites](#host-compatibility) and [application analysis](../guides/javascript/javascript-application-workflows.md)                                   |
 | Websites                | Page structure, scripts, network observations and requested screenshots                                                            | A Chrome-family browser; [browser analysis](../guides/web/browser-observation.md)                                                                                |
 | Saved network captures  | Requests, responses, exposed payloads and source locations                                                                         | HAR or Fiddler Everywhere SAZ; mitmdump on Linux for native mitmproxy; [capture guide](../guides/web/web-network-captures.md)                                    |
 | .NET assemblies         | Metadata, CIL instructions, declared native dependencies and build comparisons                                                     | None (static only); [managed-code guide](../guides/managed/managed-code-analysis.md)                                                                             |
@@ -149,9 +150,9 @@ Static JavaScript and .NET inspection read the supplied files without running
 the application. Runtime capture runs or interacts with the selected target
 using your user permissions; each runtime guide describes its effects.
 
-For offline native-binary inspection, REA also supports caller-supplied GNU
-objdump and Rizin. See the [reverse-engineering tools guide](../reverse-engineering-tools.md)
-for provider setup, CLI commands, and Evidence limitations. REA does not install
+For offline native-binary inspection, R&R also supports caller-supplied GNU
+objdump and Rizin. See the [analysis tools guide](../reverse-engineering-tools.md)
+for provider setup, CLI commands, and Evidence limitations. R&R does not install
 or update either provider.
 
 ## Choosing a deep analysis provider

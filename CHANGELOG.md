@@ -1,5 +1,12 @@
 # Changelog
 
+> Rebuild & Rebrand is based on the upstream [REA](https://github.com/morluto/rea)
+> project at commit `a8cfec48ca3761c1a8f73f336d2f784d07032c6e`. Every entry
+> below that was written before that commit, including the 7.1.0 release and
+> the Unreleased items listed at that commit, is REA's history. Those entries
+> are kept unchanged as a historical record, so they use REA's name, package
+> (`rea-agents`), commands and links.
+
 ## Unreleased
 
 - Report a VS Code extension (.vsix) cut inside its four-byte ZIP signature as truncated.

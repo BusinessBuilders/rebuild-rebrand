@@ -10,7 +10,7 @@ The same Evidence produces the same bytes. The document has no timestamp.
 `metadata.component` is the binary file. Its name is the file name, and its
 hash is the artifact SHA-256. `metadata.tools` names the provider recorded in
 the parent Evidence, the reader that observed these facts, so the document
-depends only on its parent and not on the REA build that projects it.
+depends only on its parent and not on the R&R build that projects it.
 
 The Go and Rust readers record `artifact.file_name` using the source host's
 filesystem path rules. A later projection uses that recorded name, including
@@ -93,8 +93,8 @@ error. Check each exit status with `&&` and publish `sbom.cdx.json` only
 after `jq` finds a CycloneDX document.
 
 ```bash
-rea inspect-go-binary /absolute/path/to/program --detail complete --json > go-evidence.json &&
-  rea inspect-analysis-view \
+rebuild-rebrand inspect-go-binary /absolute/path/to/program --detail complete --json > go-evidence.json &&
+  rebuild-rebrand inspect-analysis-view \
     '{"source":{"kind":"evidence-file","path":"go-evidence.json"},"view":{"kind":"cyclonedx"}}' \
     --json > projection.json &&
   jq -e '.normalized_result.document | select(.bomFormat == "CycloneDX")' projection.json > sbom.tmp &&

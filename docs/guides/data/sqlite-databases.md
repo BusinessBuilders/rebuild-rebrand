@@ -5,20 +5,20 @@ selected local SQLite database snapshot without an active native analysis
 target. Use it to understand application storage, configuration or retained
 database evidence. No separate SQLite installation is required.
 
-This operation needs the native `DatabaseSync.limits` API, which REA's
+This operation needs the native `DatabaseSync.limits` API, which R&R's
 supported Node.js 24.x (>=24.22.1) and 26.x (>=26.12.1) releases provide; it is
 unavailable on the supported 22.x line. The worker verifies that capability
 before querying the copied database.
 
-`rea capabilities` reports `inspect_sqlite_database` availability and the
+`rebuild-rebrand capabilities` reports `inspect_sqlite_database` availability and the
 runtime requirement without opening a database. Unsupported runtimes show
 `available: false`, `availability_code: "unsupported_version"`, and an upgrade
 note while the inventory command still succeeds.
 
 ```sh
-rea capabilities --json
-rea inspect-sqlite-database ./application.sqlite --json
-rea inspect-sqlite-database ./application.sqlite --table settings --column key --column value --row-limit 20 --json
+rebuild-rebrand capabilities --json
+rebuild-rebrand inspect-sqlite-database ./application.sqlite --json
+rebuild-rebrand inspect-sqlite-database ./application.sqlite --table settings --column key --column value --row-limit 20 --json
 ```
 
 ```json
@@ -62,14 +62,14 @@ resolve to it; the alias is the only alternative SQLite recognizes in every
 schema, so the TEMP-only `sqlite_temp_schema` and `sqlite_temp_master`
 spellings are not accepted for a non-TEMP database. The
 [schema catalog](https://www.sqlite.org/schematab.html) has no self-entry for
-`sqlite_schema`, so REA does not invent a declaration, SQL statement or root
+`sqlite_schema`, so R&R does not invent a declaration, SQL statement or root
 page for it in `schema.tables`.
 
 Rows are optional. `table` selects one exact ordinary-table name. `columns`
 (CLI repeated `--column`) selects exact visible column names in the requested
 order; omission selects all visible columns, including generated columns.
 Unselected cells are not evaluated or projected. A selected virtual generated
-column whose expression needs a function REA's connection lacks (extensions and
+column whose expression needs a function R&R's connection lacks (extensions and
 application functions are not loaded), or raises an SQL error for a sampled
 row, is refused as `capability_unavailable`. The error names the table and
 each failing selected column with SQLite's message, and recommends only columns
@@ -104,7 +104,7 @@ next `row_offset` (CLI `--row-offset`, requires `table`, default 0) to continue
 an ordered sample. A `null` next offset means there is no next page. Check
 `rows.truncated` to distinguish an exhausted window from an unordered sample
 with more rows. If columns shadow all three
-built-in names (`rowid`, `_rowid_`, and `oid`), REA can use a declared
+built-in names (`rowid`, `_rowid_`, and `oid`), R&R can use a declared
 [`INTEGER PRIMARY KEY` rowid alias](https://www.sqlite.org/lang_createtable.html#rowids_and_the_integer_primary_key),
 even when that column is outside the requested projection. A separately
 indexed key, including inline `INTEGER PRIMARY KEY DESC`, does not name the
@@ -129,7 +129,7 @@ a claim that the database is healthy, complete or trusted.
 
 ## Source files and failures
 
-REA copies the selected database and existing sibling WAL to an owned private
+R&R copies the selected database and existing sibling WAL to an owned private
 temporary directory before SQLite opens them. Source files are not opened by
 SQLite, so its locks or shared-memory sidecars cannot modify the original
 snapshot. Temporary copies and the owned worker are cleaned up on success,
@@ -172,7 +172,7 @@ Timeout errors name the selected milliseconds, exact CLI/MCP controls, and
 cleanup-before-retry requirements. Incomplete cleanup remains a blocker even
 when a larger budget is available.
 
-For example, `rea inspect-sqlite-database ./application.sqlite
+For example, `rebuild-rebrand inspect-sqlite-database ./application.sqlite
 --worker-timeout-ms 60000 --json` selects 60 seconds; equivalent MCP input is
 `{"path":"/artifacts/application.sqlite","worker_timeout_ms":60000}`.
 
@@ -188,11 +188,11 @@ observed combined size as a decimal string. `details.limit` names
 at least the observed size on the next call. Alternatively, create a smaller
 consistent offline snapshot containing only relevant data through the
 application's supported export workflow. A generic backup or copy does not
-guarantee a smaller result; REA does not truncate or modify the selected
+guarantee a smaller result; R&R does not truncate or modify the selected
 source.
 
 On hosts that cannot address the derived WAL or rollback-journal path for a
-long selected database name, REA reports that the SQLite capability is
+long selected database name, R&R reports that the SQLite capability is
 unavailable. It does not assume an inaccessible sidecar is absent. Use the
 application's supported consistent offline export or copy workflow to place
 the complete known file set at a shorter path.

@@ -1,6 +1,6 @@
 # Captured website module relationships
 
-`trace_web_module_imports` / `rea trace-web-module-imports` traces one script's
+`trace_web_module_imports` / `rebuild-rebrand trace-web-module-imports` traces one script's
 outgoing native ES imports and re-exports from an
 [exported capture](website-script-export.md). It verifies the selected source's
 SHA-256 and byte count, preserves browser URL identities, and returns every
@@ -9,12 +9,12 @@ matching capture candidate inline. It does not refetch website assets.
 ## Select the source and context
 
 Provide a caller-supplied Chromium executable supporting `import.meta.resolve`.
-REA does not install or upgrade a browser. Real verification covers Linux x64;
+R&R does not install or upgrade a browser. Real verification covers Linux x64;
 other hosts have not received this feature's real workflow verification.
 
 ```bash
 REA_BROWSER_EXECUTABLE=/absolute/path/to/chrome \
-  rea trace-web-module-imports /analysis/export/manifest.json 0 \
+  rebuild-rebrand trace-web-module-imports /analysis/export/manifest.json 0 \
   --importer-url 'https://example.test/app/main.js?build=2#entry' \
   --import-map-path /analysis/import-map.json \
   --import-map-base-url https://example.test/maps/ \
@@ -80,9 +80,9 @@ the supplied input field.
 
 ## Engine and lifecycle
 
-An owned temporary browser context runs REA's trusted resolver stub. The selected
+An owned temporary browser context runs R&R's trusted resolver stub. The selected
 application is parsed as data and is never executed by this trace. Page requests
-are fulfilled with REA's synthetic document/stub or blocked; no website asset is
+are fulfilled with R&R's synthetic document/stub or blocked; no website asset is
 downloaded. This does not establish an OS sandbox or browser-wide network
 containment. The engine version and native report are retained in Evidence.
 
@@ -94,7 +94,7 @@ closes only the owned browser; cleanup failure cannot return a successful trace.
 Chromium keeps its sandbox, except under Termux on Android, which always
 launches it without one. On hosts that cannot provide one, such as root in a
 container, `REA_BROWSER_NO_SANDBOX=true` launches it without the sandbox; the
-variable does not enable an REA security boundary.
+variable does not enable an R&R security boundary.
 
 See [testing](../../development/testing.md) for the native loading oracle and CLI/MCP real lane.
 

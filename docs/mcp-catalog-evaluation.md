@@ -42,14 +42,14 @@ They do not become zero-cost successes.
 Trials disable account apps and plugins explicitly. A fresh `CODEX_HOME` alone
 does not prevent account-connected tools from appearing in the client executor
 catalog. For a deliberate mixed-catalog investigation, run `agent-trial.py` with
-`--include-account-tools`; keep those results separate from REA-only trials.
+`--include-account-tools`; keep those results separate from R&R-only trials.
 The settings receipt records the same feature policy written to Codex config.
 
-Each repetition compares no server, all REA tools, and a client-selected subset
+Each repetition compares no server, all R&R tools, and a client-selected subset
 (`binary_session` by default), in the supported client-code host mode. Alternate
 repetitions reverse ordering. All variants receive the same developer instructions
 and exact-response prompt. A valid loading trial completes one turn, returns
-`CATALOG_OK`, and performs no tool calls. REA is marked `required` in every
+`CATALOG_OK`, and performs no tool calls. R&R is marked `required` in every
 server-enabled configuration. The runner explicitly disables/enables the stable
 `code_mode_host` feature for direct/client-code modes. The old `code_mode` and
 `code_mode_only` switches do not override Codex 0.165's enabled host default.
@@ -72,7 +72,7 @@ npm run eval:mcp-catalog -- --model gpt-6.1-sol \
 `enabled_tools` filters the catalog after client discovery. It does not reduce
 the server's original `tools/list` transport. Server tool-family scope is a
 separate existing control; do not attribute client filtering results to it.
-The output-schema profile remains REA's default in these experiments.
+The output-schema profile remains R&R's default in these experiments.
 
 ## Read the evidence
 

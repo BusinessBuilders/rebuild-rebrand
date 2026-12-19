@@ -15,7 +15,7 @@ identifies unmodified records from the Bart Windows 11 Pro image by Nuno
 Mourinho, Mario Candeias and Rogerio Bravo, Instituto Politécnico de Beja,
 [Zenodo record 10070982](https://doi.org/10.5281/zenodo.10070982), licensed
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The binary inputs
-were downloaded only for local verification and are not committed to REA.
+were downloaded only for local verification and are not committed to R&R.
 
 | File                      |  Bytes | SHA-256                                                            |
 | ------------------------- | -----: | ------------------------------------------------------------------ |
@@ -25,7 +25,7 @@ were downloaded only for local verification and are not committed to REA.
 
 ## Executed checks and observations
 
-Ran `rea inspect-artifact <selected-file> --json` separately for each input.
+Ran `rebuild-rebrand inspect-artifact <selected-file> --json` separately for each input.
 Parsed the returned Evidence and artifact metadata, then asserted:
 
 - `system.MFT` has 26 FILE records in slots 0–15 and 24–33. All decoded slot
@@ -38,7 +38,7 @@ Parsed the returned Evidence and artifact metadata, then asserted:
 - Record 95063 retains a nonresident, sparse `$J` data stream (`flags: 32768`)
   and a resident `$Max` stream.
 - A standalone extracted record declares its original record number while its
-  supplied stream contains only slot zero. REA reports that disagreement and
+  supplied stream contains only slot zero. R&R reports that disagreement and
   does not manufacture a matching acquisition identity.
 - All selected input SHA-256 values remain unchanged after inspection.
 
@@ -114,7 +114,7 @@ wording override was introduced.
 
 ## Paired-volume fixture verification
 
-Executed the packaged REA CLI and production stdio MCP server at
+Executed the packaged R&R CLI and production stdio MCP server at
 `bae4ec0cdabc3401f84f61f49ee6867816fb0b6e` on Linux with Node 24.22.1.
 The source is Fox-IT's Dissect Team
 [`ntfs-cloud.bin.gz` volume fixture at
@@ -122,7 +122,7 @@ The source is Fox-IT's Dissect Team
 The repository's [copyright notice](https://github.com/fox-it/dissect.ntfs/blob/83f71a87e173613580eb31f64c600789f4259c20/COPYRIGHT)
 attributes Dissect to Fox-IT, part of NCC Group, and the Dissect Team, with AGPL3
 terms. The compressed fixture and extracted binary streams remain local and are
-not committed to REA. The fixture's original acquisition process and Windows
+not committed to R&R. The fixture's original acquisition process and Windows
 version were not independently authenticated; this is paired volume-fixture
 verification, not a claim of verified production forensic provenance.
 
@@ -175,7 +175,7 @@ matched the selected views. Both extracted input digests remained unchanged
 after the CLI and MCP workflows. `historyCompleteness` remained `unknown`.
 
 The extraction used one CPU, a 512 MiB address-space limit and a 30-second CPU
-limit. REA/client processes used one CPU and a 1 GiB V8 heap limit each, with
+limit. R&R/client processes used one CPU and a 1 GiB V8 heap limit each, with
 90-second MCP and 60-second CLI timeouts. No resource guard stopped a task.
 These were correctness checks; process-family memory and performance were not
 measured for this fixture and no performance claim is made.
@@ -192,7 +192,7 @@ resident attribute-list graphs into acquired extension metadata. Physical facts
 and their aggregate counts stay separate from bounded linked facts. Journal
 and extension joins share the producer-owned record identity verdict.
 
-The [source-built extension fixture](https://github.com/morluto/rea/blob/b76b9716192db1f2bbfdcbb093bb01c29a7e8d10/tests/fixtures/ntfsMftExtension.ts)
+The [source-built extension fixture](https://github.com/BusinessBuilders/rebuild-rebrand/blob/b76b9716192db1f2bbfdcbb093bb01c29a7e8d10/tests/fixtures/ntfsMftExtension.ts)
 contains base slot 0 / sequence 2 and extension slot 1 / sequence 7. The base
 list refers to the extension's FILE_NAME attribute ID 3; the extension declares
 base reference `(0, 2)`. Dissect 3.16 independently verified both physical

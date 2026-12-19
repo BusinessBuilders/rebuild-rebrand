@@ -7,7 +7,7 @@ points, a contents inventory, and how each member compares with the wheel's
 resolve dependencies, or contact a package index.
 
 ```bash
-rea inspect-python-wheel /absolute/path/to/demo_pkg-1.2.3-py3-none-any.whl --json
+rebuild-rebrand inspect-python-wheel /absolute/path/to/demo_pkg-1.2.3-py3-none-any.whl --json
 ```
 
 With `--detail summary --evidence_output /absolute/path/wheel.json`, the CLI
@@ -94,7 +94,7 @@ Each member's `record` state compares it with its `RECORD` row:
 | `record-signature`      | A `RECORD.jws` or `RECORD.p7s` member, which `RECORD` does not list by design  |
 | `not-verified`          | No digest check due to missing record data, encryption, unknown size or budget |
 
-REA looks up the stored ZIP name first and falls back to the logical path
+R&R looks up the stored ZIP name first and falls back to the logical path
 only if no well-formed row names the stored member. For a member stored as
 `./demo/a.py`, a row for `./demo/a.py` takes precedence over `demo/a.py`
 even if the latter appears first. A digest mismatch on the stored name
@@ -128,14 +128,14 @@ default (16 MiB maximum). Exceeding one of these budgets fails without a
 partial result and names the control to raise.
 
 `max_verified_bytes` bounds the total expanded member bytes hashed against
-`RECORD` (512 MiB by default, at most 4 GiB minus 1 byte). REA hashes members
+`RECORD` (512 MiB by default, at most 4 GiB minus 1 byte). R&R hashes members
 as a stream. If a member exceeds the
-remaining budget, REA marks it `not-verified` and continues without spending
-those bytes. With three bytes left, REA can skip a nine-byte member and
+remaining budget, R&R marks it `not-verified` and continues without spending
+those bytes. With three bytes left, R&R can skip a nine-byte member and
 still verify a later three-byte member. Coverage is `partial` and a limitation
 counts the skipped members. Raise `--max-verified-bytes` to retry.
 
-A zero budget skips digest checks. REA still compares usable `RECORD` sizes
+A zero budget skips digest checks. R&R still compares usable `RECORD` sizes
 with the ZIP sizes for unencrypted members with supported hashes, so
 `size-mismatch` can appear even when `coverage.verified_bytes` is zero.
 

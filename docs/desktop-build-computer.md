@@ -2,7 +2,7 @@
 
 A build computer is a local agentenv computer that an agent drives while it
 builds a desktop app environment. Claude Code cannot attach a new MCP server
-in the middle of a session, so REA keeps the computer up and forwards the
+in the middle of a session, so R&R keeps the computer up and forwards the
 agent's computer-use actions to it through three MCP tools:
 
 | Tool                    | What it does                                                                               |
@@ -12,31 +12,31 @@ agent's computer-use actions to it through three MCP tools:
 | `close_build_computer`  | Tears the computer down, by agentenv's teardown or by removing its sandbox's containers    |
 
 The tools are MCP-only, like the debugger sessions: the computer lives as long
-as the REA MCP server that started it, or until it is closed. Capturing the
+as the R&R MCP server that started it, or until it is closed. Capturing the
 app, exporting its bundle and witnessing the task on such a computer are in
-[Building and witnessing an environment](desktop-build-witness.md), and REA's
+[Building and witnessing an environment](desktop-build-witness.md), and R&R's
 skill for doing all of it from a request is
-[desktop builds](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/references/desktop-build.md).
+[desktop builds](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.agents/skills/rebuild-rebrand/references/desktop-build.md).
 
 ## Set up a build host
 
-On a Linux host with Node.js and Docker, from a REA
-[checkout](getting-started/installation.md#run-rea-from-a-checkout):
+On a Linux host with Node.js and Docker, from an R&R
+[checkout](getting-started/installation.md#run-rr-from-a-checkout):
 
 ```bash
-rea setup --client claude_code --desktop-build --install-agentenv
-rea doctor --provider desktop_build --client claude_code
+rebuild-rebrand setup --client claude_code --desktop-build --install-agentenv
+rebuild-rebrand doctor --provider desktop_build --client claude_code
 ```
 
 Setup shows its plan and asks before it changes anything; `--dry-run` only
-prints it and `--yes` approves it. It packs REA's runtime archive into
+prints it and `--yes` approves it. It packs R&R's runtime archive into
 `~/.cache/rea/build-computer/rea-<version>.tar.xz` (under `$XDG_CACHE_HOME`
-when set, `~/Library/Caches` on macOS), and packs again once REA's version
+when set, `~/Library/Caches` on macOS), and packs again once R&R's version
 changes; an archive `REA_BUILD_COMPUTER_REA_ARCHIVE` already names is
 recorded instead. It records `REA_AGENT_ENV_COMMAND`, `REA_DOCKER_COMMAND` and
-`REA_BUILD_COMPUTER_REA_ARCHIVE` as absolute paths in that client's REA
+`REA_BUILD_COMPUTER_REA_ARCHIVE` as absolute paths in that client's R&R
 registration, keeping a value the registration already has other than an
-archive setup packed for an earlier REA version, and refreshes the skill.
+archive setup packed for an earlier R&R version, and refreshes the skill.
 
 `--install-agentenv` also selects desktop build setup, even if you omit
 `--desktop-build`. Review the runtime archive and client settings in the
@@ -50,7 +50,7 @@ client afterwards.
 Doctor is read-only and checks, in order: a Linux amd64 or arm64 host,
 Node.js, procps `ps`, the Docker CLI, a Docker daemon reachable without
 `sudo`, 20 GB free where Docker keeps images, agentenv-framework 0.9.1485,
-the runtime archive of this REA version, the build settings in the
+the runtime archive of this R&R version, the build settings in the
 registration or the environment, and the skill. Each failure names its fix.
 Doctor reads the selected runtime archive without extracting it. The archive
 must supply one launcher at `scripts/rea.mjs` under a visible top folder.
@@ -60,8 +60,8 @@ It also reports, without counting them against `healthy`, whether a model
 endpoint for solver runs is configured and which agentenv containers
 earlier builds left. Pass `--json` for the full report.
 
-When a setting is unset where the server starts, REA uses `agent-env` and
-`docker` on `PATH` and the archive setup packed for this REA version. The
+When a setting is unset where the server starts, R&R uses `agent-env` and
+`docker` on `PATH` and the archive setup packed for this R&R version. The
 rest of this page is the same setup by hand.
 
 ## Requirements
@@ -71,8 +71,8 @@ rest of this page is the same setup by hand.
   natively; a host builds only its own architecture.
 - Node.js at the version in `.nvmrc`, installed with
   [nvm](https://github.com/nvm-sh/nvm) or from
-  [nodejs.org](https://nodejs.org/en/download), and REA
-  [run from a checkout](getting-started/installation.md#run-rea-from-a-checkout).
+  [nodejs.org](https://nodejs.org/en/download), and R&R
+  [run from a checkout](getting-started/installation.md#run-rr-from-a-checkout).
 - [Docker Engine](https://docs.docker.com/engine/install/) and its
   [post-install steps](https://docs.docker.com/engine/install/linux-postinstall/):
   add yourself to the `docker` group, then log in again.
@@ -83,16 +83,16 @@ rest of this page is the same setup by hand.
   program, normally `$HOME/.local/bin/agent-env`; `command -v agent-env`
   shows the path when its install directory is on your `PATH`. Installing it
   with pip into a virtual environment instead needs `python3.12-venv` on
-  stock Ubuntu. REA runs its
+  stock Ubuntu. R&R runs its
   helper, `bridge/agentenv/computer.py`, with that runner's Python: the
   interpreter on the program's `#!` line, or the `python3` beside it in its
   virtual environment.
-- `REA_DOCKER_COMMAND`, the absolute path of the Docker CLI, lets REA remove a
-  computer whose agentenv teardown was not confirmed. Without it, REA names the
+- `REA_DOCKER_COMMAND`, the absolute path of the Docker CLI, lets R&R remove a
+  computer whose agentenv teardown was not confirmed. Without it, R&R names the
   command to run instead.
 - For a request, `REA_BUILD_COMPUTER_REA_ARCHIVE`: the absolute path of a tar
-  archive of a runnable REA, with its production dependencies, whose one top
-  folder holds `scripts/rea.mjs`. The computer runs REA from it. From a
+  archive of a runnable R&R, with its production dependencies, whose one top
+  folder holds `scripts/rea.mjs`. The computer runs R&R from it. From a
   checkout, `npm run pack:build-computer-runtime -- /path/to/rea-prod.tar.xz`
   writes one: `npm pack`, its package folder as
   `rea-prod` with the lockfile, `npm ci --omit=dev --omit=optional`, then
@@ -104,9 +104,9 @@ that is already running.
 
 ## Claude Code
 
-Without `--desktop-build`, `rea setup --client claude_code` registers REA
+Without `--desktop-build`, `rebuild-rebrand setup --client claude_code` registers R&R
 without these variables. Either
-export them in the shell that starts `claude`, which starts REA's server with
+export them in the shell that starts `claude`, which starts R&R's server with
 its environment:
 
 ```bash
@@ -116,15 +116,15 @@ export REA_BUILD_COMPUTER_REA_ARCHIVE="$HOME/rea-runtime/rea-prod.tar.xz"
 claude
 ```
 
-or set them, as absolute paths, in the `env` of the `mcpServers.rea` entry
+or set them, as absolute paths, in the `env` of the `mcpServers.rebuild-rebrand` entry
 setup wrote, such as in `~/.claude.json`:
 
 ```json
 {
   "mcpServers": {
-    "rea": {
+    "rebuild-rebrand": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/rea/scripts/rea.mjs", "mcp"],
+      "args": ["/absolute/path/to/rebuild-rebrand/scripts/rea.mjs", "mcp"],
       "env": {
         "REA_AGENT_ENV_COMMAND": "/home/ada/.local/bin/agent-env",
         "REA_DOCKER_COMMAND": "/usr/bin/docker",
@@ -137,15 +137,15 @@ setup wrote, such as in `~/.claude.json`:
 
 `measure_build_task` runs solves through agentenv, which refuses them without
 a model endpoint: export `LITELLM_BASE_URL` and `LITELLM_API_KEY` in the shell
-that starts `claude`, whose REA server inherits them, or set `base_url` and
-`api_key` under `[model]` in `.agentenv/config.toml`. REA passes them on to
+that starts `claude`, whose R&R server inherits them, or set `base_url` and
+`api_key` under `[model]` in `.agentenv/config.toml`. R&R passes them on to
 agentenv and never reads the key.
 
 Claude Code asks before each MCP tool call its permission settings do not
 allow, and a build makes dozens of `act_on_build_computer` calls. You can
-allow REA's tools in those settings' `permissions.allow` list:
-`mcp__rea__act_on_build_computer` allows that tool, and `mcp__rea` allows all
-of REA's.
+allow R&R's tools in those settings' `permissions.allow` list:
+`mcp__rebuild-rebrand__act_on_build_computer` allows that tool, and `mcp__rea` allows all
+of R&R's.
 
 A headless run, `claude -p`, ends when the skill asks its upfront questions,
 and refuses the tool calls its permission settings do not allow. Put the
@@ -162,12 +162,12 @@ at most $4 in all, without a review first.'
 
 ## Start a computer
 
-From a request, REA renders a bundle in a private temporary folder: a computer
+From a request, R&R renders a bundle in a private temporary folder: a computer
 app on the `ubuntu-24.04` base with the `reference` driver that installs the
 app, opens it on demand with `gtk-launch <desktop entry>` from the computer
 user's home, so its open and save dialogs start there rather than in the
 framework's folder for the app, and keeps no seed and no data hooks. The app is not open when the computer starts:
-`start_build_capture` opens it under REA's capture. When no capture is under
+`start_build_capture` opens it under R&R's capture. When no capture is under
 way, open it from the desktop's Applications menu, where agentenv lists it
 under Other by the environment's name, such as `mousepad`; that entry launches
 it through the app's server. The name is the desktop entry's last part when it
@@ -220,7 +220,7 @@ tarball is read with Python's `tarfile`, since the computer has no
 `xz` program, so gzip, bzip2 and xz archives work. Its `data` filter refuses
 links that point outside the folder, absolute ones included, and special
 files, so such an archive fails the build. Its `program` is a path
-inside the archive, and REA writes the entry: `name` in the menu, or the
+inside the archive, and R&R writes the entry: `name` in the menu, or the
 entry's last part, and `program` with the files it opens (`%F`). An
 Electron app's command is rewritten after this step, on the entry it
 installed. An image or tarball holds no Debian package, so the capture
@@ -236,42 +236,42 @@ export installs them beside the app too, as it does a `.deb`'s
 `dependencies` when apt offers the `.deb`'s package; see
 [build and witness](desktop-build-witness.md).
 
-The bundle adds REA in a build-only layer: Node.js
+The bundle adds R&R in a build-only layer: Node.js
 24.24.0, downloaded per architecture and checked against its release checksum,
-and REA from `REA_BUILD_COMPUTER_REA_ARCHIVE`, both unpacked into `/opt/rea` by
-a root build step, with `node` and `rea` on `PATH`. It also installs
+and R&R from `REA_BUILD_COMPUTER_REA_ARCHIVE`, both unpacked into `/opt/rea` by
+a root build step, with `node` and `rebuild-rebrand` on `PATH`. It also installs
 `libgtk-3-bin`, for `gtk-launch`, and `dconf-cli`, so the capture reads the
 app's settings in dconf, such as GnuCash's "Show tips at startup", and the
 seed keeps them. An exported bundle carries none of it but `dconf-cli`, which
 it installs when it loads the app's dconf keys.
 
-From a bundle folder, such as one `export-desktop-application` wrote, REA
+From a bundle folder, such as one `export-desktop-application` wrote, R&R
 starts that bundle's `tasks/smoke.json` as it is:
 
 ```json
 { "source": { "kind": "bundle", "path": "/home/ada/mousepad-bundle" } }
 ```
 
-REA runs its helper with `PYTHONDONTWRITEBYTECODE=1`, which agentenv's own
+R&R runs its helper with `PYTHONDONTWRITEBYTECODE=1`, which agentenv's own
 import of the bundle's app class inherits, so a start leaves no `__pycache__`
 in the folder and its files stay as they were shared.
 
-REA runs the deploy with `run_bundle(keep=True, emulate=False)` on the local
+R&R runs the deploy with `run_bundle(keep=True, emulate=False)` on the local
 sandbox provider, so only the host's own architecture is built. The first start
 of a bundle builds its image and can take minutes; later starts reuse it.
 agentenv makes a start wait while another agentenv run on this host writes its
 bundle's ids, so starts at the same time wait for each other, several minutes
 when a few run together; the progress line then says it is waiting for another
 agent-env run to finish writing this bundle's ids.
-While it waits, REA sends an MCP progress notification every five seconds with
+While it waits, R&R sends an MCP progress notification every five seconds with
 agentenv's latest line, so a client that resets its request timeout on
-progress keeps waiting. REA then waits until the computer's readiness checks
+progress keeps waiting. R&R then waits until the computer's readiness checks
 pass and opens one MCP session to its driver. Readiness can pass before the
-desktop has drawn, so REA takes a whole-screen PNG screenshot every 500 ms
+desktop has drawn, so R&R takes a whole-screen PNG screenshot every 500 ms
 while it is one colour throughout. The retries share 10 s, each given only
-what is left of it, and when that runs out REA returns the latest frame;
+what is left of it, and when that runs out R&R returns the latest frame;
 progress notifications continue meanwhile. Given `screenshot` with a
-`region`, `format` or `quality`, REA then takes one with them, a `region`
+`region`, `format` or `quality`, R&R then takes one with them, a `region`
 cropping that frame rather than capturing the screen again. The result holds
 `computer_id`, agentenv's `sandbox_id`, the environment name or bundle folder,
 `extra_packages`, what the request named beside the app for the export to
@@ -282,14 +282,14 @@ content beside its image.
 A failed start returns the last 16 KiB of the helper's stderr, where a failing
 build prints its error, and its exit status; a cancelled one stops the helper,
 which tears down whatever agentenv brought up. When that teardown is not
-confirmed, the error's `computer_id` names what REA keeps for
+confirmed, the error's `computer_id` names what R&R keeps for
 `close_build_computer` to retry. Closing the server cancels starts still in
 progress and waits for them before closing every computer.
 
 ## Act
 
 `act_on_build_computer` takes `computer_id`, an `action` and the driver's own
-arguments for `computer_<action>`, which REA passes through:
+arguments for `computer_<action>`, which R&R passes through:
 
 | `action`     | Arguments                                                               |
 | ------------ | ----------------------------------------------------------------------- |
@@ -302,7 +302,7 @@ arguments for `computer_<action>`, which REA passes through:
 | `wait`       | `ms`                                                                    |
 | `reset`      | `screenshot`                                                            |
 
-`reset` is not a driver tool: REA calls the app's `data/reset`, which restores
+`reset` is not a driver tool: R&R calls the app's `data/reset`, which restores
 the bundle's seed and relaunches the app, then waits until the computer's
 readiness checks pass again, sending an MCP progress notification every five
 seconds while it waits. With `screenshot: true` it then takes a screenshot; if
@@ -310,9 +310,9 @@ that fails, the reset still counts as applied and its result has no `frame`
 but a `screenshot_error` with the computer's message. A computer started from
 a request has no data operations, so it refuses a reset.
 
-Use `type_secret` only in a focused, masked field. REA reads the file named by
-`secret` from `~/.config/rea/build-secrets` on the host running REA, or from
-`$XDG_CONFIG_HOME/rea/build-secrets` when `$XDG_CONFIG_HOME` is absolute. REA
+Use `type_secret` only in a focused, masked field. R&R reads the file named by
+`secret` from `~/.config/rea/build-secrets` on the host running R&R, or from
+`$XDG_CONFIG_HOME/rea/build-secrets` when `$XDG_CONFIG_HOME` is absolute. R&R
 types the value with the driver's `computer_type` and logs only the handle.
 This action takes no screenshot. A later screenshot can expose a secret
 still visible on screen.
@@ -324,22 +324,22 @@ a menu or a window, ask for it with a `wait` of a few hundred milliseconds
 instead.
 Points are pixels of the latest frame, so take a screenshot first; with
 `space: "norm"` they are on a `0..norm_scale` grid over it. Keys are W3C names
-or one character; REA translates model spellings such as `ctrl+s`, `Return`,
+or one character; R&R translates model spellings such as `ctrl+s`, `Return`,
 `esc` and `cmd` and leaves other names for the driver to judge. An argument the
 action does not take is refused before anything is sent.
 
 The result carries the driver's content unchanged, its text and images, after
-REA's own JSON: `action_index` and the driver's structured result. A refusal,
+R&R's own JSON: `action_index` and the driver's structured result. A refusal,
 such as a stale frame, is an error carrying the computer's message. A response
 larger than the MCP budget is refused with how to ask for a smaller image: a
 `region`, or `jpeg` with a lower `quality`. A screenshot with `region` does not
 capture the screen again; it crops the latest frame, so take a full
-screenshot, or a `wait` with `screenshot: true`, first. That error keeps REA's own result,
+screenshot, or a `wait` with `screenshot: true`, first. That error keeps R&R's own result,
 `computer_id` included, as `details.result`, since the action or start has
 happened.
 
 Actions, the capture steps and the task checks on one computer run one at a
-time, in the order REA receives them; one that has to wait for the call
+time, in the order R&R receives them; one that has to wait for the call
 before it sends an MCP progress notification every five seconds meanwhile.
 Different computers run side by side.
 
@@ -352,25 +352,25 @@ arguments it cut in `truncated_arguments`, and the driver gets them whole. The
 log counts every action, so it says how many it dropped, and keeps the index of
 the last applied action of each kind for rules over the whole session. The log
 and the computer's recording hooks (`computer-recording/v1` start and end under
-REA's own request id, and the segments fetched through the driver's `data/get`
+R&R's own request id, and the segments fetched through the driver's `data/get`
 one at a time, each read within its manifest size and checked against it) are
 what the witness records; they are not tools of their own. A recording larger
 than a quarter of the V8 heap is refused before any segment is read.
 
 ## Close
 
-`close_build_computer` ends REA's MCP session and closes the helper's stdin,
+`close_build_computer` ends R&R's MCP session and closes the helper's stdin,
 on which the helper runs agentenv's teardown. When agentenv confirms nothing is
-left, the result says `teardown: "agentenv"`. Otherwise REA removes the
+left, the result says `teardown: "agentenv"`. Otherwise R&R removes the
 containers of that exact sandbox: agentenv runs a computer as
 `agent-<sandbox id>` without a label and labels its other containers
-`agentenv.sandbox=<sandbox id>`, so REA lists both with `docker ps -aq
+`agentenv.sandbox=<sandbox id>`, so R&R lists both with `docker ps -aq
 --filter`, removes them with `docker rm -f`, and says
 `teardown: "container_label"`. When neither confirms it, the error names what
 is left and the computer stays listed, so closing it again retries. A close
 cancels the call in progress on the computer, refuses the calls waiting for
 it, and tears down once that call has ended. Closing the
-MCP server closes every computer the same way, and a helper whose REA server
+MCP server closes every computer the same way, and a helper whose R&R server
 exits sees its stdin close and tears down.
 
 Once the helper reports a computer, SIGTERM or SIGINT can request teardown
@@ -390,5 +390,5 @@ retained command. A reader that has not confirmed its own stop still keeps
 the computer up so that reader can be retried.
 
 The control token that guards the computer's framework-only routes stays in
-REA: no result, error or log carries it. Code running in the computer as its
+R&R: no result, error or log carries it. Code running in the computer as its
 user can still read it, which is acceptable for a local build.

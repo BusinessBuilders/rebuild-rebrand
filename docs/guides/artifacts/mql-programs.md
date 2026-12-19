@@ -5,18 +5,18 @@ MQL4 program (`.ex4`, magic `EX-`) and a MetaTrader 5 compiled MQL5 program
 (`.ex5`, magic `EX5`), under any file name. Both share one header and resource
 table layout and report format `mql-program`.
 
-REA reads the plaintext header and resource table offline. It reports the
+R&R reads the plaintext header and resource table offline. It reports the
 program type, the build value, the `copyright`, `link` and `version`
 properties, and where the code body and embedded resources are stored. It
 does not decrypt, decompress, disassemble or decompile the body or the
 resources, and it does not run the program.
 
 ```sh
-rea inspect-artifact ./Expert.ex5 --json
-rea extract-artifact ./Indicator.ex4 --json
+rebuild-rebrand inspect-artifact ./Expert.ex5 --json
+rebuild-rebrand extract-artifact ./Indicator.ex4 --json
 ```
 
-MetaQuotes does not publish this layout. REA's reading was established from 28
+MetaQuotes does not publish this layout. R&R's reading was established from 28
 `.ex4` programs (build value 2421) and 170 `.ex5` programs (builds 3802, 3808
 and 6275), with the matching `.mq4` and `.mq5` sources. Fields whose meaning is
 not established are reported raw rather than named.
@@ -53,7 +53,7 @@ blocks at 0x20 to 0x2F and 0x78 to 0xA7 are opaque and are not reported.
 
 `#property description`, inputs, function names and other source facts are not
 in the readable header. Recovering them would require decrypting the body,
-which REA does not do.
+which R&R does not do.
 
 ## Stored ranges
 
@@ -76,20 +76,20 @@ the stored payload, so a changed declaration is reported even when the payload
 bytes match. The body declares nothing beyond its bytes.
 
 `extract-artifact` writes exactly the stored byte count from record offset
-0x08 for each resource. REA reports `unpacked_size` from offset 0x04
+0x08 for each resource. R&R reports `unpacked_size` from offset 0x04
 independently, without requiring it to exceed the stored count. The encoding
 is unknown. Use the `.stored` file to examine the payload as stored.
 
 ## Failures and limitations
 
 Check `resource_count` before interpreting a resource table offset. With a
-zero count, REA reports `resource_section: null` and treats all bytes after
+zero count, R&R reports `resource_section: null` and treats all bytes after
 the header as the body. A nonzero table offset or section size in this case
 adds a limitation. For example, an offset of 0x20 with zero resources leaves
 the body available, while the same offset with one resource fails because
 the table would start inside the header.
 
-REA refuses a file shorter than the 0x2E8-byte header. For a nonempty
+R&R refuses a file shorter than the 0x2E8-byte header. For a nonempty
 resource table, check `details.field` to interpret a size failure:
 
 - `resource_table` means the file ends before all records fit. The offset
@@ -97,7 +97,7 @@ resource table, check `details.field` to interpret a size failure:
 - `resource_section` means the table fits but the file ends before the
   declared section does. The offset points to the size field at 0x1C.
 - `resource_section_bytes` means the declared section ends before the file
-  does. REA reports this as `malformed`.
+  does. R&R reports this as `malformed`.
 
 The first two failures are `truncated`. In both, `available_bytes` is the
 whole file length and `required_bytes` is the file length needed to reach
@@ -106,17 +106,17 @@ requires 933 file bytes. If only 932 are available, obtain the complete
 file before retrying.
 
 When the section fits but an individual payload extends past the file,
-REA omits that payload, records a limitation and reports `unknown` coverage.
+R&R omits that payload, records a limitation and reports `unknown` coverage.
 A program declaring more than 65,536 resources is refused at
 the fixed MQL program resource record allowance; see
 [analysis settings, limits, and recovery](../../reference/limits-and-recovery.md).
 
-For the gap scan only, REA rounds each resource length up to a multiple of
+For the gap scan only, R&R rounds each resource length up to a multiple of
 16 bytes, capped at the file end. A five-byte payload therefore occupies a
 16-byte slot when space permits, but its `.stored` file contains five bytes.
-REA checks bytes outside these slots.
+R&R checks bytes outside these slots.
 Observed non-NUL bytes leave coverage unknown, with their count and first
-offset reported. NUL bytes add no limitation. This is REA's coverage policy;
+offset reported. NUL bytes add no limitation. This is R&R's coverage policy;
 the sampled layout does not establish the meaning of all zero-filled gaps.
 The optional scan borrows `artifact_limits.expanded_bytes` as its byte
 allowance and uses bounded chunks. Unchecked bytes leave coverage unknown

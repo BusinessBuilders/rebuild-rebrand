@@ -1,6 +1,6 @@
 # Managed-code analysis
 
-REA inspects .NET PE/CLI artifacts without loading or executing their code.
+R&R inspects .NET PE/CLI artifacts without loading or executing their code.
 It can identify an assembly, inspect metadata and CIL, compare members across
 builds, and connect declared native calls to supplied native-analysis evidence.
 CIL is Common Intermediate Language, the instruction format used by managed
@@ -19,7 +19,7 @@ The seven shipped tools are:
 | Add managed findings to an application graph                                | `project_managed_application_graph` |
 
 Each has a matching CLI command: replace underscores with hyphens and prefix
-the name with `rea`, for example `rea inspect-managed-artifact`.
+the name with `rebuild-rebrand`, for example `rebuild-rebrand inspect-managed-artifact`.
 Native-body bridge mapping and managed runtime execution are outside the
 current tool set.
 
@@ -29,8 +29,8 @@ The canonical tool inventory is the
 ## Inspect an assembly
 
 ```bash
-rea inspect-managed-artifact /absolute/path/Assembly.dll --json
-rea inspect-managed-members /absolute/path/Assembly.dll --json
+rebuild-rebrand inspect-managed-artifact /absolute/path/Assembly.dll --json
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --json
 ```
 
 Use the artifact result to identify the assembly and its metadata coverage.
@@ -134,7 +134,7 @@ collection in earlier Evidence means the inspection did not record it. When
 capacity recovery keeps only the type inventory, `method_names_examined` is false.
 
 If the metadata root declares both compressed (`#~`) and uncompressed (`#-`)
-tables, REA reports both declarations and leaves the row layout unresolved.
+tables, R&R reports both declarations and leaves the row layout unresolved.
 The metadata version and PE/CLI evidence remain available. Member inventories,
 module identity, and native imports that depend on the table layout are
 unavailable. This applies even when the two declarations point to the same
@@ -265,11 +265,11 @@ new Evidence bundle destination so its original complete parent remains
 available after the command exits:
 
 ```bash
-rea inspect-managed-members /absolute/path/Assembly.dll --type Namespace.Type \
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --type Namespace.Type \
   --detail summary --evidence_output /absolute/path/evidence/members.json --json
 ```
 
-`--evidence_output` writes the complete original Evidence in REA's canonical
+`--evidence_output` writes the complete original Evidence in R&R's canonical
 bundle format and prints `{"summary": …, "evidence_bundle": {"path", "bytes"}}`.
 Its parent directory must exist, and it never replaces an existing path.
 Relative paths resolve against the command's working directory. The option
@@ -283,7 +283,7 @@ Copy `normalized_result.parent_evidence_id` from the summary into the
 small request as `members-page.json` and run:
 
 ```bash
-rea inspect-analysis-view /absolute/path/evidence/members-page.json \
+rebuild-rebrand inspect-analysis-view /absolute/path/evidence/members-page.json \
   --evidence-bundle /absolute/path/evidence/members.json --json
 ```
 
@@ -316,7 +316,7 @@ A valid implementation marker establishes a candidate native boundary, not
 recovered native semantics or runtime behavior.
 
 An assembly targeting [.NET Standard](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
-declares API compatibility across multiple .NET implementations. REA preserves
+declares API compatibility across multiple .NET implementations. R&R preserves
 that target in `target_frameworks` and leaves `runtime_family` as `unknown`
 unless independent markers identify a runtime family, such as a ReadyToRun
 signature.
@@ -341,7 +341,7 @@ issue; raise that budget on the next inspection, or select fewer `type_names`
 for members. For example:
 
 ```bash
-rea inspect-managed-members /absolute/path/Assembly.dll --max-snapshot-bytes 268435456 --max-metadata-representation-bytes 134217728
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --max-snapshot-bytes 268435456 --max-metadata-representation-bytes 134217728
 ```
 
 Reads remain bounded if a file grows after admission. A cached snapshot is
@@ -386,7 +386,7 @@ baseline and prior generations. The released
 [metadata serializer](https://github.com/dotnet/runtime/blob/v9.0.0/src/libraries/System.Reflection.Metadata/src/System/Reflection/Metadata/Ecma335/MetadataBuilder.cs)
 emits this marker with `#-`; the
 [PE writer](https://github.com/dotnet/runtime/blob/v9.0.0/src/libraries/System.Reflection.Metadata/src/System/Reflection/PortableExecutable/ManagedPEBuilder.cs)
-can embed that metadata root. REA reports `unsupported-metadata` at the marker
+can embed that metadata root. R&R reports `unsupported-metadata` at the marker
 header before interpreting table rows, preserving the selected path, artifact
 digest, parsed metadata version and stream names, and admitted PE/CLI facts.
 Metadata status is partial; member and native
@@ -415,7 +415,7 @@ Use the returned `types[].full_name` values to select declaring types before
 their signatures and CIL bodies are decoded:
 
 ```bash
-rea inspect-managed-members /absolute/path/Assembly.dll --type Example.Parser
+rebuild-rebrand inspect-managed-members /absolute/path/Assembly.dll --type Example.Parser
 ```
 
 MCP uses `inspect_managed_members` with
@@ -621,7 +621,7 @@ digest never pairs with an equal resolved one.
 Raw signature bytes name types by metadata row, and rows are build-local, so
 the same signature usually has different raw bytes in two builds. A signature
 that names no types resolves to its raw digest. When an operand cannot be
-resolved, such as a TypeSpec, or when REA could not parse the signature, the
+resolved, such as a TypeSpec, or when R&R could not parse the signature, the
 raw digest stands in. Missing or unreadable TypeDef and TypeRef operands are
 reported as coverage issues. Invalid NestedClass rows retain their failure
 reasons and withhold TypeDef signature identities; type names and nesting are
@@ -640,7 +640,7 @@ The attestation is `null` only when member decoding exceeded capacity, and then
 no members were examined: an inspection with `null` resolution and any field,
 method, member reference, call edge or field access is malformed. The signature
 is exact whether or
-not REA decoded it, so undecoded signatures pair by that tuple too, but they
+not R&R decoded it, so undecoded signatures pair by that tuple too, but they
 never enter structural rounds. An unmatched member is therefore reported as
 `unknown`, not added or removed, when its own signature was not decoded or when
 the other side has an unpaired member, one-sided or ambiguous, with the same
@@ -703,14 +703,14 @@ lists supported OS/architecture targets and deployment limitations, while its
 [native library guide](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/libraries)
 describes exported shared-library entry points.
 
-REA offers a built-in read-only snapshot parser for x64 PE/RTR 9.1 metadata and
+R&R offers a built-in read-only snapshot parser for x64 PE/RTR 9.1 metadata and
 an optional Linux headless Ghidra adapter for annotations and broader recovery.
-The adapter requires a locally built `REA_GHIDRA_NATIVEAOT_JAR`; REA does not
+The adapter requires a locally built `REA_GHIDRA_NATIVEAOT_JAR`; R&R does not
 install it or its toolchain. The [NativeAOT guide](../../providers/ghidra-nativeaot.md) defines
 these routes, their layout/host restrictions, derived-memory provenance, and
 verification coverage.
 
-REA's experimental Windows Ghidra boundary admits native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE
+R&R's experimental Windows Ghidra boundary admits native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE
 applications and DLLs for static analysis. For x64 PE NativeAOT, the read-only
 parser also runs there; the [NativeAOT guide](../../providers/ghidra-nativeaot.md) lists what a
 Windows host covers.
@@ -730,7 +730,7 @@ function implements a specific managed method.
 point identities with supplied native export or function evidence. Name/module
 matches establish declaration links; they do not establish that a call executed.
 When either side lacks a usable module identity, a matching name remains
-unresolved and retains the candidate evidence; REA reports a module mismatch
+unresolved and retains the candidate evidence; R&R reports a module mismatch
 only when both identities are available and their format-specific comparison
 establishes a difference. ELF module names retain case, PE module names compare
 case-insensitively, and a case-only match for Mach-O or an unknown format stays
@@ -838,13 +838,13 @@ facts remain explicit in coverage and per-member status.
 
 Metadata table streams may carry the CLR-compatible `ExtraData` extension
 (`HeapSizes` flag `0x40`), which Microsoft readers honor although it is not
-specified by ECMA-335. REA skips its fixed four-byte word after the row counts
+specified by ECMA-335. R&R skips its fixed four-byte word after the row counts
 before decoding table rows; the word's value is not a length. An incomplete
 word is reported as a metadata coverage failure at its file offset, without
 reading beyond the declared table stream.
 
 For unoptimized `#-` metadata, nonempty `FieldPtr` and `MethodPtr` tables
-translate TypeDef list positions to physical member definitions. REA resolves
+translate TypeDef list positions to physical member definitions. R&R resolves
 these indirections for member ownership and local attribute-constructor types;
 field and method tokens still identify the original definition rows.
 `field_list` and `method_list` retain the metadata's list coordinates, which
@@ -866,13 +866,13 @@ type or required enclosing facts cannot be resolved.
 `exported_types` reports ExportedType rows as declared. Facade assemblies such
 as .NET `System.Runtime.dll` provide their types this way: `forwarder: true`
 marks a type forwarder, and `implementation_token` names the AssemblyRef, File,
-or enclosing ExportedType row that implements it. REA does not load the
+or enclosing ExportedType row that implements it. R&R does not load the
 implementing assembly to resolve the forwarded definition, and
 `compare_managed_members` does not compare exported types. `exported_types:
 null` means the table was not examined. Member Evidence without this field is
 malformed; recreate the observation with the current release.
 
-CLI `#GUID` heap values retain their exact 16-byte GUID text. REA does not impose
+CLI `#GUID` heap values retain their exact 16-byte GUID text. R&R does not impose
 RFC 4122 UUID version or variant bits on MVID, EncId, or EncBaseId because
 ECMA-335 metadata does not require those bit patterns. Tokens and RVAs are
 build-local coordinates, not durable cross-build identities or native addresses.
@@ -881,7 +881,7 @@ against the artifact's metadata tables. An invalid operand leaves the member
 name and raw signature digest available while marking that signature malformed
 and coverage partial.
 A fat method header's nonzero LocalVarSigTok must name an existing StandAloneSig
-row whose blob is a structurally valid LocalVarSig. REA validates its local
+row whose blob is a structurally valid LocalVarSig. R&R validates its local
 types and exact blob coverage, retaining `local_var_signature` with the raw blob
 digest and whether named types, modifiers, or generic variables require metadata
 or declaring context; it is null when the method has no locals signature. An invalid
@@ -951,7 +951,7 @@ UTF-8 encoding, and lowercase hexadecimal output.
 
 ## Tool and packaging boundary
 
-The production parser is REA-owned TypeScript and ships with the existing Node
+The production parser is R&R-owned TypeScript and ships with the existing Node
 application. Deterministic conformance uses source-owned byte-built PE/CLI
 fixtures and expected semantic facts. An optional real ILSpy lane runs only when
 its executable is explicitly supplied; the default lane does not establish
@@ -974,9 +974,9 @@ into isolated directories. Updating any coordinate requires review of license,
 runtime, supported host, output contract, and conformance results.
 
 Target platform is not host support. The canonical parser must inspect
-Windows-produced PE/CLI bytes on REA's supported Linux and macOS hosts with the
+Windows-produced PE/CLI bytes on R&R's supported Linux and macOS hosts with the
 same result. Pinned Windows oracle jobs may provide additional conformance, but
-do not establish that the REA managed analysis workflow has been verified on a
+do not establish that the R&R managed analysis workflow has been verified on a
 Windows host. The [experimental Windows Ghidra boundary](../../providers/windows-ghidra-p0.md)
 has its own host and provider verification scope. Native
 ReadyToRun, C++/CLI, NativeAOT, or IL2CPP coverage is additionally constrained
@@ -1068,7 +1068,7 @@ assembly name, runtime-family, and managed-architecture mismatches whenever the
 manifest supplies those fields. It then pages each declared MethodDef token
 directly by row, so selected methods do not need to appear in the first member
 page of a large application. Optional `il_sha256` locks the exact raw CIL bytes
-in addition to REA's decoded-instruction-tuple digest. That normalized field
+in addition to R&R's decoded-instruction-tuple digest. That normalized field
 has the byte boundaries documented above and is not a complete semantic CIL
 identity.
 
@@ -1076,7 +1076,7 @@ The optional `application_graph` block reuses those exact-build method
 commitments. For each referenced MethodDef token, the verifier builds a bounded
 managed application-graph projection from the authenticated artifact and the
 single selected member page, then checks requested node kinds and feature-trace
-seed matches. This proves only that the selected static facts enter REA's graph
+seed matches. This proves only that the selected static facts enter R&R's graph
 and tracing vocabulary for that exact local build; it does not execute the
 application, inspect arbitrary unlisted methods, or infer runtime behavior.
 
@@ -1088,7 +1088,7 @@ does not print method bodies, reconstructed C#, application data, runtime
 telemetry, account/service details, full filesystem inventories, or the
 target's absolute path. The manifest and target remain outside git.
 
-The benchmark may prove that REA reproduces selected facts for that exact local
+The benchmark may prove that R&R reproduces selected facts for that exact local
 build. It cannot establish general support on its own; source-built conformance
 remains the admission requirement.
 

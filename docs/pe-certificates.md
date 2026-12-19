@@ -7,7 +7,7 @@ signer and X.509 fields those entries carry. It reads the file without
 executing it and does not require a Windows SDK, catalog file, or disassembler.
 
 ```bash
-rea inspect-pe-certificates /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-certificates /absolute/path/to/application.exe --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -79,8 +79,8 @@ the file size and SHA-256 when the reader hashed the file before refusal.
 The distinction is visible in the CLI result:
 
 ```sh
-rea inspect-pe-certificates /artifacts/not-pe.bin --json
-rea inspect-pe-certificates /artifacts/truncated-mz.exe --json
+rebuild-rebrand inspect-pe-certificates /artifacts/not-pe.bin --json
+rebuild-rebrand inspect-pe-certificates /artifacts/truncated-mz.exe --json
 ```
 
 The first reports `unrecognized`; the second reports `malformed`.

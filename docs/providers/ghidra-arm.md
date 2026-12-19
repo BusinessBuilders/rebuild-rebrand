@@ -1,12 +1,12 @@
 # 32-bit ARM ELF analysis through Ghidra
 
-REA analyzes 32-bit ARM ELF with Ghidra. The ARMv7-A hard-float
+R&R analyzes 32-bit ARM ELF with Ghidra. The ARMv7-A hard-float
 `ET_EXEC` lane from [#1745](https://github.com/morluto/rea/issues/1745)
 uses a pinned decoder to handle ARM and Thumb-2 interworking.
 
 ## Admission boundary
 
-REA preserves ELF class, byte order, `e_type`, raw `e_flags`, a validated
+R&R preserves ELF class, byte order, `e_type`, raw `e_flags`, a validated
 `PT_INTERP` declaration when present, and inspected `.ARM.attributes`.
 The supported little-endian ELF32 shapes are:
 
@@ -22,14 +22,14 @@ The ARMv7-A cases require the ARMv7 Application profile. Declarations of
 `Tag_Virtualization_use` still require separate verification. Big-endian
 and BE8 images, relocatable objects, `ET_DYN` without `PT_INTERP`, and
 conflicting float ABI flags are refused. An unexamined attributes declaration
-also prevents admission. REA bounds attributes inspection and refuses
+also prevents admission. R&R bounds attributes inspection and refuses
 declaration ranges that overlap the ELF, section, or program headers.
 The interpreter declaration is a load-shape fact.
-REA performs static analysis of the ELF in a temporary project.
+R&R performs static analysis of the ELF in a temporary project.
 
 ## Pinned import language
 
-For the hard-float ARMv7-A ET_EXEC shape, REA pins `-processor ARM:LE:32:v7` with the default
+For the hard-float ARMv7-A ET_EXEC shape, R&R pins `-processor ARM:LE:32:v7` with the default
 compiler spec and checks the bridge-reported `language_id` after import, the
 same mechanism the DOS lanes use. A caller-selected
 `REA_GHIDRA_LANGUAGE_ID`/`REA_GHIDRA_COMPILER_SPEC_ID` still wins over the pin;
@@ -46,7 +46,7 @@ supplies the calling-convention model.
 `npm run verify:ghidra:arm` builds a source-owned freestanding fixture with
 Clang (`arm-linux-gnueabihf`, ARMv7-A, hard float, linked with `lld`)
 containing both an ARM-mode probe and a Thumb-2 interworked probe with fixed
-reviewable encodings, checks REA's ELF interpretation against GNU readelf
+reviewable encodings, checks R&R's ELF interpretation against GNU readelf
 (with the attributes-stripped refusal variant built by `llvm-objcopy`,
 GNU `objcopy` when it can read ARM input, or a built-in ELF section-header
 neutralizer when neither can), asserts the pinned language after import, decodes both

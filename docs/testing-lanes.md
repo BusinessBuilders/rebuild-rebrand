@@ -1,6 +1,6 @@
 # Testing lanes and provider verification
 
-For test design and developer commands, see [Testing REA](development/testing.md).
+For test design and developer commands, see [Testing R&R](development/testing.md).
 
 ## Real-toolchain verification lanes
 
@@ -27,7 +27,7 @@ decodes. It also reads bytes below the base address, at it, at the end of the
 image and past it, and checks a call with only `base_address`. Two of the images are ones that Rizin's AVR and
 BIOS loaders claim without `-n`. It also selects an arch that no host uses by
 default, an arch plugin that Rizin does not have, and a bits value that the
-arch lacks. It checks that REA rejects a width that no plugin declares, such
+arch lacks. It checks that R&R rejects a width that no plugin declares, such
 as 17, which Rizin would apply, and that Rizin applies the declared ARM widths
 as given. The test names the Rizin version it ran. It skips when no Rizin is
 on `PATH`; to check another build, put its directory first on `PATH`. Set
@@ -114,7 +114,7 @@ The host lane also verifies namespaced C++ ABI symbols and annotation identity.
 That facet requires Ghidra's matching `demangler_gnu_v2_41` native component in
 `GPL/DemanglerGnu/os/<platform>/` or `build/os/<platform>/`, in addition to the
 native decompiler. The namespace verifier reports missing or non-executable
-components before testing the fixture. REA does not build or install them.
+components before testing the fixture. R&R does not build or install them.
 
 Windows native conformance runs with `npm run verify:windows-native` and does
 not require Ghidra or Java. It includes Job Object commit-limit controls (a
@@ -129,7 +129,7 @@ rename, later-query handle-based recovery, successful-admission caching, and
 environment-teardown cleanup. It neither
 establishes the cause of the intermittent #1701 host failure nor replaces
 verification with the shipped production artifact.
-`npm run verify:ghidra:windows:package` additionally packs and installs REA into
+`npm run verify:ghidra:windows:package` additionally packs and installs R&R into
 an isolated prefix and runs ordinary-user CLI/MCP operations against their
 canonical schemas. Run the controlled fixture generator before that lane, or
 supply an installed package root and an explicit fixture as arguments.
@@ -219,7 +219,7 @@ It also invokes the actual bridge methods on detached Ghidra model objects to
 check ambiguous dispatches, signed literals, precision bounds, shared targets,
 and conflicting labels. This reflection fixture depends on the pinned Ghidra
 model and does not claim a compiler produced those synthetic graph shapes.
-Pass `--entrypoint /path/to/installed/rea-agents/scripts/rea.mjs` directly to
+Pass `--entrypoint /path/to/installed/rebuild-rebrand/scripts/rea.mjs` directly to
 `scripts/verify-real-ghidra-switch.mjs` to verify an installed package through
 the same compiler oracles and CLI/MCP checks.
 
@@ -229,7 +229,7 @@ requires unresolved table bounds or case mappings to remain visible as
 residual unknowns.
 
 `npm run verify:inspector` requires the supported Node.js runtime and installed
-REA dependencies. CI runs it on Linux and macOS x64/arm64 and Windows x64. It starts owned loopback
+R&R dependencies. CI runs it on Linux and macOS x64/arm64 and Windows x64. It starts owned loopback
 Node Inspector fixtures and verifies discovery and passive observation through
 the CLI and stdio MCP, including special filenames, unresolved discovery
 locations, and independently resolved loaded scripts. Double-quote filenames
@@ -264,13 +264,13 @@ It can also be dispatched manually. The matrix checks the architecture of Node
 and JDK 21 on Linux x64 and arm64, macOS arm64, Windows Server x64 and
 Windows 11 arm64. Each job uses two active processors and a 512 MiB heap
 without installing npm dependencies. A passing Windows arm64 bridge test
-covers the Java bridge alone. REA's Windows process controls still require x64.
+covers the Java bridge alone. R&R's Windows process controls still require x64.
 The tests check raw and displayed class selectors, raw member names, field
 DEX types used by mapping lookups and metadata before code generation.
 Use `verify:android` for CLI/MCP parity. Both lanes read the APK as data.
 
 For a native arm64 check, manually run **Real Android metadata bridge** with
-`verify_arm` selected. On Linux and macOS this builds REA and runs
+`verify_arm` selected. On Linux and macOS this builds R&R and runs
 `npm run verify:android` with the same JDK and verified fixtures. Windows 11
 arm64 runs the built-in APK signature inspection tests through the CLI and
 MCP. Those tests exercise a portable reader without starting a JADX process.
@@ -282,7 +282,7 @@ already open, and exercises shared application/provider client inspection, unit 
 and method decompilation. The script records the engine's exact response to
 `open_jeb_project`; the earlier licensed 5.48.0 headless verification did not
 advertise that tool.
-REA does not install or launch JEB; see [JEB analysis](providers/jeb-analysis.md) for
+R&R does not install or launch JEB; see [JEB analysis](providers/jeb-analysis.md) for
 the bring-your-own boundary. The earlier licensed build was verified against JEB 5.48.0 serving
 `jeb-mcp-server` 1.3.0 at four scales: a compiled Java class fixture, a
 locally built signed probe APK with a launcher activity (manifest, v1/v2/v3
@@ -295,7 +295,7 @@ analyzed as native code (75k methods on arm64) and decompiled through both
 CLI and MCP with explicit unit selection, plus the thin Java wrapper and
 decoded manifest. The dedicated Dart snapshot processor and `run_script`
 remained GUI-only surfaces in that headless build.
-The separate [Linux CE native audit](https://github.com/morluto/rea/blob/42e1a17d6e6c0487f17be0bae248553c4caba7f7/experiments/analysis-efficiency/jeb-linux-native.md)
+The separate [Linux CE native audit](https://github.com/BusinessBuilders/rebuild-rebrand/blob/42e1a17d6e6c0487f17be0bae248553c4caba7f7/experiments/analysis-efficiency/jeb-linux-native.md)
 uses the official CE `5.48.0.202610071539` direct CLI launcher and real
 CLI/stdio MCP ELF workflows. That audit does not qualify CE Java/Android
 decompilation or GUI project opening, and it does not replace the licensed
@@ -435,7 +435,7 @@ with `REA_NATIVEAOT_PROOF_FIXTURE_ROOT`, and optional evidence capture directory
 with `REA_NATIVEAOT_PROOF_CAPTURE_DIR` (absolute paths).
 
 Keep builds/imports sequential on small hosts; scope `GHIDRA_HEADLESS_MAXMEM`
-(e.g. `768M`) to this command and use CPU affinity if needed. REA does not install
+(e.g. `768M`) to this command and use CPU affinity if needed. R&R does not install
 or upgrade Java, Ghidra, .NET or native toolchains. See
 [the supported layout and provenance](providers/ghidra-nativeaot.md).
 
@@ -452,7 +452,7 @@ provides an optional small native fixture source with exported
 use `--second-procedure rea_fixture_subtract --second-marker='- 13'`.
 
 The lane invokes the production CLI dispatcher and connects the pinned MCP
-client SDK to the production REA server. It verifies function Evidence and
+client SDK to the production R&R server. It verifies function Evidence and
 CLI/MCP parity, inventory/search, pseudocode, instructions, xrefs, malformed
 input, original-input preservation, and lifecycle cleanup. The headless
 profile also checks containing procedures, the admitted program as the
@@ -460,7 +460,7 @@ document, address context, and feature tracing. For headless
 analysis it confirms that the owned database IDs disappear from upstream
 discovery and private workspaces are removed. For attached analysis it confirms
 the existing GUI target remains reachable with the same input identity.
-`--package-root` selects an installed/extracted REA artifact. `--report` writes
+`--package-root` selects an installed/extracted R&R artifact. `--report` writes
 private local observations with mode `0600`; the console summary contains no
 target paths or upstream output.
 
@@ -468,7 +468,7 @@ Adapter and composition tests cover producer parsing, pagination, canonical
 entries, external callees, target switches, cancellation draining, snapshot
 replay exclusion, ownership failures, and incomplete cleanup. They do not
 establish real IDA operation. The initial real workflows cover legacy upstream
-1.4.0 on a Windows GUI (a profile REA has since removed) and the modern supervisor at upstream commit
+1.4.0 on a Windows GUI (a profile R&R has since removed) and the modern supervisor at upstream commit
 `c133c3853faa111a9b00ee615c013b720d0c4acd` with Windows x64 IDA 9.3, and the
 headless profile on macOS arm64 with IDA Professional 9.1 (build 9.1.250226)
 at the same upstream commit, using `tests/conformance/ida/inventory.c` built
@@ -484,7 +484,7 @@ remain unverified; see the
 
 Native IDA MCP verification uses `"protocol": "native"` with an already-running native plugin and requires `--second-procedure other_function --second-marker unique_second_body_text` to exercise GUI function switching and a return to the first function. These options remain optional for other profiles. The literal marker must appear in the second function's pseudocode and be absent from the first. Native cloud/widget failures are reported without hidden retries.
 
-The initial Linux x64 IDA Free 9.4 run used native MCP 1.1.2 with a local navigation correction. Windows x64 verification uses **IDA Pro 9.3**, the two-function public fixture, and the shipped Windows `whoami.exe` application. The native plugin was built from upstream `c9d15d98e8a143fc74f6e14037c48f63889b6d6c`, including the merged navigation fix, with a local loopback-listener change. Production CLI/MCP parity, switching, identity and cleanup passed. Correctness and performance measurements are recorded in the [Windows native verification notes](https://github.com/morluto/rea/blob/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency/ida-native-windows.md). Stock 1.1.2 switching, native macOS, and Windows IDA Free remain unverified. See the [native bridge prerequisites](providers/ida-provider.md#native-ida-mcp-bridge).
+The initial Linux x64 IDA Free 9.4 run used native MCP 1.1.2 with a local navigation correction. Windows x64 verification uses **IDA Pro 9.3**, the two-function public fixture, and the shipped Windows `whoami.exe` application. The native plugin was built from upstream `c9d15d98e8a143fc74f6e14037c48f63889b6d6c`, including the merged navigation fix, with a local loopback-listener change. Production CLI/MCP parity, switching, identity and cleanup passed. Correctness and performance measurements are recorded in the [Windows native verification notes](https://github.com/BusinessBuilders/rebuild-rebrand/blob/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency/ida-native-windows.md). Stock 1.1.2 switching, native macOS, and Windows IDA Free remain unverified. See the [native bridge prerequisites](providers/ida-provider.md#native-ida-mcp-bridge).
 
 ## Kuna lane
 
@@ -673,7 +673,7 @@ and after only when it did. The decompiler effect on the original MIPS case
 was observed on the reporter's binary, not in this lane. The lane never
 executes the fixture and needs the [supported Ghidra and JDK installation](getting-started/installation.md#ghidra)
 with the native decompiler and a Linux C compiler. The
-change-selected [Ghidra bridge CI lane](https://github.com/morluto/rea/blob/main/.github/workflows/ghidra-bridge-sources.yml)
+change-selected [Ghidra bridge CI lane](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/.github/workflows/ghidra-bridge-sources.yml)
 runs it with its checksum-verified Ghidra distribution. Read-only sessions
 (Windows P0 and caller-owned existing projects) record the same limitation but
 mark nothing volatile; no real-provider lane covers them.
@@ -1177,10 +1177,10 @@ and espsecure (`REA_ESPTOOL_PYTHON`). It builds ESP32-C3 app and bootloader
 ELF files from `tests/conformance/esp/`, converts them with `esptool
 elf2image`, including `--secure-pad-v2`, `--ram-only-header` and
 `--pad-to-size`, signs one with RSA, ECDSA P-256 and P-384 keys, and compares
-REA's facts with `esptool image-info` and `espsecure signature-info-v2`. It
+R&R's facts with `esptool image-info` and `espsecure signature-info-v2`. It
 compares extracted segments and signature blocks with the producer's bytes,
 and derives malformed images. It builds ESP8266 v1 and v3 images, checks that
-REA refuses them without the chip, and compares their
+R&R refuses them without the chip, and compares their
 `--target-format esp8266-image` reads with `esptool image-info --chip
 esp8266`. It checks each tool before building and warns when esptool is not
 the pinned v5.6.0.
@@ -1198,7 +1198,7 @@ See [UF2 and DfuSe images](uf2-dfuse.md).
 (`REA_ESP_IDF_PATH`) for `gen_esp32part.py` and `otatool.py`. It builds
 partition tables, assembles dumps with `esptool merge-bin`, writes OTA records
 with otatool through `tests/conformance/esp/flash_file_tool.py`, and compares
-REA's flash facts with `image-info`, the decoded table and
+R&R's flash facts with `image-info`, the decoded table and
 `otatool read_otadata`. See [ESP flash images](esp-flash-image.md).
 
 ### JavaScript source recovery
@@ -1248,7 +1248,7 @@ fixture compiler; static/unit checks do not acquire a browser. See
 the running Node engine's single-string limit. Shared input leaves keep the
 fixture's graph small; the verifier writes one temporary output file, checks its
 complete byte count and an independent digest, then removes it. It requires only
-Node and the built REA runtime, with space for the output plus a 1 GiB reserve.
+Node and the built R&R runtime, with space for the output plus a 1 GiB reserve.
 Run `npm run verify:javascript:output -- jsonl` for compact JSONL coverage. Its
 row collection must match independent row and final-metadata byte/digest goldens;
 its token count is checked against the actual file one line at a time, even when
@@ -1321,7 +1321,7 @@ missing/unsupported plugin errors. A historical-PID collision fixture references
 an owned live sentinel; inspection syscall traces reject process attach/memory
 access, provider lookups of that PID's `/proc` files and attempted Internet sockets. Traces admit
 the observed upstream startup helpers (`iconv -l`, the selected checkout's Git
-version lookup) and REA ownership inspection separately from target execution.
+version lookup) and R&R ownership inspection separately from target execution.
 This is fixture evidence, not a sandbox claim. Inputs remain unchanged and the
 sentinel must stay alive; owned cleanup and empty verifier descendants are required. Pass an
 installed package entrypoint as the script's first argument for package coverage.
@@ -1365,7 +1365,7 @@ ends the lane at once.
 
 The verifier writes the Grafana-shaped HAR the view tests own, packs the
 checkout with `npm pack`, builds the bundle from the HAR with
-`rea environment-build --package-tarball` through the built CLI, the command
+`rebuild-rebrand environment-build --package-tarball` through the built CLI, the command
 users run, so the image installs this checkout rather than the registry
 package, and runs `agent-env run` on the bundle. It checks that the build
 reports the 28-record capture, the default template rules, the planned file set
@@ -1408,9 +1408,9 @@ uncertainty and a negative control rejecting claims of complete coverage.
 
 ## Frida instrumentation
 
-`npm run verify:frida` builds REA, spawns a short-lived local Node.js fixture,
+`npm run verify:frida` builds R&R, spawns a short-lived local Node.js fixture,
 loads a harmless marker script before resuming it, captures the message, and
-detaches. This lane requires Linux on the REA host and the optional Frida
+detaches. This lane requires Linux on the R&R host and the optional Frida
 binding; it does not need a Frida server or a caller-selected process. To run
 the separate remote attach lane, pass `-- --address HOST:PORT --pid PID` for an
 explicitly selected process. Optional remote flags are `--token`,
@@ -1440,7 +1440,7 @@ MCP connection after repeated runtime-removal denial. These are controlled
 faults, not naturally occurring permission failures; no WASM target is executed.
 Pass an installed package's
 `scripts/rea.mjs` as the first argument to run the same lane against the package.
-`npm run verify:wasm:package` packs and installs REA into an isolated temporary
+`npm run verify:wasm:package` packs and installs R&R into an isolated temporary
 prefix with lifecycle scripts disabled and runs the same required real-tool lane.
 It requires WABT configuration and makes no host tool installation.
 

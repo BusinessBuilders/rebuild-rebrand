@@ -84,14 +84,14 @@ and paging; full Evidence remains available.
 ## CLI
 
 ```sh
-rea inspect-artifact assets/hotfix.bundle --detail summary \
+rebuild-rebrand inspect-artifact assets/hotfix.bundle --detail summary \
   --evidence_output evidence/hotfix.json --json
-rea extract-artifact assets/hotfix.bundle --json
+rebuild-rebrand extract-artifact assets/hotfix.bundle --json
 ```
 
-REA checks the `UnityFS\0` signature regardless of filename, including
+R&R checks the `UnityFS\0` signature regardless of filename, including
 `.bundle`, `.ab`, `assets_*` YooAsset bundles and extensionless files.
-If the file ends immediately after `UnityFS`, REA can still identify the
+If the file ends immediately after `UnityFS`, R&R can still identify the
 container. `inspect-artifact --json` reports `unsupported_target` with
 `details.format` set to `unityfs` and `details.failure_kind` set to
 `truncated`. The 8 bytes in `details.required_bytes` cover only the

@@ -48,10 +48,10 @@ carries a limitation that names the setting. Opening it reports the content as
 unavailable, with the limit failure as its cause. `artifact_limits.expanded_bytes`
 is a per-call parameter (`update_analysis_settings` does not accept it): pass a
 larger value on the next `inspect_artifact` or `extract_artifact` call, for
-example `rea inspect-artifact main.nso --artifact-limits '{"expanded_bytes":1073741824}' --json`.
+example `rebuild-rebrand inspect-artifact main.nso --artifact-limits '{"expanded_bytes":1073741824}' --json`.
 
 For NSO, `declared_sha256` is the header's SHA-256 of the loaded segment and
-`observed_sha256` is the digest REA computed. `format_metadata.hash_status` is:
+`observed_sha256` is the digest R&R computed. `format_metadata.hash_status` is:
 
 - `match` or `mismatch` when the header's flag asks for a check;
 - `not-checked` when it does not (both digests are still reported);
@@ -64,7 +64,7 @@ Bytes after the fixed NSO header and the last non-empty stored segment leave
 coverage `unknown`, including NUL bytes. The limitation gives their count and
 starting file offset; segments remain available. [`elf2nso`](https://github.com/switchbrew/switch-tools/blob/16fcc678e27208ec631c9a95e85466a243cc47ae/src/elf2nso.c) writes its header
 and three compressed segments without final padding. Qualifying unexplained
-bytes is REA's coverage policy, not a rule enforced by that producer.
+bytes is R&R's coverage policy, not a rule enforced by that producer.
 
 ## Truncated and malformed files
 
@@ -97,10 +97,10 @@ truncated segment.
 
 ## Extract an intact segment from a short NRO
 
-Run `rea inspect-artifact main.nro --detail complete --json` and check the
+Run `rebuild-rebrand inspect-artifact main.nro --detail complete --json` and check the
 occurrences in the `inventory_artifact` step. A truncated `assets/icon.jpg`
 can have `hash_status: "unavailable"` while `text.bin` has
-`hash_status: "verified"`. The latter means REA hashed the available text.
+`hash_status: "verified"`. The latter means R&R hashed the available text.
 Its `format_metadata.hash_status` remains `not-checked` because the NRO
 supplies no segment digest to compare.
 
@@ -110,14 +110,14 @@ icon fails with `details.reason: "unavailable"`. Obtain the complete file
 if you need that asset.
 
 ```sh
-rea extract-artifact main.nro --occurrence-id occ_EXAMPLE --output-root /absolute/nro-text --json
+rebuild-rebrand extract-artifact main.nro --occurrence-id occ_EXAMPLE --output-root /absolute/nro-text --json
 ```
 
 ## CLI
 
 ```sh
-rea inspect-artifact main.nso --json
-rea extract-artifact main.nso --json
+rebuild-rebrand inspect-artifact main.nso --json
+rebuild-rebrand extract-artifact main.nso --json
 ```
 
 The extracted `text.bin` holds the decompressed code that a disassembler can

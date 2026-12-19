@@ -1,27 +1,27 @@
 ---
 name: rebuild-rebrand
-description: Reverse engineer native, managed, Electron/JavaScript, packaged, firmware, and browser targets with REA, and build agent environments (AgentEnv bundles) of web applications from a live instance or a capture, and of Linux desktop apps with a task from a request. Use shipped-artifact or requested runtime evidence to explain features, compare versions, decompile code, or guide a reconstruction. Skip REA for ordinary source-repository architecture analysis.
+description: Analyze native, managed, Electron/JavaScript, packaged, firmware, and browser targets with R&R to understand how they work without source code, and build agent environments (AgentEnv bundles) of web applications from a live instance or a capture, and of Linux desktop apps with a task from a request. Use shipped-artifact or requested runtime evidence to explain features, compare versions, decompile code, or guide a reconstruction. Skip R&R for ordinary source-repository architecture analysis.
 metadata:
   version: "64"
 ---
 
-# REA
+# Rebuild & Rebrand
 
-Use REA when a claim depends on a shipped binary or package, decompilation,
+Use R&R when a claim depends on a shipped binary or package, decompilation,
 requested runtime evidence, or comparison with
 behavior not established by available source. For ordinary analysis of a
-complete source repository, use normal repository tools and do not run REA
+complete source repository, use normal repository tools and do not run R&R
 readiness or provider commands.
 
 ## Connect only when needed
 
-Installing this skill supplies instructions; it does not register the REA MCP
+Installing this skill supplies instructions; it does not register the R&R MCP
 server, install analysis engines, or add tools to an already-running agent.
 The exception is a Claude Code, Codex, or Cursor Marketplace plugin install:
-the plugin bundles this skill and registers its own `rea` server, outside the
-state that `rea setup` and `rea doctor` manage.
+the plugin bundles this skill and registers its own `rebuild-rebrand` server, outside the
+state that `rebuild-rebrand setup` and `rebuild-rebrand doctor` manage.
 
-If REA tools are available and their registration is not known to be stale,
+If R&R tools are available and their registration is not known to be stale,
 proceed directly to the target. Do not run diagnostics or setup before every
 investigation. Use the connected server's actual tool list and input schemas;
 a skill installed from repository main may describe capabilities absent from
@@ -33,38 +33,41 @@ unavailable, read [connection and recovery](references/connection-and-recovery.m
 Diagnose the observed blocker, continue useful supported work, and resume the
 original task after repair. Client approval, shell PATH, registration and engine
 availability have different remedies; avoid repeating setup for all of them.
-If the host times out without a REA result, do not repeat the unchanged call or
+If the host times out without an R&R result, do not repeat the unchanged call or
 assume work stopped; read the guide's
 [deadline distinction](references/connection-and-recovery.md#distinguish-client-and-server-deadlines).
-When the MCP connection drops, REA could not start, or a call returns
+When the MCP connection drops, R&R could not start, or a call returns
 `cleanup_incomplete`, a retryable capacity limit or `configuration_invalid`,
 follow its [recovery ladder](references/connection-and-recovery.md#recovery-ladder)
 before retrying, restarting or repairing. For a target failure, use the
 [reported failure kind and retry class](references/connection-and-recovery.md#target-failures).
 
 Choose the installation owner before repairing registration. Plugin installs use
-[plugin recovery](references/connection-and-recovery.md#rea-installed-as-a-client-plugin);
+[plugin recovery](references/connection-and-recovery.md#rr-installed-as-a-client-plugin);
 only setup-owned registrations use the guide's
 [registration repair plan](references/connection-and-recovery.md#repair-registration-when-needed).
-A plugin-only doctor result of `missing` does not call for `rea setup`.
+A plugin-only doctor result of `missing` does not call for `rebuild-rebrand setup`.
 
-REA setup never installs or upgrades Node.js, npm, Homebrew, Java, Ghidra, IDA,
+R&R setup never installs or upgrades Node.js, npm, Homebrew, Java, Ghidra, IDA,
 JADX, Kuna, Binwalk, or Unblob. Use existing prerequisites; do not install unrelated
 software to repair MCP registration. For an unsupported client, use manual stdio
 registration with an existing installation’s absolute runtime and entry script, or continue through the CLI.
 
-When a person asks you to update REA, run `rea update` for a global npm or Bun
-installation. Otherwise, including a setup made with `npx rea-agents setup`, run
-`npx rea-agents@latest setup` from a trusted directory outside the target
+When a person asks you to update R&R, run `rebuild-rebrand update` for a global npm or Bun
+installation. Otherwise, including a setup made with `npx rebuild-rebrand setup`, run
+`npx rebuild-rebrand@latest setup` from a trusted directory outside the target
 project. Show its setup plan, apply it only after their approval, then ask them
-to restart this agent so it loads the new version.
+to restart this agent so it loads the new version. For a source checkout, the
+only installation until the `rebuild-rebrand` package is published, run
+`git pull`, `npm ci --include=dev` and `npm run build:cached` in the checkout
+instead, after their approval, then ask them to restart this agent.
 
 For a JavaScript tree or ASAR, save the complete result in the authorized workspace:
 
 <!-- x-release-please-start-version -->
 
 ```bash
-npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
+npx -y rebuild-rebrand@latest analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
 ```
 
 <!-- x-release-please-end -->
@@ -76,8 +79,8 @@ to inspect the graph, limitations, and unknowns. Omitting `--detail` applies the
 agent result budget (32 KiB by default) and can return a summary that points to
 the complete Evidence. This JavaScript workflow runs without MCP registration
 or a native engine. Native CLI tasks still require their selected engine.
-Prefer an existing `rea` CLI. When none is installed and REA package acquisition
-is within the authorized scope, use `npx -y rea-agents@latest` in its place from a
+Prefer an existing `rebuild-rebrand` CLI. When none is installed and R&R package acquisition
+is within the authorized scope, use `npx -y rebuild-rebrand@latest` in its place from a
 trusted directory outside the target project, with absolute target paths. Managed
 setup binds the current installation directly; retain its runtime and package
 cache entry, or restore that installation before repairing its registration.
@@ -118,16 +121,16 @@ explicit path or endpoint and do not need it.
   for selected member fields/pages. A complete small inventory can cost less
   than extra calls and schemas. Runtime options are metadata, not files.
   Compact delivery still inventories and hashes members. See the
-  [Python packaged applications guide](https://github.com/morluto/rea/blob/main/docs/python-packaged-applications.md).
+  [Python packaged applications guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/python-packaged-applications.md).
 - Bun `--compile` executable: `open_binary`, then `inspect_artifact`; the Bun
   module graph is the application layer. Extract stored modules and analyze the
-  JavaScript. See [Bun standalone executables](https://github.com/morluto/rea/blob/main/docs/bun-standalone.md).
+  JavaScript. See [Bun standalone executables](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/bun-standalone.md).
 - Deno `deno compile` executable: `open_binary`, then `inspect_artifact`; the
   embedded virtual filesystem is the application layer. Extract stored files and
   analyze compatible JavaScript. Environment-file values and CA certificate bytes
   are retained in local Evidence with their counts and byte lengths. The npm
   snapshot length is reported and not decoded, and the executable is not run. See
-  [Deno compile executables](https://github.com/morluto/rea/blob/main/docs/deno-standalone.md).
+  [Deno compile executables](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/deno-standalone.md).
 - Apple app plist, Interface Builder, asset catalog, or keyed archive resources:
   `open_bundle_resources`, then the selected resource tool. This does not
   require `CFBundleExecutable` or a deep provider. Resource sessions have no
@@ -148,7 +151,7 @@ explicit path or endpoint and do not need it.
   holding BAML): `inspect_artifact` without a provider, then
   `extract_artifact` for selected members. Serialized objects are listed by
   type and never deserialized. See
-  [.NET resource sets](https://github.com/morluto/rea/blob/main/docs/guides/managed/dotnet-resources.md).
+  [.NET resource sets](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/managed/dotnet-resources.md).
 - UEFI firmware volumes and NVRAM stores: use `inspect_uefi_firmware` for a map,
   `extract_uefi_firmware` for selected files, and `inspect_uefi_nvram` for variable
   stores. MCP returns a summary of the map or extraction. Page its retained
@@ -158,7 +161,7 @@ explicit path or endpoint and do not need it.
   external firmware scanning or extraction on Linux, use
   `inspect_firmware_regions` or `extract_firmware` with caller-supplied
   Binwalk or Unblob. Extraction needs a caller-selected new absolute output
-  directory. See the [firmware guide](https://github.com/morluto/rea/blob/main/docs/guides/firmware/firmware-analysis.md).
+  directory. See the [firmware guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/firmware/firmware-analysis.md).
 - ESP32-family app or bootloader image (`0xE9` magic): `inspect_artifact`
   without a provider. An ESP8266 image shares the magic: open it with
   `format: "esp8266-image"`. See the ESP section of
@@ -204,9 +207,9 @@ explicit path or endpoint and do not need it.
   original record ordinals when useful; inspect producer fields and byte/number
   sidecars without fetching recorded URLs or claiming live attribution. HAR/SAZ/qlog
   old-generation heap is `REA_CAPTURE_DECODER_OLD_GENERATION_MIB` (default 192 MiB,
-  floor 8, maximum 16384), set where REA starts. Host memory and `NODE_OPTIONS` do not
+  floor 8, maximum 16384), set where R&R starts. Host memory and `NODE_OPTIONS` do not
   raise it. See
-  [historical captures](https://github.com/morluto/rea/blob/main/docs/guides/web/web-network-captures.md) for the exact upstream
+  [historical captures](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/web/web-network-captures.md) for the exact upstream
   profile and credential exclusions. Qlog support starts with aioquic 1.5.0
   JSON 0.3; stream coverage and endpoint loss declarations do not recover bodies
   or establish network loss. Prefer detail summary, then kind qlog trace/stream
@@ -214,7 +217,7 @@ explicit path or endpoint and do not need it.
   Facts retain all-recorded-events-before-selection scope. Other qlog layouts
   and PCAP correlation are unsupported.
 - User-owned Electron runtime already open: `list_electron_targets`. Before an electron-main Inspector attempt, check packaged fuses with `inspect_electron_fuses`; disabled `EnableNodeCliInspectArguments` means the app ignores `--inspect`.
-- Shipped application exposure for a local `.app`, install directory, ASAR, or executable: `audit_release_exposure` / `rea audit-release-exposure`. Each check has a stable id, a status, and fixed remediation. Unknown and unassessed checks stay in the report. This does not establish that an application is secure. Credential-marker hits report the rule id and location only. See [release exposure](https://github.com/morluto/rea/blob/main/docs/release-exposure.md).
+- Shipped application exposure for a local `.app`, install directory, ASAR, or executable: `audit_release_exposure` / `rebuild-rebrand audit-release-exposure`. Each check has a stable id, a status, and fixed remediation. Unknown and unassessed checks stay in the report. This does not establish that an application is secure. Credential-marker hits report the rule id and location only. See [release exposure](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/release-exposure.md).
 - Packet-field discovery: `inspect_packet_fields` searches installed protocols
   and field names/types before choosing fields for `inspect_packet_capture`.
   Query/page the relevant records; registrations do not establish observed traffic.
@@ -222,7 +225,7 @@ explicit path or endpoint and do not need it.
   display filters and decode-as rules. Requires Linux, util-linux prlimit and
   TShark 4.x or 5.x on an absolute `PATH` entry or via the optional absolute
   `REA_TSHARK_COMMAND` override; see
-  [capture guide](https://github.com/morluto/rea/blob/main/docs/guides/data/packet-captures.md).
+  [capture guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/data/packet-captures.md).
   Packet limits count input packets before filtering. Output defaults to 50 matching
   frames; use `match_offset` / `match_limit` for later pages, or explicit null
   limit for complete matching output. Preserve the source digest across pages.
@@ -230,7 +233,7 @@ explicit path or endpoint and do not need it.
   For address/DNS/SNI/protocol summaries use `inspect_pcap_capture` with MCP
   detail summary, then retained kind pcap pages. Requires Wireshark 4.x or 5.x tshark
   and capinfos, with Linux prlimit or Windows Job Objects; see
-  [packet summaries](https://github.com/morluto/rea/blob/main/docs/guides/data/pcap-analysis.md).
+  [packet summaries](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/data/pcap-analysis.md).
   Select an exact DNS question for address pages; page exhaustion does not prove
   network completeness. This reads recordings and does not acquire traffic.
 - Decoder discovery: `inspect_signal_decoders` searches installed decoder IDs
@@ -238,7 +241,7 @@ explicit path or endpoint and do not need it.
   relevant details before choosing settings; this does not scan hardware.
 - Recorded logic/signal traces: `decode_signal_recording` with explicit decoder,
   channel and protocol settings. On Linux with util-linux prlimit, supply sigrok-cli 0.7.2 through
-  `REA_SIGROK_COMMAND`; see [recording guide](https://github.com/morluto/rea/blob/main/docs/guides/signals/signal-recordings.md).
+  `REA_SIGROK_COMMAND`; see [recording guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/signals/signal-recordings.md).
   Output defaults to 50 literal lines; select annotation classes and page with
   `line_offset` / `line_limit`, or explicit null for all remaining output.
   Window counts are display lines, not annotations or samples. Preserve source digests across pages.
@@ -253,62 +256,62 @@ explicit path or endpoint and do not need it.
   behavior or metadata never existed.
   - WebAssembly: `inspect_wasm_artifact` with WABT through
     `REA_WABT_BIN_DIRECTORY`; select JavaScript glue and candidate paths
-    explicitly ([WASM guide](https://github.com/morluto/rea/blob/main/docs/guides/wasm/wasm-artifacts.md)).
+    explicitly ([WASM guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/wasm/wasm-artifacts.md)).
   - APK, ZIP or AAB signing: `inspect_apk_signature`, identity and integrity
-    rather than a trust verdict ([APK signature guide](https://github.com/morluto/rea/blob/main/docs/apk-signature.md)).
+    rather than a trust verdict ([APK signature guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/apk-signature.md)).
   - EVM bytecode: `inspect_evm_interface`; selectors, arguments and mutability
-    are inferred candidates ([EVM bytecode guide](https://github.com/morluto/rea/blob/main/docs/guides/evm/evm-bytecode.md)).
+    are inferred candidates ([EVM bytecode guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/evm/evm-bytecode.md)).
   - Go build metadata or static `(ptr, len)` strings: `inspect_go_binary`
-    ([Go binary guide](https://github.com/morluto/rea/blob/main/docs/guides/native/go-binaries.md)).
+    ([Go binary guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/go-binaries.md)).
   - Rust cargo-auditable dependencies: `inspect_rust_binary`; for selected
     crates, pass a `packages` `view` on the first call
-    ([Rust binary guide](https://github.com/morluto/rea/blob/main/docs/rust-binaries.md)).
+    ([Rust binary guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/rust-binaries.md)).
   - A Rust library with `uniffi_*` / `UNIFFI_META_*` exports:
     `inspect_uniffi_library` recovers its objects, methods, functions and
     checksums without loading it
-    ([UniFFI guide](https://github.com/morluto/rea/blob/main/docs/guides/native/uniffi-libraries.md)).
+    ([UniFFI guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/uniffi-libraries.md)).
   - Embedded CUDA/HIP code objects: `inspect_gpu_code_objects`; inventory
     targets first, then decode selected payloads.
   - GGUF or safetensors declarations: `inspect_model_artifact`; do not infer
     model behavior from declared architecture or tensor types
-    ([model file guide](https://github.com/morluto/rea/blob/main/docs/model-artifacts.md)).
+    ([model file guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/model-artifacts.md)).
   - Unity IL2CPP `global-metadata.dat`: `inspect_il2cpp_metadata`; pass the
     matching native binary as `binary_path` to link method addresses
-    ([IL2CPP metadata guide](https://github.com/morluto/rea/blob/main/docs/il2cpp-metadata.md)).
+    ([IL2CPP metadata guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/il2cpp-metadata.md)).
   - Maven `pom.xml` or Gradle `.module`: `inspect_maven_gradle_metadata`
-    ([Maven and Gradle guide](https://github.com/morluto/rea/blob/main/docs/maven-gradle-metadata.md)).
+    ([Maven and Gradle guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/maven-gradle-metadata.md)).
   - PE tables: `inspect_pe_certificates`, `inspect_pe_imports`,
     `inspect_pe_load_config` and `inspect_pe_resources`; PE or ELF exports:
     `inspect_native_exports`. Signatures are not verified
-    ([certificates](https://github.com/morluto/rea/blob/main/docs/pe-certificates.md),
-    [imports](https://github.com/morluto/rea/blob/main/docs/pe-imports.md),
-    [load configuration](https://github.com/morluto/rea/blob/main/docs/pe-load-config.md)).
+    ([certificates](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/pe-certificates.md),
+    [imports](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/pe-imports.md),
+    [load configuration](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/pe-load-config.md)).
   - Windows `.lnk` shortcut: `inspect_windows_shortcut`; the target is not
-    resolved ([shortcut guide](https://github.com/morluto/rea/blob/main/docs/guides/native/windows-shortcut.md)).
+    resolved ([shortcut guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/windows-shortcut.md)).
   - ELF, PE and Mach-O hardening: `inspect_binary_hardening`; use
     `inspect_signature` for Mach-O hardened runtime
-    ([hardening guide](https://github.com/morluto/rea/blob/main/docs/binary-hardening.md)).
+    ([hardening guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/binary-hardening.md)).
   - ELF declarations: `inspect_elf_notes`, `inspect_elf_debug_link` (pass
     `candidate_path` only for a debug file you already selected),
     `inspect_elf_dependencies` and `inspect_elf_unwind_ranges`. Relocatable
     objects use `inspect_kernel_module`; core dumps use
     `inspect_recorded_crash`
-    ([notes](https://github.com/morluto/rea/blob/main/docs/elf-notes.md),
-    [debug files](https://github.com/morluto/rea/blob/main/docs/guides/native/elf-debug-link.md),
-    [dependencies](https://github.com/morluto/rea/blob/main/docs/elf-dependencies.md),
-    [unwind ranges](https://github.com/morluto/rea/blob/main/docs/guides/native/elf-unwind-ranges.md)).
+    ([notes](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/elf-notes.md),
+    [debug files](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/elf-debug-link.md),
+    [dependencies](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/elf-dependencies.md),
+    [unwind ranges](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/elf-unwind-ranges.md)).
   - DWARF compile units, including the DWARF file inside a `.dSYM`:
-    `inspect_dwarf_units` ([DWARF guide](https://github.com/morluto/rea/blob/main/docs/guides/native/dwarf-units.md)).
+    `inspect_dwarf_units` ([DWARF guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/dwarf-units.md)).
   - Code that runs before `main` or at exit in ELF or Mach-O:
     `inspect_native_initializers`
-    ([initializer guide](https://github.com/morluto/rea/blob/main/docs/guides/native/native-initializers.md)).
+    ([initializer guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/native-initializers.md)).
   - Apple `.ips` crash report: `inspect_apple_ips`; `join_path` matches one
-    local Mach-O or dSYM ([Apple IPS guide](https://github.com/morluto/rea/blob/main/docs/apple-ips.md)).
+    local Mach-O or dSYM ([Apple IPS guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/apple-ips.md)).
   - Linux kernel module: `inspect_kernel_module`; kernel version and
     `CONFIG_*` options: `inspect_kernel_build_config`. Decompress unsupported
     containers into a separate file with an external codec, then inspect the
-    result ([kernel modules](https://github.com/morluto/rea/blob/main/docs/kernel-modules.md),
-    [kernel build config](https://github.com/morluto/rea/blob/main/docs/guides/native/kernel-build-config.md)).
+    result ([kernel modules](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/kernel-modules.md),
+    [kernel build config](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/kernel-build-config.md)).
   - Debian `.deb`: `inspect_deb_package` for control metadata and archive
     inventory. See [Debian packages](references/native-and-artifacts.md#debian-packages).
   - Python wheel `.whl`: `inspect_python_wheel` for metadata, tags, entry
@@ -317,29 +320,29 @@ explicit path or endpoint and do not need it.
   - CPython `.pyc`: `inspect_python_pyc`; Erlang `.beam`:
     `inspect_erlang_beam`; NuGet `.nupkg`: `inspect_nuget_nupkg`; VS Code
     `.vsix`: `inspect_vsix_package`
-    ([pyc](https://github.com/morluto/rea/blob/main/docs/python-pyc.md),
-    [BEAM](https://github.com/morluto/rea/blob/main/docs/erlang-beam.md),
-    [NuGet](https://github.com/morluto/rea/blob/main/docs/guides/managed/nuget-nupkg.md),
-    [VSIX](https://github.com/morluto/rea/blob/main/docs/guides/managed/vsix-package.md)).
+    ([pyc](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/python-pyc.md),
+    [BEAM](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/erlang-beam.md),
+    [NuGet](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/managed/nuget-nupkg.md),
+    [VSIX](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/managed/vsix-package.md)).
   - YARA rules the caller supplies against one local file:
     `inspect_yara_matches` with the file and `rule_paths`, run by the installed
-    `yara` command or YARA-X's `yr` ([YARA guide](https://github.com/morluto/rea/blob/main/docs/guides/native/yara-matches.md)).
+    `yara` command or YARA-X's `yr` ([YARA guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/yara-matches.md)).
   - SQLite snapshot: `inspect_sqlite_database`; read the schema first and
     supply a quiescent snapshot rather than a live database/WAL pair
-    ([SQLite guide](https://github.com/morluto/rea/blob/main/docs/guides/data/sqlite-databases.md)).
+    ([SQLite guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/data/sqlite-databases.md)).
   - OCI image-layout directory (`oci-layout`, `index.json`, `blobs/`):
     `inspect_oci_image_layout` with the directory path. It does not unpack a
     tar, decompress layers, execute the image or contact a registry; missing
     blobs and digest mismatches are findings. Env values are kept unless
     `include_env_values` is false
-    ([OCI image layouts guide](https://github.com/morluto/rea/blob/main/docs/guides/artifacts/oci-image-layout.md)).
+    ([OCI image layouts guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/artifacts/oci-image-layout.md)).
   - Linux ELF layout, symbols, relocations or static mitigations:
     `inspect_binary_layout` with caller-supplied pwntools
-    ([offline binary guide](https://github.com/morluto/rea/blob/main/docs/guides/native/binary-diagnostics.md)).
+    ([offline binary guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/binary-diagnostics.md)).
   - Linux ELF core: `inspect_recorded_crash`; historical PIDs do not select
     live processes. Request `include_debugger_context` only when core-only
     mapping candidates help
-    ([recorded crash guide](https://github.com/morluto/rea/blob/main/docs/guides/native/recorded-crashes.md)).
+    ([recorded crash guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/guides/native/recorded-crashes.md)).
 - Native executable, library, or analysis database: `open_binary`, then
   use focused analysis tools directly; call `binary_overview` when metadata or
   inventory context is useful and available from the selected provider. If
@@ -352,16 +355,16 @@ explicit path or endpoint and do not need it.
 For an existing IDA MCP configuration, use `open_binary` with the original
 input binary and `provider_id: "ida"`. Only the Hex-Rays (`hexrays`) profile
 also admits an existing `.idb` or `.i64`: pass the database path to start from
-its saved annotations instead of a fresh auto-analysis. REA analyzes a private
+its saved annotations instead of a fresh auto-analysis. R&R analyzes a private
 copy and never writes the selected database.
 The native attached profile binds the already-open GUI input by SHA-256 and
 leaves its database open. The modern headless profile creates and closes an
 owned private database without saving; it reuses
 [mrexodia/ida-pro-mcp](https://github.com/mrexodia/ida-pro-mcp). See the
-[IDA provider guide](https://github.com/morluto/rea/blob/main/docs/providers/ida-provider.md).
+[IDA provider guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/providers/ida-provider.md).
 A registration naming the removed ida-pro-mcp 1.4 `"legacy"` protocol is
 refused; follow the guide's
-[legacy attached migration](https://github.com/morluto/rea/blob/main/docs/providers/ida-provider.md#migrate-a-legacy-attached-registration)
+[legacy attached migration](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/providers/ida-provider.md#migrate-a-legacy-attached-registration)
 instead of editing the protocol value. No IDA profile provides direct callers;
 check session availability and the guide's verification limits.
 Proceed directly to `analyze_function`, pseudocode, or function/string searches
@@ -381,7 +384,7 @@ answer can come from a single-function run (its limitations say so); assembly
 waits for the export. For pseudocode and assembly, `raw_result.source` names the
 cached `.c`/`.asm` file and byte span, which you may search directly instead of
 calling per function. See the
-[Kuna provider guide](https://github.com/morluto/rea/blob/main/docs/kuna-provider.md).
+[Kuna provider guide](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/kuna-provider.md).
 
 If the user says only "my app" without a name, path, or target already selected
 for this task, ask which app before searching for artifacts. Paths in unrelated
@@ -415,11 +418,11 @@ For a Ghidra startup timeout on a large native target, follow
 before abandoning deep analysis or repeating the same cold import. The default
 330 seconds can be changed for new startup attempts through
 `update_analysis_settings` using `ghidra.startup_timeout_ms`. Changing the
-server's launch environment instead requires a new REA process.
+server's launch environment instead requires a new R&R process.
 
 ## Continue when no route recognizes the file
 
-A `file_format_rejected` refusal means no REA format route reads the file, not
+A `file_format_rejected` refusal means no R&R format route reads the file, not
 that it cannot be analyzed. Keep working and keep the facts attributable:
 
 1. Start from `details.file_bytes` and `details.leading_bytes`, and identify
@@ -431,7 +434,7 @@ that it cannot be analyzed. Keep working and keep the facts attributable:
    their file offsets; a string is a byte pattern, not a parsed field.
    Use `inspect_yara_matches` when rules apply. Open with `raw-binary` only for
    headerless machine code with a known architecture and entry point.
-3. When REA has no tool for the next step, continue with read-only local
+3. When R&R has no tool for the next step, continue with read-only local
    means, such as a hex dump or a short script that reads the file.
    Never run the target. Compare several samples and any known inputs, such as
    sources or build settings, before naming a field.
@@ -498,11 +501,11 @@ Join the pages' `text` in order before parsing the JSON.
 
 `retention: "complete-record"` means the whole record is stored; native
 value-flow truncation and unknown metadata remain separate. For an exported
-portable bundle, use `rea inspect-evidence-bundle` with JSON containing `path`,
+portable bundle, use `rebuild-rebrand inspect-evidence-bundle` with JSON containing `path`,
 `detail: "summary"` and the same `filters`. Reading that file still requires
 validating its full contents within the local memory budget.
 
-A client can also truncate a successful tool result without a REA transport
+A client can also truncate a successful tool result without a R&R transport
 error. Treat that preview as incomplete; use the retained parent ID for smaller
 views or export when the full record is needed. Do not parse the preview as
 canonical JSON or repeat the producer. For JavaScript, read the
@@ -516,14 +519,14 @@ that static analysis observed execution. Runtime requests execute the declared
 target and lifecycle; do not broaden the target or action beyond those fields.
 
 Within the user's requested investigation, call available analysis tools
-directly. REA does not require permission grants or per-call approval flags.
+directly. R&R does not require permission grants or per-call approval flags.
 The agent client can independently require approval. Follow the declared request
 scope and the host's actual access requirements; use the recovery guide for an
 observed client-policy rejection.
 
 ## Plan broader investigations
 
-For requests that span multiple features or subsystems, inspect the current REA
+For requests that span multiple features or subsystems, inspect the current R&R
 session, artifact identity, saved analysis database, bookmarks, and prior
 Evidence. Reuse only state that matches the target artifact and the request's
 constraints; do not open duplicate sessions or repeat identical analysis. Inspect packaged resources and configuration alongside code

@@ -42,12 +42,12 @@ policy. For a payload CRC32 mismatch, the default policy fails with
 the discrepancy visible, run:
 
 ```sh
-rea inspect-artifact firmware.bin --integrity-policy record-and-continue --json
+rebuild-rebrand inspect-artifact firmware.bin --integrity-policy record-and-continue --json
 ```
 
 Check the root occurrence for `format_metadata.crc_verified: false` and
 the `crc32` entry for `.` in `integrity_contradictions`. A verified hash
-on `payload.bin` describes the bytes REA read. It does not resolve the
+on `payload.bin` describes the bytes R&R read. It does not resolve the
 disagreement with the declared CRC32.
 
 With the same policy, a malformed multi-image or script size table can
@@ -75,9 +75,9 @@ remains owned for retry.
 Prefer a retained summary when only a few facts are needed:
 
 ```sh
-rea inspect-artifact firmware.bin --detail summary \
+rebuild-rebrand inspect-artifact firmware.bin --detail summary \
   --evidence_output firmware.evidence.json --json
-rea extract-artifact firmware.bin --json
+rebuild-rebrand extract-artifact firmware.bin --json
 ```
 
 With MCP, `inspect_artifact` with `detail: "summary"` retains the complete

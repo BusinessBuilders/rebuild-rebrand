@@ -1,15 +1,15 @@
 # ADB device inspection and acquisition
 
-REA inspects connected Android devices, reads device state, and transfers
+R&R inspects connected Android devices, reads device state, and transfers
 files and packages through the caller's `adb` binary. Emulators, USB
-devices, and network devices participate alike: REA neither starts nor
+devices, and network devices participate alike: R&R neither starts nor
 manages them and never installs platform tools. Every operation composes a
 fixed adb argument vector — caller values occupy positional arguments only
 and are quoted when adb forwards them to the device shell.
 
-Before a device operation, REA runs `adb start-server`, which starts the local
+Before a device operation, R&R runs `adb start-server`, which starts the local
 adb server only when none is running. The server is a shared service that
-other tools on the host use: REA may start it but never stops it, and a device
+other tools on the host use: R&R may start it but never stops it, and a device
 command's cleanup does not reach it. `inspect_adb_client` probes only the
 binary and never contacts the server.
 
@@ -23,8 +23,8 @@ through the environment:
 export REA_ADB_PATH=/absolute/path/to/adb
 ```
 
-REA never installs the Android SDK, an emulator, or a system image.
-Readiness is `rea inspect-adb-client`: it runs `adb version` and reports the
+R&R never installs the Android SDK, an emulator, or a system image.
+Readiness is `rebuild-rebrand inspect-adb-client`: it runs `adb version` and reports the
 resolved binary, its version, and where it was selected from. A missing
 binary reports `capability_unavailable` with the `REA_ADB_PATH` remediation
 rather than attempting an installation. A path that cannot resolve to a file
@@ -53,45 +53,45 @@ serial is reachable. Device state is checked by each device operation.
 
 ```sh
 # Device identity
-rea inspect-adb-client
-rea list-adb-devices
-rea inspect-adb-device emulator-5554
-rea inspect-adb-display emulator-5554
-rea list-adb-features emulator-5554
-rea list-adb-services emulator-5554
+rebuild-rebrand inspect-adb-client
+rebuild-rebrand list-adb-devices
+rebuild-rebrand inspect-adb-device emulator-5554
+rebuild-rebrand inspect-adb-display emulator-5554
+rebuild-rebrand list-adb-features emulator-5554
+rebuild-rebrand list-adb-services emulator-5554
 
 # Find and acquire an app (the easy-get flow)
-rea resolve-adb-packages emulator-5554 whatsapp
-rea list-adb-packages emulator-5554 --scope third_party
-rea inspect-adb-package emulator-5554 com.whatsapp
-rea pull-adb-package emulator-5554 com.whatsapp --output-directory /tmp/acq
-rea inspect-android-package /tmp/acq/com.whatsapp/base.apk
+rebuild-rebrand resolve-adb-packages emulator-5554 whatsapp
+rebuild-rebrand list-adb-packages emulator-5554 --scope third_party
+rebuild-rebrand inspect-adb-package emulator-5554 com.whatsapp
+rebuild-rebrand pull-adb-package emulator-5554 com.whatsapp --output-directory /tmp/acq
+rebuild-rebrand inspect-android-package /tmp/acq/com.whatsapp/base.apk
 
 # Device state and files
-rea list-adb-processes emulator-5554
-rea inspect-adb-window emulator-5554
-rea read-adb-setting emulator-5554 global adb_enabled
-rea read-adb-logcat emulator-5554 --count 200
-rea list-adb-directory emulator-5554 /data/data/com.whatsapp
-rea pull-adb-file emulator-5554 /data/local/tmp/notes.txt --output-directory /tmp/acq
-rea push-adb-file emulator-5554 /tools/frida-server /data/local/tmp/frida-server
-rea capture-adb-screen emulator-5554 --output-directory /tmp/shots
-rea collect-adb-bugreport emulator-5554 --output-directory /tmp/bugs
+rebuild-rebrand list-adb-processes emulator-5554
+rebuild-rebrand inspect-adb-window emulator-5554
+rebuild-rebrand read-adb-setting emulator-5554 global adb_enabled
+rebuild-rebrand read-adb-logcat emulator-5554 --count 200
+rebuild-rebrand list-adb-directory emulator-5554 /data/data/com.whatsapp
+rebuild-rebrand pull-adb-file emulator-5554 /data/local/tmp/notes.txt --output-directory /tmp/acq
+rebuild-rebrand push-adb-file emulator-5554 /tools/frida-server /data/local/tmp/frida-server
+rebuild-rebrand capture-adb-screen emulator-5554 --output-directory /tmp/shots
+rebuild-rebrand collect-adb-bugreport emulator-5554 --output-directory /tmp/bugs
 
 # Package lifecycle and dynamic analysis (device-mutating)
-rea install-adb-package emulator-5554 /tmp/app.apk --replace
-rea start-adb-app emulator-5554 com.example.app
-rea read-adb-logcat emulator-5554 --pid 12345
-rea start-adb-activity emulator-5554 android.intent.action.VIEW --data-uri https://example.com
-rea stop-adb-app emulator-5554 com.example.app
-rea uninstall-adb-package emulator-5554 com.example.app
+rebuild-rebrand install-adb-package emulator-5554 /tmp/app.apk --replace
+rebuild-rebrand start-adb-app emulator-5554 com.example.app
+rebuild-rebrand read-adb-logcat emulator-5554 --pid 12345
+rebuild-rebrand start-adb-activity emulator-5554 android.intent.action.VIEW --data-uri https://example.com
+rebuild-rebrand stop-adb-app emulator-5554 com.example.app
+rebuild-rebrand uninstall-adb-package emulator-5554 com.example.app
 ```
 
 Equivalent MCP methods use the snake_case names (`list_adb_devices`,
 `pull_adb_package`, `resolve_adb_packages`, …). Device operations take
 `serial` exactly as `adb devices` reports it. The pulled APK set feeds the
 existing analysis families directly, for example
-`rea inspect-android-package /tmp/acq/<package>/base.apk`.
+`rebuild-rebrand inspect-android-package /tmp/acq/<package>/base.apk`.
 
 ## Operations
 
@@ -148,12 +148,12 @@ preserves its focus declarations and display headers in source order.
 field. The singular `focused_window` and `focused_app` summarize that context;
 they do not establish device-wide focus. Multiple contexts or repeated fields
 produce `ambiguous` with null singular fields and all declarations retained.
-When no focus field was declared, the status is `unavailable`. REA reads the
+When no focus field was declared, the status is `unavailable`. R&R reads the
 displays section only when the windows section declares neither focus field.
 
 For `install_adb_package`, `replace_requested` records whether `-r` was sent.
 The `replaced` result is `null`: the successful install response does not say
-whether the package was installed fresh or replaced, and REA does not query the
+whether the package was installed fresh or replaced, and R&R does not query the
 device first. The install verdict and host APK digest remain available.
 
 Push and install consume a private snapshot of the selected local input. The
@@ -213,7 +213,7 @@ changes between calls.
 - **Device paths are not host paths.** `base_apk_device_path` values live on
   the device filesystem. Only pulls and captures produce host-local paths,
   with byte size and SHA-256 digest on success. A pulled file's host name is
-  the device path's final POSIX segment. REA preserves the original device
+  the device path's final POSIX segment. R&R preserves the original device
   path and filename; a missing final segment or `.`/`..` is refused before
   output creation. Windows hosts follow [Windows filename rules](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file),
   while POSIX hosts retain valid POSIX filenames such as names with spaces or
@@ -279,7 +279,7 @@ changes between calls.
 - Pull and capture outputs are additive: the destination must not already
   exist. Re-running a completed pull refuses the existing directory instead
   of overwriting evidence.
-- If a single-file pull fails and REA observes a regular file at the destination,
+- If a single-file pull fails and R&R observes a regular file at the destination,
   the error includes its `local_path` with `transfer_status: "unconfirmed"`
   and `digest_status: "unknown"`. The file remains in place; the receipt does
   not establish that the transfer completed.
@@ -301,7 +301,7 @@ changes between calls.
   bounded adb run in its own process group. Cancellation or a deadline asks
   adb to stop with SIGTERM, then cleanup stops what remains of that run,
   including descendants it left behind. The adb server belongs to the host:
-  REA may start it with `adb start-server` and never stops it.
+  R&R may start it with `adb start-server` and never stops it.
 
 ## Related capability and follow-up lanes
 

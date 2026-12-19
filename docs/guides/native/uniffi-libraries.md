@@ -4,7 +4,7 @@
 library exposes to Kotlin, Swift, Python, C# and other bindings. The library
 exports one scaffolding function per object, constructor, method, function and
 callback interface, plus checksum and contract-version functions the bindings
-call at load time. Use `rea inspect-uniffi-library engine.dll --json` or MCP
+call at load time. Use `rebuild-rebrand inspect-uniffi-library engine.dll --json` or MCP
 `inspect_uniffi_library` to recover that interface from a PE or ELF library's
 exports, without loading or calling it.
 
@@ -43,7 +43,7 @@ coverage is then `partial`. A library without UniFFI exports is reported with
 no namespaces and a limitation.
 
 ```sh
-rea inspect-uniffi-library /absolute/path/listary_engine.dll --json
+rebuild-rebrand inspect-uniffi-library /absolute/path/listary_engine.dll --json
 ```
 
 The per-call budgets are:
@@ -70,7 +70,7 @@ also exceeds the budget, the CLI returns the delivery facts without the
 summary.
 
 When the CLI retains the complete record, `evidence_bundle.path` gives the
-bundle path and `delivery.next` pages it with `rea inspect-analysis-view`
+bundle path and `delivery.next` pages it with `rebuild-rebrand inspect-analysis-view`
 without rerunning the analysis. With `--no-retain` or an unavailable cache,
 `delivery.retained` is `"not-retained"`. Follow `delivery.rerun` to request
 the full report inline or save it with a new `--evidence_output` path.

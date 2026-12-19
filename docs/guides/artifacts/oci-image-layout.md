@@ -8,7 +8,7 @@ tar image layout, decompress layer contents, execute the image, or contact a
 registry.
 
 ```bash
-rea inspect-oci-image-layout /absolute/path/to/busybox.oci --json
+rebuild-rebrand inspect-oci-image-layout /absolute/path/to/busybox.oci --json
 ```
 
 With `detail` omitted, the CLI returns the complete report inline when it
@@ -38,7 +38,7 @@ Use `--detail complete` on CLI or
 exceeds the agent result budget. The MCP transport limit still applies.
 
 ```sh
-rea inspect-oci-image-layout /absolute/path/to/busybox.oci --detail complete --json
+rebuild-rebrand inspect-oci-image-layout /absolute/path/to/busybox.oci --detail complete --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -60,8 +60,8 @@ not search subdirectories. For example, if the archive contains
 an existing parent and inspect its `image` subdirectory.
 
 ```sh
-rea extract-artifact ./image.tar --output-root /absolute/unpacked --json &&
-  rea inspect-oci-image-layout /absolute/unpacked/image --json
+rebuild-rebrand extract-artifact ./image.tar --output-root /absolute/unpacked --json &&
+  rebuild-rebrand inspect-oci-image-layout /absolute/unpacked/image --json
 ```
 
 If both files are at the archive root, inspect `/absolute/unpacked` directly.
@@ -92,7 +92,7 @@ such as `org.opencontainers.image.ref.name`.
 layers (media type, compressed size, digest, whether the blob is present).
 
 Check `blobs[].referenced` before treating a file as unused. A value of
-`true` means REA found a reference. When the reference graph is incomplete,
+`true` means R&R found a reference. When the reference graph is incomplete,
 unreached files have `referenced: null` even if `present: true`. Only a
 complete walk can mark them `false` and report `unreferenced_blob`. If
 `nested_index_depth_exceeded` interrupted the walk, retry with a larger
@@ -111,7 +111,7 @@ blobs, nested-index depth exceeded, malformed nested JSON, and blob oversize.
 Those conditions do not crash the inventory.
 
 For a referenced blob with `present: false`, check `kind` before concluding
-the file is missing. REA skips symbolic links even when they point inside
+the file is missing. R&R skips symbolic links even when they point inside
 the layout. If the blob itself or a parent such as `blobs/sha256` is a
 symlink, the row shows `kind: "symlink"` and `hashed: false`. Look for
 `symlink_blob` in `findings` to identify the skipped path. A missing image

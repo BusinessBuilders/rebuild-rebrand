@@ -3,7 +3,7 @@ name: rea-artifact-format
 description: Add or change a file format that inspect_artifact recognizes and extract_artifact extracts, such as a firmware image, ROM or compiled program container; not for provider-backed native analysis.
 ---
 
-# REA artifact format
+# R&R artifact format
 
 Follow the [artifact format guide](../../../docs/development/artifact-formats.md)
 for the files to add, every registration point, the tests and the docs. Start

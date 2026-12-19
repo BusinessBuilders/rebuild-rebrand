@@ -41,7 +41,7 @@ target resolution decides whether the unresolved header permits admission.
 Expose provider APIs when they add a useful capability that existing tools
 cannot express.
 
-Compose a workflow when repeated use demonstrates a multi-source outcome REA
+Compose a workflow when repeated use demonstrates a multi-source outcome R&R
 can join without hiding caller choices or uncertainty. Batch homogeneous reads
 when that removes repeated work while preserving per-item outcomes. Keep prompts
 optional and avoid prescribing call sequences that a direct tool can replace.
@@ -55,8 +55,8 @@ satisfy. A plan without execution does not establish runtime behavior.
 
 Before defining a new provider-backed tool, state the analyst's question, what
 they already have, the intended result and authority, and what must stay
-unknown. Try the nearest REA workflow, then the native provider or a plain
-script. Name the gap and what a new or extended contract adds. An upstream
+unknown. Run the nearest R&R workflow first, then the native provider or a
+plain script. Name the gap and what a new or extended contract adds. An upstream
 capability alone does not justify a new tool or equal support on every
 provider.
 
@@ -152,7 +152,7 @@ tool. Treat a dead end there as a defect.
 - **Return facts, not a bare refusal.** For an unrecognised input, return what
   is known: size, digest, leading bytes and any bounded signature candidates.
   Keep `unrecognised`, `malformed` and `unsupported` distinct.
-- **Recognise every format a dedicated tool parses.** If REA can read a format,
+- **Recognise every format a dedicated tool parses.** If R&R can read a format,
   first-contact inspection names that tool instead of rejecting the file.
 - **Derive next probes from the owner's parsed facts.** Rank them and list only
   operations that apply. A file can be several things at once, such as an
@@ -208,11 +208,11 @@ An error description is not a repair instruction. Do not make each consumer
 guess the fix from diagnostic text or invent another list of prerequisites.
 
 When the repair is the person's decision, such as installing software,
-accepting a license or changing something outside REA, the recovery gives the
+accepting a license or changing something outside R&R, the recovery gives the
 agent what it needs to explain the choice in plain words: what the tool is,
 what setting it up installs, and the step to take. It tells the agent to ask
 the person before acting. The owning contract supplies that description, so it
-stays accurate. When no tool can run, also say what REA can still do without it.
+stays accurate. When no tool can run, also say what R&R can still do without it.
 
 Make the producer state recovery and retry semantics, and make the error type
 require them. Each refusal carries its remediation and whether the unchanged
@@ -631,7 +631,7 @@ failed request's physical, cancellation and cleanup facts.
   or selected target establishes only its own fact. Publish available identity
   and exit observations even when launch fails; retain unknown ownership.
 - Process exit does not establish output closure. The
-  [shared supervisor](https://github.com/morluto/rea/blob/main/src/process/ProviderProcess.ts)
+  [shared supervisor](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/process/ProviderProcess.ts)
   owns diagnostic retention and bounded draining through cleanup and retries.
   Report incomplete output separately from process cleanup. After verified stop
   and bounded draining, release owned event-loop references even if output closure
@@ -702,9 +702,9 @@ failed request's physical, cancellation and cleanup facts.
   composition does not replace that semantic identity. Finalization reports
   remain attached to their owning envelope while cleanup is pending and after
   confirmed release. CLI adapters should reuse
-  [`finishAnalysisCommand`](https://github.com/morluto/rea/blob/main/src/cli/finishAnalysisCommand.ts) where its contract
+  [`finishAnalysisCommand`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/cli/finishAnalysisCommand.ts) where its contract
   applies rather than duplicate close/finally handling. It projects
-  [`runOwned`](https://github.com/morluto/rea/blob/main/src/providers/runOwned.ts),
+  [`runOwned`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/providers/runOwned.ts),
   which owns this precedence for owned work: a recorded failure stays primary,
   cancellation before commit keeps the completed value as a partial
   observation, cancellation after commit keeps the value, and unconfirmed
@@ -715,7 +715,7 @@ failed request's physical, cancellation and cleanup facts.
   after a successful handshake.
 - Give descriptor-backed reads an owner before opening the file. A rejected
   close must retain the exact handle and preserve any earlier failure.
-  Carry [`openRegularFile`](https://github.com/morluto/rea/blob/main/src/filesystem/RegularFile.ts)'s
+  Carry [`openRegularFile`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/filesystem/RegularFile.ts)'s
   admitted handle and initial metadata rather than restatting only to rebuild
   those facts. Keep fresh descriptor and selected-path identity checks after
   work, comparing against the original baseline instead of replacing it with
@@ -755,7 +755,7 @@ Put provider wire-protocol parsing in adapters and shared CLI/MCP workflows in
 the application layer.
 
 CLI commands register through
-[`cliCommandRegistrations.ts`](https://github.com/morluto/rea/blob/main/src/cli/cliCommandRegistrations.ts):
+[`cliCommandRegistrations.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/cli/cliCommandRegistrations.ts):
 add the registrar to its family there and its module to `src/cli.ts`. The build
 records which registrar defines each top-level command, and running a known
 non-built-in command (including single-command discovery with `--help`, `-h`,
@@ -768,7 +768,7 @@ on other registrars, and `tests/boundary/cli/cliLazyRegistration.test.ts` checks
 that each one registers alone with the definitions the complete CLI gives it.
 Modules that every registrar imports set the startup cost of every command; load
 optional heavy services where a command needs them. Reusable format declarations may live in pure domain
-owners: [`peOptionalHeader.ts`](https://github.com/morluto/rea/blob/main/src/domain/peOptionalHeader.ts)
+owners: [`peOptionalHeader.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/peOptionalHeader.ts)
 decodes PE structure, while consumers retain machine admission, directory-address
 interpretation, and file/mapping bounds. Share Evidence provenance, unknown
 projection, and session retention semantics; matching payloads alone do not
@@ -785,13 +785,13 @@ Evidence envelope.
 helpers and `createImmutableEvidenceSteps`. The cooperative constructor also
 requires an authenticated immutable result; preserve that ownership proof.
 For objects, proof comes from completed sealing by
-[`immutableJson.ts`](https://github.com/morluto/rea/blob/main/src/domain/immutableJson.ts);
+[`immutableJson.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/immutableJson.ts);
 `readonly` or `Object.freeze` alone does not establish it. JSON primitives are
 directly eligible. Seal owned data and complete cooperative sealing before
 reusing its result.
 
 When a failed or cancelled operation retains completed, valid partial Evidence,
-use the shared [`ToolResultDelivery`](https://github.com/morluto/rea/blob/main/src/server/ToolResultDelivery.ts)
+use the shared [`ToolResultDelivery`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/server/ToolResultDelivery.ts)
 path with the session's Evidence writer. Keep the original failure and the
 named contract's target-content marking; replace the inline partial with a
 retained reference only after recording succeeds. An absent writer or a writer
@@ -919,9 +919,9 @@ schema also need explicit minimum lengths. Check parser/schema parity for empty,
 short, overlong, and malformed values in both input and output projections.
 
 A CLI command for a tool contract is described by `describeContractCommand` in
-[`contractCliDescription.ts`](https://github.com/morluto/rea/blob/main/src/cli/contractCliDescription.ts)
+[`contractCliDescription.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/cli/contractCliDescription.ts)
 and rendered for the CLI framework by `registerContractCommand` in
-[`contractCommand.ts`](https://github.com/morluto/rea/blob/main/src/cli/contractCommand.ts).
+[`contractCommand.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/cli/contractCommand.ts).
 A contract with `cli: true` names its own command, the kebab-case spelling of
 its name; the CLI command inventory in `catalogIdentity.ts` is derived from
 those declarations, and the projection omits `command` for it. `CLI_COMMANDS`

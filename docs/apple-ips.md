@@ -8,7 +8,7 @@ match. It reads the file without executing a target and does not require Xcode,
 atos, a disassembler, or pwntools.
 
 ```bash
-rea inspect-apple-ips /absolute/path/to/report.ips --json
+rebuild-rebrand inspect-apple-ips /absolute/path/to/report.ips --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -106,7 +106,7 @@ commands are compared in hexadecimal, so an uppercase `dwarfdump --uuid` value
 and a lowercase report `uuid` match.
 
 ```bash
-rea inspect-apple-ips /absolute/path/to/report.ips \
+rebuild-rebrand inspect-apple-ips /absolute/path/to/report.ips \
   --join-path /absolute/path/to/App.app/Contents/MacOS/App --json
 ```
 
@@ -161,7 +161,7 @@ of these counts, check `details.limit.cli_flag` and `details.limit.maximum`
 in the JSON reply. Retry with a larger value for that flag, for example:
 
 ```bash
-rea inspect-apple-ips /absolute/path/to/report.ips --max-frames 16384 --json
+rebuild-rebrand inspect-apple-ips /absolute/path/to/report.ips --max-frames 16384 --json
 ```
 
 `max_integer_text_bytes` (`--max-integer-text-bytes` in the CLI) separately
@@ -180,7 +180,7 @@ buffer. An exhausted allowance reports a typed resource error without partial
 success or truncated integer facts.
 
 ```bash
-rea inspect-apple-ips /absolute/path/to/report.ips --max-integer-text-bytes 16777216 --json
+rebuild-rebrand inspect-apple-ips /absolute/path/to/report.ips --max-integer-text-bytes 16777216 --json
 ```
 
 `max_join_bytes` (`--max-join-bytes`) independently bounds the join artifact

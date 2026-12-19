@@ -6,12 +6,12 @@ models of the same code agree — one practical check is an
 **external, pre-sealed differential oracle**: a corpus that was produced against
 the real binary _before_ the claim was made, compared at byte level with zero
 tolerance. This guide shows how to apply that pattern to a native binary after
-using REA's analysis workflow, using a public, MIT-licensed worked example.
+using R&R's analysis workflow, using a public, MIT-licensed worked example.
 
 It does **not** certify any analysis, prove correctness of any tool, or replace
-REA's own verification discipline. The example targets GNU coreutils 9.10 on
+R&R's own verification discipline. The example targets GNU coreutils 9.10 on
 Linux x64. The standalone harness requires `gcc`, `sha256sum` and the pinned
-oracle files; the REA steps also require [REA](../../getting-started/installation.md)
+oracle files; the R&R steps also require [R&R](../../getting-started/installation.md)
 and a configured [Ghidra provider](../../providers/ghidra-provider.md).
 
 The measurements below are the author's historical reports, not independent
@@ -45,7 +45,7 @@ as runtime oracles:
 The corpus and matrices are synthetic; no GNU code is redistributed. The
 native binary is used read-only at oracle time.
 
-## Step 1 — Seal the target and open it with REA
+## Step 1 — Seal the target and open it with R&R
 
 Hash the target before any analysis and pin the observation:
 
@@ -56,12 +56,12 @@ sha256sum /usr/bin/wc /usr/bin/ls
 Compare those hashes with the archived targets below. A different binary is
 a different target; the reported results do not transfer to it.
 
-Then obtain REA's composed overview (Linux x64, Ghidra 12.1.4), observed
+Then obtain R&R's composed overview (Linux x64, Ghidra 12.1.4), observed
 2026-11-13 on the hashes above:
 
 ```sh
-rea analyze /usr/bin/wc --provider ghidra --detail complete --json
-rea analyze /usr/bin/ls --provider ghidra --detail complete --json
+rebuild-rebrand analyze /usr/bin/wc --provider ghidra --detail complete --json
+rebuild-rebrand analyze /usr/bin/ls --provider ghidra --detail complete --json
 ```
 
 Author-reported output (your counts may differ by Ghidra version; they are evidence,
@@ -81,7 +81,7 @@ of undefined strings, not identification of the interesting function, not
 semantic equivalence of anything.
 
 Neither run identifies which procedure is `filenvercmp` — the binary is
-stripped, and REA does not invent symbol names. REA's Evidence tells you what
+stripped, and R&R does not invent symbol names. R&R's Evidence tells you what
 Ghidra's default analyzer recovered; it is a starting inventory, not a verdict.
 
 ## Step 2 — Reproduce the external oracle
@@ -123,23 +123,23 @@ The reusable pattern, whatever the claim:
 
 ## What is established, and what is not
 
-- Established by direct observation on the author's host: the REA runs above.
+- Established by direct observation on the author's host: the R&R runs above.
 - Reported by the author for this public package (MIT): differential agreement between the
   reconstructed C code and the native binaries over the sealed corpora, in the
   stated locales — with the limits stated there (no CJK wide-char modeling;
   `-m` ≡ `-c` observed only in `LC_ALL=C`; no third-party verification yet).
-- Not established: that REA produced these numbers inside the Evidence as
+- Not established: that R&R produced these numbers inside the Evidence as
   ground truth; that either reconstruction is production-fit; that the method
   generalizes to arbitrary binaries; that anything in this package validates
-  or is endorsed by the REA project.
-- Not claimed: "REA verified", "PASS", or any warranty of correctness for
+  or is endorsed by the R&R project.
+- Not claimed: "R&R verified", "PASS", or any warranty of correctness for
   downstream use of either binary or reconstruction.
 
 ## References
 
 - Package: [rxre-cleanroom at the pinned revision](https://github.com/LexLuthorPrimero/rxre-cleanroom/tree/fe3c6f70af5381edd640278ce45670da87721de9) (MIT)
 - Blind verification call: https://github.com/LexLuthorPrimero/rxre-cleanroom/issues/1
-- Local REA profile observed for this guide: Linux x64, Ghidra 12.1.4 via
-  `rea analyze` (2026-11-13), shipped Evidence `ev_31489fcb…` and `ev_549e4736…`
+- Local R&R profile observed for this guide: Linux x64, Ghidra 12.1.4 via
+  `rebuild-rebrand analyze` (2026-11-13), shipped Evidence `ev_31489fcb…` and `ev_549e4736…`
 - This guide's companion proposal: LexLuthorPrimero's RXRE work
   (differential method, seal-before-reveal)

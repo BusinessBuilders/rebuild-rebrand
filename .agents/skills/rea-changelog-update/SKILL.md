@@ -1,9 +1,9 @@
 ---
 name: rea-changelog-update
-description: Prepare or rewrite REA release changelogs and GitHub release notes from pinned Git history, with verified contributor thanks and Release Please synchronization.
+description: Prepare or rewrite R&R release changelogs and GitHub release notes from pinned Git history, with verified contributor thanks and Release Please synchronization.
 ---
 
-# REA changelog update
+# R&R changelog update
 
 Use this for release-note preparation and contributor attribution. This skill
 prepares notes; it does not authorize merging, tagging, or publishing.
@@ -21,13 +21,13 @@ never overwritten, so a rerun needs a new output path.
 
 Fetch complete history and tags. Select the published baseline tag from
 `.release-please-manifest.json` on the release PR's **base branch**, and pin that
-branch's exact SHA as the editorial target. REA tags are `rea-agents-VERSION`.
+branch's exact SHA as the editorial target. R&R tags are `rebuild-rebrand-VERSION`.
 Use the proposed version, including its prerelease suffix, and keep Release
 Please's `always-bump-minor` strategy.
 
 ```bash
 npm run release:notes -- inventory \
-  --repository morluto/rea --base rea-agents-PREVIOUS \
+  --repository BusinessBuilders/rebuild-rebrand --base rebuild-rebrand-PREVIOUS \
   --target FULL_BASE_BRANCH_SHA --version VERSION \
   --manifest /tmp/rea-VERSION.contributions.json
 npm run release:notes -- record \
@@ -77,11 +77,12 @@ closing-issue reporters. Grouping preserves all those credits in one line.
 When Highlights, detailed entries or migrations reference the same work,
 put its thanks in one of those entries, not all of them. Include issue links.
 Direct-commit bullets carry the commit link and known human credit.
-Exclude GitHub bots and known agent accounts. REA's observed Anthropic, Cursor,
-Codex, and Copilot co-author trailers resolve to `@claude`, `@cursoragent`,
-`@codex`, and `@Copilot` with GitHub type `User`; the credit policy excludes
-them while retaining their metadata.
-At the REA maintainer's request, omit `@morluto` self-thanks while preserving
+Exclude GitHub bots and known agent accounts. The Anthropic, Cursor, Codex,
+and Copilot co-author trailers observed in this repository's history resolve to
+`@claude`, `@cursoragent`, `@codex`, and `@Copilot` with GitHub type `User`;
+the credit policy excludes them while retaining their metadata.
+Omit self-thanks for the maintainer accounts listed in `MAINTAINER_ACCOUNTS`
+in `scripts/lib/release-notes.mjs`, as the credit check does, while preserving
 authorship in the inventory. Other human contributors remain eligible.
 Use explicit GitHub links for cross-repository references to avoid ambiguous
 `#NNN` numbers. Unknown handles stay unknown; they are not fabricated credit.

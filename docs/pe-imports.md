@@ -7,7 +7,7 @@ the pefile-compatible import hash of the standard import table. It reads the
 file without executing it and does not require a Windows SDK or disassembler.
 
 ```bash
-rea inspect-pe-imports /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-imports /absolute/path/to/application.exe --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -52,8 +52,8 @@ table slot as `iat_rva` and as `iat_va` (`image_base` plus `iat_rva`). `iat_va`
 is relative to the `ImageBase` the file declares, which is where a provider
 loads the image unless its database was rebased. Pass `iat_va` to `xrefs` and
 other provider tools for a database at the file's base. For a rebased database,
-such as an IDA database moved before REA attached, add `iat_rva` to the base
-that provider reports for the image instead; REA does not observe that base
+such as an IDA database moved before R&R attached, add `iat_rva` to the base
+that provider reports for the image instead; R&R does not observe that base
 from the file.
 `import_directory` and `delay_import_directory` report the data directory RVA
 and size, or `null` when a directory is absent or zero. Their `locations` are

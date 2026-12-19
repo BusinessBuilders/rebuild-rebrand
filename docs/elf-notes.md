@@ -7,7 +7,7 @@ those notes carry. It reads the file without executing it and
 does not require a disassembler, debug package, or package catalog.
 
 ```bash
-rea inspect-elf-notes /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-notes /absolute/path/to/program --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -45,7 +45,7 @@ auxiliary vectors (`NT_AUXV`) across 32-bit and 64-bit images. Other owners or u
 notes keep `core` null. `NT_FILE` and `NT_AUXV` words follow the ELF class and
 byte order. Addresses and word values retain their unsigned hexadecimal form.
 
-For ELF32 `NT_PRPSINFO`, REA uses the declared Linux machine ABI to select the
+For ELF32 `NT_PRPSINFO`, R&R uses the declared Linux machine ABI to select the
 UID/GID width and requires the corresponding descriptor length. If either fact
 is insufficient to establish a layout, the note keeps its raw range and hash
 and leaves `core` null.

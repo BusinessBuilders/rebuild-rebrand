@@ -7,7 +7,7 @@ marshal graph contains. It reads the file without running bytecode and requires
 no Python installation, active binary target, Hopper, Ghidra, or IDA.
 
 ```bash
-rea inspect-python-pyc /absolute/path/to/module.pyc --json
+rebuild-rebrand inspect-python-pyc /absolute/path/to/module.pyc --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -28,7 +28,7 @@ MCP uses the same budget when the session retains Evidence and offers
 `inspect_analysis_view` for paging. Other MCP sessions return complete Evidence
 subject to the transport limit.
 
-Above the budget, REA can return a summary with delivery facts. Follow
+Above the budget, R&R can return a summary with delivery facts. Follow
 `delivery.next` when present to page the complete report. If the summary is
 withheld, the CLI prints the delivery facts and MCP returns
 `resource_constraint` with its paging call at
@@ -76,7 +76,7 @@ coverage. Views preserve `nested_code` indexes and their code-constant semantics
 CLI summary delivery requires a durable destination for the complete Evidence:
 
 ```bash
-rea inspect-python-pyc module.pyc --detail summary --evidence_output module.evidence.json --json
+rebuild-rebrand inspect-python-pyc module.pyc --detail summary --evidence_output module.evidence.json --json
 ```
 
 Add `--view '{"kind":"python-pyc","collection":"code_objects","names":["parse_args"],"fields":["name","bytecode"]}'`
@@ -228,7 +228,7 @@ in the magic yields `malformed` as soon as that byte is present. Otherwise:
   `details.available_bytes` and `details.required_bytes` for the extent.
 
 A complete 16-byte header can still identify a magic with no pinned marshal
-layout. REA then reports `unsupported` without returning a partial code
+layout. R&R then reports `unsupported` without returning a partial code
 object.
 
 A decoded header does not prove the matching `.py` is present. `python_version`

@@ -1,14 +1,14 @@
 # Node.js single executable applications
 
-REA inventories injected Node.js SEA blobs through `inspect-artifact` /
+R&R inventories injected Node.js SEA blobs through `inspect-artifact` /
 `inspect_artifact` and materializes their contents through `extract-artifact` /
 `extract_artifact`. It never runs the application or deserializes V8 snapshots
 or code cache.
 
 ```sh
-rea inspect-artifact ./application --json
-rea inspect-artifact ./application --detail summary --evidence_output evidence.json --json
-rea extract-artifact ./application --json
+rebuild-rebrand inspect-artifact ./application --json
+rebuild-rebrand inspect-artifact ./application --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact ./application --json
 ```
 
 For MCP, open the carrier with `open_binary`, then call `inspect_artifact`.
@@ -52,7 +52,7 @@ same complete inventory and extraction result.
 
 ## Recognition and evidence
 
-The container format is `node-sea`. REA locates Mach-O sections named
+The container format is `node-sea`. R&R locates Mach-O sections named
 `__NODE_SEA_BLOB` in `NODE_SEA` or `__NODE_SEA`, ELF notes owned by
 `NODE_SEA_BLOB`, and PE RCDATA resources named `NODE_SEA_BLOB`. PE resource
 locations come from the shared PE resource parser. ELF program-header
@@ -67,7 +67,7 @@ with different slice blobs are rejected as ambiguous; identical blobs are
 inventoried once. Native carrier bytes keep their content hash and native
 classification while the root occurrence represents the SEA container.
 
-REA reports a named Mach-O SEA section as malformed when it declares zero-fill
+R&R reports a named Mach-O SEA section as malformed when it declares zero-fill
 or falls outside its containing segment's file or virtual address range.
 The load command containing the section must be aligned and within the declared
 command table. A framing failure later in that table prevents blob recovery.
@@ -158,12 +158,12 @@ For example, retain the same active carrier and retry an argument-count refusal:
 The CLI spelling is:
 
 ```sh
-rea inspect-artifact ./application --artifact-limits '{"node_sea":{"argument_count":8192}}' --json
+rebuild-rebrand inspect-artifact ./application --artifact-limits '{"node_sea":{"argument_count":8192}}' --json
 ```
 
 Failures report `reader_limit`, including the exact parameter, effective value,
 unit, supported range and required value when known. Changes apply on the next
-call without restarting REA. Delivery summary, paging and extraction selection
+call without restarting R&R. Delivery summary, paging and extraction selection
 cannot bypass whole-manifest admission. Omitted selections stay omitted in
 Evidence parameters; selecting `artifact_limits` records the accepted selection
 and `effective_limits`. Those are conditional policies for encountered readers,

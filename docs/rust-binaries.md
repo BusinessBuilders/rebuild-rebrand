@@ -7,7 +7,7 @@ without running it and requires no Rust installation, active binary target,
 Hopper, Ghidra, or IDA.
 
 ```bash
-rea inspect-rust-binary /absolute/path/to/application --json
+rebuild-rebrand inspect-rust-binary /absolute/path/to/application --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -29,7 +29,7 @@ which defaults to 32,768 compact JSON bytes.
 
 For larger CLI results, the reply includes delivery facts and a summary when
 the summary fits. Use `delivery.next` to page retained Evidence with
-`rea inspect-analysis-view`. If the CLI cannot retain the result, use
+`rebuild-rebrand inspect-analysis-view`. If the CLI cannot retain the result, use
 `delivery.rerun.retained` to save it or `delivery.rerun.complete` to print it
 inline on a new run.
 
@@ -102,7 +102,7 @@ The CLI uses the same views and requires an exclusive output bundle for compact
 delivery so the complete Evidence survives process exit:
 
 ```bash
-rea inspect-rust-binary /artifacts/application --json \
+rebuild-rebrand inspect-rust-binary /artifacts/application --json \
   --view '{"collection":"packages","names":["serde"],"fields":["name","version"]}' \
   --evidence_output /artifacts/rust-evidence.json
 ```
@@ -147,7 +147,7 @@ not establish whether features were empty or the producer did not record them;
 an explicit empty array establishes an empty list. An omitted `root` flag is
 false.
 Historical [cargo-auditable 0.4 package records](https://github.com/rust-secure-code/cargo-auditable/blob/v0.4.0/auditable-serde/src/lib.rs)
-may include the package `features` list; REA preserves those strings. That
+may include the package `features` list; R&R preserves those strings. That
 version omitted empty feature lists during serialization, while version 0.5
 removed the field entirely, as recorded in its
 [changelog](https://github.com/rust-secure-code/cargo-auditable/blob/v0.5.0/CHANGELOG.md).
@@ -162,7 +162,7 @@ does not erase a section's validated read-only range: ELF defines the
 [section-name index](https://gabi.xinuos.com/elf/03-sheader.html#section-header-table-entry)
 separately from its type and flags, and
 [string-table index zero](https://gabi.xinuos.com/elf/04-strtab.html) means no name.
-REA preserves known empty names separately from unavailable names; an unavailable
+R&R preserves known empty names separately from unavailable names; an unavailable
 name table still leaves `.dep-v0` presence unknown.
 The hash is not a claim that that compiler produced the binary. Several
 distinct hashes leave a single commit unknown. Windows builds join the rest of
@@ -229,7 +229,7 @@ indices outside the package list, more than one root package, and compressed
 dependency sections are typed failures. A cycle is reported and is not walked.
 
 For PE images with `VirtualSize` zero, the raw-size fallback can include file
-alignment bytes. REA excludes a zero suffix only when the raw section size is
+alignment bytes. R&R excludes a zero suffix only when the raw section size is
 the zlib stream length rounded up to the declared `FileAlignment`; nonzero or
 oversized suffixes and truncated streams remain failures.
 
@@ -246,7 +246,7 @@ packages or the compiler.
 ELF, PE, thin Mach-O, one selected slice of a universal Mach-O, and
 WebAssembly core modules are the supported containers.
 A universal (FAT) Mach-O needs `architecture` (`x86`, `x86_64`, `arm`, `arm64`,
-`arm64e` or `arm64e.x1`; CLI `--architecture`). REA reads its own FAT table, without `lipo`,
+`arm64e` or `arm64e.x1`; CLI `--architecture`). R&R reads its own FAT table, without `lipo`,
 rejects a table whose slices overlap, and validates the selected slice's range,
 alignment and Mach-O header CPU against the table. The result keeps the
 universal file as `artifact` (its SHA-256 and size), adds `selected_slice` with
@@ -260,7 +260,7 @@ slice; `arm64e` and `arm64e.x1` each read only a slice of that subtype, as
 the slice's subtype: `arm64` reads the `arm64` (or `arm64v8`) slice,
 `arm64e` the `arm64e` slice, `arm64e.x1` the `arm64e.x1` slice, and `x86_64`
 the canonical `x86_64` slice. Capability bits are ignored when subtypes are
-compared. REA does not choose a slice by preference. When no slice or several
+compared. R&R does not choose a slice by preference. When no slice or several
 slices carry the named subtype, the request fails on `architecture` and names
 any other value that selects exactly one verified slice. Other subtypes,
 such as `x86_64h` and the `x86` (i386) and 32-bit `arm` subtypes, have no value
@@ -299,7 +299,7 @@ the recognized canonical family: `386` maps to `x86`, `amd64` to `x86_64`, and
 being inferred from a related spelling.
 
 `producer_limits.input_bytes` and `output_bytes` accept positive safe integers
-and apply to the next call without restarting REA, for example
+and apply to the next call without restarting R&R, for example
 `--producer-limits '{"input_bytes":536870912,"output_bytes":16777216}'`. Graph
 expansion and compiler-path retention share the report allowance. Raising it
 does not raise the dependency-parser budgets, parser nesting or transport

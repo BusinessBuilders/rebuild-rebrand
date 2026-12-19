@@ -5,8 +5,8 @@ retained producer evidence. This is an offline operation: recorded URLs are
 never fetched, and no browser or proxy listener is started.
 
 ```sh
-rea inspect-web-network-capture /absolute/session.har har --json
-rea inspect-web-network-capture /absolute/session.har har --record 2 --record 0 --json
+rebuild-rebrand inspect-web-network-capture /absolute/session.har har --json
+rebuild-rebrand inspect-web-network-capture /absolute/session.har har --record 2 --record 0 --json
 ```
 
 ```json
@@ -25,7 +25,7 @@ and original zero-based producer ordinals; duplicate or out-of-range selections
 are input errors. Every record is validated before selection, so selecting one
 entry does not hide a malformed entry elsewhere.
 
-For agent discovery over MCP, request `detail: "summary"`. REA retains the
+For agent discovery over MCP, request `detail: "summary"`. R&R retains the
 complete selected Evidence in the session and returns identity and counts.
 Use `normalized_result.parent_evidence_id` with `inspect_analysis_view`:
 
@@ -93,10 +93,10 @@ evidence. Duplicate object keys, including equal values and escaped spellings,
 are rejected before materialization. Prototype-named members such as
 `__proto__` are preserved as ordinary own JSON members without prototype
 mutation. Original capture files remain unchanged.
-REA owns specific schema corrections because pinned upstream schemas omit
+R&R owns specific schema corrections because pinned upstream schemas omit
 object types and use the unrecognized `min` keyword. The pinned schema also
 checks `request.url` as an RFC 3986 `uri`, while HAR 1.2 defines it only as the
-absolute request URL. REA additionally admits a URL that WHATWG URL
+absolute request URL. R&R additionally admits a URL that WHATWG URL
 serialization reproduces unchanged, which is how browsers record and send it,
 for example with an unescaped `|` or `{` in the query. Every URL the RFC 3986
 check accepts stays admitted, even when WHATWG would rewrite it, such as an
@@ -113,7 +113,7 @@ Invalid values fail with their source JSON pointer before record selection or
 sensitivity projection. Measurements are not invented or repaired. Decoder
 provenance names these corrections as `har-schema-corrections@1`.
 The observed mitmproxy 12.2.3/12.3.1 `SaveHar` profile can emit `postData.text: null`
-for a missing request body. REA preserves that reported null, omitting the
+for a missing request body. R&R preserves that reported null, omitting the
 optional field only from its validation copy for this exact producer profile;
 it does not invent an empty string or body bytes.
 The observed Playwright 1.58.2, 1.64.1 and 1.65.1 profiles can report a bracketed IPv6
@@ -123,19 +123,19 @@ Chromium DevTools exports (declared as `WebInspector` `537.36`, the frozen
 AppleWebKit version in Chromium's user agent) report the same bracketed form:
 [its HAR writer](https://github.com/ChromeDevTools/devtools-frontend/blob/63739e8ec45ca01b9e4be9b8b05946acdadd8f1f/front_end/models/har/Log.ts)
 strips the port but not the brackets.
-REA preserves the original spelling in reported Evidence and removes brackets
+R&R preserves the original spelling in reported Evidence and removes brackets
 only from its validation copy, only for these declared producers and a valid
 IPv6 literal. Invalid addresses, bracketed IPv4, ports and zone identifiers remain
 validation failures. Producer declarations do not authenticate origin.
 The same Chromium DevTools writer reports `serverIPAddress` as `""` when a
 request has no remote address, such as a refused connection, an aborted request
 or an internal redirect: it copies `NetworkRequest.remoteAddress()`, which
-starts empty. REA retains that empty value in reported Evidence, omits the
+starts empty. R&R retains that empty value in reported Evidence, omits the
 optional field only from its validation copy for this declared producer, and
 adds a record limitation that the server address is unknown. Other producers'
 empty addresses remain validation failures.
 The observed Playwright 1.64.1 and 1.65.1 profiles can retain `-1` for mandatory
-timings on failed requests. REA keeps those values and the failure, replacing
+timings on failed requests. R&R keeps those values and the failure, replacing
 `-1` with zero only in the disposable validation copy when `_failureText` is
 nonempty.
 
@@ -143,10 +143,10 @@ Native mitmproxy decoding requires a caller-supplied **mitmdump 12.3.1 on
 Linux**. Set its absolute executable path:
 
 ```sh
-REA_MITMDUMP_COMMAND=/absolute/mitmdump rea inspect-web-network-capture /absolute/session.mitm mitmproxy --json
+REA_MITMDUMP_COMMAND=/absolute/mitmdump rebuild-rebrand inspect-web-network-capture /absolute/session.mitm mitmproxy --json
 ```
 
-REA does not install mitmproxy. Its owned process uses a private configuration
+R&R does not install mitmproxy. Its owned process uses a private configuration
 directory, `--no-server`, and the unchanged upstream `mitmproxy.io.tnetstring`
 decoder. It does not run `FlowReader` migrations or convert native states to
 HAR. Raw IDs, state versions, flow types, backup states and unknown extensions
@@ -162,12 +162,12 @@ Fiddler Everywhere saves traffic in **Session Archive Zip (`.saz`)** files.
 Inspect native SAZ directly, without installing Fiddler or converting to HAR:
 
 ```sh
-rea inspect-web-network-capture /absolute/session.saz saz --json
-rea inspect-web-network-capture /absolute/session.saz saz --record 0 --json
+rebuild-rebrand inspect-web-network-capture /absolute/session.saz saz --json
+rebuild-rebrand inspect-web-network-capture /absolute/session.saz saz --record 0 --json
 ```
 
 MCP uses the same `capture_path`, `format: "saz"`, and optional
-`record_ordinals` fields as the examples above. REA pairs `raw/<id>_c.txt`
+`record_ordinals` fields as the examples above. R&R pairs `raw/<id>_c.txt`
 requests, `_s.txt` responses, and `_m.xml` metadata by filename stem. Archive
 member names identify the source; zero-based ordinals follow each session's
 first member in ZIP directory order, not its numeric ID or capture time.
@@ -213,14 +213,14 @@ The retained body and frame byte range preserve the original opaque value.
 
 Without a schema, varints and fixed-width values retain exact unsigned decimal
 representations. Length-delimited UTF-8, nested-message and packed readings
-are candidates; REA does not choose one or invent field names or signedness.
+are candidates; R&R does not choose one or invent field names or signedness.
 Nested candidate ranges remain accessible without recursively expanding them.
 Malformed messages retain the parsed prefix and an exact error offset.
 Compressed frames and encoded HTTP bodies remain unknown; they are not
 silently treated as empty messages.
 
 For schema interpretation, supply a local compiled `FileDescriptorSet` and its
-fully qualified message type. All imports must be included. REA never fetches
+fully qualified message type. All imports must be included. R&R never fetches
 schemas or executes the selected application. Descriptor identity and parser
 version remain in the body facts. Scalars, repeated numeric packing and nested
 messages are interpreted alongside the unchanged wire facts; disagreements
@@ -232,12 +232,12 @@ service and extension names must also identify one declaration across the
 descriptor set, including nested and synthetic map-entry messages. Different
 packages or enclosing messages may reuse a local type name. Schema-admission
 failures retain the partial capture Evidence and its original artifact identity.
-REA also requires an unambiguous descriptor file identity. Repeated exact file
+R&R also requires an unambiguous descriptor file identity. Repeated exact file
 names are coalesced only when protobuf-es equality confirms matching field
 presence, declared values and retained opaque unknown/custom-option fields.
-Opaque fields must match in their retained order and bytes; REA does not
+Opaque fields must match in their retained order and bytes; R&R does not
 interpret them. Conflicting definitions are refused rather than selecting a
-file by its position. This is REA's supplied-schema admission policy, separate
+file by its position. This is R&R's supplied-schema admission policy, separate
 from protobuf wire validity and the [first-occurrence precedence in protoc v32.1](https://github.com/protocolbuffers/protobuf/blob/v32.1/src/google/protobuf/compiler/command_line_interface.cc#L1402).
 The descriptor-set byte count and SHA-256 continue to identify the complete
 original input, including repeated file facts.
@@ -255,7 +255,7 @@ and previously admitted capture Evidence remains available.
 ```bash
 # Compile your own schema with your existing protoc, including local imports:
 protoc --include_imports --descriptor_set_out=/evidence/api.pb api.proto
-rea inspect-web-network-capture /evidence/session.har har --record 3 \
+rebuild-rebrand inspect-web-network-capture /evidence/session.har har --record 3 \
   --protobuf-schema /evidence/api.pb --protobuf-message example.Response \
   --detail summary --evidence_output /evidence/session-evidence.json --json
 ```
@@ -321,7 +321,7 @@ still depend on the selected capture and schema.
 ## Fiddler Everywhere MCP and public skills
 
 For agent-driven traffic debugging, connect Everywhere's MCP server separately
-from REA. Run a current Everywhere release with MCP access (Trial, Pro, or
+from R&R. Run a current Everywhere release with MCP access (Trial, Pro, or
 higher), internet access, and a compatible MCP client. Use
 **Settings > MCP Server > Coding agent**, or **Manual setup** with the generated
 API key. The default endpoint is `http://localhost:8868/mcp`. See Telerik's
@@ -342,7 +342,7 @@ session IDs. Set `sessionsSource` to `LiveTraffic` for HTTP(S) traffic or
 `AgentCalls` for enriched LLM calls; active filters affect the session list.
 For an existing run, skip the skill's pre-capture steps that replace process
 filters and clear sessions. The documented MCP session sources do not provide
-a saved-snapshot selector; use the SAZ workflow above for saved files. REA does
+a saved-snapshot selector; use the SAZ workflow above for saved files. R&R does
 not register or wrap the Fiddler MCP server.
 
 ## Reading the evidence
@@ -524,7 +524,7 @@ admits the entire portable envelope before authenticated parsing or hashing. An
 `evidence-file` source is read and authenticated first and then admitted like
 retained Evidence, so its strings are not charged as inline envelope text: a
 capture too large to project inline can be projected from its file. Before
-authentication REA checks that live heap headroom holds its copies of the parsed
+authentication R&R checks that live heap headroom holds its copies of the parsed
 Evidence, and over MCP the read follows the request's cancellation.
 An invalid Evidence file returns `EvidenceFileError` with the selected `path`
 and `content_issues` relative to the file's JSON root; those locations do not
@@ -655,7 +655,7 @@ or `--view` requires `--evidence_output`. The bundle keeps the comparison and
 its inputs for later `inspect-analysis-view` calls.
 
 ```bash
-rea compare-static-and-observed-endpoints /evidence/compare-input.json \
+rebuild-rebrand compare-static-and-observed-endpoints /evidence/compare-input.json \
   --detail summary --evidence_output /evidence/comparison.json --json
 ```
 
@@ -1170,7 +1170,7 @@ each body as temporary bytes before it is decoded and parsed, and every value
 it keeps, within the same 96 MiB budget. Documents hold whole recorded response
 values whose recorded text and rendered JSON are each at most 256 KiB, so a
 capture with many read-only paths yields a correspondingly larger state result.
-The view performs no network activity and serves nothing; `rea environment-serve`
+The view performs no network activity and serves nothing; `rebuild-rebrand environment-serve`
 derives it from the capture at startup, serves read tools and the served write
 plans from it and loads replacement states through the AgentEnv data plane, as
 [serve from the state](../../agent-environments.md#serve-from-the-state) describes.
@@ -1191,7 +1191,7 @@ every parent that view refuses, with the same errors, and it is always
 inferred. Call it after each recording to see which writes an environment
 built from it would serve. It does not apply the serve-time admission checks:
 an environment whose served catalog exceeds the discovery budget, or whose
-state exceeds what `data/add` loads, serves replay, and `rea environment-build`
+state exceeds what `data/add` loads, serves replay, and `rebuild-rebrand environment-build`
 then reports `coverage: null`; otherwise the build prints this summary as its
 `coverage`. See
 [Build a bundle in one step](../../agent-environments.md#build-a-bundle-in-one-step)
@@ -1203,8 +1203,8 @@ Complete evidence defaults to a 32 MiB input, 96 MiB decoder reply and
 64-level nesting allowance. Set `max_input_bytes`, `max_reply_bytes` or
 `max_nesting_depth` on the next `inspect_web_network_capture` call to change
 that operation's policy; CLI equivalents are `--max-input-bytes`,
-`--max-reply-bytes` and `--max-nesting-depth`. No REA restart is required.
-Byte allowances are positive safe integers; nesting is bounded by REA's
+`--max-reply-bytes` and `--max-nesting-depth`. No R&R restart is required.
+Byte allowances are positive safe integers; nesting is bounded by R&R's
 advertised maximum of 996 levels, derived by reserving four enclosing
 reply/Evidence levels within the 1,000-level JSON representation. Input admission also covers expanded SAZ
 members and protobuf descriptor/body reads. Reply admission covers the complete
@@ -1226,7 +1226,7 @@ Observed decoder memory exhaustion returns `resource_constraint`, with the
 selected capture, applicable limits and retained process diagnostics. Raising
 host memory or `NODE_OPTIONS` does not raise the old-generation heap. Update
 `capture.decoder_old_generation_mib` through MCP, or set
-`REA_CAPTURE_DECODER_OLD_GENERATION_MIB` before starting a new REA process.
+`REA_CAPTURE_DECODER_OLD_GENERATION_MIB` before starting a new R&R process.
 Retry after owned cleanup completes; the update does not release resources.
 See the [analysis settings and recovery](../../reference/limits-and-recovery.md#failure-and-retry).
 Record selection happens after complete decoding and does not reduce that
@@ -1242,7 +1242,7 @@ original failure information. The original capture is never changed.
 
 ## Excluded coordinates and read failures
 
-Explicitly marked values also exclude matching source coordinates and their sidecars. A hidden record coordinate is reported as `location.kind: "unknown"`; REA does not invent a replacement pointer. Original record ordinals and artifact digests remain available.
+Explicitly marked values also exclude matching source coordinates and their sidecars. A hidden record coordinate is reported as `location.kind: "unknown"`; R&R does not invent a replacement pointer. Original record ordinals and artifact digests remain available.
 
 Host filesystem read denials return `code: "access_denied"`, `category: "unavailable"`, the actual `EACCES`/`EPERM` code and read-access guidance. Missing files remain input failures. Cleanup failures retain the prior structured error, including its input constraints or provider diagnostics, with explicitly marked text excluded.
 
@@ -1253,15 +1253,15 @@ the capture file is stable before retrying. No unstable snapshot is decoded.
 Command cleanup failures retain the original status and both diagnostic streams;
 the decoder's ownership preparation receives the same cancellation signal.
 
-MCP advertises the same strict named input contract used by the application. Historical inspection delegates argument validation to that shared application boundary so accepted explicit-sensitive declarations also cover invalid argument names and other correction details. The SDK receives raw arguments through its Standard Schema interface; malformed inputs still fail before decoder or filesystem effects and return the normal structured REA error. Protocol-envelope validation remains owned by MCP.
+MCP advertises the same strict named input contract used by the application. Historical inspection delegates argument validation to that shared application boundary so accepted explicit-sensitive declarations also cover invalid argument names and other correction details. The SDK receives raw arguments through its Standard Schema interface; malformed inputs still fail before decoder or filesystem effects and return the normal structured R&R error. Protocol-envelope validation remains owned by MCP.
 
 ## Retained aioquic qlog
 
 Select `format: "qlog"` through `inspect_web_network_capture`, or:
 
 ```bash
-rea inspect-web-network-capture /absolute/origin.qlog qlog --json
-rea inspect-web-network-capture /absolute/origin.qlog qlog --record 95 --record 0 --json
+rebuild-rebrand inspect-web-network-capture /absolute/origin.qlog qlog --json
+rebuild-rebrand inspect-web-network-capture /absolute/origin.qlog qlog --record 95 --record 0 --json
 ```
 
 The initial profile is **aioquic 1.5.0, JSON qlog 0.3**: one JSON object with

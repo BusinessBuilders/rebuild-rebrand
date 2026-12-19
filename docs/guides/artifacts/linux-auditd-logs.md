@@ -1,6 +1,6 @@
 # Linux auditd logs
 
-Use `rea inspect-artifact /artifacts/audit.log --json` on a local text
+Use `rebuild-rebrand inspect-artifact /artifacts/audit.log --json` on a local text
 capture. In the `inventory_artifact` substep, look for the root occurrence
 with `logical_path: "."` and `format_metadata.kind: "auditd-log"`.
 

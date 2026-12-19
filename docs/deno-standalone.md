@@ -3,8 +3,8 @@
 `inspect-artifact` inventories a `deno compile` executable. `extract-artifact` writes the embedded virtual files through the existing safe output tree. Neither operation runs the executable or the Deno runtime.
 
 ```sh
-rea inspect-artifact ./app --json
-rea extract-artifact ./app --json
+rebuild-rebrand inspect-artifact ./app --json
+rebuild-rebrand extract-artifact ./app --json
 ```
 
 In MCP, open the executable with `open_binary`, then call `inspect_artifact`. Use `detail: "summary"` for a large virtual filesystem and `inspect_analysis_view` to page retained Evidence.
@@ -32,7 +32,7 @@ Remote modules, redirects, and specifiers contribute counts and logical paths wh
 
 A fixed-width field cut by the end of a confirmed section is truncated. The error reports the section-relative offset and the available and required bytes. A declared payload length that overruns the section, or a closing marker that does not match, is malformed. An opening marker that is absent is unsupported. A confirmed section that cannot be parsed fails closed and does not fall through to a plain native inventory. An Intel Mach-O sentinel inside a confirmed trailer payload is data of that payload, so an Intel Deno executable stored as a virtual file does not replace the app that stores it. Trailers side by side with different bytes fail closed. A file is confirmed only by its carrier name, so an unrelated native file with malformed tables keeps its native inventory. That inventory does not establish that the file holds no Deno section.
 
-Named allowances are in [Deno compile sections](#deno-compile-sections). Synthetic tests cover the carriers and malformed declarations. Run `npm run verify:deno:standalone` for a local Deno compile of the host and, when the compiler can produce them, Linux, Windows, and Intel macOS targets. Deno is a fixture producer only and is not installed by REA. The produced executable is not run.
+Named allowances are in [Deno compile sections](#deno-compile-sections). Synthetic tests cover the carriers and malformed declarations. Run `npm run verify:deno:standalone` for a local Deno compile of the host and, when the compiler can produce them, Linux, Windows, and Intel macOS targets. Deno is a fixture producer only and is not installed by R&R. The produced executable is not run.
 
 Layout reference: Deno `cli/lib/standalone/binary.rs` and `cli/lib/standalone/virtual_fs.rs` at 2.9.8, with libsui 0.16.4 section placement.
 

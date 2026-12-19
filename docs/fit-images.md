@@ -1,14 +1,14 @@
 # U-Boot FIT images
 
-REA inventories U-Boot Flattened Image Tree (FIT, `.itb`) files through
+R&R inventories U-Boot Flattened Image Tree (FIT, `.itb`) files through
 `inspect-artifact` / `inspect_artifact`, and materializes the stored bytes of
 each image through `extract-artifact` / `extract_artifact`. Decoding is static
 and needs no external tool.
 
 ```sh
-rea inspect-artifact ./boot.itb --json
-rea inspect-artifact ./boot.itb --detail summary --evidence_output evidence.json --json
-rea extract-artifact ./boot.itb --json
+rebuild-rebrand inspect-artifact ./boot.itb --json
+rebuild-rebrand inspect-artifact ./boot.itb --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact ./boot.itb --json
 ```
 
 For MCP, open the file with `open_binary`, then call `inspect_artifact`. Summary
@@ -179,16 +179,16 @@ components, or establish runtime equivalence.
 Retain each complete inspection while returning a summary:
 
 ```sh
-rea inspect-artifact /absolute/baseline.itb --detail summary \
+rebuild-rebrand inspect-artifact /absolute/baseline.itb --detail summary \
   --evidence_output /absolute/baseline-evidence.json --json
-rea inspect-artifact /absolute/candidate.itb --detail summary \
+rebuild-rebrand inspect-artifact /absolute/candidate.itb --detail summary \
   --evidence_output /absolute/candidate-evidence.json --json
 ```
 
 The CLI returns a `{summary, evidence_bundle}` receipt. Use each response's
 `summary.normalized_result.parent_evidence_id` as the corresponding
 `evidence_id` below. Save this request as `comparison.json`, replacing the paths
-and IDs with the returned values, then run `rea compare-artifacts comparison.json
+and IDs with the returned values, then run `rebuild-rebrand compare-artifacts comparison.json
 --json`. Evidence-file paths must be absolute. Naming the exact complete parent
 avoids ambiguity when a bundle contains several inspection or inventory records.
 
@@ -306,7 +306,7 @@ Their SHA-256 values are
 An independent FDT byte-range/hash oracle found changed kernel and initrd bytes
 and an identical DTB. Both files end in zero padding to a 64 KiB boundary (4,840
 and 57,756 bytes after the devicetree, which embeds every image), so their
-coverage is `unknown`. REA reported the two changed components and the changed
+coverage is `unknown`. R&R reported the two changed components and the changed
 outer `.`, and the identical DTB as unknown rather than unchanged. A controlled
 copy changing only the root timestamp reported `.` changed and all three
 components unknown. Public

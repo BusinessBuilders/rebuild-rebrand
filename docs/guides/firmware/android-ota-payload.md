@@ -12,9 +12,9 @@ a readable major version other than 2 is refused. Version 1 Chrome OS-style
 headers are that refusal, not a different container.
 
 ```sh
-rea inspect-artifact ./payload.bin --detail summary \
+rebuild-rebrand inspect-artifact ./payload.bin --detail summary \
   --evidence_output payload.evidence.json --json
-rea extract-artifact ./payload.bin --json
+rebuild-rebrand extract-artifact ./payload.bin --json
 ```
 
 With MCP, `open_binary` then `inspect_artifact` with `detail: "summary"`
@@ -63,7 +63,7 @@ magic; zip inventory does not recurse into its partitions.
 
 Bytes outside all declared operation data and the payload signature leave
 inventory coverage `unknown`, including gaps before or between those ranges.
-When the declared blob fits in the file, REA reports their byte count and
+When the declared blob fits in the file, R&R reports their byte count and
 first file offset while retaining the declared partition entries. Truncated
 blobs keep their truncation limitations. Metadata and payload signature bytes, including
 their internal padding, remain within their declared ranges.
@@ -73,7 +73,7 @@ their internal padding, remain within their declared ranges.
 A partition is reconstructed only when every install operation is REPLACE,
 ZERO or REPLACE_ZSTD (via `node:zlib` zstd), the new size is known and at
 most 32 MiB, and every needed blob extent is present. When an operation
-declares `data_sha256_hash`, REA checks its stored blob bytes before writing
+declares `data_sha256_hash`, R&R checks its stored blob bytes before writing
 or decompressing them. A mismatch prevents reconstruction. The reconstructed
 image is checked against `new_partition_info.hash` when that hash is
 present. Any other operation type leaves the occurrence inventoried with

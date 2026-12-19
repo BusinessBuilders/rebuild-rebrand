@@ -1,6 +1,6 @@
 # Analysis settings, limits, and recovery
 
-Use this guide to inspect and change REA analysis budgets, and to recover from
+Use this guide to inspect and change R&R analysis budgets, and to recover from
 a resource limit. See the [MCP contracts](mcp-contracts.md#editable-analysis-settings),
 the [limit inventory](rea-limit-inventory.md), and the
 [verification report](../verification/runtime-analysis-settings.md).
@@ -70,7 +70,7 @@ The native decompiler payload control is separate from those projections and
 from decompile time. Its launch seed is
 `REA_GHIDRA_DECOMPILE_MAX_PAYLOAD_MIB`. Accepted explicit values are 1..2047 MiB:
 the supported Ghidra implementation shifts that value into a signed integer byte
-capacity. Omission or runtime `null` keeps the provider's own default; REA does
+capacity. Omission or runtime `null` keeps the provider's own default; R&R does
 not guess that default from a different provider version. Changing payload
 options takes effect before the next native decompile.
 
@@ -329,8 +329,8 @@ delivery pagination never substitutes for producer selection. Capture limits
 must be selected before an experiment: another experiment cannot recover bytes
 that were dropped from a previous live observation.
 
-Overrides belong to one REA runtime, survive target close/open, and disappear
-when REA exits. Connections sharing that runtime share its overrides. No files,
+Overrides belong to one R&R runtime, survive target close/open, and disappear
+when R&R exits. Connections sharing that runtime share its overrides. No files,
 ambient environment, registrations or upstream software are edited. Overrides
 are runtime-wide, not scoped to a target or an individual connection.
 
@@ -341,7 +341,7 @@ current V8 heap, divided among three simultaneous answer copies. When the
 base64 answer and file envelopes exceed it, `details.refusal.kind` is
 `host_capacity`. Its `effective_value` and `required_value` are wire bytes;
 `derivation` records the heap-quarter source, observed bytes and copy count.
-The refusal keeps `retry_class: "change_first"`. Restart REA with a larger
+The refusal keeps `retry_class: "change_first"`. Restart R&R with a larger
 Node `--max-old-space-size` (or use it for the next CLI invocation), then retry
 when the resulting allowance covers the answer. This is a launch-derived
 capacity, not a fixed release ceiling or an `update_analysis_settings` control.
@@ -406,7 +406,7 @@ Evidence identity, so the CLI never adds to it. Instead, the CLI renders the
 flags in its own `--full-output` envelope as `meta.cli_controls`, a map from
 each recorded contract field to the option that sets it on that command. The
 bare result is the record itself and gains no CLI field.
-`control_kind: "environment"` names the `environment` variable REA reads when
+`control_kind: "environment"` names the `environment` variable R&R reads when
 it starts (`REA_SWIFTC_COMPILE_TIMEOUT_MS`): `applies_at` is `next_startup`,
 or `next_invocation` for a one-shot invocation. Both carry `effective_value`,
 `unit`, `minimum`, `maximum` and `default_value`. `update_analysis_settings`
@@ -455,9 +455,9 @@ cleanup or changing the identity of the provider session.
 ### Invalid launch configuration
 
 Launch validation has two relevant boundaries. Settings validated by global
-configuration parsing can prevent REA from starting; an MCP setter cannot
+configuration parsing can prevent R&R from starting; an MCP setter cannot
 repair a server that is not running. Correct the launch environment or
-registration, use `rea doctor` for its configuration checks, and start REA again.
+registration, use `rebuild-rebrand doctor` for its configuration checks, and start R&R again.
 
 Provider-local validation can leave MCP available. For example, an invalid
 `REA_JADX_OPERATION_TIMEOUT_MS` is inspectable with `source: "invalid"`, a
@@ -495,7 +495,7 @@ stdio response budget reports `details.limit` with
 (its effective value, 10 MiB floor, range and `applies_at: "next_startup"`).
 An MCP argument bag above the input element allowance reports
 `control_kind: "environment"` and `environment: "REA_MCP_MAX_INPUT_ELEMENTS"`
-(count, default 1,024). A tool result that would exceed REA's reserved
+(count, default 1,024). A tool result that would exceed R&R's reserved
 single-string limit reports the fixed allowance "The MCP response
 single-string allowance" as `details.refusal` (`kind: "fixed_ceiling"`,
 `unit: "code_units"`); neither the response budget nor the input element
@@ -503,7 +503,7 @@ allowance raises it, and its `narrowing` names the paging or export step that
 fits the reply. A `resources/read` refusal is a protocol error that names the
 crossed bound in its message and data instead.
 
-When complete Evidence fits, REA returns it inline. For larger results,
+When complete Evidence fits, R&R returns it inline. For larger results,
 the delivery facts describe how to recover the complete result:
 
 - MCP retains the complete Evidence in the session. When the summary fits
@@ -551,10 +551,10 @@ the delivery facts describe how to recover the complete result:
   record the session retains. An ID the session does not retain (unknown,
   from another session, or cleared by `reset_investigation`) is refused with
   `-32602`. A record whose escaped read is too large for one response on
-  the connection (`REA_MCP_MAX_RESPONSE_BYTES`, or REA's single-string
+  the connection (`REA_MCP_MAX_RESPONSE_BYTES`, or R&R's single-string
   limit) gets no link, and a read of it is refused with `-32600` and
   `data.next`, the cursor. `data.constraint` names the limit it crossed:
-  `receive-buffer` for the response budget, or `string-length` for REA's
+  `receive-buffer` for the response budget, or `string-length` for R&R's
   single-string limit, which no response budget raises. The link and the
   read use the same check. Claude Code 2.1 shows the link
   to the model as one line, about 70 tokens, and never reads it by itself;
@@ -563,7 +563,7 @@ the delivery facts describe how to recover the complete result:
 - On the CLI, an over-budget result can include `summary` and `delivery`.
   When the summary exceeds the budget, the output omits `summary` and keeps
   the delivery facts and any bundle receipt. Follow `delivery.next` when
-  present to page the complete record with `rea inspect-analysis-view`.
+  present to page the complete record with `rebuild-rebrand inspect-analysis-view`.
 - Use `--evidence_output` to save complete Evidence at a chosen path. Without
   that option, the one-shot CLI normally saves it in its private
   retained-Evidence cache with `delivery.retained: "cache-file"`. A saved
@@ -580,7 +580,7 @@ the delivery facts describe how to recover the complete result:
     paths that semantic Evidence IDs leave out. The separate
     `record_sha256` receipt still hashes only the complete parent record.
     A repeat with the same bundle reuses the file and never rewrites it. A repeat run, or a
-    `rea inspect-analysis-view` read of the file, renews its age. Each
+    `rebuild-rebrand inspect-analysis-view` read of the file, renews its age. Each
     retention removes records unused for 7 days, then the least recently
     used until the cache fits `delivery.cli_retained_evidence_bytes`
     (default 268,435,456 bytes, launch seed
@@ -591,7 +591,7 @@ the delivery facts describe how to recover the complete result:
     reaches. An invalid seed also retains nothing, and settings inspection
     reports it. The MCP server ignores this setting: its session retains
     over-budget Evidence instead. That session retention has its own
-    allowance, one quarter of the V8 heap that the REA process had
+    allowance, one quarter of the V8 heap that the R&R process had
     available when its session started, which `binary_session` reports as
     `maximum_representation_bytes` beside `retained_representation_bytes`.
     `reset_investigation` empties the retained records but keeps the
@@ -665,8 +665,8 @@ A fixed ceiling is the exception. Keep one only for a stated format, protocol,
 or representation reason.
 
 Inspection's separate
-[constraints](https://github.com/morluto/rea/blob/main/src/server/analysisSettingsConstraints.ts)
-describe operator-owned, external, and fixed controls. REA can report its
+[constraints](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/server/analysisSettingsConstraints.ts)
+describe operator-owned, external, and fixed controls. R&R can report its
 configured response budget and parent heap limit; client deadlines and receive
 buffers remain explicitly unknown. These are not entries accepted by the
 runtime setter. Raising a worker heap request cannot raise the parent heap,
@@ -678,7 +678,7 @@ runtime override, and name what does not raise it. Do not invent a setting.
 Every fixed ceiling a refusal declares (`fixedAllowanceOptions`,
 `fixedProducerInputAllowance`, `artifactFixedLimitFailure` or an inline
 `fixedAllowance`) is listed in
-[`fixed-ceiling-registry.json`](https://github.com/morluto/rea/blob/main/scripts/verify/fixed-ceiling-registry.json)
+[`fixed-ceiling-registry.json`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/scripts/verify/fixed-ceiling-registry.json)
 under its file and allowance, with its class and reason: `format`,
 `protocol`, `representation`, `derived` (grows with the admitted input or
 another control), `forwarding` (relays a ceiling declared elsewhere), or
@@ -700,7 +700,7 @@ swapping its bytes. This release has no runtime override.
 counts a decoded copy of each member toward `artifact_limits.expanded_bytes`.
 
 JSON values stop at `MAX_JSON_DEPTH` (1000) in
-[`jsonValue.ts`](https://github.com/morluto/rea/blob/main/src/domain/jsonValue.ts):
+[`jsonValue.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/jsonValue.ts):
 "JSON value exceeds maximum nesting depth of 1000. This release has no runtime
 override."
 
@@ -713,7 +713,7 @@ and the 64 MiB file allowance is the memory bound. This release has no runtime o
 [Amiga Hunk executables](../guides/native/amiga-hunk-executables.md).
 
 XML syntax refuses element depth above 1024 (`xml-element-depth`) in
-[`xmlDocument.ts`](https://github.com/morluto/rea/blob/main/src/domain/xmlDocument.ts).
+[`xmlDocument.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/xmlDocument.ts).
 saxes walks the open-element stack for every start tag, so an unbounded
 document is quadratic work before a later format guard runs. 1024 is above the
 desktop XML view cap of 494 and the plist nesting cap of 128, so those later
@@ -759,7 +759,7 @@ release has no runtime override. See
 
 A producer that refuses a request types the refusal instead of leaving
 recovery to the resource kind. The domain owner is
-[`analysisRefusal.ts`](https://github.com/morluto/rea/blob/main/src/domain/analysisRefusal.ts).
+[`analysisRefusal.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/domain/analysisRefusal.ts).
 It has four variants. Each one projects under `details.refusal` with the
 `operation` the error is attributed to:
 
@@ -803,7 +803,7 @@ reads counted before a refusal, omits it and reports the bound in
 - On the CLI, the per-call step names the command's flag and command; MCP
   names the contract field and tool.
 
-An environment control is not an adjustable budget. REA never raises a limit
+An environment control is not an adjustable budget. R&R never raises a limit
 on its own or retries a refused request automatically.
 
 A measured exhaustion or occupied admission is not a refusal. It declares
@@ -822,7 +822,7 @@ The string the caller sees includes:
 - the effective value and unit
 - the source when known (`default`, `setting`, `runtime`, or `request`)
 - the default, the maximum, and the floor when the setting has one
-- the next action, including where to set it ("in the environment that starts REA")
+- the next action, including where to set it ("in the environment that starts R&R")
 - whether a restart is required
 - what the change does not raise
 
@@ -847,12 +847,12 @@ request to change it.
 - Dropped MCP connection: retry the call once only when it is safe to repeat
   or known not to have started. If it may already have changed the target, or
   it fails again, tell the user and ask them to restart the MCP client. Do not
-  start with `rea doctor`
+  start with `rebuild-rebrand doctor`
   ([#6353](https://github.com/morluto/rea/pull/6353)).
-- REA could not start its connection: retry once. If it fails again, tell the
-  user and ask them to restart the MCP client, then run `rea doctor`. Do not
-  retry a startup that returns the same unchanged result: tell the user REA
-  could not start, ask them to restart the MCP client, then run `rea doctor`.
+- R&R could not start its connection: retry once. If it fails again, tell the
+  user and ask them to restart the MCP client, then run `rebuild-rebrand doctor`. Do not
+  retry a startup that returns the same unchanged result: tell the user R&R
+  could not start, ask them to restart the MCP client, then run `rebuild-rebrand doctor`.
 - Unexpected process-command failure: do not repeat the command. Tell the user
   the reported reason and ask them to check the scenario or capture files it
   read; if they are valid, report the failure with its diagnostics. Doctor does
@@ -863,12 +863,12 @@ request to change it.
   ([#6357](https://github.com/morluto/rea/pull/6357)).
 - `resource_constraint` for capacity, when `retryable` is true: wait for the
   active admission to finish, then retry within the reported limits. Do not
-  restart REA to free the slot.
+  restart R&R to free the slot.
 - `configuration_invalid`: when MCP remains available and the failure belongs
   to a curated provider-local setting, inspect and set a valid runtime override.
-  Otherwise correct the named setting in the environment that starts REA, then
-  start REA again. Run `rea doctor` for the
-  `runtime-configuration:` check. Re-run `rea setup` for that client when the
+  Otherwise correct the named setting in the environment that starts R&R, then
+  start R&R again. Run `rebuild-rebrand doctor` for the
+  `runtime-configuration:` check. Re-run `rebuild-rebrand setup` for that client when the
   setting is on the registration allowlist, then reconnect so the new process
   sees it.
 - `invalid_request`: follow the specific recovery and reported issue. Inspect
@@ -879,7 +879,7 @@ request to change it.
   unchanged call when the response says it cannot succeed unchanged.
 
 A restart is required to adopt a changed launch environment or registration.
-The curated runtime settings above require no REA restart. It is not the first step for a transient
+The curated runtime settings above require no R&R restart. It is not the first step for a transient
 MCP drop, a capacity wait, or retained cleanup.
 
 ## Adding a runtime setting
@@ -889,7 +889,7 @@ MCP drop, a capacity wait, or retained cleanup.
    maximum. Its errors name the setting, the effective value, the source, and
    the range. A fixed ceiling is the exception and needs a stated format,
    protocol, or representation reason; that error names the limit and the
-   effective value. A registry entry must not advertise authority REA lacks.
+   effective value. A registry entry must not advertise authority R&R lacks.
 2. Define the value type and named numeric bounds with the domain owner. Add the
    ID and metadata to `analysisSettings.ts` and `analysisSettingDefinitions.ts`.
    Reuse those bounds in runtime validation, launch parsing, and error metadata.
@@ -917,7 +917,7 @@ MCP drop, a capacity wait, or retained cleanup.
 
 Cover the unset default, accepted overrides, rejected floor/maximum values,
 and invalid syntax through the owning parser and configuration boundary.
-[`regexMatchingDeadline.test.ts`](https://github.com/morluto/rea/blob/main/src/config/regexMatchingDeadline.test.ts)
+[`regexMatchingDeadline.test.ts`](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/src/config/regexMatchingDeadline.test.ts)
 is one example. Assert error codes, setting IDs, values, units, provenance,
 application points, and resulting behavior. Check that adapters deliver the
 canonical recovery guidance, with independent assertions for its underlying

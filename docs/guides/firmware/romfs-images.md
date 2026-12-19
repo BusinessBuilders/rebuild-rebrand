@@ -1,13 +1,13 @@
 # Linux romfs filesystem images
 
 `inspect-artifact` and `extract-artifact` read Linux romfs (`-rom1fs-`)
-filesystem images offline on macOS, Linux, and Windows. REA reads local bytes
+filesystem images offline on macOS, Linux, and Windows. R&R reads local bytes
 directly without mounting the image, calling an external tool, or executing
 anything inside it.
 
 The leading eight bytes `-rom1fs-` identify romfs regardless of filename.
 Reading the fixed superblock fields requires 16 bytes. For example, if the
-file ends just after the signature, `rea inspect-artifact image --json`
+file ends just after the signature, `rebuild-rebrand inspect-artifact image --json`
 reports `details.failure_kind: "truncated"` with `field: "superblock"`,
 `available_bytes: 8` and `required_bytes: 16`. Recover the complete image
 before retrying. The seven-byte prefix `-rom1fs` alone cannot identify romfs.
@@ -55,7 +55,7 @@ coverage `unknown`.
   declared range extends past `full_size` or `file_size` remain listed with a
   truncation limitation and are refused on `open()`. Extracted regular files
   (such as uClinux `bflt` or ELF binaries) are classified by content.
-- **Symbolic links** (type `3`): REA records a complete target of up to
+- **Symbolic links** (type `3`): R&R records a complete target of up to
   4,096 bytes in `link_target` (raw `hex`, plus `text` for valid UTF-8).
   If the target is longer or extends past the available image, the link
   stays listed without `link_target`. Check the entry's limitations for

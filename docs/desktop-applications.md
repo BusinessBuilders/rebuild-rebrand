@@ -82,7 +82,7 @@ Larger results can return a summary with `delivery` metadata. Pass
 a bundle and return a compact summary, run this command.
 
 ```bash
-rea inspect-desktop-application /artifacts/MyApplication \
+rebuild-rebrand inspect-desktop-application /artifacts/MyApplication \
   --detail summary --evidence_output /reports/application.evidence.json --json
 ```
 

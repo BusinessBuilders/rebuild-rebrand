@@ -11,10 +11,10 @@ image reader records that footer's vbmeta offset and size and does not decode
 the embedded vbmeta. Footers on other partition images are out of scope.
 
 ```sh
-rea inspect-artifact ./vbmeta.img --json
-rea inspect-artifact ./vbmeta.img --detail summary \
+rebuild-rebrand inspect-artifact ./vbmeta.img --json
+rebuild-rebrand inspect-artifact ./vbmeta.img --detail summary \
   --evidence_output vbmeta.evidence.json --json
-rea extract-artifact ./vbmeta.img --json
+rebuild-rebrand extract-artifact ./vbmeta.img --json
 ```
 
 With MCP, `open_binary` reports an archive with unknown executable
@@ -131,7 +131,7 @@ well-formed descriptor headers in the table. Raise the field on the next call;
 nothing restarts:
 
 ```sh
-rea inspect-artifact ./vbmeta.img --json \
+rebuild-rebrand inspect-artifact ./vbmeta.img --json \
   --artifact-limits '{"android_vbmeta":{"descriptor_count":4097}}'
 ```
 
@@ -179,7 +179,7 @@ refused merely because its padding exceeds the allowance.
 
 [`avbtool` from Android 16 r4](https://android.googlesource.com/platform/external/avb/+/refs/tags/android-16.0.0_r4/avbtool.py)
 writes NUL bytes for `--padding_size`. Treating verified NUL padding as
-explained bytes, and other or unexamined bytes as unknown coverage, is REA's
+explained bytes, and other or unexamined bytes as unknown coverage, is R&R's
 inventory policy; it does not establish signature validity.
 
 ## Verification scope

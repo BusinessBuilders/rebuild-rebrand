@@ -6,8 +6,8 @@ contract investigation, compatibility, audit and CTF showcases use the same
 portable primitive. It does not require an active native binary target.
 
 ```sh
-rea inspect-evm-interface ./runtime.hex hex --json
-rea inspect-evm-interface ./runtime.bin raw --json
+rebuild-rebrand inspect-evm-interface ./runtime.hex hex --json
+rebuild-rebrand inspect-evm-interface ./runtime.bin raw --json
 ```
 
 ```json
@@ -25,9 +25,9 @@ with the selected path and format reason. Selected-path resolution errors
 issues. Permission, resource, cancellation, provider, and cleanup failures retain
 their distinct classifications.
 The host must already provide util-linux `prlimit`, normally `/usr/bin/prlimit`;
-`REA_EVM_PRLIMIT_COMMAND` can select another absolute executable. REA installs
+`REA_EVM_PRLIMIT_COMMAND` can select another absolute executable. R&R installs
 no system tools and changes no user configuration. [Upstream provenance and
-license](https://github.com/morluto/rea/blob/main/third_party/evmole/README.md) are packaged.
+license](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/third_party/evmole/README.md) are packaged.
 
 Limiter discovery validates the selected path without launching it. A relative
 path or directory is reported as `not_configured`, a missing file as
@@ -36,7 +36,7 @@ path or directory is reported as `not_configured`, a missing file as
 `REA_EVM_PRLIMIT_COMMAND`; denied access asks for execute permission and
 filesystem access. The original admission or system code stays in diagnostics.
 An available filesystem probe does not verify the selected tool's version or
-util-linux compatibility, and REA does not substitute another command.
+util-linux compatibility, and R&R does not substitute another command.
 
 ## Evidence semantics
 
@@ -135,11 +135,11 @@ Omission keeps 4 MiB input, 16 MiB reply/file, 1 MiB diagnostics, 3 GiB address
 space and 30 CPU seconds. Omitted `file_bytes` follows the selected
 `output_bytes`, so raising the reply allowance does not silently meet the old
 file-write allowance. Explicit file limits remain independent. These fields
-accept positive safe integers; changes apply to the next call without a REA
+accept positive safe integers; changes apply to the next call without an R&R
 restart. The CLI accepts the same exact policy as JSON, for example:
 
 ```sh
-rea inspect-evm-interface ./runtime.hex hex --producer-limits '{"input_bytes":8388608,"output_bytes":33554432}'
+rebuild-rebrand inspect-evm-interface ./runtime.hex hex --producer-limits '{"input_bytes":8388608,"output_bytes":33554432}'
 ```
 
 The owned worker's 256 MiB JavaScript heap remains separate. The worker command

@@ -1,6 +1,6 @@
 # Firmware MMIO access disassembly
 
-`inspect_firmware_mmio` (`rea inspect-firmware-mmio`) finds the
+`inspect_firmware_mmio` (`rebuild-rebrand inspect-firmware-mmio`) finds the
 memory-mapped peripheral addresses that a raw firmware image or carved code
 slice accesses. It disassembles linearly from a caller-selected
 `base_address`, without an external disassembler, a session or executing
@@ -37,7 +37,7 @@ or an address materialization.
 ## CLI and MCP usage
 
 ```bash
-rea inspect-firmware-mmio /path/to/stm32_app.bin \
+rebuild-rebrand inspect-firmware-mmio /path/to/stm32_app.bin \
   --architecture arm-thumb \
   --base-address 0x08000000 \
   --svd-xml "$(cat STM32F405.svd)"

@@ -1,14 +1,14 @@
 # iNES and NES 2.0 container inspection
 
-REA recognizes iNES from the `NES` + `0x1a` byte signature, independently
+R&R recognizes iNES from the `NES` + `0x1a` byte signature, independently
 of the file extension. Header byte 7 bits 2–3 equal to `0b10` select NES 2.0;
 other headers are read as classic iNES. Both report the `ines` artifact format.
 This read-only container inspection uses portable Node.js file reads; it needs
 neither Ghidra nor an emulator.
 
 ```bash
-rea inspect-artifact ./cartridge.nes --json
-rea extract-artifact ./cartridge.nes --json
+rebuild-rebrand inspect-artifact ./cartridge.nes --json
+rebuild-rebrand extract-artifact ./cartridge.nes --json
 ```
 
 Through MCP, call `open_binary` with the local path, then `inspect_artifact`.
@@ -45,7 +45,7 @@ contains the complete graph and an `ines` object:
   `source_location.length` in the original container. Follow `artifact_id` to
   the node's observed SHA-256 and byte count.
 - `ines.reconstruction`: ordered region paths, concatenated byte count,
-  SHA-256 and `verified: true`. REA accumulates the concatenation digest during
+  SHA-256 and `verified: true`. R&R accumulates the concatenation digest during
   the same physical-order region scan that produces node hashes, then compares
   it with the original whole-file digest. Final source freshness is also checked.
   No reconstructed file is written during inspection.
@@ -58,7 +58,7 @@ miscellaneous ROMs, all bytes after CHR-ROM form `misc-rom.bin` instead of
 `trailing.bin`; the boundaries between several miscellaneous ROMs are
 mapper-specific and are not split. Every input byte is retained, including
 unused header fields and uninterpreted trailing data. Zero CHR-ROM units create
-no CHR region; REA does not fabricate CHR-RAM contents. Declared RAM and NVRAM
+no CHR region; R&R does not fabricate CHR-RAM contents. Declared RAM and NVRAM
 sizes create no regions.
 
 Reader shutdown stops region streams and waits for admitted reads and final
@@ -76,13 +76,13 @@ file order; use the explicit region order or source offsets.
 This lane supports classic iNES with a complete 16-byte header, nonzero
 PRG count, complete declared trainer/PRG/CHR payload, and zero reserved bytes
 12–15. Dirty legacy headers are refused because their upper mapper bits are
-ambiguous; REA does not silently repair them. NES 2.0 additionally requires
+ambiguous; R&R does not silently repair them. NES 2.0 additionally requires
 nonzero PRG-ROM, zero unused header bits (byte 12 bits 2–7, byte 13 outside
 the Vs. System and extended console fields, byte 14 bits 2–7 and byte 15 bit
 7), and at least one byte after CHR-ROM when miscellaneous ROMs are
 declared. A NES 2.0 size larger than the file, including an exponent-multiplier
 size beyond the safe integer range, is refused with its exact declared total;
-REA does not fall back to a classic reading. UNIF signatures, unsupported
+R&R does not fall back to a classic reading. UNIF signatures, unsupported
 header variants and truncated payloads are explicitly refused. An arbitrary
 file named `.nes` is not admitted as iNES.
 
