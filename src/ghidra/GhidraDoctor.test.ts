@@ -36,6 +36,7 @@ import {
 } from "./GhidraReleasePolicy.js";
 import { parseConfig } from "../config/parseConfig.js";
 import { silentLogger } from "../logger.js";
+import { BRAND } from "../generatedBrand.js";
 
 let inspectionResources = createInspectionResources();
 afterEach(async () => {
@@ -321,7 +322,7 @@ describe("Windows Ghidra doctor authority", () => {
       classification: "missing_dependency",
       detail: "Authored native artifact unavailable diagnostic",
       remediation: expect.stringContaining(
-        "matching published Windows x64 REA package",
+        `matching published Windows x64 ${BRAND.shortName} package`,
       ),
     });
   });
@@ -541,7 +542,10 @@ describe("Windows Ghidra temporary directory check", () => {
       code: "temp_directory_unwritable",
       classification: "runtime_failure",
       remediation: expect.stringMatching(
-        /TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart REA/iu,
+        new RegExp(
+          String.raw`TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart ${BRAND.shortName}`,
+          "iu",
+        ),
       ),
       details: { directory: "C:\\sandbox\\tmp", system_code: "EPERM" },
     });
@@ -775,7 +779,7 @@ describe("projectGhidraDoctorInspection Java remediation candidates", () => {
     const javaCheck = projected.checks.find((check) => check.name === "java");
     expect(javaCheck?.ok).toBe(false);
     expect(javaCheck?.remediation).toBe(
-      "Set JAVA_HOME to a compatible installed JDK before starting REA: /opt/homebrew/Cellar/openjdk/27.0.1/libexec/openjdk.jdk/Contents/Home (JDK 27.0.1).",
+      `Set JAVA_HOME to a compatible installed JDK before starting ${BRAND.shortName}: /opt/homebrew/Cellar/openjdk/27.0.1/libexec/openjdk.jdk/Contents/Home (JDK 27.0.1).`,
     );
     expect(javaCheck?.details).toMatchObject({
       compatible_jdks: [

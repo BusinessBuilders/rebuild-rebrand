@@ -36,6 +36,7 @@ import {
   validateInstructionSearch,
 } from "../domain/native/nativeInstructionSearch.js";
 import { decompileAnalysisSchema } from "../domain/analysisView/procedurePseudocodeSchemas.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const decompileAnalysisSelection = decompileAnalysisSchema
   .optional()
@@ -192,7 +193,7 @@ export const OFFICIAL_TOOL_CONTRACTS = [
   official(
     "current_document",
     evidenceEffects,
-    "Return the document currently selected by REA's Hopper bridge.",
+    `Return the document currently selected by ${BRAND.shortName}'s Hopper bridge.`,
     z.object({}),
   ),
   official(

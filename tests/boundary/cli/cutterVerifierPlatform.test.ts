@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { parse } from "yaml";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processTest } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const hostLabels: Partial<Record<NodeJS.Platform, string>> = {
   linux: "linux",
@@ -66,7 +67,7 @@ processTest.skipIf(hostLabel === undefined).for([
     expect(result.stderr).toContain(diagnostic);
     if (diagnostic === "no_live_bridge_found")
       expect(result.stderr).toContain(
-        "Open upstream Cutter with the REA plugin",
+        `Open upstream Cutter with the ${BRAND.shortName} plugin`,
       );
     expect(
       (await readdir(root)).filter((name) =>

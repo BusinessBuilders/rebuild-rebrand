@@ -19,6 +19,10 @@ import {
   executeWorkflowFixture as exec,
   workflowGit as git,
 } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
+import { readBrand } from "../../../scripts/lib/brand.mjs";
+
+const MAINTAINER = readBrand().repositoryOwner;
 
 const cli = fileURLToPath(
   new URL("../../../scripts/release-notes.mjs", import.meta.url),
@@ -67,7 +71,10 @@ const pluginMarketplaces = [
   ".claude-plugin/marketplace.json",
   ".agents/plugins/marketplace.json",
 ] as const;
-const pluginMarketplace = (version: string, packageName = "rea-agents") => ({
+const pluginMarketplace = (
+  version: string,
+  packageName: string = BRAND.packageName,
+) => ({
   plugins: [
     { name: "rea", source: { source: "npm", package: packageName, version } },
   ],
@@ -75,7 +82,7 @@ const pluginMarketplace = (version: string, packageName = "rea-agents") => ({
 
 const pluginServer = (version: string, command = "node") => ({
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command,
       args: ["./scripts/plugin-mcp-launcher.mjs", version],
       startup_timeout_sec: 30,
@@ -97,7 +104,7 @@ const pluginManifestFor = (
     path === ".codex-plugin/plugin.json"
       ? "./.codex-plugin/mcp.json"
       : {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command,
             args: [
               "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",
@@ -197,7 +204,7 @@ beforeAll(async () => {
           author("cursoragent"),
           author("codex"),
           author("Copilot"),
-          author("morluto"),
+          author(MAINTAINER),
         ]),
         associatedPullRequests: page([]),
       },
@@ -346,7 +353,10 @@ it("inventories side branches and paginated credits, then checks and renders syn
   );
   expect(f.record).toContain("Thanks @dana.");
   expect(f.record).not.toMatch(
-    /@(?:merger|automation|platformbot|claude|cursoragent|codex|Copilot|morluto)/u,
+    new RegExp(
+      `@(?:merger|automation|platformbot|claude|cursoragent|codex|Copilot|${MAINTAINER})`,
+      "u",
+    ),
   );
   const body = join(f.directory, "body.md");
   await writeFile(body, releaseBody(f.notes));
@@ -596,7 +606,7 @@ it("requires release notes that Release Please can extract from the PR body", as
     readiness + releaseBody(f.notes),
     releaseBody(f.notes) + readiness,
     releaseBody(
-      `<details><summary>rea-agents: 6.4.0</summary>\n\n${f.notes}\n</details>`,
+      `<details><summary>${BRAND.packageName}: 6.4.0</summary>\n\n${f.notes}\n</details>`,
     ),
   ]) {
     await writeFile(body, validBody);
@@ -606,7 +616,7 @@ it("requires release notes that Release Please can extract from the PR body", as
     releaseBody(readiness + f.notes),
     f.notes,
     releaseBody(
-      `<details><summary>rea-agents: 6.5.0</summary>\n\n${f.notes}\n</details>`,
+      `<details><summary>${BRAND.packageName}: 6.5.0</summary>\n\n${f.notes}\n</details>`,
     ),
   ]) {
     await writeFile(body, invalidBody);

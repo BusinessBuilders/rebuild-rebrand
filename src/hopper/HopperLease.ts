@@ -15,6 +15,7 @@ import {
   acquireHopperLease,
   hopperLeaseMessage,
 } from "../process/HopperLease.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const acquireHopperTargetLease = async (input: {
   readonly targetPath: string;
@@ -30,7 +31,7 @@ export const acquireHopperTargetLease = async (input: {
   } catch (cause: unknown) {
     throw new HopperStartError({
       cause,
-      userMessage: `REA could not resolve Hopper target ${JSON.stringify(input.targetPath)} to a canonical path before reserving the document. Confirm that the target exists and its path is accessible.`,
+      userMessage: `${BRAND.shortName} could not resolve Hopper target ${JSON.stringify(input.targetPath)} to a canonical path before reserving the document. Confirm that the target exists and its path is accessible.`,
     });
   }
   return acquireHopperLease({

@@ -193,7 +193,7 @@ const readRecords = async (
   const unreadable = (file: string, why: string) =>
     err(
       refused(
-        `The bundle's ${file} ${why}, so REA would replace records it cannot keep.`,
+        `The bundle's ${file} ${why}, so ${PRODUCT_IDENTITY.displayName} would replace records it cannot keep.`,
         `Repair or move ${join(bundle, file)} and measure again.`,
       ),
     );
@@ -215,7 +215,10 @@ const readRecords = async (
     const json = safeParseUtf8Json(records);
     const parsed = json.ok ? recordsSchema.safeParse(json.value) : undefined;
     if (parsed?.success !== true)
-      return unreadable(DIFFICULTY_FILE, "is not a difficulty file REA reads");
+      return unreadable(
+        DIFFICULTY_FILE,
+        `is not a difficulty file ${PRODUCT_IDENTITY.displayName} reads`,
+      );
     tasks = parsed.data.tasks;
   }
   return ok({
@@ -321,7 +324,7 @@ export const measureBuildTask = async (
           retainSolves(
             refused(
               `A solve of ${task} did not run: ${report.error}`,
-              "Fix what the error names, such as the model endpoint agentenv needs (LITELLM_BASE_URL and LITELLM_API_KEY where REA starts, or [model] in .agentenv/config.toml), and measure again.",
+              `Fix what the error names, such as the model endpoint agentenv needs (LITELLM_BASE_URL and LITELLM_API_KEY where ${PRODUCT_IDENTITY.displayName} starts, or [model] in .agentenv/config.toml), and measure again.`,
             ),
           ),
         );

@@ -24,6 +24,7 @@ import {
   storedZip,
   tensorRebuild,
 } from "../../fixtures/model/pytorch.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const inspect = async (
   bytes: Buffer,
@@ -987,7 +988,7 @@ it("reports tensors PyTorch rebuilds with functions REA does not read, keeping t
     tensor_ranges: "partial",
   });
   expect(report.limitations).toContain(
-    "PyTorch rebuilds 1 tensor(s) with torch._utils._rebuild_qtensor, 1 tensor(s) with torch._utils._rebuild_sparse_tensor; REA does not read these tensors, so they have no tensor rows. Tensors stored inside them have their own rows.",
+    `PyTorch rebuilds 1 tensor(s) with torch._utils._rebuild_qtensor, 1 tensor(s) with torch._utils._rebuild_sparse_tensor; ${BRAND.shortName} does not read these tensors, so they have no tensor rows. Tensors stored inside them have their own rows.`,
   );
   expect(
     report.pickle?.callables.filter(({ allow_listed }) => !allow_listed),
@@ -1489,7 +1490,7 @@ it.each([
       tensor_ranges: "partial",
     });
     expect(report.limitations).toContain(
-      "REA skipped archive/constants.pkl. Tensor and storage coverage excludes that stream.",
+      `${BRAND.shortName} skipped archive/constants.pkl. Tensor and storage coverage excludes that stream.`,
     );
   },
 );

@@ -3,6 +3,7 @@ import { expect } from "vitest";
 
 import { HOST_PLATFORM } from "../../../src/platform/HostPlatform.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "MCP replies keep the existing default and explicit suggestion policies",
@@ -68,7 +69,9 @@ cliTest(
       });
       expect(result.exitCode).toBe(1);
       expect(result.stdout).not.toContain(secret);
-      expect(result.stdout).not.toContain("rea inspect-web-network-capture ");
+      expect(result.stdout).not.toContain(
+        `${BRAND.cliCommand} inspect-web-network-capture `,
+      );
       expect(result.stdout).toContain("COMMAND_NOT_FOUND");
     }
   },
@@ -111,7 +114,7 @@ cliTest(
     });
     expect(ordinary.exitCode).toBe(1);
     expect(ordinary.stdout).toContain(
-      "rea inspect-web-network-capture ordinary.har har --json",
+      `${BRAND.cliCommand} inspect-web-network-capture ordinary.har har --json`,
     );
     const sameNameData = await cli.run({
       arguments: [
@@ -122,7 +125,7 @@ cliTest(
       ],
     });
     expect(sameNameData.stdout).toContain(
-      "rea inspect-web-network-capture inspect-web-network-captur har --json",
+      `${BRAND.cliCommand} inspect-web-network-capture inspect-web-network-captur har --json`,
     );
     const unsafe = await cli.run({
       arguments: [
@@ -133,7 +136,9 @@ cliTest(
       ],
     });
     expect(unsafe.exitCode).toBe(1);
-    expect(unsafe.stdout).not.toContain("rea inspect-web-network-capture ");
+    expect(unsafe.stdout).not.toContain(
+      `${BRAND.cliCommand} inspect-web-network-capture `,
+    );
     expect(unsafe.stdout).toContain("rea --help");
   },
 );

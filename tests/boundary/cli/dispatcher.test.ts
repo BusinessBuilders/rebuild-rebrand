@@ -7,6 +7,7 @@ import { unsupportedRuntimeMessage } from "../../../scripts/lib/runtime-admissio
 import { workspaceCliTest } from "../../support/cli/workspaceCliFixture.js";
 import { copyScriptsWithImports } from "../../support/scriptImportClosure.js";
 import type { TestWorkspace } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixtureResultOutput = {
   createCliResultOutput:
@@ -376,11 +377,11 @@ describe("executable dispatcher", () => {
         expect(result).toMatchObject({
           exitCode: 1,
           stderr: expect.stringContaining(
-            "REA's compiled runtime is missing. Run `npm ci && npm run build:cached` in",
+            `${BRAND.shortName}'s compiled runtime is missing. Run \`npm ci && npm run build:cached\` in`,
           ),
         });
         expect(result.stderr).toContain(
-          "If this is an installed package, reinstall rea-agents.",
+          `If this is an installed package, reinstall ${BRAND.packageName}.`,
         );
         expect(result).toMatchObject({
           stderr: expect.not.stringContaining("ERR_MODULE_NOT_FOUND"),

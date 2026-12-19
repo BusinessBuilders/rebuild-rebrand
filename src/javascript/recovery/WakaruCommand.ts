@@ -39,10 +39,10 @@ import {
 } from "./RecoveryFiles.js";
 import { RECOVERY_LIMITS, wakaruFixedLimitRecovery } from "./WakaruRelease.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const OPERATION = "recover_javascript_sources";
-const WAKARU_REQUIREMENT =
-  "Provide an absolute REA_WAKARU_COMMAND pointing to a Wakaru ^1.13.0 Linux x64 binary (verified with 1.14.0); no tool is installed by REA. See docs/guides/javascript/javascript-recovery.md#install-wakaru.";
+const WAKARU_REQUIREMENT = `Provide an absolute REA_WAKARU_COMMAND pointing to a Wakaru ^1.13.0 Linux x64 binary (verified with 1.14.0); no tool is installed by ${BRAND.shortName}. See docs/guides/javascript/javascript-recovery.md#install-wakaru.`;
 
 export const wakaruHostSupported = (
   platform: NodeJS.Platform,

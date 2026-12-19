@@ -34,7 +34,7 @@ const registration = (
         command_identity: "unknown",
         command: [],
         state,
-        remediation: "Run rea setup to refresh this registration.",
+        remediation: `Run ${PRODUCT_IDENTITY.cliBinary} setup to refresh this registration.`,
       }
     : state === "stale"
       ? {
@@ -42,7 +42,7 @@ const registration = (
           command_identity: "owned",
           command: ["/old/rea", "mcp"],
           state,
-          remediation: "Run rea setup to refresh this registration.",
+          remediation: `Run ${PRODUCT_IDENTITY.cliBinary} setup to refresh this registration.`,
         }
       : {
           ...base,
@@ -137,7 +137,7 @@ describe("doctor configured scope", () => {
       skill: true,
       healthy: true,
       argv: [
-        "rea",
+        PRODUCT_IDENTITY.cliBinary,
         "doctor",
         "--client",
         "cursor",
@@ -147,8 +147,7 @@ describe("doctor configured scope", () => {
         "hopper",
         "--skill",
       ],
-      command:
-        "rea doctor --client cursor --provider ghidra --provider hopper --skill",
+      command: `${PRODUCT_IDENTITY.cliBinary} doctor --client cursor --provider ghidra --provider hopper --skill`,
       failing_checks: [],
     });
 
@@ -272,7 +271,7 @@ describe("doctor configured scope facts", () => {
                 canonical: false,
                 issues: [
                   {
-                    path: "/home/user/.codex/skills/reverse-engineer-anything",
+                    path: `/home/user/.codex/skills/${PRODUCT_IDENTITY.skillName}`,
                     kind: "missing",
                     client: "codex",
                     detail: "Selected skill copy is missing.",
@@ -496,7 +495,10 @@ describe("doctor configured scope edge cases", () => {
       "doctor",
     ]);
     expect(audit.configured_scope?.command).toMatch(
-      /^npx -y rea-agents@\S+ doctor --client cursor /u,
+      new RegExp(
+        String.raw`^npx -y ${PRODUCT_IDENTITY.packageName}@\S+ doctor --client cursor `,
+        "u",
+      ),
     );
     expect(
       systemDoctorHost({

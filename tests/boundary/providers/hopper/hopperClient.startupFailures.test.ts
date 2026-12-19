@@ -19,6 +19,7 @@ import type {
 import { HopperClient } from "../../../../src/hopper/HopperClient.js";
 import { LINUX_PRIVATE_DISPLAY_DIAGNOSTIC_PREFIX } from "../../../../src/hopper/LinuxPrivateDisplayDiagnostic.js";
 import { expectRemoved } from "../../../support/expectRemoved.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 class SilentLauncher implements BridgeLauncher {
   launch() {
@@ -355,7 +356,9 @@ describe("HopperClient startup failures", () => {
     if (result.ok) return;
 
     const projected = projectAnalysisError(result.error);
-    expect(projected.message).toContain("rea doctor --provider hopper --json");
+    expect(projected.message).toContain(
+      `${BRAND.cliCommand} doctor --provider hopper --json`,
+    );
     expect(projected.message).toContain("UI or license prompt");
     expect(projected.message).toContain("close stale Hopper sessions");
     expect(projected.details).toMatchObject({

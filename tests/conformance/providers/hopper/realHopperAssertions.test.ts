@@ -6,6 +6,7 @@ import {
   requireFunctionDossier,
   requirePseudocode,
 } from "../../../../scripts/lib/real-hopper-assertions.mjs";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 describe("Hopper verifier semantic rejection", () => {
   it("rejects empty and embedded per-item decompilation failures", () => {
@@ -57,7 +58,7 @@ describe("Hopper verifier fixture assertions", () => {
       callee: { address: "0x2000", name: "rea_branch" },
       caller: { address: "0x0900", name: "main" },
       referencedString: "REA_C_ENTRY",
-      comment: "REA real-Hopper verifier",
+      comment: `${BRAND.shortName} real-Hopper verifier`,
       successor: "0x1010",
     });
     expect(() =>
@@ -67,7 +68,7 @@ describe("Hopper verifier fixture assertions", () => {
         caller_address: "0x0900",
         referenced_string: "REA_C_ENTRY",
         referenced_name: "rea_c_global",
-        comment: "REA real-Hopper verifier",
+        comment: `${BRAND.shortName} real-Hopper verifier`,
         require_cfg_successor: true,
         require_assembly: true,
       }),
@@ -91,7 +92,7 @@ describe("Hopper verifier fixture assertions", () => {
             caller_address: "0x0900",
             referenced_string: "REA_C_ENTRY",
             referenced_name: "rea_c_global",
-            comment: "REA real-Hopper verifier",
+            comment: `${BRAND.shortName} real-Hopper verifier`,
             require_cfg_successor: true,
             require_assembly: true,
           },
@@ -126,7 +127,7 @@ describe("Hopper verifier fixture assertions", () => {
           procedure_address: "0x1000",
           callee_address: "0x2000",
           referenced_string: "REA_C_ENTRY",
-          comment: "REA real-Hopper verifier",
+          comment: `${BRAND.shortName} real-Hopper verifier`,
           require_cfg_successor: true,
         },
       ),

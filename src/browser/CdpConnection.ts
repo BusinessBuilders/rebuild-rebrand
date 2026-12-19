@@ -35,6 +35,7 @@ import {
 import { safeParseJson } from "../domain/safeJson.js";
 import { WEB_RUNTIME_LIMITS } from "../domain/webRuntime.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MAX_WEBSOCKET_PAYLOAD_BYTES = 0x7fff_ffff;
 
@@ -314,7 +315,7 @@ class CdpTransportCore {
             finish(
               gracefulFailure ??
                 new BrowserObservationError(operation, "cleanup_failed", {
-                  detail: "REA could not confirm release of its CDP WebSocket.",
+                  detail: `${BRAND.shortName} could not confirm release of its CDP WebSocket.`,
                 }),
             );
           }, 1_000);

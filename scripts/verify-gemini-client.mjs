@@ -29,6 +29,9 @@ import {
 import { createGeminiModelFixture } from "./verify/clients/gemini-model-fixture.mjs";
 import { importVerifierSource } from "./lib/verifier-source-loader.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { geminiUnsupportedLiteral } = await importVerifierSource(
   new URL("./lib/gemini-schema-literals.mts", import.meta.url).href,
@@ -69,7 +72,7 @@ const skillPath = join(
   profile,
   ".agents",
   "skills",
-  "reverse-engineer-anything",
+  brand.skillName,
   "SKILL.md",
 );
 let clientVersion = null;
@@ -217,7 +220,7 @@ await withVerifierCleanup(async () => {
     assert.equal(await readFile(configPath, "utf8"), configured);
     assert.equal(await readFile(`${configPath}.rea.backup`, "utf8"), original);
     const installedSkill = await readFile(skillPath, "utf8");
-    assert(installedSkill.includes("name: reverse-engineer-anything"));
+    assert(installedSkill.includes(`name: ${brand.skillName}`));
     const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?/u.exec(
       installedSkill,
     );
@@ -249,7 +252,10 @@ await withVerifierCleanup(async () => {
         const analysis = tools.find((t) =>
           t.name.endsWith("analyze_javascript_application"),
         );
-        assert(analysis, "Gemini must expose the REA analysis tool");
+        assert(
+          analysis,
+          `Gemini must expose the ${brand.shortName} analysis tool`,
+        );
         const prefix = analysis.name.slice(
           0,
           -"analyze_javascript_application".length,
@@ -322,14 +328,14 @@ await withVerifierCleanup(async () => {
             {
               functionCall: {
                 name: skill.name,
-                args: { name: "reverse-engineer-anything" },
+                args: { name: brand.skillName },
               },
             },
           ];
         }
         assert(
           skillLoaded,
-          "Gemini must load the installed personal REA skill",
+          `Gemini must load the installed personal ${brand.shortName} skill`,
         );
         return [
           {
@@ -350,13 +356,13 @@ await withVerifierCleanup(async () => {
             "--approval-mode",
             mode !== "call" ? "default" : "yolo",
             "--allowed-mcp-server-names",
-            "rea",
+            brand.mcpServerKey,
             "--output-format",
             "stream-json",
             "-p",
             mode !== "call"
               ? "Say hello briefly."
-              : `Use REA to analyze the JavaScript directory ${target}. Report the result.`,
+              : `Use ${brand.shortName} to analyze the JavaScript directory ${target}. Report the result.`,
           ]),
           {
             env: {

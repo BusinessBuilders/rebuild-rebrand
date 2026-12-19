@@ -46,6 +46,7 @@ import { analysisErrorWithCleanupFailure } from "../domain/analysisErrorCleanup.
 import { ProviderCleanupError } from "../domain/providerCleanupError.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type AdbFileDigest = Awaited<ReturnType<typeof hashStableFile>>;
 
@@ -308,8 +309,7 @@ export const refuseExistingTarget = async (
       operation,
       {
         userMessage: `The output file already exists: ${path}`,
-        remediationAction:
-          "Choose an output_directory that does not already contain this file, or remove the file if it is yours, then retry. REA does not overwrite local files.",
+        remediationAction: `Choose an output_directory that does not already contain this file, or remove the file if it is yours, then retry. ${BRAND.shortName} does not overwrite local files.`,
         conformsToInputContract: true,
       },
       [
@@ -607,8 +607,7 @@ export const reservePackageDestinations = async (
           cause,
           capturedOutput,
           userMessage: `pm path for ${packageName} reported ${displayDevicePath(entry.device_path)}, whose file name ${displayDevicePath(entry.file_name)} cannot be written to a unique local destination (${errorCode ?? "unknown error"}). No APK was pulled.`,
-          remediationAction:
-            "Review details.diagnostics and details.captured_output for the refused destination. Correct the output filesystem conflict before retrying; REA does not rename APKs.",
+          remediationAction: `Review details.diagnostics and details.captured_output for the refused destination. Correct the output filesystem conflict before retrying; ${BRAND.shortName} does not rename APKs.`,
           diagnostics: {
             package_name: packageName,
             device_path: entry.device_path,
@@ -642,8 +641,7 @@ export const reservePackageDestinations = async (
           cause,
           capturedOutput,
           userMessage: `Could not release the local filename reservation for ${displayDevicePath(reservation.device_path)} (${errorCode ?? "unknown error"}); no APK was pulled.`,
-          remediationAction:
-            "Review details.diagnostics and details.captured_output for the refused destination. Correct the output filesystem conflict before retrying; REA does not rename APKs.",
+          remediationAction: `Review details.diagnostics and details.captured_output for the refused destination. Correct the output filesystem conflict before retrying; ${BRAND.shortName} does not rename APKs.`,
           diagnostics: {
             package_name: packageName,
             device_path: reservation.device_path,

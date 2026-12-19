@@ -15,6 +15,7 @@ import { readCliOutputArguments } from "../../../src/cli/cliOutput.js";
 import type { CallToAction } from "../../../src/cli/outputEnvelope.js";
 import { parseCliGlobalArguments } from "../../../src/cliBuiltinArguments.js";
 import { serveCli } from "./cliServeHarness.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const render = (flags: readonly string[], cta?: CallToAction): string => {
   const cli = createCommandCli();
@@ -39,7 +40,7 @@ const render = (flags: readonly string[], cta?: CallToAction): string => {
 
 const cta: CallToAction = {
   description: "Inspect the declared flags.",
-  commands: [{ command: "rea doctor --help" }],
+  commands: [{ command: `${BRAND.cliCommand} doctor --help` }],
 };
 
 it("counts the argument failure exactly as it would be printed", () => {

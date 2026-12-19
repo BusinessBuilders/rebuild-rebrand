@@ -57,6 +57,9 @@ import {
   completeEvidenceCliArguments,
   completeEvidenceClient,
 } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const mode = process.argv[2];
 const psp = mode === "--psp" || mode === "--psp-missing-extension";
@@ -176,7 +179,7 @@ async function verifyExistingMipsProject(fixture, byteOrder) {
   assert.deepEqual(
     await digestTree(),
     before,
-    "REA changed the source project",
+    `${brand.shortName} changed the source project`,
   );
   assert.equal(await sha256File(fixture.path), fixture.sha256);
   return {
@@ -257,7 +260,7 @@ try {
       assert.deepEqual(
         resolved.value.mips.limitations ?? [],
         legacy.limitations,
-        "REA legacy ABI-record absence interpretation disagrees with GNU readelf",
+        `${brand.shortName} legacy ABI-record absence interpretation disagrees with GNU readelf`,
       );
       assert.equal(resolved.value.sha256, fixture.sha256);
       const snapshotPath = join(
@@ -423,13 +426,13 @@ try {
       assert.deepEqual(
         resolved.value.mips,
         independent.mips,
-        "REA PSP ELF/ABI interpretation disagrees with GNU readelf and raw ABI bytes",
+        `${brand.shortName} PSP ELF/ABI interpretation disagrees with GNU readelf and raw ABI bytes`,
       );
     } else {
       assert.deepEqual(
         resolved.value.mips,
         independent.mips,
-        "REA ELF/ABI interpretation disagrees with GNU readelf",
+        `${brand.shortName} ELF/ABI interpretation disagrees with GNU readelf`,
       );
     }
     assert.equal(resolved.value.sha256, fixture.sha256);

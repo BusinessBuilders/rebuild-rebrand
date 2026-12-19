@@ -13,6 +13,7 @@ import {
   isGhidraRemoteCancellation,
   type GhidraSessionFailureFactory,
 } from "./GhidraSessionError.js";
+import { BRAND } from "../generatedBrand.js";
 
 type GhidraQueuedRequestResult = Result<JsonValue, GhidraSessionError>;
 type GhidraRequestExecutor = (
@@ -138,7 +139,7 @@ export class GhidraRequestQueue {
         this.failure(
           "process",
           graceExpired && interruption !== undefined
-            ? `Ghidra session closed after active request cancellation: Ghidra did not answer the cancelled request within the cancel grace (${ghidraCancelGraceFacts(interruption.grace)}; set in the environment that starts REA)`
+            ? `Ghidra session closed after active request cancellation: Ghidra did not answer the cancelled request within the cancel grace (${ghidraCancelGraceFacts(interruption.grace)}; set in the environment that starts ${BRAND.shortName})`
             : "Ghidra session closed after active request cancellation",
         ),
       );

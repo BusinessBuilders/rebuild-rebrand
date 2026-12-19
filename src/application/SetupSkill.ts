@@ -145,8 +145,8 @@ export class SetupSkillInstallError extends Error {
   }) {
     const message = [
       input.completed === true
-        ? "REA skill files were installed and verified, but staging cleanup remains incomplete."
-        : `REA skill ${input.stage} failed at ${input.path}.`,
+        ? `${PRODUCT_IDENTITY.displayName} skill files were installed and verified, but staging cleanup remains incomplete.`
+        : `${PRODUCT_IDENTITY.displayName} skill ${input.stage} failed at ${input.path}.`,
       `Reason: ${input.reason}`,
       ...(input.rollbackFailures.length === 0
         ? []

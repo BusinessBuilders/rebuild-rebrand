@@ -5,22 +5,24 @@ import {
   PROCESS_PROVIDER,
   isProcessEvidenceProvider,
 } from "./process/processEvidenceProvider.js";
+import { BRAND } from "../generatedBrand.js";
+import { isRecordedProviderName } from "./evidenceProviderName.js";
 
 export const CDP_BROWSER_PROVIDER_IDENTITY = Object.freeze({
   id: "rea-cdp-browser",
-  name: "REA Chrome DevTools Protocol observation provider",
+  name: `${BRAND.shortName} Chrome DevTools Protocol observation provider`,
   version: "2",
 } as const);
 
 export const ARTIFACT_COMPARISON_PROVIDER = {
   id: "rea-artifact-comparison",
-  name: "REA artifact comparison",
+  name: `${BRAND.shortName} artifact comparison`,
   version: "1",
 } as const;
 
 export const FUNCTION_COMPARISON_PROVIDER = {
   id: "rea-function-comparison",
-  name: "REA function comparison",
+  name: `${BRAND.shortName} function comparison`,
   version: "1",
 } as const;
 
@@ -63,7 +65,10 @@ export const hasComparisonEvidenceIdentity = (evidence: Evidence): boolean => {
     evidence.operation === "compare_process_captures"
       ? isProcessEvidenceProvider(evidence.provider)
       : evidence.provider.id === expected.provider.id &&
-        evidence.provider.name === expected.provider.name &&
+        isRecordedProviderName(
+          evidence.provider.name,
+          expected.provider.name,
+        ) &&
         evidence.provider.version === expected.provider.version;
   const subjectMatches =
     evidence.operation === "compare_web_screenshots"

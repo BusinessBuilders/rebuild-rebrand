@@ -7,6 +7,9 @@ import {
   releaseBullets,
   releaseSection,
 } from "./release-markdown.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/u);
 const actor = z.object({
@@ -112,7 +115,7 @@ export async function readReleaseHistory(run, base, target) {
 }
 
 const AGENT_ACCOUNTS = new Set(["claude", "cursoragent", "codex", "copilot"]);
-const MAINTAINER_ACCOUNTS = new Set(["morluto"]);
+const MAINTAINER_ACCOUNTS = new Set([brand.repositoryOwner.toLowerCase()]);
 const human = (value) =>
   value?.__typename === "User" &&
   !value.login.endsWith("[bot]") &&
@@ -391,16 +394,16 @@ function pluginMetadataWithoutVersions(path, text) {
     if (Array.isArray(manifest.plugins))
       for (const plugin of manifest.plugins)
         if (
-          plugin?.name === "rea" &&
+          plugin?.name === brand.pluginName &&
           plugin?.source?.source === "npm" &&
-          plugin.source.package === "rea-agents" &&
+          plugin.source.package === brand.npmName &&
           typeof plugin.source.version === "string"
         )
           plugin.source.version = "";
     return JSON.stringify(manifest);
   }
   if ("version" in manifest) manifest.version = "";
-  const launch = manifest.mcpServers?.rea?.args;
+  const launch = manifest.mcpServers?.[brand.mcpServerKey]?.args;
   if (Array.isArray(launch) && typeof launch[1] === "string")
     launch[1] = launch[1].replace(
       /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/u,

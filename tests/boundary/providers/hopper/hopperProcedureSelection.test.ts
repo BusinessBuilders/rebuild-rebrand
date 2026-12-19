@@ -19,6 +19,7 @@ import { HopperProtocolError } from "../../../../src/hopper/HopperErrors.js";
 import { hopperReplySchemas } from "../../../../src/hopper/HopperReplyContracts.js";
 import { projectHopperAddressReferences } from "../../../../src/hopper/HopperCallerReconciliation.js";
 import { analysisClientFailureForOperation } from "../../../../src/providers/AnalysisClientFailure.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 interface ProbeOutput {
   readonly results: Readonly<Record<string, Record<string, JsonValue>>>;
@@ -184,8 +185,8 @@ it("Hopper reports a name outside every procedure as a resolved symbol and names
   ).toMatchObject({
     details: {
       related_cli_commands: {
-        procedure_references: "rea procedure-references",
-        xrefs: "rea xrefs",
+        procedure_references: `${BRAND.cliCommand} procedure-references`,
+        xrefs: `${BRAND.cliCommand} xrefs`,
       },
     },
   });
@@ -232,7 +233,7 @@ it("Hopper keeps address and unknown-name misses on procedure inventory recovery
   ).toMatchObject({
     details: {
       related_cli_commands: {
-        search_procedures: "rea search --kind procedures",
+        search_procedures: `${BRAND.cliCommand} search --kind procedures`,
       },
     },
   });

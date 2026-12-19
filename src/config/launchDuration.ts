@@ -1,6 +1,7 @@
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { positiveDecimalIntegerSchema } from "../domain/positiveDecimalInteger.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const createLaunchDurationParser = <Value>(
   setting: string,
@@ -21,7 +22,7 @@ export const createLaunchDurationParser = <Value>(
           new ConfigurationError(`Invalid ${setting}`, {
             cause: parsed.error,
             settings: [{ setting, constraint }],
-            remediationAction: `Set ${setting} to a decimal integer from ${String(minimum)} to ${String(maximum)} ms, or unset it for the ${String(defaultMs)} ms default, in the environment that starts REA, then restart REA. update_analysis_settings does not change it.`,
+            remediationAction: `Set ${setting} to a decimal integer from ${String(minimum)} to ${String(maximum)} ms, or unset it for the ${String(defaultMs)} ms default, in the environment that starts ${BRAND.shortName}, then restart ${BRAND.shortName}. update_analysis_settings does not change it.`,
           }),
         );
   };

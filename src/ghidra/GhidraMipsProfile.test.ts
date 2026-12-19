@@ -35,6 +35,7 @@ import {
   ghidraProfileLanguageOverride,
   ghidraProfilePinnedLanguage,
 } from "./GhidraAnalysisProfile.js";
+import { BRAND } from "../generatedBrand.js";
 
 const parsed = parseConfig({ GHIDRA_INSTALL_DIR: "/ghidra" });
 if (!parsed.ok) throw parsed.error;
@@ -558,7 +559,7 @@ describe("caller-selected MIPS-I language", () => {
     const limitations = health.value.limitations.join("\n");
     expect(limitations).toContain("caller-selected MIPS:LE:32:16e");
     expect(limitations).not.toContain(
-      "REA pins the generic 32-bit MIPS language",
+      `${BRAND.shortName} pins the generic 32-bit MIPS language`,
     );
   });
 });

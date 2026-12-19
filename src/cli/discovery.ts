@@ -47,17 +47,17 @@ import {
 } from "./help.js";
 import { MCP_SUBCOMMANDS } from "./mcpBuiltinCommands.js";
 import type { CliInstance } from "./types.js";
+import { BRAND } from "../generatedBrand.js";
 
-export const CLI_DESCRIPTION =
-  "Reverse engineer anything from your terminal or agent.";
+export const CLI_DESCRIPTION = BRAND.description;
+const CLI_HEADER = `${BRAND.fullName}. ${BRAND.tagline}\n\n${CLI_DESCRIPTION}`;
 
 export const MCP_GROUP_DESCRIPTION = "Register as MCP server";
 export const COMPLETIONS_DESCRIPTION = "Generate shell completion script";
 
 export const CLI_UPDATE_REFUSAL = {
   code: "UPDATE_FAILED",
-  message:
-    "Use 'rea update' to update the identified installation. The '--update' alias accepts only global output flags.",
+  message: `Use '${PRODUCT_IDENTITY.cliBinary} update' to update the identified installation. The '--update' alias accepts only global output flags.`,
 } as const;
 
 const HELP_SHELLS = [...CLI_COMPLETION_SHELLS].sort();
@@ -86,7 +86,7 @@ const completionsHint = (name: string): string => {
 const rootPage = (cli: CliInstance): string =>
   formatCommandListHelp(cli.name, {
     version: PRODUCT_IDENTITY.packageVersion,
-    description: CLI_DESCRIPTION,
+    description: CLI_HEADER,
     commands: cliCommands(cli)
       .map(({ name, definition }): HelpCommandRow => ({
         name,
@@ -298,7 +298,7 @@ const retiredMcpAnswer = (
     {
       code: "MCP_MODE_REMOVED",
       message: text(
-        `Per-command --mcp has been removed. Use '${cli.name} mcp' to start REA's MCP server.`,
+        `Per-command --mcp has been removed. Use '${cli.name} mcp' to start ${PRODUCT_IDENTITY.displayName}'s MCP server.`,
       ),
     },
     {
@@ -389,7 +389,7 @@ const discoveryAnswer = (
       );
     if (!help && command.length > completions + 2)
       return answer(
-        "Error (PARSE_ERROR): completions expects exactly one shell. Use 'rea completions --help' for usage.",
+        `Error (PARSE_ERROR): completions expects exactly one shell. Use '${PRODUCT_IDENTITY.cliBinary} completions --help' for usage.`,
         1,
       );
     return help || shell === undefined

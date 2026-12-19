@@ -4,6 +4,7 @@ import { jsonValueSchema } from "../jsonValue.js";
 import { READER_TIMEOUT_S, type DesktopTaskReader } from "./appTask.js";
 import { PYTHON_EXACT_JSON_NUMBER } from "./pythonExactJsonNumber.js";
 import type { TaskFileView } from "./appTaskChecks.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface ReaderCommandResult {
   readonly exit_code: number | null;
@@ -14,7 +15,7 @@ export interface ReaderCommandResult {
 
 export const READER_RUNNER_SLACK_S = 30;
 
-export const PYTHON_READER_RUNNER = String.raw`"""REA's reader runner: one task reader, an app's own headless command, run on a private copy of a file.
+export const PYTHON_READER_RUNNER = String.raw`"""${BRAND.shortName}'s reader runner: one task reader, an app's own headless command, run on a private copy of a file.
 
 It joins its JSON argument chunks and prints one JSON line: {"view": ...}, {"absent": true} when the file is not there, or
 {"error": ...}. The command runs in a temporary folder with a fresh home, without the desktop's display (unless the
@@ -307,7 +308,7 @@ export const readerAnswerView = (stdout: string): TaskFileView | undefined => {
   const answer = answerSchema.safeParse(parsed);
   if (!answer.success)
     throw new Error(
-      `REA's reader runner did not answer; it printed: ${stdout.slice(-512)}`,
+      `${BRAND.shortName}'s reader runner did not answer; it printed: ${stdout.slice(-512)}`,
     );
   const { data } = answer;
   if ("absent" in data) return undefined;
@@ -381,7 +382,7 @@ async def _cleanup_readers(env_url, card, current=None):
 
 
 async def _reader_views(env_url, card):
-    """Each reader's view of its file, by its id, read by REA's reader runner in the computer; a file the home lacks
+    """Each reader's view of its file, by its id, read by ${BRAND.shortName}'s reader runner in the computer; a file the home lacks
     has none. A runner that does not answer raises, so the run fails rather than scoring the agent."""
     if not READERS:
         return {}
@@ -468,7 +469,7 @@ def _reader_answer(name, answer):
         view = said.get("view") if set(said) == {"view"} else None
         if isinstance(view, dict) and view.get("format") in ("json", "text") and "view" in view:
             return view
-    raise RuntimeError(f"REA's reader runner did not answer for {name}; it printed: {stdout[-512:]}")
+    raise RuntimeError(f"${BRAND.shortName}'s reader runner did not answer for {name}; it printed: {stdout[-512:]}")
 `;
 
 export const renderReaderConstants = (
@@ -476,7 +477,7 @@ export const renderReaderConstants = (
 ): string => `#: The computer route the readers run through, and how long past a reader's own timeout its runner may take.
 EXEC = "urn:agentenv:computer-exec/v1"
 RUNNER_SLACK_S = ${String(READER_RUNNER_SLACK_S)}
-#: REA's reader runner, which runs each reader on a private copy of its file in a fresh home.
+#: ${BRAND.shortName}'s reader runner, which runs each reader on a private copy of its file in a fresh home.
 READER_RUNNER = ${JSON.stringify(PYTHON_READER_RUNNER)}
 READER_CLEANUP = ${JSON.stringify(PYTHON_READER_CLEANUP)}
 READERS = [

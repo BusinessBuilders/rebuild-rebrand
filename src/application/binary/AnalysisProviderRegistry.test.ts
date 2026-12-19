@@ -29,6 +29,7 @@ import { LinuxOwnedProcessPrerequisiteError } from "../../process/ProcessOwnersh
 import { projectAnalysisError } from "../../domain/analysisErrorProjection.js";
 import { err, ok } from "../../domain/result.js";
 import { releaseOwnedCleanup } from "../../../tests/support/cleanupRelease.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const DATABASE_TARGET: BinaryTarget = {
   path: "/tmp/fixture.hop",
@@ -563,7 +564,7 @@ describe("analysis provider registry: rejection diagnostics", () => {
                 origin: "availability",
                 code: "version_unresolved",
                 remediation: expect.not.stringContaining(
-                  "rea doctor",
+                  `${BRAND.cliCommand} doctor`,
                 ) as unknown,
               },
             ],

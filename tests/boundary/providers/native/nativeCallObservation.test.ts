@@ -24,6 +24,7 @@ import {
   nativeMachoTarget,
 } from "../../../fixtures/nativeCommands.js";
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const LOCATION = {
   load_address: "0x100000928",
@@ -492,7 +493,7 @@ describe("observe_native_calls projection: reports partial observation coverage"
       unresolved_breakpoints: [],
     });
     expect(result.limitations).toContain(
-      "1 stop(s) in process.other_stops were breakpoint traps or stops on a requested breakpoint location that REA could not attribute to a recorded hit, so calls may be missing from events.",
+      `1 stop(s) in process.other_stops were breakpoint traps or stops on a requested breakpoint location that ${BRAND.shortName} could not attribute to a recorded hit, so calls may be missing from events.`,
     );
   });
 });

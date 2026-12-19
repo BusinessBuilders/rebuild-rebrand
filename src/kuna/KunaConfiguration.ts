@@ -27,6 +27,7 @@ import {
 import { analysisSettingLimit } from "../domain/analysisSettingDefinitions.js";
 import { AnalysisTimeoutError } from "../domain/analysisErrorCore.js";
 import type { AnalysisErrorOptions } from "../domain/analysisErrorBase.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const KUNA_SPEC_VARIABLES = ["KUNA_SPECS", "SLEIGHHOME"] as const;
 
@@ -164,7 +165,7 @@ const failure = (
           ? KUNA_NOT_CONFIGURED_REMEDIATION
           : setting === null || setting === "REA_KUNA_COMMAND"
             ? KUNA_COMMAND_REMEDIATION
-            : `Correct ${setting} to meet the reported constraint, or unset it to use its default. Restart REA after changing the environment.`,
+            : `Correct ${setting} to meet the reported constraint, or unset it to use its default. Restart ${BRAND.shortName} after changing the environment.`,
   });
 
 const qualifiedExternalSpecs = (
@@ -252,7 +253,7 @@ export const readKunaConfiguration = (
   if (platform !== "darwin" && platform !== "linux")
     return failure(
       "unsupported_host",
-      `The Kuna provider runs only on Linux and macOS hosts; this host is ${platform}. REA has not verified that it can own and stop Kuna's process tree on this host.`,
+      `The Kuna provider runs only on Linux and macOS hosts; this host is ${platform}. ${BRAND.shortName} has not verified that it can own and stop Kuna's process tree on this host.`,
     );
   const command = environment.REA_KUNA_COMMAND;
   if (!isConfiguredKunaCommand(command))

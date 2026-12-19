@@ -17,6 +17,7 @@ import {
   StreamableHttpHostAllowlistError,
   StreamableHttpListenError,
 } from "../../../src/server/http/streamableHttpListenError.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type RuntimeDependencies = NonNullable<Parameters<typeof run>[0]>;
 
@@ -304,7 +305,10 @@ describe("MCP runtime HTTP transport errors", () => {
     ).toBe(1);
     expect(output).toHaveLength(1);
     expect(output[0]).toMatch(
-      /^REA could not listen for MCP HTTP connections\./u,
+      new RegExp(
+        String.raw`^${BRAND.shortName} could not listen for MCP HTTP connections\.`,
+        "u",
+      ),
     );
     expect(output[0]).not.toContain("SECRET");
   });

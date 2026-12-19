@@ -1,5 +1,5 @@
 const cliText =
-  /\(CLI\b[^)\n]*|\bon the CLI\b|\bor (?:use|pass) (?:(?:\\?["'`])?--[a-z]|rea [a-z][a-z-]*)|\bcli(?:Flag|Total|PerFile)?:\s*["'`]--[a-z]|(?:message|userMessage):\s*["'`]--[a-z]|`rea [a-z][a-z-]*/gu;
+  /\(CLI\b[^)\n]*|\bon the CLI\b|\bor (?:use|pass) (?:(?:\\?["'`])?--[a-z]|(?:rea|\$\{(?:BRAND\.cliCommand|PRODUCT_IDENTITY\.cliBinary)\}) [a-z][a-z-]*)|\bcli(?:Flag|Total|PerFile)?:\s*["'`]--[a-z]|(?:message|userMessage):\s*["'`]--[a-z]|`(?:rea|\$\{(?:BRAND\.cliCommand|PRODUCT_IDENTITY\.cliBinary)\}) [a-z][a-z-]*/gu;
 
 /**
  * Host commands with no MCP operation. Telling an operator to run one is an
@@ -32,6 +32,14 @@ const CLI_ONLY_FILES = new Map([
     "src/application/Doctor.ts",
     "Setup and doctor run only through the CLI, so their recovery may name CLI options such as --skill=false.",
   ],
+  [
+    "src/mcpDoctor.ts",
+    "Implements the mcp doctor command, so its usage text names that command.",
+  ],
+  [
+    "src/main/mcpHttpArguments.ts",
+    "Parses the mcp --http command line, so its usage text names that command.",
+  ],
 ]);
 
 /** @param {string} path */
@@ -40,8 +48,10 @@ export const cliTextGuardSelects = (path) =>
   !/^src\/cli[^/]*\.ts$/u.test(path) &&
   !CLI_ONLY_FILES.has(path);
 
-const reaCommand = /\brea ([a-z][a-z-]*)(?:(?!\brea [a-z])[^`)\n,;])*/gu;
-const remainingCliText = /--[a-z]|\brea [a-z]|\bon the CLI\b/u;
+const reaCommand =
+  /(?:\brea|\$\{(?:BRAND\.cliCommand|PRODUCT_IDENTITY\.cliBinary)\}) ([a-z][a-z-]*)(?:(?!(?:\brea|\$\{(?:BRAND\.cliCommand|PRODUCT_IDENTITY\.cliBinary)\}) [a-z])[^`)\n,;])*/gu;
+const remainingCliText =
+  /--[a-z]|(?:\brea|\$\{(?:BRAND\.cliCommand|PRODUCT_IDENTITY\.cliBinary)\}) [a-z]|\bon the CLI\b/u;
 
 /**
  * Whether a matched phrase still names CLI text once each host-only command

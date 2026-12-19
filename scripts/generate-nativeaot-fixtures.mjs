@@ -9,6 +9,9 @@ import {
   nativeAotCommandError,
   supportsNativeAotFixtureHost,
 } from "./lib/nativeaot-build.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 if (!supportsNativeAotFixtureHost(process.platform, process.arch))
@@ -51,7 +54,7 @@ const run = (command, args) => {
 const dotnet = process.env.REA_NATIVEAOT_DOTNET ?? "dotnet";
 if (run(dotnet, ["--version"]).trim() !== "8.0.416")
   throw new Error(
-    "NativeAOT fixtures require existing .NET SDK 8.0.416; REA does not install SDKs.",
+    `NativeAOT fixtures require existing .NET SDK 8.0.416; ${brand.shortName} does not install SDKs.`,
   );
 if (process.platform === "linux") {
   run(process.env.REA_NATIVEAOT_STRIP ?? "strip", ["--version"]);

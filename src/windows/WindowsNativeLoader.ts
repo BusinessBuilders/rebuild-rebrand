@@ -15,6 +15,7 @@ import {
 import { RuntimeControlUnavailableError } from "../domain/runtimeControlUnavailableError.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { isRecord } from "../kernel/isRecord.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const windowsHandleSchema = z.custom<object>((value): value is object =>
   isRecord(value),
@@ -87,10 +88,9 @@ export interface WindowsNativeLoadHost {
 }
 
 const missingWindowsNativeFileReason = (file: string): string =>
-  `Missing packaged Windows native file native/windows/build/${file} (ENOENT). Restore both native/windows/build/manifest.json and native/windows/build/rea-windows-x64.node from the rea-agents@${PACKAGE_METADATA.version} tarball only when this checkout matches that published release's native contract. Matching package version alone is insufficient; otherwise build them from this exact source checkout using native/windows/README.md. No native artifact was loaded.`;
+  `Missing packaged Windows native file native/windows/build/${file} (ENOENT). Restore both native/windows/build/manifest.json and native/windows/build/rea-windows-x64.node from the ${BRAND.packageName}@${PACKAGE_METADATA.version} tarball only when this checkout matches that published release's native contract. Matching package version alone is insufficient; otherwise build them from this exact source checkout using native/windows/README.md. No native artifact was loaded.`;
 
-export const WINDOWS_NATIVE_LOAD_REFUSED_REMEDIATION =
-  "The file matched the package manifest, so restoring or reinstalling it will not help. If Windows reports that an Application Control policy blocked the file, Smart App Control or an App Control for Business policy refused it. Windows native controls, which Ghidra and JADX need on Windows, stay unavailable; rea setup can still register clients. Run REA on a host whose policy allows this file, or ask the REA maintainers about a signed build.";
+export const WINDOWS_NATIVE_LOAD_REFUSED_REMEDIATION = `The file matched the package manifest, so restoring or reinstalling it will not help. If Windows reports that an Application Control policy blocked the file, Smart App Control or an App Control for Business policy refused it. Windows native controls, which Ghidra and JADX need on Windows, stay unavailable; ${BRAND.cliCommand} setup can still register clients. Run ${BRAND.shortName} on a host whose policy allows this file, or ask the ${BRAND.shortName} maintainers about a signed build.`;
 
 export type WindowsNativeFailureStage = Exclude<
   WindowsNativeLoadResult,
@@ -105,10 +105,10 @@ export const windowsNativeFailureRemediation = (
     : failureStage === "load"
       ? WINDOWS_NATIVE_LOAD_REFUSED_REMEDIATION
       : failureStage === "artifact"
-        ? "Use the matching published Windows x64 REA package. Restore native/windows/build/manifest.json and native/windows/build/rea-windows-x64.node from a same-version rea-agents tarball only for its corresponding release source. Matching package version alone is insufficient for an unreleased checkout; otherwise build them from this exact source checkout using native/windows/README.md. The loader checks version, ABI, architecture, and digest before granting authority; no download or install is performed automatically."
+        ? `Use the matching published Windows x64 ${BRAND.shortName} package. Restore native/windows/build/manifest.json and native/windows/build/rea-windows-x64.node from a same-version ${BRAND.packageName} tarball only for its corresponding release source. Matching package version alone is insufficient for an unreleased checkout; otherwise build them from this exact source checkout using native/windows/README.md. The loader checks version, ABI, architecture, and digest before granting authority; no download or install is performed automatically.`
         : failureStage === "inspection"
-          ? "Install the matching Windows x64 REA package; its native inspection must prove every required security control."
-          : "Inspect the preserved native self-test error. Check that the process has a writable local NTFS/ReFS temporary directory and that its filesystem, DACL, Job Object, and cleanup operations are permitted. Resolve the reported constraint, then rerun rea doctor; reinstalling Ghidra or Java cannot fix this self-test.";
+          ? `Install the matching Windows x64 ${BRAND.shortName} package; its native inspection must prove every required security control.`
+          : `Inspect the preserved native self-test error. Check that the process has a writable local NTFS/ReFS temporary directory and that its filesystem, DACL, Job Object, and cleanup operations are permitted. Resolve the reported constraint, then rerun ${BRAND.cliCommand} doctor; reinstalling Ghidra or Java cannot fix this self-test.`;
 
 export class WindowsNativeAuthorityUnavailableError extends RuntimeControlUnavailableError {
   readonly code = "windows-native-authority-unavailable";
@@ -151,7 +151,7 @@ export const loadWindowsNativeAuthority = (
     return {
       available: false,
       failureStage: "host",
-      reason: "REA Windows native controls require a Windows x64 host.",
+      reason: `${BRAND.shortName} Windows native controls require a Windows x64 host.`,
     };
   const nodeApiVersion = Number(host.nodeApiVersion);
   if (
@@ -161,7 +161,7 @@ export const loadWindowsNativeAuthority = (
     return {
       available: false,
       failureStage: "host",
-      reason: "REA Windows native controls require Node-API 8 or newer.",
+      reason: `${BRAND.shortName} Windows native controls require Node-API 8 or newer.`,
     };
   try {
     const manifest = parseWindowsNativeManifest(
@@ -182,7 +182,7 @@ export const loadWindowsNativeAuthority = (
       return {
         available: false,
         failureStage: "load",
-        reason: `REA Windows native controls are unavailable: Windows refused to load the verified native/windows/build/rea-windows-x64.node: ${errorMessage(cause)} ${WINDOWS_NATIVE_LOAD_REFUSED_REMEDIATION}`,
+        reason: `${BRAND.shortName} Windows native controls are unavailable: Windows refused to load the verified native/windows/build/rea-windows-x64.node: ${errorMessage(cause)} ${WINDOWS_NATIVE_LOAD_REFUSED_REMEDIATION}`,
       };
     }
     const binding = bindingSchema.parse(loadedModule);
@@ -194,7 +194,7 @@ export const loadWindowsNativeAuthority = (
         available: false,
         failureStage: "self-test",
         retryable: true,
-        reason: `REA Windows native self-test failed: ${errorMessage(cause)}`,
+        reason: `${BRAND.shortName} Windows native self-test failed: ${errorMessage(cause)}`,
       };
     }
     const parsed = inspectionSchema.safeParse(observed);
@@ -202,7 +202,7 @@ export const loadWindowsNativeAuthority = (
       return {
         available: false,
         failureStage: "inspection",
-        reason: `REA Windows native inspection is invalid: ${parsed.error.message}`,
+        reason: `${BRAND.shortName} Windows native inspection is invalid: ${parsed.error.message}`,
       };
     const inspection = parsed.data;
     return { available: true, authority: { call: binding.call, inspection } };
@@ -214,7 +214,7 @@ export const loadWindowsNativeAuthority = (
     return {
       available: false,
       failureStage: "artifact",
-      reason: `REA Windows native controls are unavailable: ${errorMessage(cause)}${recovery}`,
+      reason: `${BRAND.shortName} Windows native controls are unavailable: ${errorMessage(cause)}${recovery}`,
     };
   }
 };

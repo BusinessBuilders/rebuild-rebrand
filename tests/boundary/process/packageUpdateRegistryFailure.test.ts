@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 const injectedFailure = "injected upstream body failure";
@@ -29,7 +30,7 @@ it("retains upstream body failure and joins the active updater and installer chi
     writeFile(tarball, "archive"),
     writeFile(
       join(packageRoot, "package.json"),
-      JSON.stringify({ name: "rea-agents", version: "6.0.0" }),
+      JSON.stringify({ name: BRAND.packageName, version: "6.0.0" }),
     ),
     writeFile(
       join(packageRoot, "dist", "generatedPackageMetadata.js"),

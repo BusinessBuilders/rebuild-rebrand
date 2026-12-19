@@ -6,6 +6,7 @@ import {
   MINIMUM_MCP_TOOLS_LIST_PAGE_BYTES,
 } from "../domain/analysisResourceLimits.js";
 import { defaultedNumberSettingParser } from "./optionalSetting.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const MCP_TOOLS_LIST_PAGE_BUDGET_SETTING =
   "REA_MCP_TOOLS_LIST_PAGE_BYTES";
@@ -54,6 +55,6 @@ export const mcpToolsListPageBudgetRecovery = (
 ): string =>
   [
     `The effective ${budget.setting} value is ${String(budget.bytes)} bytes (source ${budget.source}; default ${String(budget.defaultBytes)} bytes, floor ${String(budget.floorBytes)} bytes, maximum ${String(budget.maximumBytes)} bytes).`,
-    `Set ${budget.setting} in the environment that starts REA to a positive decimal integer from ${String(budget.floorBytes)} to ${String(budget.maximumBytes)}, then restart REA.`,
+    `Set ${budget.setting} in the environment that starts ${BRAND.shortName} to a positive decimal integer from ${String(budget.floorBytes)} to ${String(budget.maximumBytes)}, then restart ${BRAND.shortName}.`,
     "One advertised tool that exceeds the effective budget fails tools/list. Splitting that definition or raising the budget is required; repeating the unchanged request fails the same way.",
   ].join(" ");

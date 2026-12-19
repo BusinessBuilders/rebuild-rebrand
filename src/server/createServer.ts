@@ -106,6 +106,7 @@ const createMcpServer = (
   return new EvidenceMcpServer(
     {
       name: PRODUCT_IDENTITY.mcpServerKey,
+      title: PRODUCT_IDENTITY.fullName,
       version: PRODUCT_IDENTITY.packageVersion,
     },
     {
@@ -373,7 +374,7 @@ export const createServer = (
     });
   });
   server.registerCloseHook(closeProviders, {
-    failureMessage: "REA server cleanup failed",
+    failureMessage: `${PRODUCT_IDENTITY.displayName} server cleanup failed`,
   });
   const contractTools = {
     logger: toolLogger,

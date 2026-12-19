@@ -48,6 +48,7 @@ import { pcapToolUnavailable } from "./PcapConfiguration.js";
 import { attributePcapLimitedExit } from "./PcapNativeBound.js";
 import { PCAP_LIMITER_REMEDIATION } from "../process/LinuxLimiterAdmission.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type PcapCommandLauncher = NonNullable<
   Parameters<typeof runOwnedCommand>[2]
@@ -264,7 +265,7 @@ export const runPcapCommand = async (options: {
       const remediationAction =
         cause.reason === "invalid_comspec"
           ? "Set COMSPEC to an absolute cmd.exe path."
-          : "Remove quotes, line breaks, and percent expansions from the batch arguments, including REA runtime paths.";
+          : `Remove quotes, line breaks, and percent expansions from the batch arguments, including ${BRAND.shortName} runtime paths.`;
       throw new ConfigurationError(message, {
         cause,
         ...cleanupDetails,

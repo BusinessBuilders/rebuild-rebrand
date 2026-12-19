@@ -27,6 +27,7 @@ import {
   expectKeptPartial,
   expectOwnerError,
 } from "../../../tests/fixtures/ownerObservationExpectation.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const identity = { id: "electron-fixture", name: "Fixture", version: "1" };
 const pageProvider = (failure: AnalysisError): ElectronObservationPort => ({
@@ -75,11 +76,11 @@ it("converts a retained raw Electron inspection into partial Evidence", async ()
       normalized_result: {
         ...inspection,
         limitations: [
-          "REA closed its CDP transport; this does not imply target shutdown.",
+          `${BRAND.shortName} closed its CDP transport; this does not imply target shutdown.`,
         ],
       },
       limitations: expect.arrayContaining([
-        "REA closed its CDP transport; this does not imply target shutdown.",
+        `${BRAND.shortName} closed its CDP transport; this does not imply target shutdown.`,
       ]),
     });
   }

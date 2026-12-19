@@ -37,6 +37,7 @@ import { AnalysisCancelledError } from "../../../src/domain/analysisErrorCore.js
 import { emptyElectronPageCoverage } from "../../../src/domain/javascript/electronPageInspection.fixture.js";
 import type { ElectronPageInspection } from "../../../src/domain/javascript/electronObservation.js";
 import { createSchemaClient as testClient } from "../../support/mcp/mcpFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const browsers: FakeCdpBrowser[] = [];
 const resources: Array<{ close(): Promise<unknown> }> = [];
@@ -81,7 +82,9 @@ it("retains failed JavaScript inventory cleanup through server shutdown retries"
       },
     });
     expect(owners.size).toBe(1);
-    await expect(server.close()).rejects.toThrow("REA session cleanup failed");
+    await expect(server.close()).rejects.toThrow(
+      `${BRAND.shortName} session cleanup failed`,
+    );
     blocked = false;
     await server.close();
     expect(owners.size).toBe(1);

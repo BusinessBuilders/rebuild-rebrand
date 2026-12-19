@@ -58,6 +58,7 @@ import { compareUnicodeCodePoints } from "../domain/unicodeCodePointOrder.js";
 import { analysisCleanupRetrySchema } from "../domain/analysisErrorRecovery.js";
 import { offeredOperationAlternatives } from "./OperationAlternatives.js";
 import { admitTool, type SessionLane } from "./binary/sessionAdmission.js";
+import { BRAND } from "../generatedBrand.js";
 
 const FRIDA_OPERATION_NAMES: ReadonlySet<string> = new Set(
   FRIDA_TOOL_CONTRACTS.map(({ name }) => name),
@@ -535,7 +536,7 @@ const availabilityFor = (context: AvailabilityContext): Availability => {
   if (failure !== undefined)
     return {
       reason: "provider_unavailable",
-      remediation: `Adapter ${failure.providerId} could not load: ${failure.reason}. Repair the adapter installation and restart REA; other capabilities remain available.`,
+      remediation: `Adapter ${failure.providerId} could not load: ${failure.reason}. Repair the adapter installation and restart ${BRAND.shortName}; other capabilities remain available.`,
     };
   const workflowAvailability = workflowAvailabilityFor(context);
   if (workflowAvailability !== null) return workflowAvailability;
@@ -638,7 +639,7 @@ const workflowAvailabilityFor = (
       availability,
       toolSetupRemediation(
         "jeb",
-        "Start a JEB client serving MCP (GUI client, or headless via its programmatic launcher) and point REA_JEB_MCP_URL at it (default http://127.0.0.1:8425/mcp). REA does not install or launch JEB.",
+        `Start a JEB client serving MCP (GUI client, or headless via its programmatic launcher) and point REA_JEB_MCP_URL at it (default http://127.0.0.1:8425/mcp). ${BRAND.shortName} does not install or launch JEB.`,
       ),
     );
   }
@@ -668,7 +669,7 @@ const workflowAvailabilityFor = (
   if (kind === "runtime-provider")
     return configuredProviderAvailability(
       policy.v8InspectorObservationEnabled,
-      "Start REA with its JavaScript runtime provider available.",
+      `Start ${BRAND.shortName} with its JavaScript runtime provider available.`,
     );
   if (kind === "session")
     return (
@@ -679,7 +680,7 @@ const workflowAvailabilityFor = (
 
 export const UNCONFIGURED_JADX_REMEDIATION = toolSetupRemediation(
   "jadx",
-  "Set REA_JADX_MCP_JAR to a caller-supplied jadx-headless-mcp JAR (rea doctor --provider jadx names its download URL and SHA-256) and provide a full JDK on Linux, macOS, or Windows x64 with its matching bundled native controls.",
+  `Set REA_JADX_MCP_JAR to a caller-supplied jadx-headless-mcp JAR (${BRAND.cliCommand} doctor --provider jadx names its download URL and SHA-256) and provide a full JDK on Linux, macOS, or Windows x64 with its matching bundled native controls.`,
 );
 
 const firmwareRemediation = (
@@ -866,8 +867,8 @@ const electronProviderAvailability = (
       ? policy.electronAutomationEnabled
       : policy.electronObservationEnabled,
     scenario
-      ? "Start REA with the Electron scenario provider available."
-      : "Start REA with its Electron observation provider available.",
+      ? `Start ${BRAND.shortName} with the Electron scenario provider available.`
+      : `Start ${BRAND.shortName} with its Electron observation provider available.`,
   );
 };
 
@@ -881,8 +882,8 @@ const browserProviderAvailability = (
   return configuredProviderAvailability(
     scenario ? policy.browserScenarioEnabled : policy.browserObservationEnabled,
     scenario
-      ? "Start REA with its browser scenario provider available."
-      : "Start REA with its browser observation provider available.",
+      ? `Start ${BRAND.shortName} with its browser scenario provider available.`
+      : `Start ${BRAND.shortName} with its browser observation provider available.`,
   );
 };
 

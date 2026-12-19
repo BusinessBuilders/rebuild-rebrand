@@ -12,6 +12,7 @@ import { KunaProvider } from "../../../src/kuna/KunaProvider.js";
 import { projectAnalysisError } from "../../../src/domain/analysisErrorProjection.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { inspectKunaProviderOwned } from "./kuna/kunaResourceScope.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const openTargetInventory = (capabilities: readonly CapabilityDescriptor[]) =>
   new Map(
@@ -42,7 +43,9 @@ it("carries an unreadable IDA registration's launch-environment repair into disc
     if (availability.status !== "unavailable")
       throw new Error("A missing registration must be unavailable");
     expect(availability.remediation).toContain("REA_IDA_MCP_CONFIG");
-    expect(availability.remediation).toContain("environment that starts REA");
+    expect(availability.remediation).toContain(
+      `environment that starts ${BRAND.shortName}`,
+    );
     expect(availability.remediation).not.toBe(availability.reason);
     const inventory = openTargetInventory(capabilities);
     for (const name of ["analyze_function", "procedure_pseudo_code"])

@@ -78,12 +78,13 @@ import {
   ZstandardFramingError,
   zstandardFrameChunks,
 } from "../domain/compression/zstandardFrameChunks.js";
+import { BRAND } from "../generatedBrand.js";
 
 const ZIP_ZSTANDARD_WINDOW_LOG_MAX = 27;
 
 const ZIP_ZSTANDARD_WINDOW_ALLOWANCE = `${String(2 ** (ZIP_ZSTANDARD_WINDOW_LOG_MAX - 20))} MiB`;
 
-const ZIP_ZSTANDARD_WINDOW_LIMIT = `ZIP Zstandard member requires a decoder window above REA's fixed ${ZIP_ZSTANDARD_WINDOW_ALLOWANCE} allowance; the archive is not necessarily corrupt.`;
+const ZIP_ZSTANDARD_WINDOW_LIMIT = `ZIP Zstandard member requires a decoder window above ${BRAND.shortName}'s fixed ${ZIP_ZSTANDARD_WINDOW_ALLOWANCE} allowance; the archive is not necessarily corrupt.`;
 
 export const ZIP_ZSTANDARD_WINDOW_CEILING: ArtifactFixedLimit = {
   name: "The ZIP Zstandard decoder window allowance",

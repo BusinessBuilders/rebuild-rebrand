@@ -15,6 +15,7 @@ import {
   rizinTestInferiorTty,
 } from "../providers/RizinTestInferiorTty.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const test = it.skipIf(process.platform === "win32");
 
@@ -141,8 +142,7 @@ test.each([
         ).error,
       ).toMatchObject({
         code: "invalid_request",
-        message:
-          "No Rizin debug session has this session_id in this REA server.",
+        message: `No Rizin debug session has this session_id in this ${BRAND.shortName} server.`,
       });
     } finally {
       await closeVerifierResources([

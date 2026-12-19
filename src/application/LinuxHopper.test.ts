@@ -32,6 +32,7 @@ import { OwnedFileHandle } from "../filesystem/OwnedFileHandle.js";
 import * as nativeCommands from "../process/ExecFileOutput.js";
 import * as pythonRuntime from "./LinuxHopperPython.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 class RecordingLinuxHost implements LinuxHopperInstallHost {
   distributionValue: LinuxDistribution | undefined = {
@@ -232,7 +233,7 @@ describe("Linux Hopper host classification", () => {
     "ID=derivative\nID_LIKE='debian'\n",
     "ID='debian'\nVERSION_ID='13'\n",
   ])(
-    "hosts REA on a distribution Hopper has no tested package for: %s",
+    `hosts ${BRAND.shortName} on a distribution Hopper has no tested package for: %s`,
     (document) => {
       const distribution = parseLinuxDistribution(document, "x64");
       expect(distribution.hopperSetupSupported).toBe(false);

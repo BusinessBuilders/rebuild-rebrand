@@ -22,6 +22,7 @@ import { COMPLETIONS_DESCRIPTION, MCP_GROUP_DESCRIPTION } from "./discovery.js";
 import { MCP_SUBCOMMANDS } from "./mcpBuiltinCommands.js";
 import type { CliCompletionInput, CliInstance } from "./types.js";
 import { MCP_DOCTOR_ALIAS, MCP_DOCTOR_OPTIONS } from "./mcpDoctorOptions.js";
+import { BRAND } from "../generatedBrand.js";
 
 type ServeOptions = NonNullable<Parameters<CliInstance["serve"]>[1]>;
 const ROOT_FLAGS = new Set(["--mcp", "--update", "--version"]);
@@ -30,7 +31,9 @@ export const completionHelpNote = (
   global: CliGlobalArguments,
 ): string | undefined => {
   const words =
-    global.command[0] === "rea" ? global.command.slice(1) : global.command;
+    global.command[0] === BRAND.cliCommand
+      ? global.command.slice(1)
+      : global.command;
   if (words[0] !== "completions") return undefined;
   const rest = words.slice(1);
   if (

@@ -5,8 +5,9 @@ import { unsupportedTarget } from "../../../src/domain/analysisErrorCore.js";
 import { projectAnalysisError } from "../../../src/domain/analysisErrorProjection.js";
 import { BinaryTargetError } from "../../../src/domain/configurationErrors.js";
 import { createToolResultDelivery } from "../../../src/server/toolResult.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
-const CLI_ISSUE_REPORT_URL = "https://github.com/morluto/rea/issues";
+const CLI_ISSUE_REPORT_URL = `${BRAND.repositoryUrl}/issues`;
 
 const delivery = createToolResultDelivery(STDIO_DEFAULT_MAX_BUFFER_SIZE);
 

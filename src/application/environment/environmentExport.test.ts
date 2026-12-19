@@ -15,6 +15,7 @@ import {
   exportEnvironmentBundle,
   readEnvironmentExportInputs,
 } from "./environmentExport.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const prepare = async (prefix: string) => {
   const root = await createTestTempDirectory(prefix);
@@ -121,18 +122,20 @@ const registerBundlePublicationCases = () => {
       path: tarball,
     });
     expect(exported.value.files).toContainEqual({
-      path: "envs/replay-copy/rea-agents.tgz",
+      path: `envs/replay-copy/${BRAND.packageName}.tgz`,
       bytes: 7,
     });
     expect(
       Buffer.compare(
-        await readFile(join(directory, "envs/replay-copy/rea-agents.tgz")),
+        await readFile(
+          join(directory, `envs/replay-copy/${BRAND.packageName}.tgz`),
+        ),
         await readFile(tarball),
       ),
     ).toBe(0);
     expect(
       await readFile(join(directory, "envs/replay-copy/Dockerfile"), "utf8"),
-    ).toContain("COPY rea-agents.tgz /tmp/");
+    ).toContain(`COPY ${BRAND.packageName}.tgz /tmp/`);
   });
 };
 

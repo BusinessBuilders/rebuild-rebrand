@@ -1,8 +1,8 @@
-$ rea completions fish
+$ rebuild-rebrand completions fish
 exit: 0
 --- stdout
-complete --keep-order --exclusive --command rea \
-    --arguments "(COMPLETE=fish rea -- (commandline --current-process --tokenize --cut-at-cursor) (commandline --current-token))"
+complete --keep-order --exclusive --command rebuild-rebrand \
+    --arguments "(COMPLETE=fish rebuild-rebrand -- (commandline --current-process --tokenize --cut-at-cursor) (commandline --current-token))"
 <end>
 --- stderr
 <end>

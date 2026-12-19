@@ -1,7 +1,10 @@
 import { verifyPublishedPackageIntegrity } from "./qualified-package-envelope.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 const registry = "https://registry.npmjs.org";
-const packageName = "rea-agents";
+const packageName = brand.npmName;
 
 function readRegistry(request, path, signal, accept = "application/json") {
   return request(`${registry}/${path}`, {
@@ -100,7 +103,7 @@ function requireRecord(value) {
 
 export async function requireMatchingNpmRelease(tarball, version, published) {
   if (published.status !== "published")
-    throw new Error(`rea-agents@${version} is not published`);
+    throw new Error(`${brand.npmName}@${version} is not published`);
   await verifyPublishedPackageIntegrity(tarball, published.integrity);
   if (published.taggedVersion !== version)
     throw new Error(

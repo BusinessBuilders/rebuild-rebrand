@@ -11,6 +11,7 @@ import { systemUninstallHost } from "../../../src/application/Uninstall.js";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const cliLifecycle = (cli: TestCli, home: string, profile: string) => {
   const run = (arguments_: readonly string[]) =>
@@ -139,7 +140,7 @@ const anchoredConfiguration = (
     directive +
     "# Keep this user setting\nmodel: custom\n" +
     (hasDefaults ? "defaults: &settings {KEEP: 'off'}\n" : "") +
-    `mcp_servers:\n  ${style === "key" ? "&server_name " : ""}rea:${style === "child" || style === "key" ? "" : " &server"}${style === "entry" ? " # Keep anchor definition comment" : ""}\n` +
+    `mcp_servers:\n  ${style === "key" ? "&server_name " : ""}${BRAND.mcpServerKey}:${style === "child" || style === "key" ? "" : " &server"}${style === "entry" ? " # Keep anchor definition comment" : ""}\n` +
     entry +
     (style === "child"
       ? "  other:\n    command: other-server\n    env: *settings # Shared environment\n"
@@ -176,7 +177,8 @@ for (const [version, style, publicCli] of scenarios) {
       const command = publicCli
         ? [process.execPath, resolve("scripts/rea.mjs"), "mcp"]
         : currentClientRegistrationCommand({ platform: process.platform });
-      if (command[0] === undefined) throw new Error("Missing REA entrypoint");
+      if (command[0] === undefined)
+        throw new Error(`Missing ${BRAND.shortName} entrypoint`);
       const server = {
         command: command[0],
         args: command.slice(1),
@@ -198,7 +200,10 @@ for (const [version, style, publicCli] of scenarios) {
       const configuredValues = parse(configured, { version });
       expect(configuredValues).toMatchObject({
         model: "custom",
-        mcp_servers: { rea: { enabled: true, env: { KEEP: "off" } }, other },
+        mcp_servers: {
+          [BRAND.mcpServerKey]: { enabled: true, env: { KEEP: "off" } },
+          other,
+        },
         ...(style === "shadowed"
           ? { observer: server, later: { KEEP: "later" } }
           : {}),

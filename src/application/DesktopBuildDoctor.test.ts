@@ -5,6 +5,7 @@ import { createDoctorHostFixture, scopeChecksOf } from "./Doctor.fixture.js";
 import { runDoctor, type DoctorHost } from "./Doctor.js";
 import type { DoctorCheck } from "../ports/DoctorProviderInspection.js";
 import type { DesktopBuildFacts } from "../ports/DesktopBuildHost.js";
+import { BRAND } from "../generatedBrand.js";
 
 const ready: DesktopBuildFacts = {
   ps: { found: true, detail: "/usr/bin/ps" },
@@ -59,7 +60,7 @@ const failed = async (
   return check as DoctorCheck & { readonly remediation: string };
 };
 
-describe("rea doctor --provider desktop_build", () => {
+describe(`${BRAND.cliCommand} doctor --provider desktop_build`, () => {
   it("requires the build checks in order and reports the rest", async () => {
     const report = await diagnose(buildHost());
 
@@ -214,18 +215,18 @@ describe("desktop build tool checks", () => {
       "desktop_build-archive",
     );
     expect(check.classification).toBe("config_drift");
-    expect(check.remediation).toContain("rea setup");
+    expect(check.remediation).toContain(`${BRAND.cliCommand} setup`);
     expect(check.remediation).toContain("--desktop-build");
   });
 
-  it("repacks a selected archive another REA version built", async () => {
+  it(`repacks a selected archive another ${BRAND.shortName} version built`, async () => {
     const check = await failed(
       buildHost({
         archive: {
           path: "/home/ada/rea-prod.tar.xz",
           source: "environment",
           status: "stale",
-          detail: "/home/ada/rea-prod.tar.xz holds REA 6.7.0.",
+          detail: `/home/ada/rea-prod.tar.xz holds ${BRAND.shortName} 6.7.0.`,
         },
       }),
       "desktop_build-archive",
@@ -337,7 +338,9 @@ describe("desktop build registration settings", () => {
       );
       expect(check.detail).toContain(Object.values(fact)[0]![0]);
       expect(check.details).toMatchObject({ registrations: [fact] });
-      expect(check.remediation).toContain("client's REA registration");
+      expect(check.remediation).toContain(
+        `client's ${BRAND.shortName} registration`,
+      );
     }
   });
   it("names the registration's missing settings, never their values", async () => {
@@ -370,7 +373,7 @@ describe("desktop build registration settings", () => {
       ],
     });
     expect(check.remediation).toContain(
-      "rea setup --client claude_code --desktop-build",
+      `${BRAND.cliCommand} setup --client claude_code --desktop-build`,
     );
   });
 
@@ -393,7 +396,7 @@ describe("desktop build registration settings", () => {
     );
   });
 
-  it("refreshes a skill that does not match this REA", async () => {
+  it(`refreshes a skill that does not match this ${BRAND.shortName}`, async () => {
     const check = await failed(
       buildHost(
         {},
@@ -405,7 +408,7 @@ describe("desktop build registration settings", () => {
       "desktop_build-skill",
     );
     expect(check.classification).toBe("config_drift");
-    expect(check.remediation).toContain("rea setup");
+    expect(check.remediation).toContain(`${BRAND.cliCommand} setup`);
   });
 });
 

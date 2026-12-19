@@ -116,7 +116,7 @@
     "third_party/pwndbg/README.md",
     "third_party/pwndbg/LICENSE.md",
     "licenses",
-    "assets/rea-plugin.png",
+    "assets/rebuild-rebrand-plugin.png",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     ".codex-plugin/mcp.json",
@@ -124,7 +124,9 @@
     ".cursor-plugin/skills",
     "mcp.json",
     "scripts/plugin-mcp-launcher.mjs",
-    "npm-shrinkwrap.json"
+    "npm-shrinkwrap.json",
+    "brand/brand.json",
+    "scripts/lib/brand.mjs"
   ],
   "scripts": {
     "release:notes": "node scripts/release-notes.mjs",
@@ -162,8 +164,9 @@
     "build:termux:run": "npm run compile:termux && npm run artifacts:skills",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint": "npm run lint:comments && node scripts/ci/static-check-report.mjs lint && npm run verify:module-boundaries && node scripts/verify/rea-numeric-limits.mjs && node scripts/verify/fixed-ceilings.mjs && node scripts/verify/named-completeness-enum-guard.mts",
+    "lint": "npm run lint:comments && node scripts/ci/static-check-report.mjs lint && npm run verify:module-boundaries && node scripts/verify/rea-numeric-limits.mjs && node scripts/verify/fixed-ceilings.mjs && node scripts/verify/named-completeness-enum-guard.mts && npm run brand:check",
     "lint:comments": "node scripts/lint/new-comments.mjs",
+    "brand:check": "node scripts/verify/brand-names.mjs",
     "lint:details": "npm run lint:comments && oxlint && npm run verify:module-boundaries",
     "lint:fix": "oxlint --fix && npm run lint:comments && npm run verify:module-boundaries",
     "knip": "knip --cache",

@@ -7,6 +7,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 
 import { verifyPackageUpdate } from "../../../scripts/verify-package-update.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 interface HttpReply {
   readonly status: number | undefined;
@@ -60,7 +61,7 @@ const registryRequest = async (
   await Promise.all([
     writeFile(
       join(packageRoot, "package.json"),
-      JSON.stringify({ name: "rea-agents", version: "6.0.0" }),
+      JSON.stringify({ name: BRAND.packageName, version: "6.0.0" }),
     ),
     writeFile(
       join(packageRoot, "dist", "generatedPackageMetadata.js"),
@@ -143,7 +144,7 @@ it.each([
   expect(reply.status).toBe(200);
   if (body === "metadata")
     expect(JSON.parse(reply.body) as unknown).toMatchObject({
-      name: "rea-agents",
+      name: BRAND.packageName,
       "dist-tags": { latest: "6.0.0" },
       versions: {
         "6.0.0": {

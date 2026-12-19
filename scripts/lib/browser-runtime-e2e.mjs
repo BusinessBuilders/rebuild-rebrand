@@ -30,6 +30,9 @@ import {
   triggerRuntimeFixtureAction,
   isolatedFixtureUrl,
 } from "./browser-runtime-world-e2e.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const executionObservationMs = 2_000;
 
@@ -150,7 +153,7 @@ export async function verifyBrowserRuntime(
     assert.equal(
       stillOpen.result.value,
       true,
-      "REA must preserve the externally owned page",
+      `${brand.shortName} must preserve the externally owned page`,
     );
     const location = await action.send("Runtime.evaluate", {
       expression: "location.href",

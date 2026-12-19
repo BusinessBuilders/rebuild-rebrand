@@ -15,6 +15,7 @@ import type {
   KunaProjectFunction,
 } from "./KunaProjectFiles.js";
 import type { KunaProjectFileStates } from "./KunaProjectState.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const MANIFEST_MAX_BYTES = 64 * 1024;
 
@@ -88,7 +89,7 @@ const manifestSchema = z
       context.addIssue({
         code: "custom",
         path: ["producer"],
-        message: "Export cache entry was produced by another REA release",
+        message: `Export cache entry was produced by another ${BRAND.shortName} release`,
       });
     if (
       key !==

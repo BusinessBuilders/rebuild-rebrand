@@ -5,6 +5,7 @@ import MarkdownIt from "markdown-it";
 import { describe, expect, it } from "vitest";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { processTest } from "../support/process/processFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const markdown = new MarkdownIt({ html: true });
 
@@ -34,9 +35,12 @@ describe("onboarding documentation product facts", () => {
     expect(commands.map((value): unknown => JSON.parse(value))).toContainEqual(
       expect.objectContaining({
         mcpServers: expect.objectContaining({
-          rea: expect.objectContaining({
+          [BRAND.mcpServerKey]: expect.objectContaining({
             command: "/absolute/path/to/node",
-            args: ["/absolute/path/to/rea/scripts/rea.mjs", "mcp"],
+            args: [
+              `/absolute/path/to/${BRAND.technicalName}/scripts/rea.mjs`,
+              "mcp",
+            ],
           }),
         }),
       }),

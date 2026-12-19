@@ -26,6 +26,7 @@ import {
   freezeOwnedJsonTreeSnapshot,
   isImmutableJsonSnapshot,
 } from "./immutableJson.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const WEB_NETWORK_CAPTURE_LIMITS = {
   inputBytes: 32 * 1024 * 1024,
@@ -102,7 +103,7 @@ export const webNetworkCaptureBudgetRecovery = (
     effective < facts.maximum
       ? `Increase ${parameter} above ${String(effective)} on the next inspect_web_network_capture call`
       : `${parameter} is at its maximum; select a smaller complete producer export when that preserves the required observation`;
-  return `${next}. Effective ${parameter}: ${String(effective)} ${facts.unit} (source ${facts.source}, default ${String(facts.default_value)}, floor ${String(facts.minimum)}, maximum ${String(facts.maximum)}). No REA restart is required. Other capture budgets, worker limits and client limits remain separate. Selection and delivery do not recreate a completed report from a refused decode.`;
+  return `${next}. Effective ${parameter}: ${String(effective)} ${facts.unit} (source ${facts.source}, default ${String(facts.default_value)}, floor ${String(facts.minimum)}, maximum ${String(facts.maximum)}). No ${BRAND.shortName} restart is required. Other capture budgets, worker limits and client limits remain separate. Selection and delivery do not recreate a completed report from a refused decode.`;
 };
 
 export const DEFAULT_WEB_NETWORK_CAPTURE_TIMEOUT_MS =
@@ -122,7 +123,7 @@ export const webNetworkCaptureTimeoutRecovery = (
     timeoutMs,
     DEFAULT_WEB_NETWORK_CAPTURE_TIMEOUT_MS,
   ),
-  remediationAction: `${browserDeadlineIncrease("capture_timeout_ms", timeoutMs, DEFAULT_WEB_NETWORK_CAPTURE_TIMEOUT_MS)} ${browserDeadlineRetry} The separate max_input_bytes, max_reply_bytes and max_nesting_depth controls apply to the next call without restarting REA; capture_timeout_ms does not raise them.`,
+  remediationAction: `${browserDeadlineIncrease("capture_timeout_ms", timeoutMs, DEFAULT_WEB_NETWORK_CAPTURE_TIMEOUT_MS)} ${browserDeadlineRetry} The separate max_input_bytes, max_reply_bytes and max_nesting_depth controls apply to the next call without restarting ${BRAND.shortName}; capture_timeout_ms does not raise them.`,
 });
 
 export const WEB_NETWORK_CAPTURE_FORMATS = [
@@ -157,7 +158,7 @@ export const inspectWebNetworkCaptureInputSchema = z.strictObject({
   max_nesting_depth: webNetworkCaptureBudgetsSchema.shape.depth
     .optional()
     .describe(
-      `Capture/parser nesting allowance (default 64, maximum ${String(MAX_WEB_NETWORK_CAPTURE_NESTING_DEPTH)}, reserving the enclosing reply/Evidence levels within REA JSON representation); applies on the next call without restart. Does not make malformed or unsupported structures valid.`,
+      `Capture/parser nesting allowance (default 64, maximum ${String(MAX_WEB_NETWORK_CAPTURE_NESTING_DEPTH)}, reserving the enclosing reply/Evidence levels within ${BRAND.shortName} JSON representation); applies on the next call without restart. Does not make malformed or unsupported structures valid.`,
     ),
   protobuf: protobufOptionsSchema.optional(),
   sensitive_values: z

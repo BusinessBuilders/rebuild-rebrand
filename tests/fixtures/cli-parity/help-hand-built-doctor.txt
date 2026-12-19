@@ -1,15 +1,15 @@
-$ rea doctor --help
+$ rebuild-rebrand doctor --help
 exit: 0
 --- stdout
-rea doctor — Check whether REA is ready
+rebuild-rebrand doctor — Check whether R&R is ready
 
-Usage: rea doctor [options]
+Usage: rebuild-rebrand doctor [options]
 
 Options:
   --target <string>   Optional app path to check
   --client <array>    Agent registration whose readiness is required; repeatable
   --provider <array>  Deep-analysis provider, or desktop_build for a desktop build host, whose readiness is required (repeat the flag for each value)
-  --skill             Require the installed REA skill identity to be aligned
+  --skill             Require the installed R&R skill identity to be aligned
 
 Custom Global Options:
   --timings  Write measured command timing to stderr.

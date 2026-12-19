@@ -2,6 +2,7 @@ import { createLaunchDurationParser } from "./launchDuration.js";
 
 import type { AnalysisControlLimit } from "../domain/analysisSettings.js";
 import type { ConfigurationSettingIssue } from "../domain/configurationErrors.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GHIDRA_CHECKPOINT_SAVE_WAIT_SETTING =
   "REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS";
@@ -70,6 +71,6 @@ export const ghidraCheckpointSaveWaitRecovery = (
 ): string =>
   `Wait for that session's save to finish, then repeat this call unchanged. If that save changes the checkpoint first, the repeated call reports that this session's checkpoint was superseded and names the next step, normally reopening the target. This session waited its whole save wait: ${ghidraCheckpointSaveWaitFacts(wait)}. ${
     wait.waitMs < MAXIMUM_GHIDRA_CHECKPOINT_SAVE_WAIT_MS
-      ? `To wait longer within one call, set ${GHIDRA_CHECKPOINT_SAVE_WAIT_SETTING} in the environment that starts REA and restart REA`
+      ? `To wait longer within one call, set ${GHIDRA_CHECKPOINT_SAVE_WAIT_SETTING} in the environment that starts ${BRAND.shortName} and restart ${BRAND.shortName}`
       : `${GHIDRA_CHECKPOINT_SAVE_WAIT_SETTING} is already at its maximum`
-  }; update_analysis_settings does not change it, and it does not shorten the other session's save. Raising it cannot make an MCP client wait longer: that client's own request deadline is separate and unknown to REA, so keep the wait below it.`;
+  }; update_analysis_settings does not change it, and it does not shorten the other session's save. Raising it cannot make an MCP client wait longer: that client's own request deadline is separate and unknown to ${BRAND.shortName}, so keep the wait below it.`;

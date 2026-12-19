@@ -12,6 +12,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { systemUninstallHost } from "../../../src/application/Uninstall.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand();
 
@@ -77,7 +78,7 @@ describe("OMP disabledServers denylist", () => {
       `{
   // Keep this note.
   "mcpServers": { "other": { "command": "other-server" } },
-  "disabledServers": ["other", "rea"]
+  "disabledServers": ["other", "${BRAND.mcpServerKey}"]
 }
 `,
     );
@@ -89,7 +90,11 @@ describe("OMP disabledServers denylist", () => {
     expect(parseJsonc(text)).toEqual({
       mcpServers: {
         other: { command: "other-server" },
-        rea: { type: "stdio", command: command[0], args: command.slice(1) },
+        [BRAND.mcpServerKey]: {
+          type: "stdio",
+          command: command[0],
+          args: command.slice(1),
+        },
       },
       disabledServers: ["other"],
     });
@@ -115,8 +120,8 @@ describe("OMP disabledServers denylist", () => {
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcpServers: { rea: registration },
-        disabledServers: ["rea"],
+        mcpServers: { [BRAND.mcpServerKey]: registration },
+        disabledServers: [BRAND.mcpServerKey],
       }),
     );
     const status = async () =>
@@ -130,35 +135,35 @@ describe("OMP disabledServers denylist", () => {
     const disabledEntry = { ...registration, enabled: false };
     await writeFile(
       client.configPath,
-      JSON.stringify({ mcpServers: { rea: disabledEntry } }),
+      JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: disabledEntry } }),
     );
     expect(await status()).toMatchObject({ state: "stale" });
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcpServers: { rea: disabledEntry },
-        enabledServers: ["rea"],
+        mcpServers: { [BRAND.mcpServerKey]: disabledEntry },
+        enabledServers: [BRAND.mcpServerKey],
       }),
     );
     expect(await status()).toMatchObject({ state: "aligned" });
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcpServers: { rea: disabledEntry },
-        enabledServers: ["rea"],
-        disabledServers: ["rea"],
+        mcpServers: { [BRAND.mcpServerKey]: disabledEntry },
+        enabledServers: [BRAND.mcpServerKey],
+        disabledServers: [BRAND.mcpServerKey],
       }),
     );
     expect(await status()).toMatchObject({ state: "stale" });
     await writeFile(
       client.configPath,
-      JSON.stringify({ mcpServers: { rea: registration } }),
+      JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: registration } }),
     );
     expect(await status()).toMatchObject({ state: "aligned" });
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcpServers: { rea: { ...registration, type: "http" } },
+        mcpServers: { [BRAND.mcpServerKey]: { ...registration, type: "http" } },
       }),
     );
     expect(await status()).toMatchObject({ state: "invalid" });

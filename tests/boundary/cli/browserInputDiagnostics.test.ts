@@ -9,6 +9,7 @@ import { listJavaScriptRuntimeTargetsInputSchema } from "../../../src/domain/jav
 import { analyzeWebBundleInputSchema } from "../../../src/domain/webBundleAnalysis.js";
 import { discoverWebMcpToolsInputSchema } from "../../../src/domain/webMcpDiscovery.js";
 import { workspaceCliTest as cliTest } from "../../support/cli/workspaceCliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const malformedEndpoint = "not a url";
 const browserEndpoint = "http://127.0.0.1:9222";
@@ -175,7 +176,9 @@ describe("browser and Inspector CLI input diagnostics", () => {
         message: expect.stringMatching(/input.*invalid/iu),
         retryable: false,
         remediation: {
-          action: expect.stringContaining(`rea ${input.command}`),
+          action: expect.stringContaining(
+            `${BRAND.cliCommand} ${input.command}`,
+          ),
         },
         recovery: {
           kind: "inspect_input_contract",

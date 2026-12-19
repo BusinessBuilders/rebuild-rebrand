@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { defaultHopperLauncherPath } from "./HopperLauncherDiscovery.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("default Linux Hopper launcher", () => {
   const home = "/fixture/home";
@@ -24,7 +25,7 @@ describe("default Linux Hopper launcher", () => {
     },
   );
 
-  it("prefers REA-managed and user-local launchers over system paths", () => {
+  it(`prefers ${BRAND.shortName}-managed and user-local launchers over system paths`, () => {
     expect(
       defaultHopperLauncherPath(
         "linux",

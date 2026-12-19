@@ -205,7 +205,7 @@ const serveRegistrationDiscovery = async (
 ): Promise<boolean> => {
   if (flags.has("--help") || flags.has("-h")) {
     presentation.write(
-      `${formatCommandHelp("rea mcp add", {
+      `${formatCommandHelp(`${PRODUCT_IDENTITY.cliBinary} mcp add`, {
         description:
           "Register exact stdio launcher arguments in selected client settings, with backups and verified publication.",
         options: mcpRegistrationOptionsSchema,
@@ -387,7 +387,7 @@ const presentRegistration = async (
 ): Promise<void> => {
   const clients = outcomes.map(clientReport);
   const report: McpRegistrationReport = {
-    name: "rea",
+    name: PRODUCT_IDENTITY.mcpServerKey,
     command: launcher.command,
     args: [...launcher.args],
     ok: clients.every(

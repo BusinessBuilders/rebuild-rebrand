@@ -17,6 +17,7 @@ import {
 } from "../../fixtures/codexToolPolicy.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "Codex policy survives setup preview, refresh, doctor, repeat and uninstall",
@@ -90,7 +91,7 @@ cliTest(
       model: "caller-model",
       mcp_servers: {
         other: { command: "other" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           ...codexToolPolicy,
           startup_timeout_ms: 75500,
           tool_timeout_sec: 999,

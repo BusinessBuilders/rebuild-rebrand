@@ -6,6 +6,7 @@ import {
   createCompletionLedgerArtifacts,
   type CompletionVerifierReport,
 } from "../../scripts/lib/completion-ledger-generation.mjs";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const digest = (digit: string): string => digit.repeat(64);
 const evidenceId = (digit: string): string => `ev_${digest(digit)}`;
@@ -53,7 +54,7 @@ const report = (): CompletionVerifierReport => ({
 
 const generate = (input: unknown = report(), skillSha256 = digest("a")) =>
   createCompletionLedgerArtifacts(input, [
-    { skill_id: "reverse-engineer-anything", sha256: skillSha256 },
+    { skill_id: BRAND.skillName, sha256: skillSha256 },
   ]);
 
 const firstClaim = (input: CompletionVerifierReport) => {

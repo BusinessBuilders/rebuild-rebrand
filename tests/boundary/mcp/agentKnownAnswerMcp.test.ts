@@ -15,6 +15,7 @@ import {
 import type { FixtureClaimExpectation } from "../../evaluation/model-evals/KnownAnswerEvaluation.js";
 import { createApplicationMcpHarness } from "../../fixtures/applicationMcpHarness.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 describe("packaged application known-answer evaluation", () => {
   it("grades real packaged bytes and rejects false values, extra claims, and unrelated citations", async () => {
@@ -601,7 +602,7 @@ const toolEvent = (id: string, tool: string, result: unknown) => ({
   item: {
     id,
     type: "mcp_tool_call",
-    server: "rea",
+    server: BRAND.mcpServerKey,
     tool,
     arguments: {},
     result,

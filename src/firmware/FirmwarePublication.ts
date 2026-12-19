@@ -24,12 +24,12 @@ import {
 import type { FirmwareFileAccess, FirmwareEntry } from "./FirmwareFiles.js";
 import type { normalizeUnblobReport } from "./FirmwareReports.js";
 import type { extractionGap } from "../domain/firmware/firmwareAnalysis.js";
+import { BRAND } from "../generatedBrand.js";
 
 type ExtractionGap = z.infer<typeof extractionGap>;
 
 const GAP_CONTINUATIONS: Record<ExtractionGap["kind"], string> = {
-  "missing-extractor-dependency":
-    "REA installs nothing. Add the named dependency to your own environment and rerun extract_firmware on the same immutable input with a fresh output_directory to re-evaluate the affected region; otherwise it stays unextracted.",
+  "missing-extractor-dependency": `${BRAND.shortName} installs nothing. Add the named dependency to your own environment and rerun extract_firmware on the same immutable input with a fresh output_directory to re-evaluate the affected region; otherwise it stays unextracted.`,
   "unknown-chunk-handler":
     "If Binwalk is configured with REA_BINWALK_COMMAND, run inspect_firmware_regions on the same input for signature hypotheses. Without configured Binwalk that inspection is unavailable. Alternatively, select a materially narrower range with extract_firmware and a fresh output_directory; the region is not decoded content.",
   "unclassified-range":
@@ -43,8 +43,7 @@ const GAP_CONTINUATIONS: Record<ExtractionGap["kind"], string> = {
     "The entry is retained as metadata; only regular files are published, without executable permission bits.",
 };
 
-const UNNAMED_DEPENDENCY_CONTINUATION =
-  "The producer reported a missing extractor dependency without naming it; its identity is unavailable in this evidence. No specific installation or rerun can be prescribed from this report. Retain the gap as unextracted unless additional provider evidence establishes the dependency. REA installs nothing.";
+const UNNAMED_DEPENDENCY_CONTINUATION = `The producer reported a missing extractor dependency without naming it; its identity is unavailable in this evidence. No specific installation or rerun can be prescribed from this report. Retain the gap as unextracted unless additional provider evidence establishes the dependency. ${BRAND.shortName} installs nothing.`;
 
 import { FIRMWARE_LIMITS } from "./FirmwareRelease.js";
 import type { FirmwareDeadline } from "./FirmwareDeadline.js";

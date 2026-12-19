@@ -54,6 +54,7 @@ import {
   writeOutputParts,
   writeOutputText,
 } from "./jsonOutput.js";
+import { BRAND } from "../generatedBrand.js";
 export { toonOutputCancellationStatus as cliOutputCancellationStatus } from "./toonOutput.js";
 
 export interface CliResultOutputMetadata {
@@ -75,7 +76,7 @@ const resultMeta = (metadata: CliResultOutputMetadata) => ({
     : { cli_controls: { ...metadata.cliControls } }),
 });
 
-const CLI_ISSUE_REPORT_URL = "https://github.com/morluto/rea/issues";
+const CLI_ISSUE_REPORT_URL = BRAND.issuesUrl;
 
 const ISSUE_HINT_ERROR_CODES: ReadonlySet<AnalysisErrorProjection["code"]> =
   new Set(["unsupported_target", "target_unavailable", "execution_failure"]);

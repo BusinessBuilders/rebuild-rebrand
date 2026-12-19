@@ -54,6 +54,7 @@ import {
   JADX_HEAP_REMEDIATION,
   JADX_JAR_CONFIGURATION_REMEDIATION,
 } from "./JadxRelease.js";
+import { BRAND } from "../generatedBrand.js";
 
 const JADX_REPORTED_FAILURE_REMEDIATION =
   "jadx is running and reported this failure for the selected input, so provider readiness checks cannot repair it. Review details.diagnostics.reason and adjust the input or request if applicable. Repeating the unchanged request is not expected to succeed.";
@@ -453,7 +454,7 @@ export class JadxSession {
             ]);
         }
         throw new ProviderAdapterError("jadx", request.operation, {
-          userMessage: `jadx reported an error for ${name} that REA did not classify; its reason is in details.diagnostics.reason.`,
+          userMessage: `jadx reported an error for ${name} that ${BRAND.shortName} did not classify; its reason is in details.diagnostics.reason.`,
           remediationAction: JADX_REPORTED_FAILURE_REMEDIATION,
           diagnostics: {
             upstream_operation: name,

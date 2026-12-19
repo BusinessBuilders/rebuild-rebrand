@@ -40,6 +40,7 @@ import {
   ghidraVersionDetail,
 } from "./GhidraReleasePolicy.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 let inspectionResources = createInspectionResources();
 afterEach(async () => {
@@ -765,17 +766,17 @@ describe("Ghidra native decompiler remediation", () => {
     [
       "darwin",
       "x64",
-      "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#missing-macos-native-decompiler",
+      `${BRAND.repositoryUrl}/blob/main/docs/getting-started/installation.md#missing-macos-native-decompiler`,
     ],
     [
       "darwin",
       "arm64",
-      "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#macos-arm64-native-decompiler",
+      `${BRAND.repositoryUrl}/blob/main/docs/getting-started/installation.md#macos-arm64-native-decompiler`,
     ],
     [
       "linux",
       "arm64",
-      "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md#ghidra",
+      `${BRAND.repositoryUrl}/blob/main/docs/getting-started/installation.md#ghidra`,
     ],
     ["linux", "x64", undefined],
   ] as const)(
@@ -1303,7 +1304,7 @@ describe("Ghidra configuration paths", () => {
       "GHIDRA_INSTALL_DIR and JAVA_HOME must be absolute",
     ],
   ])(
-    "rejects relative paths that REA's configuration parser rejects (%o)",
+    `rejects relative paths that ${BRAND.shortName}'s configuration parser rejects (%o)`,
     async (paths, detail) => {
       const result = await inspectGhidraInstallation(
         {

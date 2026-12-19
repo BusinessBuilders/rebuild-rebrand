@@ -6,6 +6,9 @@ import { valid } from "semver";
 import { registryPublicationState } from "../../.github/actions/publish-mcp/registry-state.mjs";
 import { readMergedReleasePullRequest } from "../lib/release-pull-request.mjs";
 import { readNpmRelease } from "./npm-release.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 const execute = promisify(execFile);
 const manifest = ".release-please-manifest.json";
@@ -104,7 +107,7 @@ async function requireUnpublished(api, source, version) {
       );
   }
   if ((await readNpmRelease(version)).status !== "absent")
-    throw new Error(`rea-agents@${version} is already on npm`);
+    throw new Error(`${brand.npmName}@${version} is already on npm`);
   const server = JSON.parse(
     await command("git", ["show", `${source}:server.json`]),
   );

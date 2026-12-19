@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { digestSchema, prefixedDigestSchema } from "../digests.js";
 import { localPathStringSchema } from "../localPath.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const API_CONTRACT_MAX_FILE_BYTES = 32 * 1024 * 1024;
 export const API_CONTRACT_FACT_BYTES = 32 * 1024 * 1024;
 export const API_CONTRACT_OPERATION = "inspect_api_contract" as const;
 export const API_CONTRACT_PROVIDER = {
   id: "rea-api-contract",
-  name: "REA offline API contract inventory",
+  name: `${BRAND.shortName} offline API contract inventory`,
   version: "1",
 } as const;
 

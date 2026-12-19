@@ -8,10 +8,14 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
 import { mcpRegistrationReportSchema } from "../../../src/contracts/mcpRegistration.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const ompConfigurationSchema = z.object({
   mcpServers: z.object({
-    rea: z.object({ command: z.string(), args: z.array(z.string()) }),
+    [BRAND.mcpServerKey]: z.object({
+      command: z.string(),
+      args: z.array(z.string()),
+    }),
   }),
 });
 
@@ -90,7 +94,7 @@ for (const { runner, userAgent } of [
           await readFile(join(home, ".omp", "agent", "mcp.json"), "utf8"),
         ),
       );
-      const { command, args } = configuration.mcpServers.rea;
+      const { command, args } = configuration.mcpServers[BRAND.mcpServerKey];
       expect([command, ...args]).toEqual(
         currentClientRegistrationCommand({
           entrypointPath: resolve("scripts/rea.mjs"),

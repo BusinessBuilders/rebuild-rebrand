@@ -4,6 +4,7 @@ import { projectAnalysisView } from "./analysisView.js";
 import type { AnalysisViewParent } from "./analysisViewParent.js";
 import { pythonWheelSummaryViewResultSchema } from "./summarySchemas/pythonWheelSummarySchema.js";
 import { analysisViewRequestSchema } from "./analysisViewRequest.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const report = {
   artifact: {
@@ -85,7 +86,11 @@ const parent = (): AnalysisViewParent => {
       sha256: report.artifact.sha256,
       format: "file",
     },
-    { id: "rea-python-wheel", name: "REA Python wheel reader", version: "1" },
+    {
+      id: "rea-python-wheel",
+      name: `${BRAND.shortName} Python wheel reader`,
+      version: "1",
+    },
     {
       operation: "inspect_python_wheel",
       parameters: {},

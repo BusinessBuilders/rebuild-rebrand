@@ -3,6 +3,14 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
+const EDIT_LINK = new RegExp(
+  `href="${brand.repositoryUrl.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}/edit/main/docs/([^"]+)"`,
+  "u",
+);
+
 const routes = `
 adb-device-analysis android-analysis apktool-resource-analysis apple-application-analysis
 binary-diagnostics browser-observation browser-scenario-contract cli client-configuration
@@ -127,9 +135,7 @@ for (const page of htmlPages) {
   }
 }
 function physicalEditSource(html, route) {
-  const edit = html.match(
-    /href="https:\/\/github\.com\/morluto\/rea\/edit\/main\/docs\/([^"]+)"/u,
-  );
+  const edit = html.match(EDIT_LINK);
   assert.ok(edit, route + ": missing physical-source edit link");
   const source = resolve(documentation, decodeURIComponent(edit[1]));
   assert.ok(

@@ -88,6 +88,7 @@ import { analysisInputErrorFromIssues } from "../../domain/inputIssueProjection.
 import { PWNTOOLS_PROVIDER_IDENTITY } from "./PwntoolsProviderIdentity.js";
 import { pwntoolsInputBytes } from "../../config/pwntoolsInputLimit.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const pwntoolsHostRequirement = (
   platform: NodeJS.Platform,
@@ -355,7 +356,7 @@ export class PwntoolsDecoder<
       }
       if (!isAbsolute(executablePath))
         throw pwntoolsUnavailable(
-          "Set REA_PWNTOOLS_PYTHON to an absolute caller-supplied Python executable with pwntools 4.15.0, pyelftools 0.33 and Unicorn 2.1.2; REA never installs Python or packages.",
+          `Set REA_PWNTOOLS_PYTHON to an absolute caller-supplied Python executable with pwntools 4.15.0, pyelftools 0.33 and Unicorn 2.1.2; ${BRAND.shortName} never installs Python or packages.`,
           executablePath,
           undefined,
           undefined,

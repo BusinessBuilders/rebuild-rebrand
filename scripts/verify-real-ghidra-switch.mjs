@@ -41,6 +41,9 @@ import {
   withVerifierFixture,
 } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { values } = parseArgs({
   options: {
@@ -201,7 +204,7 @@ await withVerifierFixture(workspaceFixture, async () => {
         assert.equal(
           digest(await readFile(path)),
           sha256,
-          "REA analysis changed original compiled fixture",
+          `${brand.shortName} analysis changed original compiled fixture`,
         );
         results.push({
           compiler,

@@ -24,6 +24,7 @@ import {
   retainCloseOutcome,
 } from "../../domain/engineCloseReport.js";
 import { compareUnicodeCodePoints } from "../../domain/unicodeCodePointOrder.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const compositeProviderIdentity = (
   identities: readonly ProviderIdentity[],
@@ -32,7 +33,7 @@ const compositeProviderIdentity = (
     .map(({ id }) => id)
     .sort()
     .join("+")}`,
-  name: "REA composite analysis provider",
+  name: `${BRAND.shortName} composite analysis provider`,
   version: null,
 });
 

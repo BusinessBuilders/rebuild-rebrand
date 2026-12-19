@@ -26,6 +26,7 @@ import {
 } from "../../resources/index.js";
 import { ProviderAdapterError } from "../../domain/providerAdapterError.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const START = "start_build_computer";
 const MAX_KEY_BYTES = 1024 * 1024;
@@ -34,8 +35,7 @@ const reaPayload = async (
   environment: Readonly<NodeJS.ProcessEnv>,
 ): Promise<ReaPayload> => {
   const path = environment.REA_BUILD_COMPUTER_REA_ARCHIVE;
-  const reason =
-    "A build computer from a request needs REA_BUILD_COMPUTER_REA_ARCHIVE, the absolute path of a tar archive of a runnable REA whose one top folder holds scripts/rea.mjs, or the archive rea setup --desktop-build packs for this REA version.";
+  const reason = `A build computer from a request needs REA_BUILD_COMPUTER_REA_ARCHIVE, the absolute path of a tar archive of a runnable ${BRAND.shortName} whose one top folder holds scripts/rea.mjs, or the archive ${BRAND.cliCommand} setup --desktop-build packs for this ${BRAND.shortName} version.`;
   if (
     path === undefined ||
     !isAbsolute(path) ||
@@ -50,8 +50,7 @@ const reaPayload = async (
       reason,
       {
         userMessage: reason,
-        remediationAction:
-          "Run rea setup --client <client> --desktop-build, or pack a built REA with its production dependencies, set REA_BUILD_COMPUTER_REA_ARCHIVE to the archive and restart REA, or start from an exported bundle folder.",
+        remediationAction: `Run ${BRAND.cliCommand} setup --client <client> --desktop-build, or pack a built ${BRAND.shortName} with its production dependencies, set REA_BUILD_COMPUTER_REA_ARCHIVE to the archive and restart ${BRAND.shortName}, or start from an exported bundle folder.`,
       },
     );
   return { kind: "file", path };

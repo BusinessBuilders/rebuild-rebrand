@@ -23,6 +23,7 @@ import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js
 import { processHasStopped } from "../../../support/process/observePosixProcess.js";
 import { fakeKunaCalls, writeFakeKuna } from "./fakeKuna.js";
 import { makeLauncher, ownedGroupCleanup } from "./kunaVersionProbeProcess.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -193,10 +194,8 @@ test.each([{ REA_KUNA_COMMAND: "/opt/kuna/kuna" }, {}])(
       ok: false,
       error: {
         code: "unsupported_host",
-        reason:
-          "The Kuna provider runs only on Linux and macOS hosts; this host is win32. REA has not verified that it can own and stop Kuna's process tree on this host.",
-        remediation:
-          "Use Linux or macOS for the Kuna provider, or run REA and Kuna inside WSL2 on Windows; see docs/kuna-provider.md#windows-with-wsl2.",
+        reason: `The Kuna provider runs only on Linux and macOS hosts; this host is win32. ${BRAND.shortName} has not verified that it can own and stop Kuna's process tree on this host.`,
+        remediation: `Use Linux or macOS for the Kuna provider, or run ${BRAND.shortName} and Kuna inside WSL2 on Windows; see docs/kuna-provider.md#windows-with-wsl2.`,
       },
     });
   },

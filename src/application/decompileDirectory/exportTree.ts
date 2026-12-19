@@ -53,6 +53,8 @@ import { decompileInputError } from "./inputError.js";
 import { sortByProcedureAddress } from "./selection.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
 import { reportedSystemCode } from "../../kernel/reportedSystemCode.js";
+import { BRAND } from "../../generatedBrand.js";
+import { isRecordedProviderName } from "../../domain/evidenceProviderName.js";
 
 export interface ExportIdentity {
   readonly targetSha256: string | null;
@@ -860,7 +862,9 @@ const identityMismatches = (
     : ["analysis profile digest"]),
   ...(header.layout === identity.layout ? [] : ["layout"]),
   ...(header.provider.id === identity.provider.id ? [] : ["provider id"]),
-  ...(header.provider.name === identity.provider.name ? [] : ["provider name"]),
+  ...(isRecordedProviderName(header.provider.name, identity.provider.name)
+    ? []
+    : ["provider name"]),
   ...(header.provider.version === identity.provider.version
     ? []
     : ["provider version"]),
@@ -909,8 +913,7 @@ const incompatibleJournal = (): AnalysisInputError => {
     {
       userMessage: message,
       conformsToInputContract: true,
-      remediationAction:
-        "Inspect the journal and use the REA version that created it, or choose a new output directory. The journal may be damaged or from an unsupported version; existing files were left unchanged.",
+      remediationAction: `Inspect the journal and use the ${BRAND.shortName} version that created it, or choose a new output directory. The journal may be damaged or from an unsupported version; existing files were left unchanged.`,
     },
     [{ path: ["output_directory"], reason: "invalid_value", message }],
   );
@@ -1078,23 +1081,23 @@ const exportLeaseMessage = (failure: LeaseFailure): string => {
     case "owner_unverified":
       return `Another process holds this output directory's lease but did not identify itself (${failure.reason}). Retry after it finishes.`;
     case "recovery_busy":
-      return `Another run is recovering this output directory's lease at ${JSON.stringify(failure.path)}. Retry shortly. If no REA process is running, remove that directory.`;
+      return `Another run is recovering this output directory's lease at ${JSON.stringify(failure.path)}. Retry shortly. If no ${BRAND.shortName} process is running, remove that directory.`;
     case "recovery_remove":
-      return `REA could not remove its lease recovery directory at ${JSON.stringify(failure.path)}. Check its write access before retrying.`;
+      return `${BRAND.shortName} could not remove its lease recovery directory at ${JSON.stringify(failure.path)}. Check its write access before retrying.`;
     case "unrecoverable":
-      return "REA could not take this output directory's lease. Retry after other decompile_all runs finish.";
+      return `${BRAND.shortName} could not take this output directory's lease. Retry after other decompile_all runs finish.`;
     case "socket_permissions":
-      return "REA could not secure its lease socket permissions.";
+      return `${BRAND.shortName} could not secure its lease socket permissions.`;
     case "directory_close":
-      return "REA could not confirm closure of its output lease directory handle.";
+      return `${BRAND.shortName} could not confirm closure of its output lease directory handle.`;
     case "directory_access_denied":
-      return `REA could not access its lease directory at ${JSON.stringify(failure.directory)}. Restore owner-only permissions (0700) on a directory you own, then retry.`;
+      return `${BRAND.shortName} could not access its lease directory at ${JSON.stringify(failure.directory)}. Restore owner-only permissions (0700) on a directory you own, then retry.`;
     case "directory_create":
     case "directory_not_private":
     case "directory_permissions":
     case "directory_inspect":
     case "recovery_create":
-      return `REA could not use its private lease directory ${JSON.stringify(DECOMPILE_EXPORT_LEASE_DIRECTORY)}. Check that it is a directory owned by this user with permissions 0700.`;
+      return `${BRAND.shortName} could not use its private lease directory ${JSON.stringify(DECOMPILE_EXPORT_LEASE_DIRECTORY)}. Check that it is a directory owned by this user with permissions 0700.`;
   }
 };
 

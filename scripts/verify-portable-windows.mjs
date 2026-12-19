@@ -17,6 +17,9 @@ import {
 import { runSettledConcurrent } from "./lib/verify-package-core.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { values } = parseArgs({
   options: {
@@ -436,7 +439,7 @@ try {
   assert.equal(setup.status, "ready");
   const registration = parseToml(
     await readFile(join(workspace, ".codex/config.toml"), "utf8"),
-  ).mcp_servers.rea;
+  ).mcp_servers[brand.mcpServerKey];
   assert.equal(registration.command, node);
   assert.deepEqual(registration.args, [registeredEntry, "mcp"]);
   const doctor = JSON.parse(
@@ -464,7 +467,7 @@ try {
   const previousEntry = join(workspace, "previous-bundle/app/scripts/rea.mjs");
   await writeFile(
     configPath,
-    `[mcp_servers.rea]\ncommand = ${JSON.stringify(previousNode)}\nargs = [${JSON.stringify(previousEntry)}, "mcp"]\n`,
+    `[mcp_servers.${brand.mcpServerKey}]\ncommand = ${JSON.stringify(previousNode)}\nargs = [${JSON.stringify(previousEntry)}, "mcp"]\n`,
     "utf8",
   );
   let afterMove;
@@ -479,7 +482,7 @@ try {
     afterMove = JSON.parse(captured);
   }
   const movedRegistration = parseToml(await readFile(configPath, "utf8"))
-    .mcp_servers.rea;
+    .mcp_servers[brand.mcpServerKey];
   if (afterMove.status === "ready")
     assert.equal(
       movedRegistration.command,
@@ -645,11 +648,9 @@ if ($LASTEXITCODE -ne 0 -or -not $piped.healthy) { throw 'Piped doctor failed' }
   const config = parseToml(
     await readFile(join(workspace, ".codex/config.toml"), "utf8"),
   );
-  assert.equal(config.mcp_servers?.rea, undefined);
+  assert.equal(config.mcp_servers?.[brand.mcpServerKey], undefined);
   await assert.rejects(
-    readFile(
-      join(workspace, ".agents/skills/reverse-engineer-anything/SKILL.md"),
-    ),
+    readFile(join(workspace, `.agents/skills/${brand.skillName}/SKILL.md`)),
     { code: "ENOENT" },
     "Portable uninstall must remove the installed skill manifest",
   );

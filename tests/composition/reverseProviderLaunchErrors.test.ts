@@ -34,6 +34,7 @@ import {
 } from "../support/reverseEngineeringCompositionFixtures.js";
 import { TestReverseEngineeringService } from "../support/reverseEngineeringService.js";
 import { awaitAcknowledgement } from "../fixtures/lifecycleAcknowledgement.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 it.each(["ENOENT", "EACCES", "EPERM", "ENOTDIR", "EIO"] as const)(
   "preserves provider-launch %s and executable recovery independently of target admission",
@@ -1235,7 +1236,7 @@ it("keeps Windows native runner load and self-test failures out of command-launc
     available: false,
     failureStage: "self-test",
     retryable: true,
-    reason: "REA Windows native self-test failed: Job Object assignment denied",
+    reason: `${BRAND.shortName} Windows native self-test failed: Job Object assignment denied`,
   });
   const service = new TestReverseEngineeringService({
     environment: { REA_OBJDUMP_COMMAND: command },

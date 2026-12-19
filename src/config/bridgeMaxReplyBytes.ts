@@ -11,6 +11,7 @@ import {
   MAXIMUM_BRIDGE_MAX_REPLY_BYTES,
   MINIMUM_BRIDGE_MAX_REPLY_BYTES,
 } from "../domain/analysisResourceLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const BRIDGE_MAX_REPLY_BYTES_SETTING = "REA_BRIDGE_MAX_REPLY_BYTES";
 
@@ -50,7 +51,7 @@ export const bridgeReplyOversizeError = (
   return new AnalysisResourceConstraintError(
     `${peer.toLowerCase()}_bridge_reply`,
     "transport",
-    `${peer} bridge reply exceeded the ${String(limit.maximumBytes)}-byte reply limit: one reply line reached ${String(observedBytes)} bytes, and REA stopped reading it and discarded the bridge connection.`,
+    `${peer} bridge reply exceeded the ${String(limit.maximumBytes)}-byte reply limit: one reply line reached ${String(observedBytes)} bytes, and ${BRAND.shortName} stopped reading it and discarded the bridge connection.`,
     { max_reply_bytes: limit.maximumBytes, observed_bytes: observedBytes },
     {
       retryable: false,

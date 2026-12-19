@@ -1,9 +1,9 @@
-$ rea update --help
+$ rebuild-rebrand update --help
 exit: 0
 --- stdout
-rea update — Update this REA installation and verify the installed release
+rebuild-rebrand update — Update this R&R installation and verify the installed release
 
-Usage: rea update
+Usage: rebuild-rebrand update
 
 Custom Global Options:
   --timings  Write measured command timing to stderr.

@@ -13,6 +13,7 @@ import {
   type RiscvFloatAbi,
 } from "../domain/riscvIsaDeclaration.js";
 import type { GhidraLanguageOverride } from "../config/ghidraLanguageOverride.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GHIDRA_RISCV_CALLING_CONVENTION_IDS = [
   "ilp32-prototype-v1",
@@ -403,12 +404,12 @@ export const ghidraRiscvLimitations = (
   const floatAbi = riscvFloatAbi(target.riscv.flags);
   const isa = target.riscv.isa;
   return [
-    `RISC-V ELF: REA pins Ghidra's generic \`RISCV:LE:${target.riscv.elfClass}:default\` language with the \`gcc\` compiler specification instead of accepting the loader's header-based choice, which selects \`RISCV:LE:32:AndeStar_v5\` for ordinary RV32 images on Ghidra 12.1.4.`,
+    `RISC-V ELF: ${BRAND.shortName} pins Ghidra's generic \`RISCV:LE:${target.riscv.elfClass}:default\` language with the \`gcc\` compiler specification instead of accepting the loader's header-based choice, which selects \`RISCV:LE:32:AndeStar_v5\` for ordinary RV32 images on Ghidra 12.1.4.`,
     convention === undefined
       ? "The pinned generic language models the double-float ABI declared by `e_flags`; the declaration is recorded as an ELF fact and is not evidence of the original compiler or of verified instruction semantics."
       : `The ELF header declares the ${floatAbi}-float ABI (${
           GHIDRA_RISCV_CALLING_CONVENTIONS[convention].abi
-        }); the pinned language's compiler specification models ilp32d, so REA applies its \`${
+        }); the pinned language's compiler specification models ilp32d, so ${BRAND.shortName} applies its \`${
           GHIDRA_RISCV_CALLING_CONVENTIONS[convention].prototype
         }\` prototype instead. The declaration is recorded as an ELF fact and is not evidence of the original compiler.`,
     ...(convention !== undefined && isa?.status === "declared"
@@ -431,17 +432,14 @@ export const ghidraRiscvCallingConventionFailure = (
       ? "The Ghidra session reported a RISC-V calling-convention policy that the profile did not commit."
       : `The Ghidra session did not report the committed RISC-V calling-convention policy ${expected}.`
     : report !== undefined && "refused" in report
-      ? `RISC-V calling-convention policy ${report.policy} refused this image, so REA does not serve its analysis: ${report.refused} See docs/providers/ghidra-riscv.md.`
+      ? `RISC-V calling-convention policy ${report.policy} refused this image, so ${BRAND.shortName} does not serve its analysis: ${report.refused} See docs/providers/ghidra-riscv.md.`
       : undefined;
 
-export const GHIDRA_RISCV_HIDDEN_REFERENCE_LIMITATION =
-  "Ghidra shows a C++ class with a non-trivial copy constructor or destructor as passed by value, although compilers pass it through a hidden pointer. REA cannot detect such a signature, so its storage is unverified.";
+export const GHIDRA_RISCV_HIDDEN_REFERENCE_LIMITATION = `Ghidra shows a C++ class with a non-trivial copy constructor or destructor as passed by value, although compilers pass it through a hidden pointer. ${BRAND.shortName} cannot detect such a signature, so its storage is unverified.`;
 
-export const GHIDRA_RISCV_SOURCE_LANGUAGE_LIMITATION =
-  "REA refuses an image whose DWARF compile units define functions in a language other than C, C++ or assembly, because the prototype models the C psABI. Functions that no DWARF compile unit describes, such as every function of a stripped image, are not checked and are taken to follow the C psABI.";
+export const GHIDRA_RISCV_SOURCE_LANGUAGE_LIMITATION = `${BRAND.shortName} refuses an image whose DWARF compile units define functions in a language other than C, C++ or assembly, because the prototype models the C psABI. Functions that no DWARF compile unit describes, such as every function of a stripped image, are not checked and are taken to follow the C psABI.`;
 
-export const GHIDRA_RISCV_ERASED_TYPE_LIMITATION =
-  "Ghidra's DWARF import erases two ilp32f distinctions, and REA does not refuse them, so their storage is unverified. A GNU vector in a structure shows as an array of floats, although compilers use integer registers. `_Atomic(float)` shows as a `float`, which matches GCC, although Clang uses integer registers.";
+export const GHIDRA_RISCV_ERASED_TYPE_LIMITATION = `Ghidra's DWARF import erases two ilp32f distinctions, and ${BRAND.shortName} does not refuse them, so their storage is unverified. A GNU vector in a structure shows as an array of floats, although compilers use integer registers. \`_Atomic(float)\` shows as a \`float\`, which matches GCC, although Clang uses integer registers.`;
 
 export const ghidraRiscvCallingConventionLimitations = (
   expected: GhidraRiscvCallingConvention | undefined,
@@ -450,7 +448,7 @@ export const ghidraRiscvCallingConventionLimitations = (
   if (expected === undefined) return [];
   const { abi, prototype } = GHIDRA_RISCV_CALLING_CONVENTIONS[expected];
   return [
-    `RISC-V ${abi}: Ghidra's generic RV32 compiler specification models ilp32d. After analysis REA installs a program-specific \`${prototype}\` prototype, derived from the default prototype by policy ${expected} (docs/providers/ghidra-riscv.md), and assigns it with dynamic storage to every function, external function and function definition. Thunks follow their targets.`,
+    `RISC-V ${abi}: Ghidra's generic RV32 compiler specification models ilp32d. After analysis ${BRAND.shortName} installs a program-specific \`${prototype}\` prototype, derived from the default prototype by policy ${expected} (docs/providers/ghidra-riscv.md), and assigns it with dynamic storage to every function, external function and function definition. Thunks follow their targets.`,
     ...(report === undefined || "refused" in report
       ? []
       : [
@@ -511,7 +509,7 @@ export const ghidraRiscvLoadPreparationFailure = (
       ? undefined
       : "The Ghidra session reported a RISC-V load preparation that the profile did not commit.";
   if (report !== undefined && "refused" in report)
-    return `REA could not prepare Ghidra's memory map for ${sectionLabel(expected.code)}: ${report.refused}`;
+    return `${BRAND.shortName} could not prepare Ghidra's memory map for ${sectionLabel(expected.code)}: ${report.refused}`;
   if (report === undefined || report.policy !== expected.policy)
     return `The Ghidra session did not report the committed RISC-V load preparation ${expected.policy}.`;
   const moved = report.outcome === "moved";
@@ -543,9 +541,9 @@ export const ghidraRiscvLoadPreparationLimitations = (
   return [
     `RISC-V ELF load layout: NOBITS section ${reservation} reserves the addresses of executable section ${code} (${expected.code.address}, ${expected.code.size} bytes). When the reservation follows the code in the section table, Ghidra 12.2's ELF loader puts the code in an overlay address space, which its DWARF import, call-frame entries and default-space references do not reach; see docs/providers/ghidra-riscv.md.`,
     report === undefined || "refused" in report
-      ? `Before analysis REA moves ${code} out of such an overlay into the default address space, with the same file bytes and offsets, and keeps ${reservation} as an uninitialized overlay.`
+      ? `Before analysis ${BRAND.shortName} moves ${code} out of such an overlay into the default address space, with the same file bytes and offsets, and keeps ${reservation} as an uninitialized overlay.`
       : report.outcome === "moved"
-        ? `RISC-V load preparation outcome: before analysis REA moved ${code} from overlay space \`${report.code.space_before}\` into default space \`${report.code.space_after}\`, with the same file bytes and offsets, and kept ${reservation} as uninitialized overlay space \`${report.reservation.space_after}\`. Functions in the moved block: ${report.functions}; entry points: ${report.entry_points}; labels in the overlay: ${report.reservation_labels}.`
-        : `RISC-V load preparation outcome: Ghidra loaded ${code} in default space \`${report.code.space_after}\`, so REA changed nothing.`,
+        ? `RISC-V load preparation outcome: before analysis ${BRAND.shortName} moved ${code} from overlay space \`${report.code.space_before}\` into default space \`${report.code.space_after}\`, with the same file bytes and offsets, and kept ${reservation} as uninitialized overlay space \`${report.reservation.space_after}\`. Functions in the moved block: ${report.functions}; entry points: ${report.entry_points}; labels in the overlay: ${report.reservation_labels}.`
+        : `RISC-V load preparation outcome: Ghidra loaded ${code} in default space \`${report.code.space_after}\`, so ${BRAND.shortName} changed nothing.`,
   ];
 };

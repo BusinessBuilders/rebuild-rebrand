@@ -8,6 +8,7 @@ import {
   CODEQL_LANGUAGES,
   planCodeqlLanguages,
 } from "../../../scripts/ci/codeql-scope.mjs";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const github = new URL("../../../.github/", import.meta.url);
 const configuration = z
@@ -334,7 +335,7 @@ it("selects affected CodeQL languages on pull requests and fails closed on share
 it("excludes hidden-directory prose while retaining CodeQL coverage for code", () => {
   expect(
     selectPr([
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
+      `.agents/skills/${BRAND.skillName}/SKILL.md`,
       ".github/pull_request_template.md",
       ".agents/notes/flow.mermaid",
       ".agents/notes/values.csv",

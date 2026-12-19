@@ -9,6 +9,7 @@ import { DPKG_DEB_OUTPUT } from "../domain/desktop/debianPackageFile.fixture.js"
 import type { DesktopPackage } from "../domain/desktop/desktopCapture.js";
 import { inspectPackageFile } from "./DebianPackageFile.js";
 import { runHostQuery, type QueryOutcome } from "./HostQuery.js";
+import { BRAND } from "../generatedBrand.js";
 
 const INSTALLED: DesktopPackage = {
   kind: "deb",
@@ -138,7 +139,7 @@ describe("inspectPackageFile", () => {
     expect(reasons).toEqual([
       `dpkg-query is not installed, ${consequence}`,
       `dpkg-query could not list the installed packages, ${consequence}`,
-      `dpkg-query listed installed packages REA could not read, ${consequence}`,
+      `dpkg-query listed installed packages ${BRAND.shortName} could not read, ${consequence}`,
     ]);
   });
 

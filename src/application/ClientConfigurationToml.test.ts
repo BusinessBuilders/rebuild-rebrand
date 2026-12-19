@@ -61,7 +61,10 @@ describe("serializeCodexConfiguration", () => {
       model: "o3",
       mcp_servers: {
         "rea.env": { command: "other" },
-        [KEY]: { command: "npx", args: ["-y", "rea-agents@latest", "mcp"] },
+        [KEY]: {
+          command: "npx",
+          args: ["-y", `${PRODUCT_IDENTITY.packageName}@latest`, "mcp"],
+        },
         other: { command: "keep-me" },
       },
     };
@@ -76,7 +79,7 @@ describe("serializeCodexConfiguration", () => {
     expect(second).toBe(first);
   });
 
-  it("removes the REA server section cleanly while preserving other settings", () => {
+  it(`removes the ${PRODUCT_IDENTITY.displayName} server section cleanly while preserving other settings`, () => {
     const original = [
       "# Keep comment",
       "retries = 3",
@@ -94,7 +97,10 @@ describe("serializeCodexConfiguration", () => {
   it("serializes from scratch when original text is absent or blank", () => {
     const doc = {
       mcp_servers: {
-        [KEY]: { command: "npx", args: ["rea-agents", "mcp"] },
+        [KEY]: {
+          command: "npx",
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
+        },
       },
     };
     const fromUndefined = serializeCodexConfiguration(doc, undefined);
@@ -105,7 +111,7 @@ describe("serializeCodexConfiguration", () => {
 });
 
 describe("serializeGrokConfiguration", () => {
-  it("updates the REA server section while preserving unrelated Grok sections", () => {
+  it(`updates the ${PRODUCT_IDENTITY.displayName} server section while preserving unrelated Grok sections`, () => {
     const original = [
       "# Grok config",
       'theme = "dark"',
@@ -119,7 +125,10 @@ describe("serializeGrokConfiguration", () => {
       theme: "dark",
       mcp_servers: {
         custom: { command: "custom-mcp" },
-        [KEY]: { command: "npx", args: ["rea-agents", "mcp"] },
+        [KEY]: {
+          command: "npx",
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
+        },
       },
     };
 
@@ -131,7 +140,10 @@ describe("serializeGrokConfiguration", () => {
   it("serializes a fresh document when original text is undefined", () => {
     const doc = {
       mcp_servers: {
-        [KEY]: { command: "npx", args: ["rea-agents", "mcp"] },
+        [KEY]: {
+          command: "npx",
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
+        },
       },
     };
     expect(parseClientToml(serializeGrokConfiguration(doc, undefined))).toEqual(

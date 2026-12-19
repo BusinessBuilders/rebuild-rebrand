@@ -18,6 +18,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const PRESERVED_HOME_ENTRIES = new Set([
   "registration-environment.mjs",
@@ -60,7 +61,7 @@ const fixture = async (initial: string) => {
 };
 const original = `${JSON.stringify({
   "amp.mcpServers": {
-    rea: { command: "old", env: { KEEP_ME: "1" } },
+    [BRAND.mcpServerKey]: { command: "old", env: { KEEP_ME: "1" } },
     peer: { command: "peer" },
   },
   theme: "dark",
@@ -98,7 +99,7 @@ cliTest(
         expect((await stat(outcome.backup_path)).mode & 0o777).toBe(0o600);
       expect(JSON.parse(await readFile(f.settings, "utf8"))).toEqual({
         "amp.mcpServers": {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "fixture-server",
             args: ["--mcp"],
             env: { KEEP_ME: "1" },
@@ -203,8 +204,9 @@ cliTest(
       const registered = await run();
       expect(registered.exitCode, registered.stdout).toBe(0);
       expect(
-        JSON.parse(await readFile(f.settings, "utf8"))["amp.mcpServers"].rea
-          .env,
+        JSON.parse(await readFile(f.settings, "utf8"))["amp.mcpServers"][
+          BRAND.mcpServerKey
+        ].env,
       ).toEqual({ KEEP_ME: "1" });
       expect(await readFile(`${f.settings}.rea.backup`, "utf8")).toBe(original);
       await writeFile(f.settings, "broken JSON\n");
@@ -279,7 +281,9 @@ cliTest(
         ok: true,
       });
       expect(
-        JSON.parse(await readFile(f.settings, "utf8"))["amp.mcpServers"].rea,
+        JSON.parse(await readFile(f.settings, "utf8"))["amp.mcpServers"][
+          BRAND.mcpServerKey
+        ],
       ).toMatchObject({ command, args: [], env: { KEEP_ME: "1" } });
     }
   },

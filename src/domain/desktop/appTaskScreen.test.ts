@@ -9,6 +9,7 @@ import {
   readableChanges,
   screenExamplesOf,
 } from "./appTaskScreen.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const SHOWN = {
   id: "shown",
@@ -63,7 +64,7 @@ describe("screen_judge checks", () => {
     if (!parsed.ok) expect(parsed.error).toContain(message);
   });
 
-  it("leaves a screen judge undecided in REA's evaluator, which reads no screen", () => {
+  it(`leaves a screen judge undecided in ${BRAND.shortName}'s evaluator, which reads no screen`, () => {
     const parsed = parse({});
     if (!parsed.ok) throw new Error(parsed.error);
     const [outcome] = evaluateTaskChecks(parsed.value.checks, new Map());

@@ -29,6 +29,7 @@ import {
   workflowGit as git,
   workflowFixtureEnvironment,
 } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 async function commit(directory: string) {
   await git(directory, ["add", "."]);
@@ -1215,9 +1216,7 @@ it("routes license inventories to docs checks and keeps blame-ignore edits forma
     );
   }
   expect(
-    await classifyPaths([
-      ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md",
-    ]),
+    await classifyPaths([`.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`]),
   ).toMatchObject({
     docs: true,
     runtime: true,
@@ -2064,7 +2063,7 @@ it.each([
     { code: true, runtime: true, package: true, apple: false, evm: false },
   ],
   [
-    ".agents/skills/reverse-engineer-anything/SKILL.md",
+    `.agents/skills/${BRAND.skillName}/SKILL.md`,
     {
       code: true,
       runtime: true,

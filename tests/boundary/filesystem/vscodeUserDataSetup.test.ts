@@ -10,6 +10,7 @@ import {
   ownedPackageRegistration,
 } from "../../fixtures/ownedPackageRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("registers VS Code in VSCODE_APPDATA and preserves its configuration", async () => {
   const root = await createTestTempDirectory("rea-vscode-appdata-");
@@ -31,7 +32,7 @@ it("registers VS Code in VSCODE_APPDATA and preserves its configuration", async 
   expect(parse(await readFile(expectedPath, "utf8"))).toMatchObject({
     servers: {
       other: { command: "other" },
-      rea: ownedPackageRegistration,
+      [BRAND.mcpServerKey]: ownedPackageRegistration,
     },
   });
   expect(await readFile(expectedPath, "utf8")).toContain(
@@ -81,7 +82,7 @@ it.each([
     await configureClientConfiguration(client, {}, ownedPackageCommand),
   ).toMatchObject({ status: "configured" });
   expect(parse(await readFile(expectedPath, "utf8"))).toMatchObject({
-    servers: { rea: ownedPackageRegistration },
+    servers: { [BRAND.mcpServerKey]: ownedPackageRegistration },
   });
   await expect(access(join(home, ".config", "Code"))).rejects.toMatchObject({
     code: "ENOENT",

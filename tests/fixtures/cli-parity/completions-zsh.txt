@@ -1,18 +1,18 @@
-$ rea completions zsh
+$ rebuild-rebrand completions zsh
 exit: 0
 --- stdout
-#compdef rea
-_incur_complete_rea() {
+#compdef rebuild-rebrand
+_incur_complete_rebuild_rebrand() {
     local completions=("${(@f)$(
         export _COMPLETE_INDEX=$(( CURRENT - 1 ))
         export COMPLETE="zsh"
-        "rea" -- "${words[@]}" 2>/dev/null
+        "rebuild-rebrand" -- "${words[@]}" 2>/dev/null
     )}")
     if [[ -n $completions ]]; then
         _describe 'values' completions -S ''
     fi
 }
-compdef _incur_complete_rea rea
+compdef _incur_complete_rebuild_rebrand rebuild-rebrand
 <end>
 --- stderr
 <end>

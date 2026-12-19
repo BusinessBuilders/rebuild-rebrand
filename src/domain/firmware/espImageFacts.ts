@@ -30,6 +30,7 @@ import {
   type EspSignedContentDigests,
 } from "./espImageStructures.js";
 import { byteToHex } from "../../kernel/byteToHex.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const SIGNATURE_SLOTS = 3;
 
@@ -147,8 +148,7 @@ export const ESP_IMAGE_LIMITATIONS = {
     sectorEnd: number,
   ): string =>
     `Secure Boot v2 signature sector at offset ${offsetText(sector)} is truncated: the file ends at ${offsetText(fileSize)}, before ${offsetText(sectorEnd)}.`,
-  esp8266InventoryScope:
-    "ESP8266 image inventory reads the 8-byte header, the header-declared segments and the checksum, as esptool v5.6.0 reads an ESP8266 image with magic 0xE9. The caller named the chip; the header does not record it. Segments are not classified: ESP-IDF's should_map and should_load describe ESP32-family bootloaders, and REA models neither the ESP8266 ROM bootloader nor a second-stage loader. Code is not disassembled.",
+  esp8266InventoryScope: `ESP8266 image inventory reads the 8-byte header, the header-declared segments and the checksum, as esptool v5.6.0 reads an ESP8266 image with magic 0xE9. The caller named the chip; the header does not record it. Segments are not classified: ESP-IDF's should_map and should_load describe ESP32-family bootloaders, and ${BRAND.shortName} models neither the ESP8266 ROM bootloader nor a second-stage loader. Code is not disassembled.`,
   esp8266SegmentLengthUnaligned: (index: number, length: number): string =>
     `ESP8266 image segment ${String(index)} length ${offsetText(length)} is not a multiple of 4; esptool does not write such a segment.`,
   esp8266SuspiciousSegment: (

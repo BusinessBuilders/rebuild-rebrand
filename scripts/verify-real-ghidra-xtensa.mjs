@@ -58,6 +58,9 @@ import {
 } from "./lib/verifier-run.mjs";
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
 import { requireLaneToolchain } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length !== 2)
   throw new Error("Usage: node scripts/verify-real-ghidra-xtensa.mjs");
@@ -163,7 +166,7 @@ try {
   assert.deepEqual(
     resolved.value.xtensa,
     independent.xtensa,
-    "REA ELF interpretation disagrees with readelf",
+    `${brand.shortName} ELF interpretation disagrees with readelf`,
   );
   const symbol = (name) => hex(XTENSA_FIXTURE_SYMBOLS[name].address);
   const assertProfile = (profile, abi = "windowed") => {

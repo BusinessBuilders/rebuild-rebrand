@@ -16,6 +16,7 @@ import {
   webSourceLocationFixture,
 } from "../fixtures/webSourceLocation.js";
 import { createMcpSchemaValidation } from "../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 vi.mock("../../src/platform/HostPlatform.js", () => ({
   HOST_PLATFORM: Object.freeze({ platform: "win32", architecture: "x64" }),
@@ -129,7 +130,7 @@ it("reports a missing Windows native control as an unavailable capability", asyn
       ),
       remediation: {
         action: expect.stringContaining(
-          "matching current Windows x64 REA package",
+          `matching current Windows x64 ${BRAND.shortName} package`,
         ),
       },
       details: {

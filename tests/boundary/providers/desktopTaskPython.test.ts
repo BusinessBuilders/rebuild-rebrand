@@ -30,6 +30,7 @@ import {
 } from "../../../src/domain/desktop/appTaskReaders.js";
 import { appStateViews } from "../../../src/domain/desktop/appStateViews.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const STUB_CLIENT = `
 def find_child(card, name):
@@ -856,7 +857,7 @@ it.each([
   [{ exec: false }, "offers no urn:agentenv:computer-exec/v1"],
   [
     { answers: { ...ANSWERS, layers: "Traceback (most recent call last)\n" } },
-    "REA's reader runner",
+    `${BRAND.shortName}'s reader runner`,
   ],
 ])(
   "raises rather than grading when the readers cannot be run (%j)",

@@ -28,6 +28,7 @@ import {
   fileInspectionTest,
 } from "../support/mcp/fileInspection.js";
 import { callStructured } from "../support/mcp/mcpFixture.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const operation = "inspect_v8_code_cache";
 const outputSchema = toolContract(operation).outputSchema.safeExtend({
@@ -276,7 +277,7 @@ fileInspectionTest(
     const remediation = (refused.json as { remediation?: { action?: string } })
       .remediation?.action;
     expect(remediation).toContain("--max-file-bytes");
-    expect(remediation).toContain("rea inspect-v8-code-cache");
+    expect(remediation).toContain(`${BRAND.cliCommand} inspect-v8-code-cache`);
 
     const admitted = await inspect(
       root,

@@ -9,6 +9,7 @@ import { expect, it } from "vitest";
 import { analyzeInterfaceBuilderBundle } from "../../../src/artifacts/apple/InterfaceBuilderAnalysis.js";
 import { inspectBundleKeyedArchive } from "../../../src/artifacts/apple/KeyedArchiveReader.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const archive = build({
   $archiver: "NSKeyedArchiver",
@@ -121,7 +122,10 @@ it("reports a dictionary key an Interface Builder archive declares twice", async
   expect(result.documents).toHaveLength(1);
   expect(result.limitations).toContainEqual(
     expect.stringMatching(
-      /^Panel\.nib: 1 dictionary\(ies\) declare a key more than once \("\$archiver"\)\. REA kept the last value/u,
+      new RegExp(
+        String.raw`^Panel\.nib: 1 dictionary\(ies\) declare a key more than once \("\$archiver"\)\. ${BRAND.shortName} kept the last value`,
+        "u",
+      ),
     ),
   );
 });

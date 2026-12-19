@@ -36,6 +36,7 @@ import {
   type McubootHeaderFields,
   type ParsedMcubootTlvArea,
 } from "../domain/firmware/mcuboot.js";
+import { BRAND } from "../generatedBrand.js";
 
 const READ_CHUNK_BYTES = 64 * 1024;
 type McubootEntry = PositionalArtifactEntry & {
@@ -213,7 +214,9 @@ export class McubootArtifactReader extends PositionalArtifactReader<McubootMetad
         declaredSize: header.imageSize,
         encrypted,
         limitations: encrypted
-          ? ["MCUboot payload is encrypted and is not decrypted by REA."]
+          ? [
+              `MCUboot payload is encrypted and is not decrypted by ${BRAND.shortName}.`,
+            ]
           : [],
       }),
       ...(protectedArea === undefined

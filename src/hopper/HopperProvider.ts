@@ -93,6 +93,7 @@ import {
   HOPPER_PROVIDER_IDENTITY,
 } from "./HopperProviderMetadata.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class HopperProvider implements AnalysisProviderCandidate {
   private readonly environment: Readonly<NodeJS.ProcessEnv>;
@@ -189,8 +190,7 @@ export class HopperProvider implements AnalysisProviderCandidate {
       return {
         status: "unsupported",
         code: "target_kind_unsupported",
-        reason:
-          "This Hopper macOS launcher cannot start REA's analysis bridge when opening a saved Hopper database. Open an executable target instead; saved-database analysis is unavailable until Hopper exposes a database launch route that runs the bridge script.",
+        reason: `This Hopper macOS launcher cannot start ${BRAND.shortName}'s analysis bridge when opening a saved Hopper database. Open an executable target instead; saved-database analysis is unavailable until Hopper exposes a database launch route that runs the bridge script.`,
         diagnostics,
       };
     if (target.kind === "database")
@@ -469,8 +469,8 @@ export class HopperProvider implements AnalysisProviderCandidate {
             ? []
             : [
                 preparedImage === undefined
-                  ? "REA loaded a digest-verified private executable copy. Evidence identifies the selected original source; Hopper document names describe the private image. The owned image and its Hopper document close together."
-                  : "REA loaded a verified thin Mach-O image prepared from the original source. Identity and file offsets refer to the original file. The owned temporary image and its Hopper document close together, including on MCP shutdown.",
+                  ? `${BRAND.shortName} loaded a digest-verified private executable copy. Evidence identifies the selected original source; Hopper document names describe the private image. The owned image and its Hopper document close together.`
+                  : `${BRAND.shortName} loaded a verified thin Mach-O image prepared from the original source. Identity and file offsets refer to the original file. The owned temporary image and its Hopper document close together, including on MCP shutdown.`,
               ]),
           ...(encryption?.limitations ?? []),
           ...hopperOperationLimitations(

@@ -165,8 +165,7 @@ export const configureClientConfiguration = async (
     return {
       status: "failed",
       reason: "registration_ownership",
-      detail:
-        "The running REA entrypoint could not be identified; run setup from an installed REA command.",
+      detail: `The running ${PRODUCT_IDENTITY.displayName} entrypoint could not be identified; run setup from an installed ${PRODUCT_IDENTITY.displayName} command.`,
     };
   if (client.configPathError !== undefined)
     return { status: "failed", reason: "path" };
@@ -784,7 +783,7 @@ export const clientRefreshRefusal = async (
     if (discovered !== undefined)
       return {
         alignment: "unknown",
-        remediation: `${discovered.origin} sets ${discovered.settings.join(", ")} in REA's ${PRODUCT_IDENTITY.mcpServerKey} registration for ${client.configPath}; setup discovers ${discovered.settings.length === 1 ? "that setting" : "those settings"} from the installed providers and update does not, so REA cannot tell whether this registration is current. Run ${PRODUCT_IDENTITY.cliBinary} setup to check and refresh it.`,
+        remediation: `${discovered.origin} sets ${discovered.settings.join(", ")} in ${PRODUCT_IDENTITY.displayName}'s ${PRODUCT_IDENTITY.mcpServerKey} registration for ${client.configPath}; setup discovers ${discovered.settings.length === 1 ? "that setting" : "those settings"} from the installed providers and update does not, so ${PRODUCT_IDENTITY.displayName} cannot tell whether this registration is current. Run ${PRODUCT_IDENTITY.cliBinary} setup to check and refresh it.`,
       };
     return refresh.value.refusal === undefined
       ? undefined
@@ -1082,7 +1081,7 @@ const inlineOverrideRemediation = (
   client: SetupClient,
   origin: ClientInlineConfiguration["origin"],
 ): string =>
-  `${origin} overrides REA's ${PRODUCT_IDENTITY.mcpServerKey} registration in ${client.configPath}, and REA does not edit it. Remove the ${PRODUCT_IDENTITY.mcpServerKey} server from ${origin} or make it match, then rerun setup.`;
+  `${origin} overrides ${PRODUCT_IDENTITY.displayName}'s ${PRODUCT_IDENTITY.mcpServerKey} registration in ${client.configPath}, and ${PRODUCT_IDENTITY.displayName} does not edit it. Remove the ${PRODUCT_IDENTITY.mcpServerKey} server from ${origin} or make it match, then rerun setup.`;
 
 const dshEditabilityBlocker = (
   client: SetupClient,

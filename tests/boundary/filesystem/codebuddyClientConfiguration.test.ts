@@ -7,6 +7,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -42,9 +43,7 @@ describe("CodeBuddy configuration paths", () => {
       skillDestinations("/home/a", ["codebuddy"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".codebuddy", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".codebuddy", "skills", BRAND.skillName)]);
   });
 });
 

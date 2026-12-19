@@ -9,6 +9,7 @@ import {
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { snapshotEnvironment } from "../process/snapshotEnvironment.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface ValidatedRegistrationEnvironment {
   readonly configuration: Environment;
@@ -43,9 +44,12 @@ export const validateRegistrationEnvironment = (
   ];
   if (seedIssues.length > 0)
     return err(
-      new ConfigurationError("Invalid REA environment configuration", {
-        settings: seedIssues,
-      }),
+      new ConfigurationError(
+        `Invalid ${BRAND.shortName} environment configuration`,
+        {
+          settings: seedIssues,
+        },
+      ),
     );
   return ok({
     configuration: validated.value,

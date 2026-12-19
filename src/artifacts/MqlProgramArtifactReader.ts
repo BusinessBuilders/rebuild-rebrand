@@ -22,9 +22,9 @@ import {
   positionalRegionEntry,
   type PositionalArtifactEntries,
 } from "./PositionalArtifactReader.js";
+import { BRAND } from "../generatedBrand.js";
 
-const OPAQUE_ENTRY =
-  "Stored bytes as found in the file. REA does not decode, decompress or decrypt them, and their encoding is unknown.";
+const OPAQUE_ENTRY = `Stored bytes as found in the file. ${BRAND.shortName} does not decode, decompress or decrypt them, and their encoding is unknown.`;
 const GAP_SCAN_CHUNK_BYTES = 64 * 1024;
 
 export class MqlProgramArtifactReader extends PositionalArtifactReader<MqlProgramMetadata> {

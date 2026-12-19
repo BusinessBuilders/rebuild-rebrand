@@ -13,6 +13,7 @@ import {
   renderMcpHttpHelp,
   validateMcpHttpCommand,
 } from "../../../src/main/mcpHttpArguments.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const httpCommand = (args: readonly string[]) => {
   const entry = classifyCliEntrypoint(["mcp", ...args], {});
@@ -61,7 +62,7 @@ describe("rea mcp --http arguments", () => {
 
   it("renders help from the option schema without Incur global options", () => {
     const help = renderMcpHttpHelp();
-    expect(help).toContain("rea mcp --http");
+    expect(help).toContain(`${BRAND.cliCommand} mcp --http`);
     expect(help).toContain("--host");
     expect(help).toContain("--port");
     expect(help).toContain("MCP_PORT");

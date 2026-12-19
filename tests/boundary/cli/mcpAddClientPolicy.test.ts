@@ -14,6 +14,7 @@ import { mcpRegistrationReportSchema } from "../../../src/contracts/mcpRegistrat
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "mcp add reports each selected client's own refusal without writing settings or backups",
@@ -30,13 +31,12 @@ cliTest(
       {
         client: "opencode",
         path: join(home, ".config", "opencode", "opencode.json"),
-        original:
-          '{"mcp":{"rea":{"type":"local","command":["rea","mcp"],"environment":{"EXAMPLE_SETTING":17}}}}\n',
+        original: `{"mcp":{"${BRAND.mcpServerKey}":{"type":"local","command":["${BRAND.cliCommand}","mcp"],"environment":{"EXAMPLE_SETTING":17}}}}\n`,
         reason: "environment.EXAMPLE_SETTING",
       },
     ];
     await mkdir(dirname(system), { recursive: true });
-    await writeFile(system, '{"mcp":{"excluded":["rea"]}}\n');
+    await writeFile(system, `{"mcp":{"excluded":["${BRAND.mcpServerKey}"]}}\n`);
     for (const { path, original } of clients) {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, original);
@@ -96,7 +96,11 @@ cliTest(
     const higher = join(project, ".opencode", "opencode.json");
     const local = (command: string) =>
       JSON.stringify({
-        mcp: { servers: { rea: { type: "local", command: [command, "mcp"] } } },
+        mcp: {
+          servers: {
+            [BRAND.mcpServerKey]: { type: "local", command: [command, "mcp"] },
+          },
+        },
       });
     const original = local("previous-direct-launcher");
     const overriding = local("nested-launcher");
@@ -127,7 +131,11 @@ cliTest(
       0,
     );
     expect(JSON.parse(await readFile(selected, "utf8"))).toMatchObject({
-      mcp: { servers: { rea: { command: ["rea", "mcp"] } } },
+      mcp: {
+        servers: {
+          [BRAND.mcpServerKey]: { command: [BRAND.cliCommand, "mcp"] },
+        },
+      },
     });
     expect(await readFile(`${selected}.rea.backup`, "utf8")).toBe(original);
 
@@ -139,7 +147,7 @@ cliTest(
     expect(
       JSON.parse(await readFile(join(fresh, "opencode.jsonc"), "utf8")),
     ).toMatchObject({
-      mcp: { rea: { command: ["rea", "mcp"] } },
+      mcp: { [BRAND.mcpServerKey]: { command: [BRAND.cliCommand, "mcp"] } },
     });
   },
 );
@@ -193,8 +201,7 @@ cliTest.skipIf(process.platform === "win32")(
     const project = join(root, "project");
     const selected = join(project, "opencode.jsonc");
     const higher = join(project, ".opencode", "opencode.json");
-    const original =
-      '{"mcp":{"servers":{"rea":{"type":"local","command":["previous-direct-launcher","mcp"]}}}}';
+    const original = `{"mcp":{"servers":{"${BRAND.mcpServerKey}":{"type":"local","command":["previous-direct-launcher","mcp"]}}}}`;
     await mkdir(join(project, ".git"), { recursive: true });
     await mkdir(dirname(higher));
     await writeFile(selected, original);
@@ -213,7 +220,11 @@ cliTest.skipIf(process.platform === "win32")(
     });
     expect(await readlink(higher)).toBe(selected);
     expect(JSON.parse(await readFile(higher, "utf8"))).toMatchObject({
-      mcp: { servers: { rea: { command: ["rea", "mcp"] } } },
+      mcp: {
+        servers: {
+          [BRAND.mcpServerKey]: { command: [BRAND.cliCommand, "mcp"] },
+        },
+      },
     });
     expect(await readFile(`${selected}.rea.backup`, "utf8")).toBe(original);
   },
@@ -239,7 +250,7 @@ cliTest(
           "--agent",
           "pi",
           "--command",
-          "rea mcp",
+          `${BRAND.cliCommand} mcp`,
           "--json",
         ],
         cwd: project,
@@ -273,7 +284,7 @@ cliTest(
     expect(JSON.parse(await readFile(config, "utf8"))).toMatchObject({
       mcpServers: {
         peer: { command: "peer" },
-        rea: { command: "rea", args: ["mcp"] },
+        [BRAND.mcpServerKey]: { command: BRAND.cliCommand, args: ["mcp"] },
       },
     });
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
@@ -293,7 +304,7 @@ const addOpenCodeProject = (
       "--agent",
       "opencode",
       "--command",
-      "rea mcp",
+      `${BRAND.cliCommand} mcp`,
       "--json",
     ],
     cwd,
@@ -317,7 +328,7 @@ cliTest.for(["global", "project"] as const)(
       "--agent",
       "mastra",
       "--command",
-      "rea mcp",
+      `${BRAND.cliCommand} mcp`,
       "--json",
       ...(scope === "global" ? [] : ["--no-global"]),
     ];
@@ -348,7 +359,9 @@ cliTest.for(["global", "project"] as const)(
     });
     expect(enabled.exitCode, enabled.stdout).toBe(0);
     expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({
-      mcpServers: { rea: { command: "rea", args: ["mcp"] } },
+      mcpServers: {
+        [BRAND.mcpServerKey]: { command: BRAND.cliCommand, args: ["mcp"] },
+      },
     });
   },
 );

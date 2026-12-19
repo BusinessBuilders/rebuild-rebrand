@@ -1,4 +1,5 @@
 import { currentClientRegistrationCommand } from "../../src/application/ClientRegistrationIdentity.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export const codexToolPolicy = {
   default_tools_approval_mode: "prompt",
@@ -36,7 +37,7 @@ export const codexToolPolicySource = (
         'model = "caller-model"',
         "[mcp_servers.other]",
         'command = "other"',
-        "[mcp_servers.rea]",
+        `[mcp_servers.${BRAND.mcpServerKey}]`,
         `command = ${JSON.stringify(command)}`,
         `args = ${JSON.stringify(args)}`,
         "startup_timeout_ms = 75500",
@@ -49,16 +50,16 @@ export const codexToolPolicySource = (
         "supports_parallel_tool_calls = false",
         'cwd = "/caller/working-directory"',
         'future_policy = { label = "retain this client setting", weight = 2.0, offset = -0.0 }',
-        "[mcp_servers.rea.env]",
+        `[mcp_servers.${BRAND.mcpServerKey}.env]`,
         'CALLER_SETTING = "kept exactly"',
-        "[mcp_servers.rea.tools.binary_session]",
+        `[mcp_servers.${BRAND.mcpServerKey}.tools.binary_session]`,
         'approval_mode = "approve" # caller approval',
         "output_token_limit = 9007199254740993",
-        '[mcp_servers.rea.tools."inspect.binary"]',
+        `[mcp_servers.${BRAND.mcpServerKey}.tools."inspect.binary"]`,
         'approval_mode = "auto"',
-        '[mcp_servers.rea.tools."run/script"]',
+        `[mcp_servers.${BRAND.mcpServerKey}.tools."run/script"]`,
         'approval_mode = "writes"',
-        "[mcp_servers.rea.tools.__proto__]",
+        `[mcp_servers.${BRAND.mcpServerKey}.tools.__proto__]`,
         'approval_mode = "prompt"',
         "future_option = true",
         "",

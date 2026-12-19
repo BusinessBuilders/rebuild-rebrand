@@ -43,6 +43,7 @@ import {
   macosMajorVersion,
   macosVersionMeetsMinimum,
 } from "../domain/macosVersion.js";
+import { BRAND } from "../generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 const MACOS_TOOLS = {
@@ -597,7 +598,7 @@ const macHopperIncomparableMinimumDetail = (
   declared: string,
   hostVersion: string,
 ): string =>
-  `The signed Hopper application declares LSMinimumSystemVersion ${JSON.stringify(declared)}, which REA cannot compare with macOS ${hostVersion}. Nothing was copied.`;
+  `The signed Hopper application declares LSMinimumSystemVersion ${JSON.stringify(declared)}, which ${BRAND.shortName} cannot compare with macOS ${hostVersion}. Nothing was copied.`;
 
 const minimumSystemVersionSchema = z.looseObject({
   LSMinimumSystemVersion: z.string().optional(),

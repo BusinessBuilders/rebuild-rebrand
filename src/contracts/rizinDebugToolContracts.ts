@@ -8,6 +8,7 @@ import { absoluteLocalPathStringSchema } from "../domain/localPath.js";
 import type { ToolContract } from "./toolContractTypes.js";
 import { evidenceResultOf } from "./toolOutputSchemaPrimitives.js";
 import { toolContractMetadata, toolEffects } from "./toolEffects.js";
+import { BRAND } from "../generatedBrand.js";
 
 const sessionId = z.string().uuid();
 const commandResult = z.strictObject({
@@ -135,8 +136,7 @@ export const RIZIN_DEBUG_TOOL_CONTRACTS = [
       }),
     ),
     kind: "native-provider",
-    description:
-      "Close the REA-owned Rizin debugger after verifying no inferior remains, detaching one with a verified caller-selected TTY output sink, or terminating the debugger when a desynchronized command transport cannot resynchronize. A detached target may continue running, read from and write to that TTY; a target whose detach was not verified may keep running with unknown state and output route. REA never signals an inferior based on PID or path. target_state reports what cleanup established: none_observed, detached, exited, or unknown when the debugger was terminated without a verified detach. In a shared MCP server, this admitted close retires any active binary-analysis session; after target effects have settled, call open_binary before further analysis. If Ghidra is active, call close_binary first.",
+    description: `Close the ${BRAND.shortName}-owned Rizin debugger after verifying no inferior remains, detaching one with a verified caller-selected TTY output sink, or terminating the debugger when a desynchronized command transport cannot resynchronize. A detached target may continue running, read from and write to that TTY; a target whose detach was not verified may keep running with unknown state and output route. ${BRAND.shortName} never signals an inferior based on PID or path. target_state reports what cleanup established: none_observed, detached, exited, or unknown when the debugger was terminated without a verified detach. In a shared MCP server, this admitted close retires any active binary-analysis session; after target effects have settled, call open_binary before further analysis. If Ghidra is active, call close_binary first.`,
     inputSchema: z.strictObject({ session_id: sessionId }),
     outputSchema: z.strictObject({
       target_state: z.enum(INFERIOR_DISPOSITIONS),

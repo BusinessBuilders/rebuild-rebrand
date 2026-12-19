@@ -5,16 +5,17 @@ import type {
   ManagedNativeBoundaryInspection,
 } from "../../domain/managed/managedArtifact.js";
 import type { InspectMacho } from "../../domain/native/nativeInspection.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const MANAGED_STATIC_EXAMPLE_PROVIDER = {
   id: "rea-dotnet-static",
-  name: "REA managed static analysis provider",
+  name: `${BRAND.shortName} managed static analysis provider`,
   version: "1",
 } as const;
 
 const NATIVE_EXAMPLE_PROVIDER = {
   id: "native-macos",
-  name: "REA native macOS provider",
+  name: `${BRAND.shortName} native macOS provider`,
   version: "1",
 } as const;
 

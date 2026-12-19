@@ -29,6 +29,7 @@ import { AnalysisInputError } from "../../../src/domain/analysisErrorCore.js";
 import { CutterBridgeService } from "../../../src/cutter/CutterBridgeService.js";
 import { cutterDiscoveryLimitations } from "../../../src/domain/cutterDiscovery.js";
 import { MINIMUM_BRIDGE_MAX_REQUEST_BYTES } from "../../../src/domain/analysisResourceLimits.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const CANCELLATION_WINDOW_MS = 5_000;
 
@@ -409,7 +410,9 @@ describe("CutterBridgeClient: plugin source identity", () => {
           _tag: "AnalysisCapabilityUnavailableError",
           operation: "list_cutter_sessions",
           cause: missing,
-          remediationAction: expect.stringContaining("Reinstall REA"),
+          remediationAction: expect.stringContaining(
+            `Reinstall ${BRAND.shortName}`,
+          ),
         });
         expect(status.requestText()).toBe("");
 

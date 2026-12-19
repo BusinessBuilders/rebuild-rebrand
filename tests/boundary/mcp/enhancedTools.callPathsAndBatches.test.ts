@@ -28,6 +28,7 @@ import {
   createFixtureProviderIdentity,
   observed as ok,
 } from "../../fixtures/analysisExecution.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 afterEach(closeEnhancedToolResources);
 
@@ -137,7 +138,7 @@ describe("enhanced MCP graph caveats", () => {
     });
     expect(graph.structuredContent).toMatchObject({
       limitations: [
-        "Derived by an REA composed workflow.",
+        `Derived by an ${BRAND.shortName} composed workflow.`,
         `Fixture analysis provider (fixture 1) procedure_callees: ${caveat}`,
         `Fixture analysis provider (fixture 1) procedure_callees: ${leafCaveat}`,
       ],
@@ -631,7 +632,10 @@ describe("enhanced MCP batches", () => {
             category: "execution_failure",
             details: { operation: "decompile", reason: "failed" },
             message: expect.stringMatching(
-              /result REA could not read.*repeating the unchanged request.*not expected to succeed/i,
+              new RegExp(
+                String.raw`result ${BRAND.shortName} could not read.*repeating the unchanged request.*not expected to succeed`,
+                "i",
+              ),
             ),
             retryable: false,
             retry_class: "never",

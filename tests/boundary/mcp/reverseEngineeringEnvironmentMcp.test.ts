@@ -51,7 +51,7 @@ const executeRizinCommand = async (
   return response;
 };
 
-it("uses the captured server environment to resolve reverse-engineering providers", async () => {
+it("uses the captured server environment to resolve tool command providers", async () => {
   const directory = await createTestTempDirectory("rea-provider-environment-");
   const provider = join(directory, "selected-rizin");
   const artifact = join(directory, "fixture.bin");

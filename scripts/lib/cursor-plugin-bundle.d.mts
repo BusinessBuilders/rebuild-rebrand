@@ -16,12 +16,12 @@ export interface CursorPluginBundleInput {
     readonly mcpServers?: unknown;
   };
   readonly mcp: {
-    readonly mcpServers?: {
-      readonly rea?: {
-        readonly command?: string;
-        readonly args?: readonly string[];
-      };
-    };
+    readonly mcpServers?: Readonly<
+      Record<
+        string,
+        { readonly command?: string; readonly args?: readonly string[] }
+      >
+    >;
   };
   readonly packageVersion: string;
   readonly skillContent?: string;
@@ -38,12 +38,12 @@ export interface CursorPluginInspection {
     readonly version: string;
   };
   readonly mcp: {
-    readonly mcpServers: {
-      readonly rea: {
-        readonly command: string;
-        readonly args: readonly string[];
-      };
-    };
+    readonly mcpServers: Readonly<
+      Record<
+        string,
+        { readonly command: string; readonly args: readonly string[] }
+      >
+    >;
   };
   readonly packageVersion: string;
   readonly issues: readonly CursorPluginBundleIssue[];

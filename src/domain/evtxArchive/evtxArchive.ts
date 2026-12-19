@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { digestSchema, prefixedDigestSchema } from "../digests.js";
 import { localPathStringSchema } from "../localPath.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const EVTX_ARCHIVE_MAX_FILE_BYTES = 64 * 1024 * 1024;
 export const EVTX_ARCHIVE_MAX_RECORDS = 20_000;
@@ -9,7 +10,7 @@ export const EVTX_ARCHIVE_MAX_DIAGNOSTICS = 10_000;
 export const EVTX_ARCHIVE_OPERATION = "inspect_evtx_archive" as const;
 export const EVTX_ARCHIVE_PROVIDER = {
   id: "rea-evtx-archive",
-  name: "REA offline Windows event log inventory",
+  name: `${BRAND.shortName} offline Windows event log inventory`,
   version: "1",
 } as const;
 

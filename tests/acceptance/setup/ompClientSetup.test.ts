@@ -4,6 +4,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 for (const [variable, profile] of [
   ["OMP_PROFILE", "Bad Name"],
@@ -113,6 +114,6 @@ cliTest(
     expect(result.json).toMatchObject({ status: "ready" });
     expect(
       JSON.parse(await readFile(join(agent, "mcp.json"), "utf8")),
-    ).toHaveProperty("mcpServers.rea");
+    ).toHaveProperty(`mcpServers.${BRAND.mcpServerKey}`);
   },
 );

@@ -19,6 +19,7 @@ import {
   type AnalysisErrorOptions,
   type ExclusiveLimitOrRemediation,
 } from "./analysisErrorBase.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class AnalysisTargetFailureError extends AnalysisError {
   readonly _tag = "AnalysisTargetFailureError";
@@ -576,11 +577,10 @@ export type OwnerCancellationKind =
 const OWNER_CANCELLATION_MESSAGES: Readonly<
   Record<OwnerCancellationKind, string>
 > = {
-  "owner-closed": "REA closed the owner of this operation before it completed",
-  "startup-owner-closed":
-    "REA closed the owner of this operation before it completed",
-  "deadline-elapsed": "An internal REA bound on this operation elapsed",
-  "no-longer-needed": "REA stopped work whose result is no longer needed",
+  "owner-closed": `${BRAND.shortName} closed the owner of this operation before it completed`,
+  "startup-owner-closed": `${BRAND.shortName} closed the owner of this operation before it completed`,
+  "deadline-elapsed": `An internal ${BRAND.shortName} bound on this operation elapsed`,
+  "no-longer-needed": `${BRAND.shortName} stopped work whose result is no longer needed`,
 };
 
 export class OwnerCancellation extends Error {

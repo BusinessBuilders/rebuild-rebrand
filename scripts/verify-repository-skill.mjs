@@ -12,6 +12,9 @@ import {
   pathExists,
   runSettledConcurrent,
 } from "./lib/verify-package-core.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const lockedSkillsCli = async (commands, root, workspace) => {
   const tool = join(workspace, "skills-cli");
@@ -85,7 +88,7 @@ export async function verifyRepositorySkill({ root, workspace, commands }) {
       "add",
       snapshot,
       "--skill",
-      "reverse-engineer-anything",
+      brand.skillName,
       "--agent",
       "codex",
       "--yes",
@@ -105,16 +108,13 @@ export async function verifyRepositorySkill({ root, workspace, commands }) {
       timeout: 120_000,
     },
   );
-  const authoredRoot = join(
-    snapshot,
-    ".agents/skills/reverse-engineer-anything",
-  );
+  const authoredRoot = join(snapshot, `.agents/skills/${brand.skillName}`);
   const installedSkills = join(consumer, ".agents/skills");
-  const installedRoot = join(installedSkills, "reverse-engineer-anything");
+  const installedRoot = join(installedSkills, brand.skillName);
   const files = await filePaths(authoredRoot);
   if (
     JSON.stringify(await readdir(installedSkills)) !==
-      JSON.stringify(["reverse-engineer-anything"]) ||
+      JSON.stringify([brand.skillName]) ||
     JSON.stringify(await filePaths(installedRoot)) !== JSON.stringify(files)
   )
     throw new Error(

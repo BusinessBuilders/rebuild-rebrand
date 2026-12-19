@@ -16,6 +16,7 @@ import { parseExactJson } from "../../../src/domain/exactJsonNumber.js";
 import { runReaderHere } from "../../../src/desktop/TaskReaderProcess.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { processHasStopped } from "../../support/process/observePosixProcess.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execute = promisify(execFile);
 const NOTE = "Documents/today.txt";
@@ -418,7 +419,7 @@ it("stops a reader once it has printed more than 1 MiB, rather than at its timeo
     await run(home, {
       id: "flood",
       file: NOTE,
-      argv: ["sh", "-c", "yes 'REA x'; : {file}"],
+      argv: ["sh", "-c", `yes '${BRAND.shortName} x'; : {file}`],
       output: "lines",
       timeout_s: 30,
     }),

@@ -103,6 +103,17 @@ const prompts = brand.defaultPrompts.map((prompt) =>
   formatBrand(brand, prompt),
 );
 
+const PACKAGED_BRAND_FILES = ["brand/brand.json", "scripts/lib/brand.mjs"];
+const packagedFiles = (files) => {
+  const kept = files.map((file) =>
+    /^assets\/[^/]+-plugin\.png$/u.test(file) ? brand.pluginIcon : file,
+  );
+  return [
+    ...kept,
+    ...PACKAGED_BRAND_FILES.filter((file) => !kept.includes(file)),
+  ];
+};
+
 const property = (key, value) => {
   const line = `  ${key}: ${value},`;
   return line.length <= 80 ? line : `  ${key}:\n    ${value},`;
@@ -111,6 +122,7 @@ const brandModule = [
   ["fullName", brand.fullName],
   ["shortName", brand.shortName],
   ["technicalName", brand.technicalName],
+  ["packageName", brand.npmName],
   ["tagline", brand.tagline],
   ["description", brand.description],
   ["cliCommand", brand.cliCommand],
@@ -151,6 +163,7 @@ await ensureJson("package.json", (value) => ({
   bugs: { ...value.bugs, url: brand.issuesUrl },
   keywords: brand.keywords,
   bin,
+  files: packagedFiles(value.files),
 }));
 
 await ensureJson("package-lock.json", (value) => {
@@ -286,6 +299,41 @@ COMMAND=${quote(brand.cliCommand)}
 REPOSITORY=${quote(brand.repositorySlug)}
 `,
   ),
+);
+
+const WORKFLOW_EXAMPLE = "examples/github-actions/rea-analysis.yml";
+const workflowExample = await readFile(join(root, WORKFLOW_EXAMPLE), "utf8");
+const workflowLines = [
+  [
+    /^name: .* static analysis example"?$/mu,
+    () =>
+      `name: ${JSON.stringify(`${brand.shortName} static analysis example`)}`,
+  ],
+  [
+    /^(\s*- name: )"?Install pinned .*$/mu,
+    (_line, lead) =>
+      `${lead}${JSON.stringify(`Install pinned ${brand.shortName}`)}`,
+  ],
+  [
+    /--save-exact \S+@(\S+) # x-release-please-version/u,
+    (_line, pinned) =>
+      `--save-exact ${brand.npmName}@${pinned} # x-release-please-version`,
+  ],
+  [
+    /^(\s*)\S+ analyze-javascript-application /mu,
+    (_line, lead) =>
+      `${lead}${brand.cliCommand} analyze-javascript-application `,
+  ],
+];
+await ensureText(
+  WORKFLOW_EXAMPLE,
+  workflowLines.reduce((text, [pattern, replacement]) => {
+    if (!pattern.test(text))
+      throw new Error(
+        `${WORKFLOW_EXAMPLE} no longer holds the line matching ${String(pattern)}`,
+      );
+    return text.replace(pattern, replacement);
+  }, workflowExample),
 );
 
 await access(join(root, brand.pluginIcon)).catch((cause) => {

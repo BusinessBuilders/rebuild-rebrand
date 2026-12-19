@@ -76,6 +76,7 @@ import {
   nativeMatchingDetails,
 } from "../fixtures/nativeFunctionMatching.js";
 import { createMcpSchemaValidation } from "../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const expectUnexpectedToolFailure = (
   response: Awaited<ReturnType<Client["callTool"]>>,
@@ -236,7 +237,7 @@ const activeRuntimeFixture = () => {
     result,
     {
       id: "rea-playwright-electron-active",
-      name: "REA Playwright active Electron observation provider",
+      name: `${BRAND.shortName} Playwright active Electron observation provider`,
       version: "1",
     },
     input,

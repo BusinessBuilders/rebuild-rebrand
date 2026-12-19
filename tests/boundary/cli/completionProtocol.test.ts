@@ -3,13 +3,14 @@ import { promisify } from "node:util";
 import { expect, it } from "vitest";
 
 import { bashCompletionScript } from "../../../src/cli/completionProtocol.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execute = promisify(execFile);
 
 it.skipIf(process.platform === "win32")(
   "registers and invokes dynamic candidates in the host Bash",
   async () => {
-    const script = bashCompletionScript("rea");
+    const script = bashCompletionScript(BRAND.cliCommand);
     const { stdout, stderr } = await execute(
       "bash",
       [
@@ -52,7 +53,7 @@ it.skipIf(process.platform === "win32")(
 }
 compopt() { echo 'unexpected compopt' >&2; return 1; }
 type() { [[ "$1" != compopt ]] && builtin type "$@"; }
-${bashCompletionScript("rea")}
+${bashCompletionScript(BRAND.cliCommand)}
 builtin complete -p rea || exit
 rea() { printf 'group\\001\\013'; }
 COMP_WORDS=(rea gr)

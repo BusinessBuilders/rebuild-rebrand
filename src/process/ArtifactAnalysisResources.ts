@@ -44,6 +44,7 @@ import type {
   AnalysisLimit,
   AnalysisParameterLimit,
 } from "../domain/analysisSettings.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const ARTIFACT_PRODUCER_LIMITATION =
   "Linux prlimit enforces the reported per-process address-space, per-file and CPU limits before execution with no core dumps, preserving tighter inherited soft and hard limits. Input, command deadline and retained output budgets are reported in limits; producer_limits can change their requested defaults on the next call without restart. Output overflow fails. Parser and transport bounds remain independent. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted.";
@@ -484,7 +485,7 @@ export class ArtifactAnalysisResources {
           limits: effectiveLimits === undefined ? null : { ...effectiveLimits },
           recovery: {
             retryable: true,
-            remediationAction: `${reported} REA retains the tighter inherited limit. Review producer_limits.${signal === "SIGXFSZ" ? "file_bytes" : "cpu_seconds"} for a new call; a higher requested policy cannot raise a tighter inherited soft or hard limit. No REA restart is needed for a per-call update. A smaller artifact may finish inside the retained limit. The signal does not prove that ceiling was exhausted, so an unchanged retry may succeed or may fail the same way.`,
+            remediationAction: `${reported} ${BRAND.shortName} retains the tighter inherited limit. Review producer_limits.${signal === "SIGXFSZ" ? "file_bytes" : "cpu_seconds"} for a new call; a higher requested policy cannot raise a tighter inherited soft or hard limit. No ${BRAND.shortName} restart is needed for a per-call update. A smaller artifact may finish inside the retained limit. The signal does not prove that ceiling was exhausted, so an unchanged retry may succeed or may fail the same way.`,
           },
         };
       },

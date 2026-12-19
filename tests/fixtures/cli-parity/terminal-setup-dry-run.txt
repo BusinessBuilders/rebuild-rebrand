@@ -1,9 +1,9 @@
-$ rea setup --dry-run  # stdout is a terminal
+$ rebuild-rebrand setup --dry-run  # stdout is a terminal
 exit: 0
 --- stdout
 <end>
 --- stderr
-┌  REA setup plan
+┌  Rebuild & Rebrand setup plan
 │
 ◆  Setup will make these changes
 │

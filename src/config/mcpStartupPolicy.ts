@@ -3,6 +3,7 @@ import {
   mcpPhaseBudgetRecovery,
   type McpPhaseBudget,
 } from "./mcpStartupBudgets.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const MCP_STARTUP_POLICY = {
   clientStartupTimeoutMs: 30_000,
@@ -11,7 +12,7 @@ export const MCP_STARTUP_POLICY = {
 } as const;
 
 export const mcpDoctorDeadlineRecovery = (budget: McpPhaseBudget): string =>
-  `${mcpPhaseBudgetRecovery(budget)} Codex startup_timeout_sec of ${String(MCP_STARTUP_POLICY.clientStartupTimeoutMs / 1000)} seconds is client guidance; REA does not enforce that figure as this deadline.`;
+  `${mcpPhaseBudgetRecovery(budget)} Codex startup_timeout_sec of ${String(MCP_STARTUP_POLICY.clientStartupTimeoutMs / 1000)} seconds is client guidance; ${BRAND.shortName} does not enforce that figure as this deadline.`;
 
 export interface McpToolTimeoutInputs {
   readonly analysisProvider: AnalysisProviderSelector;

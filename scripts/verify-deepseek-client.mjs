@@ -36,6 +36,9 @@ import {
   toolCallMessage,
 } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const expectedFinal = "REA_CLIENT_COMPATIBILITY_OK";
 
@@ -66,7 +69,7 @@ const skillPath = join(
   account,
   ".agents",
   "skills",
-  "reverse-engineer-anything",
+  brand.skillName,
   "SKILL.md",
 );
 const cli = join(runtimeRoot, "scripts", "rea.mjs");
@@ -160,9 +163,11 @@ await withVerifierCleanup(async () => {
           ++mainRequests <= 4,
           "Harness did not complete the bounded fixture workflow.",
         );
-        const rea = tools.filter((tool) => tool.name.startsWith("mcp__rea__"));
+        const rea = tools.filter((tool) =>
+          tool.name.startsWith(`mcp__${brand.mcpServerKey}__`),
+        );
         const observedCatalog = rea
-          .map((tool) => tool.name.slice("mcp__rea__".length))
+          .map((tool) => tool.name.slice(`mcp__${brand.mcpServerKey}__`.length))
           .sort();
         assert.deepEqual(
           observedCatalog,
@@ -221,16 +226,19 @@ await withVerifierCleanup(async () => {
         if (!skillRequested) {
           assert(tools.some((tool) => tool.name === "skill"));
           skillRequested = true;
-          return call("skill", { name: "reverse-engineer-anything" });
+          return call("skill", { name: brand.skillName });
         }
         assert(
           skillLoaded,
           "Harness must load the installed skill before analysis.",
         );
-        return call("mcp__rea__analyze_javascript_application", {
-          input_path: target,
-          format: "directory",
-        });
+        return call(
+          `mcp__${brand.mcpServerKey}__analyze_javascript_application`,
+          {
+            input_path: target,
+            format: "directory",
+          },
+        );
       },
     });
     const original = `
@@ -294,7 +302,7 @@ await withVerifierCleanup(async () => {
     assert.deepEqual(withoutRea(configured), withoutRea(original));
     assert(configured.includes("!!js process.cwd()"));
     const installedSkill = await readFile(skillPath, "utf8");
-    assert(installedSkill.includes("name: reverse-engineer-anything"));
+    assert(installedSkill.includes(`name: ${brand.skillName}`));
     const frontmatter = /^---\r?\n[\s\S]*?^---(?:\r?\n|$)/mu.exec(
       installedSkill,
     );
@@ -328,7 +336,7 @@ await withVerifierCleanup(async () => {
               "--json",
               mode === "chat"
                 ? "Say hello briefly."
-                : `Use REA to analyze ${target}.`,
+                : `Use ${brand.shortName} to analyze ${target}.`,
             ],
             {
               env: environment,

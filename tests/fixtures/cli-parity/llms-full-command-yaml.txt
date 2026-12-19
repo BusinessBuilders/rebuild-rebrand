@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy --llms-full --format yaml
+$ rebuild-rebrand inspect-byte-entropy --llms-full --format yaml
 exit: 0
 --- stdout
 version: incur.v1

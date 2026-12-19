@@ -11,6 +11,7 @@ import { planEnvironmentBundle } from "./environmentBundle.js";
 import { replayEnvironmentTool } from "./environmentReplay.js";
 import { loadEnvironmentSource } from "./environmentSource.js";
 import { prepareServedState } from "./environmentState.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const fixture = scenarioServeFixture();
 
@@ -120,7 +121,7 @@ describe("environment manifests from capture_browser_scenario parents", () => {
       planned.value.files.find((entry) => entry.path === "README.md")
         ?.content ?? "";
     expect(readme).toContain(
-      "exported by REA from one retained browser scenario capture",
+      `exported by ${BRAND.shortName} from one retained browser scenario capture`,
     );
     expect(readme).toContain(
       `Scenario definition SHA-256: \`${source.value.captureSha256 ?? ""}\``,

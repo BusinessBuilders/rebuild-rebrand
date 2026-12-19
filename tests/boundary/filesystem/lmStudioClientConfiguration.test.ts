@@ -14,6 +14,7 @@ import {
   fixturePathExists,
 } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand();
 
@@ -101,7 +102,9 @@ describe("LM Studio registration lifecycle", () => {
       ).toBe("configured");
       expect(
         JSON.parse(await readFile(join(directory, "mcp.json"), "utf8")),
-      ).toEqual({ mcpServers: { rea: expectedRegistration() } });
+      ).toEqual({
+        mcpServers: { [BRAND.mcpServerKey]: expectedRegistration() },
+      });
       expect(await doctorState(home)).toMatchObject({
         state: "aligned",
         command,
@@ -132,7 +135,7 @@ describe("LM Studio registration lifecycle", () => {
     expect(JSON.parse(text)).toEqual({
       mcpServers: {
         other: { command: "other-server", args: ["--stdio"], cwd: "/srv" },
-        rea: expectedRegistration(),
+        [BRAND.mcpServerKey]: expectedRegistration(),
       },
     });
     expect(text).not.toContain('"type"');
@@ -161,7 +164,9 @@ describe("LM Studio registration lifecycle", () => {
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcpServers: { rea: { command: command[0], args: command.slice(1) } },
+        mcpServers: {
+          [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) },
+        },
       }),
     );
     expect(await doctorState(home)).toMatchObject({ state: "aligned" });
@@ -176,7 +181,9 @@ describe("LM Studio registration lifecycle", () => {
       ).status,
     ).toBe("configured");
     expect(
-      JSON.parse(await readFile(client.configPath, "utf8")).mcpServers.rea,
+      JSON.parse(await readFile(client.configPath, "utf8")).mcpServers[
+        BRAND.mcpServerKey
+      ],
     ).toEqual(expectedRegistration("compact"));
     expect(await configureClientConfiguration(client, {}, command)).toEqual({
       status: "unchanged",

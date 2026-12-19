@@ -106,7 +106,7 @@ it.each(["objdump", "rizin"] as const)(
   },
 );
 
-describe("reverse engineering command services", () => {
+describe("tool command services", () => {
   it("uses compatible local DWARF link flags and disables debuginfod through the environment", async () => {
     const directory = await createTestTempDirectory("rea-reverse-tools-");
     const path = join(directory, "fixture.bin");

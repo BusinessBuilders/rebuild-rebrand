@@ -5,6 +5,7 @@ import {
 import type { ToolContract } from "../toolContractTypes.js";
 import { toolContractMetadata, toolEffects } from "../toolEffects.js";
 import { evidenceResultOf } from "../toolOutputSchemaPrimitives.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const YARA_TOOL_CONTRACTS = [
   {
@@ -19,8 +20,7 @@ export const YARA_TOOL_CONTRACTS = [
       }),
     ),
     kind: "artifact-provider",
-    description:
-      "Scan one local file with caller-supplied YARA rule files using the installed YARA command: REA_YARA_COMMAND, else yara on PATH, else YARA-X yr on PATH (an executable named yr runs as YARA-X). The file is read, never executed; REA bundles no rules and downloads nothing. Returns matching rules with tags, metadata and string match offsets, bound to the file SHA-256 and each rule file SHA-256. String matches beyond max_matches are counted and coverage is partial. Rule compile errors are input errors naming the rule file. command_timeout_ms, max_output_bytes and max_matches also have runtime settings; max_file_bytes bounds the scanned file and each rule file. Complete Evidence is the result.",
+    description: `Scan one local file with caller-supplied YARA rule files using the installed YARA command: REA_YARA_COMMAND, else yara on PATH, else YARA-X yr on PATH (an executable named yr runs as YARA-X). The file is read, never executed; ${BRAND.shortName} bundles no rules and downloads nothing. Returns matching rules with tags, metadata and string match offsets, bound to the file SHA-256 and each rule file SHA-256. String matches beyond max_matches are counted and coverage is partial. Rule compile errors are input errors naming the rule file. command_timeout_ms, max_output_bytes and max_matches also have runtime settings; max_file_bytes bounds the scanned file and each rule file. Complete Evidence is the result.`,
     inputSchema: inspectYaraMatchesInputSchema,
     outputSchema: evidenceResultOf(yaraMatchesSchema),
     examples: [

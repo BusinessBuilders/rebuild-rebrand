@@ -5,6 +5,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const [launcherCommand, ...launcherArgs] = currentClientRegistrationCommand({
   entrypointPath: resolve("scripts/rea.mjs"),
@@ -47,7 +48,7 @@ cliTest(
     expect(JSON.parse(configured)).toEqual({
       mcpServers: {
         peer: { command: "peer" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: launcherCommand,
           args: launcherArgs,
           env: {

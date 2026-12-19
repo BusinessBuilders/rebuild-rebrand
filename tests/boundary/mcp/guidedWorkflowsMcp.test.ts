@@ -6,6 +6,7 @@ import {
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { guidedWorkflowsOutputSchema } from "../../../src/contracts/guidedWorkflowSchemas.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const coreFamilies = "session,electron,direct,application,enhanced";
 const compactProfiles = {
@@ -332,7 +333,9 @@ cliTest.for([
       expect(result.json).toMatchObject({
         message: expect.stringMatching(message),
         remediation: {
-          action: expect.stringContaining("rea guided-workflows"),
+          action: expect.stringContaining(
+            `${BRAND.cliCommand} guided-workflows`,
+          ),
         },
       });
       expect(result.json).not.toHaveProperty("recovery");

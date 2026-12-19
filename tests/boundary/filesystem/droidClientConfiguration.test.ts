@@ -7,6 +7,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -39,9 +40,7 @@ describe("Factory Droid configuration paths", () => {
       skillDestinations("/home/a", ["droid"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".factory", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".factory", "skills", BRAND.skillName)]);
   });
 
   it("uses Droid's selected home for configuration, discovery, and personal skills", () => {
@@ -57,9 +56,7 @@ describe("Factory Droid configuration paths", () => {
         environment,
         process.platform,
       ).map(({ path }) => path),
-    ).toEqual([
-      join("/selected/home", ".factory", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/selected/home", ".factory", "skills", BRAND.skillName)]);
     expect(
       droidPath("/home/a", "darwin", { FACTORY_HOME_OVERRIDE: "" }),
     ).toEqual(droidPath("/home/a", "darwin"));

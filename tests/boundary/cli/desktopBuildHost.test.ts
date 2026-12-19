@@ -8,6 +8,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { defaultBuildComputerArchive } from "../../../src/desktop/BuildComputerEnvironment.js";
 import { DESKTOP_EXPORT_FRAMEWORK_VERSION } from "../../../src/domain/desktop/appExport.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const checkSchema = z.object({ name: z.string(), ok: z.boolean() }).loose();
 
@@ -26,7 +27,7 @@ const buildHost = async (launcher = "/opt/rea/scripts/rea.mjs") => {
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: process.execPath,
           args: [launcher, "mcp"],
           env: { REA_DOCKER_COMMAND: "/private/value/docker" },
@@ -65,7 +66,7 @@ cliTest.skipIf(!["darwin", "linux"].includes(process.platform))(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: {
@@ -125,7 +126,7 @@ cliTest.skipIf(!["darwin", "linux"].includes(process.platform))(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: {

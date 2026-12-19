@@ -16,6 +16,7 @@ import {
   DESKTOP_PROVIDER,
 } from "./DesktopCaptureRefusals.js";
 import { seedEndCapture } from "./desktopCapture.fixture.js";
+import { BRAND } from "../../generatedBrand.js";
 
 describe("readOutput", () => {
   it("does not fetch a command output whose reported size exceeds the host answer ceiling", async () => {
@@ -70,7 +71,10 @@ describe("readOutput", () => {
           new AbortController().signal,
         ),
       ).rejects.toThrow(
-        /^The build computer's REA output is not valid UTF-8 JSON\.$/u,
+        new RegExp(
+          String.raw`^The build computer's ${BRAND.shortName} output is not valid UTF-8 JSON\.$`,
+          "u",
+        ),
       );
     },
   );

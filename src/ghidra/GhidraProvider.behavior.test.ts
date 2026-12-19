@@ -158,6 +158,7 @@ import {
   rawLoadAtEntry,
 } from "../domain/rawBinary.fixture.js";
 import { releaseOwnedCleanup } from "../../tests/support/cleanupRelease.js";
+import { BRAND } from "../generatedBrand.js";
 
 const GHIDRA_SESSION_RETAINED = "The Ghidra session remains usable.";
 const GHIDRA_ANNOTATIONS_RETAINED =
@@ -417,7 +418,9 @@ it.each([
     });
     const operation = "search_procedures";
     const parameters = { pattern: "wmain" };
-    const limitations = ["An earlier REA producer projected this result."];
+    const limitations = [
+      `An earlier ${BRAND.shortName} producer projected this result.`,
+    ];
     const cache = new AnalysisSnapshotCache();
     cache.record({
       target,
@@ -3265,13 +3268,17 @@ describe("Ghidra decompiler failure projection", () => {
         diagnostics: { remote_code: code },
       },
     });
-    expect(projected.message).not.toContain("rea doctor");
+    expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
     expect(projected.remediation.action).toContain("analyze_function");
-    expect(projected.remediation.action).not.toContain("rea function");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} function`,
+    );
     expect(projected.remediation.action).toContain(
       "facet_availability.pseudocode",
     );
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
     const invocation = projectAnalysisError(result.error, "invocation");
     expect(invocation).toMatchObject({
       code: "execution_failure",
@@ -3572,7 +3579,7 @@ describe("Ghidra failures during cancellation cleanup", () => {
       expect(explanation).toContain(
         cleanupFailed
           ? "retry retained cleanup"
-          : "REA closed the Ghidra session",
+          : `${BRAND.shortName} closed the Ghidra session`,
       );
       if (cleanupFailed) {
         expect(explanation).not.toContain(
@@ -5786,7 +5793,7 @@ describe("Ghidra deadline guidance", () => {
         configured_jvm_max_heap: "2G",
         configured_jvm_max_heap_source: "default",
       },
-      heap: "Ghidra's JVM ran with -Xmx2G (REA's default; GHIDRA_HEADLESS_MAXMEM, then GHIDRA_MAXMEM, override it).",
+      heap: `Ghidra's JVM ran with -Xmx2G (${BRAND.shortName}'s default; GHIDRA_HEADLESS_MAXMEM, then GHIDRA_MAXMEM, override it).`,
     },
     {
       recorded: {
@@ -5797,7 +5804,7 @@ describe("Ghidra deadline guidance", () => {
     },
     {
       recorded: {},
-      heap: "REA did not record the JVM heap for this Ghidra launch; GHIDRA_HEADLESS_MAXMEM, then GHIDRA_MAXMEM, select it.",
+      heap: `${BRAND.shortName} did not record the JVM heap for this Ghidra launch; GHIDRA_HEADLESS_MAXMEM, then GHIDRA_MAXMEM, select it.`,
     },
   ])(
     "reports the launch's recorded heap after a startup timeout ($recorded)",
@@ -5815,7 +5822,7 @@ describe("Ghidra deadline guidance", () => {
           details: { diagnostics: recorded },
         });
         expect(projected.remediation.action).toContain(
-          `${heap} The timeout does not show whether heap pressure slowed Ghidra; if the host has free memory, a larger GHIDRA_HEADLESS_MAXMEM in the environment that starts REA is a control to review`,
+          `${heap} The timeout does not show whether heap pressure slowed Ghidra; if the host has free memory, a larger GHIDRA_HEADLESS_MAXMEM in the environment that starts ${BRAND.shortName} is a control to review`,
         );
         expect(projected.message).not.toContain("heap");
       }
@@ -5850,7 +5857,9 @@ describe("Ghidra deadline guidance", () => {
         update_mode: "runtime",
       },
     });
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("describes an existing-project startup timeout without import or analyzer advice", async () => {
@@ -5882,7 +5891,9 @@ describe("Ghidra deadline guidance", () => {
     expect(projected.remediation.action).not.toContain(
       "Reopening repeats import",
     );
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("keeps generic guidance for a bridge request deadline", async () => {
@@ -6043,7 +6054,7 @@ describe("Ghidra startup deadline for a finished invocation", () => {
             "Initial analysis must still complete once",
           );
           expect(remediation.action).toContain(
-            "Changing startup mode requires a new REA invocation or an MCP server restart",
+            `Changing startup mode requires a new ${BRAND.shortName} invocation or an MCP server restart`,
           );
         }
       }
@@ -6400,7 +6411,10 @@ describe("Ghidra missing project program", () => {
     expect(projected.message).toContain("Win32 error 5");
     expect(projected.message).not.toMatch(/antivirus|DACL/iu);
     expect(projected.remediation.action).toMatch(
-      /TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart REA/iu,
+      new RegExp(
+        String.raw`TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart ${BRAND.shortName}`,
+        "iu",
+      ),
     );
     expect(projected.remediation.action).toMatch(
       /java_home\.save.*creating that file in advance does not help/iu,
@@ -7722,7 +7736,9 @@ describe("Ghidra queries after the owned provider is lost", () => {
     expect(projected.message).toContain("exited with code 137");
     expect(projected.message).toContain("Call open_binary");
     expect(projected.remediation.action).toContain("Call open_binary");
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("tells the caller to reopen the target when the bridge became unreachable", async () => {
@@ -7742,7 +7758,9 @@ describe("Ghidra queries after the owned provider is lost", () => {
     if (result.ok) return;
     const projected = projectAnalysisError(result.error);
     expect(projected.message).not.toContain("Call open_binary");
-    expect(projected.remediation.action).toContain("rea doctor");
+    expect(projected.remediation.action).toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("tells the caller to reopen after a completed health check", async () => {
@@ -7753,7 +7771,9 @@ describe("Ghidra queries after the owned provider is lost", () => {
     if (result.ok) return;
     const projected = projectAnalysisError(result.error);
     expect(projected.message).toContain("Call open_binary");
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("tells the caller to reopen when a session committing startup inputs dies during its first query", async () => {
@@ -7790,7 +7810,9 @@ describe("Ghidra queries after the owned provider is lost", () => {
     if (result.ok) return;
     const projected = projectAnalysisError(result.error);
     expect(projected.message).toContain("Call open_binary");
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
   });
 
   it("keeps the generic failure when the provider is not known to be lost", async () => {
@@ -7799,7 +7821,7 @@ describe("Ghidra queries after the owned provider is lost", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(projectAnalysisError(result.error).remediation.action).toContain(
-      "rea doctor",
+      `${BRAND.cliCommand} doctor`,
     );
   });
 
@@ -7896,7 +7918,9 @@ describe("Ghidra exit-signal evidence", () => {
     expect(projected.remediation.action).toContain(
       "host or container termination records",
     );
-    expect(projected.remediation.action).not.toContain("rea doctor");
+    expect(projected.remediation.action).not.toContain(
+      `${BRAND.cliCommand} doctor`,
+    );
     expect(projected.remediation.action).not.toContain(
       "GHIDRA_HEADLESS_MAXMEM",
     );
@@ -8146,7 +8170,9 @@ describe("Ghidra SIGKILL projection", () => {
       expect(projected.message).toContain("child groups");
       expect(projected.message).not.toContain("process tree");
       expect(projected.remediation.action).toContain("decompiler");
-      expect(projected.remediation.action).not.toContain("rea doctor");
+      expect(projected.remediation.action).not.toContain(
+        `${BRAND.cliCommand} doctor`,
+      );
       expect(projected.remediation.action).not.toMatch(
         /increas\w* GHIDRA_HEADLESS_MAXMEM/u,
       );
@@ -8183,7 +8209,9 @@ describe("Ghidra SIGKILL projection", () => {
       expect(projected.code).toBe("execution_failure");
       expect(projected.message).toContain("SIGKILL");
       expect(projected.message).toContain("does not establish its cause");
-      expect(projected.message).not.toContain("before REA stopped it");
+      expect(projected.message).not.toContain(
+        `before ${BRAND.shortName} stopped it`,
+      );
       expect(projected.message).not.toContain("oom_kill");
       expect(projected.details?.diagnostics).toMatchObject(diagnostics);
     },
@@ -8220,7 +8248,7 @@ describe("Ghidra SIGKILL projection", () => {
     expect(projected.code).toBe("execution_failure");
     expect(projected.message).toContain("SIGKILL");
     expect(projected.message).toContain("does not establish its cause");
-    expect(projected.message).not.toContain("rea doctor");
+    expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
     expect(projected.remediation.action).toContain(
       "host or container termination records",
     );
@@ -9002,7 +9030,10 @@ describe("Windows Ghidra readiness repair", () => {
           /existing Ghidra project.*cannot be opened.*Windows/iu,
         ),
         remediation: expect.stringMatching(
-          /unset REA_GHIDRA_PROJECT_PATH.*ephemeral project.*Linux or macOS.*restart REA/iu,
+          new RegExp(
+            String.raw`unset REA_GHIDRA_PROJECT_PATH.*ephemeral project.*Linux or macOS.*restart ${BRAND.shortName}`,
+            "iu",
+          ),
         ),
       });
   });

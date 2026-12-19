@@ -147,6 +147,7 @@ import {
 } from "./AdbFileStaging.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const SHELL_TIMEOUT_MS = 30_000;
 const PM_PATH_TIMEOUT_MS = 30_000;
@@ -883,8 +884,7 @@ export class AdbProvider {
         new AnalysisOutputError(operation, "unsafe_device_path", {
           capturedOutput,
           userMessage: `pm path for ${packageName} reported an APK path that cannot be written as a file on this host: ${displayDevicePath(first.device_path)} (${first.reason})${otherCount > 0 ? ` and ${String(otherCount)} other path(s)` : ""}. No APK was pulled.`,
-          remediationAction:
-            "Review details.diagnostics for the refused device paths and details.captured_output for the retained pm path output. REA does not rename device-reported APK paths; correct the device path policy before retrying.",
+          remediationAction: `Review details.diagnostics for the refused device paths and details.captured_output for the retained pm path output. ${BRAND.shortName} does not rename device-reported APK paths; correct the device path policy before retrying.`,
           diagnostics: {
             package_name: packageName,
             rejected_paths: parsed.rejectedPaths.map(
@@ -920,8 +920,7 @@ export class AdbProvider {
           new AnalysisOutputError(operation, "duplicate_local_destination", {
             capturedOutput,
             userMessage: `pm path for ${packageName} reported multiple APK paths with the same local file name ${displayDevicePath(entry.file_name)}; no APK was pulled.`,
-            remediationAction:
-              "Review details.diagnostics and details.captured_output for the conflicting device paths. REA does not rename device-reported paths; correct Package Manager's path response before retrying.",
+            remediationAction: `Review details.diagnostics and details.captured_output for the conflicting device paths. ${BRAND.shortName} does not rename device-reported paths; correct Package Manager's path response before retrying.`,
             diagnostics: {
               package_name: packageName,
               file_name: entry.file_name,
@@ -972,8 +971,7 @@ export class AdbProvider {
           new AnalysisOutputError(operation, "directory_device_path", {
             capturedOutput,
             userMessage: `pm path for ${packageName} reported a directory, not an APK file: ${displayDevicePath(entry.device_path)}. No APK was pulled.`,
-            remediationAction:
-              "Review details.captured_output for the pm path response. REA pulls only APK files; inspect the directory with list_adb_directory and pull a selected file with pull_adb_file.",
+            remediationAction: `Review details.captured_output for the pm path response. ${BRAND.shortName} pulls only APK files; inspect the directory with list_adb_directory and pull a selected file with pull_adb_file.`,
             diagnostics: {
               package_name: packageName,
               device_path: entry.device_path,
@@ -1009,8 +1007,7 @@ export class AdbProvider {
           operation,
           {
             userMessage: `The package output directory already exists: ${packageDirectory}`,
-            remediationAction:
-              "Choose an output_directory that does not already contain this package, or remove that directory if it is yours, then retry. REA does not overwrite local files.",
+            remediationAction: `Choose an output_directory that does not already contain this package, or remove that directory if it is yours, then retry. ${BRAND.shortName} does not overwrite local files.`,
             conformsToInputContract: true,
           },
           [
@@ -1338,7 +1335,7 @@ export class AdbProvider {
           {
             path: ["device_path"],
             reason: "invalid_value",
-            message: `The device path ${JSON.stringify(input.device_path)} does not name a file that can be written on this host (${derived.reason}); REA never renames a device-reported file.`,
+            message: `The device path ${JSON.stringify(input.device_path)} does not name a file that can be written on this host (${derived.reason}); ${BRAND.shortName} never renames a device-reported file.`,
           },
         ]),
       );

@@ -1,4 +1,4 @@
-name: REA static analysis example
+name: "R&R static analysis example"
 
 on:
   workflow_dispatch:
@@ -26,9 +26,9 @@ jobs:
         with:
           package-manager-cache: false
           node-version: "24.24.0"
-      - name: Install pinned REA
+      - name: "Install pinned R&R"
         run: |
-          npm install --prefix "${RUNNER_TEMP}/rea-tool" --no-audit --no-fund --ignore-scripts --save-exact rea-agents@7.1.0 # x-release-please-version
+          npm install --prefix "${RUNNER_TEMP}/rea-tool" --no-audit --no-fund --ignore-scripts --save-exact rebuild-rebrand@7.1.0 # x-release-please-version
           echo "${RUNNER_TEMP}/rea-tool/node_modules/.bin" >> "${GITHUB_PATH}"
       - name: Build a known artifact
         id: build
@@ -44,7 +44,7 @@ jobs:
           REPORT_DIR: ${{ steps.reports.outputs.directory }}
         run: |
           set +e
-          rea analyze-javascript-application "${GITHUB_WORKSPACE}/${ARTIFACT_PATH}" --json --full-output --detail complete \
+          rebuild-rebrand analyze-javascript-application "${GITHUB_WORKSPACE}/${ARTIFACT_PATH}" --json --full-output --detail complete \
             > "${REPORT_DIR}/analysis.json" 2> "${REPORT_DIR}/analysis.stderr"
           status=$?
           set -e

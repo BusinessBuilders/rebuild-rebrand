@@ -17,6 +17,7 @@ import { err, ok } from "../../../src/domain/result.js";
 import { SESSION_TOOL_CONTRACTS } from "../../../src/contracts/sessionToolContracts.js";
 import { createServer } from "../../../src/server/createServer.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const createContextRecoverySession = () => {
   const identity = { id: "fixture", name: "Fixture", version: "1" };
@@ -31,7 +32,7 @@ const createContextRecoverySession = () => {
             operation,
             "configuration unavailable",
             {
-              remediationAction: "Restart REA.",
+              remediationAction: `Restart ${BRAND.shortName}.`,
               continuingCallerGuidance: {
                 remediationAction: "Refresh the current session.",
               },

@@ -7,6 +7,7 @@ import {
 } from "./KnownAnswerEvaluation.js";
 import { canonicalJson } from "../../../src/domain/comparisonSemantics.js";
 import { TOOL_CONTRACTS } from "../../../src/contracts/toolContracts.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 interface CodexMcpCall {
   readonly id: string | null;
@@ -151,7 +152,7 @@ export const evaluateCodexEvents = (
   );
 
   const reaCalls = state.calls.filter(
-    ({ server }) => server?.toLowerCase() === "rea",
+    ({ server }) => server?.toLowerCase() === BRAND.mcpServerKey,
   );
   const signatures = new Map<string, number>();
   let targetRevision = 0;

@@ -26,6 +26,7 @@ import {
 } from "./zipView.js";
 import { textViewLines } from "./desktopTextSyntax.js";
 import { isRecord } from "../../kernel/isRecord.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface TaskFileView {
   readonly format: string | null;
@@ -545,7 +546,7 @@ export const evaluateTaskChecks = (
     id: check.id,
     ...(check.kind === "screen_judge"
       ? unread(
-          "a screen judge's question is answered from the computer's screen by the bundle's judge, which REA's evaluator does not run",
+          `a screen judge's question is answered from the computer's screen by the bundle's judge, which ${BRAND.shortName}'s evaluator does not run`,
         )
       : verdict(
           check,

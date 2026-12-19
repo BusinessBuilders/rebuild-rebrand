@@ -24,6 +24,7 @@ import { functionCfgDossier } from "../../tests/fixtures/functionCfgDossier.js";
 
 import { compareFunctions } from "./functionComparison.js";
 import type { RelationshipCoverage } from "./relationshipCoverage.js";
+import { BRAND } from "../generatedBrand.js";
 const compareFixtureEvidence = (left: unknown, right: unknown) =>
   compareFunctions(
     functionSnapshotFixture(left),
@@ -618,7 +619,11 @@ describe("function comparison ordering controls", () => {
           sha256: digit.repeat(64),
           format: "mach-o",
         },
-        { id: "rea-workflow", name: "REA workflow", version: "1" },
+        {
+          id: "rea-workflow",
+          name: `${BRAND.shortName} workflow`,
+          version: "1",
+        },
         {
           operation: "analyze_function",
           parameters: enhancedInputSchemas.analyze_function.parse({

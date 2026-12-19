@@ -27,6 +27,7 @@ import type {
   ExecutionOptions,
 } from "../ports/AnalysisProvider.js";
 import { resolveProcedureAddress } from "./ProcedureAddressResolution.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type NativeSymbolOperation =
   | "xrefs"
@@ -318,7 +319,7 @@ const answeredByAddress = (
     {
       ...execution,
       limitations: [
-        `REA resolved ${JSON.stringify(selector)} to ${resolution.name === selector ? "" : `${resolution.name} at `}${resolution.address} (${resolution.match}) and the provider answered by that address.`,
+        `${BRAND.shortName} resolved ${JSON.stringify(selector)} to ${resolution.name === selector ? "" : `${resolution.name} at `}${resolution.address} (${resolution.match}) and the provider answered by that address.`,
         ...execution.limitations,
       ],
     },

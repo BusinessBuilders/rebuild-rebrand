@@ -8,6 +8,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const [launcherCommand, ...launcherArgs] = currentClientRegistrationCommand({
   entrypointPath: resolve("scripts/rea.mjs"),
@@ -97,12 +98,16 @@ cliTest(
     const [cursor, codex] = configured;
     const launcher = { command: launcherCommand, args: launcherArgs };
     const cursorServers = JSON.parse(cursor ?? "").mcpServers;
-    expect(Object.keys(cursorServers)).toEqual(["rea"]);
-    expect(cursorServers.rea).toMatchObject(launcher);
+    expect(Object.keys(cursorServers)).toEqual([BRAND.mcpServerKey]);
+    expect(cursorServers[BRAND.mcpServerKey]).toMatchObject(launcher);
     const codexServers = parseToml(codex ?? "").mcp_servers;
-    expect(Object.keys(codexServers ?? {})).toEqual(["rea"]);
+    expect(Object.keys(codexServers ?? {})).toEqual([BRAND.mcpServerKey]);
     expect(codexServers).toMatchObject({
-      rea: { ...launcher, startup_timeout_sec: 30, tool_timeout_sec: 450 },
+      [BRAND.mcpServerKey]: {
+        ...launcher,
+        startup_timeout_sec: 30,
+        tool_timeout_sec: 450,
+      },
     });
     const repeated = await run(combined, "--yes");
     expect(repeated.exitCode, repeated.stdout).toBe(0);

@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy --schema --format md
+$ rebuild-rebrand inspect-byte-entropy --schema --format md
 exit: 0
 --- stdout
 ## args.type

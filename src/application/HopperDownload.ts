@@ -2,6 +2,7 @@ import { OwnerCancellation } from "../domain/analysisErrorCore.js";
 import { sanitizeBrowserUrl } from "../domain/browserObservation.js";
 import { isAbortOf } from "../process/SignalAbort.js";
 import { err, ok, type Result } from "../domain/result.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type HopperUrlRefusal =
   | "invalid_url"
@@ -281,7 +282,7 @@ export const describeHopperRequestFailure = (
     case "network":
       return `${subject} failed with a network error (${failure.detail}).`;
     case "response_too_large":
-      return `${subject} exceeded REA's ${failure.maxBytes}-byte response limit.`;
+      return `${subject} exceeded ${BRAND.shortName}'s ${failure.maxBytes}-byte response limit.`;
     case "url_refused":
       return `${subject} was refused because ${refusals[failure.refusal]}.`;
   }
@@ -294,7 +295,7 @@ export const hopperRequestRecovery = (
     case "http_status": {
       const status = failure.httpStatus;
       if (status === 404 || status === 410)
-        return "The vendor reports this file as missing, so an immediate retry is unlikely to help; check for a newer REA release, then retry.";
+        return `The vendor reports this file as missing, so an immediate retry is unlikely to help; check for a newer ${BRAND.shortName} release, then retry.`;
       if (
         status === 408 ||
         status === 429 ||
@@ -308,6 +309,6 @@ export const hopperRequestRecovery = (
       return "Check network, DNS, proxy and TLS access to this URL, then retry.";
     case "response_too_large":
     case "url_refused":
-      return "The vendor response did not meet REA's download limits; check for a newer REA release, then retry.";
+      return `The vendor response did not meet ${BRAND.shortName}'s download limits; check for a newer ${BRAND.shortName} release, then retry.`;
   }
 };

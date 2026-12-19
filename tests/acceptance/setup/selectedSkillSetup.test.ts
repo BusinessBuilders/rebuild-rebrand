@@ -14,17 +14,15 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest.for(["root", "references"] as const)(
   "rejects a linked skill %s during planning before configuring a client",
   async (kind, { cli }) => {
     const directory = await createTestTempDirectory("rea-skill-preflight-");
-    const selected = join(
-      directory,
-      ".claude/skills/reverse-engineer-anything",
-    );
+    const selected = join(directory, `.claude/skills/${BRAND.skillName}`);
     const managed = join(directory, "user-managed");
-    const source = resolve("skills/reverse-engineer-anything");
+    const source = resolve(`skills/${BRAND.skillName}`);
     await mkdir(kind === "root" ? dirname(selected) : selected, {
       recursive: true,
     });
@@ -117,12 +115,9 @@ cliTest(
   "uninstall reports retained references and preserves their ownership manifest",
   async ({ cli }) => {
     const directory = await createTestTempDirectory("rea-skill-retained-cli-");
-    const selected = join(
-      directory,
-      ".claude/skills/reverse-engineer-anything",
-    );
+    const selected = join(directory, `.claude/skills/${BRAND.skillName}`);
     const managed = join(directory, "user-managed-references");
-    const source = resolve("skills/reverse-engineer-anything");
+    const source = resolve(`skills/${BRAND.skillName}`);
     await mkdir(selected, { recursive: true });
     await cp(join(source, "SKILL.md"), join(selected, "SKILL.md"));
     await cp(join(source, "references"), managed, { recursive: true });
@@ -169,11 +164,8 @@ cliTest(
   "skill-only setup verifies its selected client copy on install, rerun and repair",
   async ({ cli }) => {
     const directory = await createTestTempDirectory("rea-selected-skill-");
-    const selected = join(
-      directory,
-      ".claude/skills/reverse-engineer-anything",
-    );
-    const shared = join(directory, ".agents/skills/reverse-engineer-anything");
+    const selected = join(directory, `.claude/skills/${BRAND.skillName}`);
+    const shared = join(directory, `.agents/skills/${BRAND.skillName}`);
     const run = (args: readonly string[]) =>
       cli.run({
         arguments: [...args, "--json"],
@@ -219,7 +211,7 @@ cliTest(
         identity: { skill: { state: "aligned" } },
       },
     });
-    const bundle = resolve("skills/reverse-engineer-anything");
+    const bundle = resolve(`skills/${BRAND.skillName}`);
     const assertAligned = async () => {
       for (const entry of await readdir(bundle, {
         recursive: true,
@@ -278,14 +270,11 @@ cliTest(
   "setup installs and repairs the VB6 guide and uninstall removes it without touching user files",
   async ({ cli }) => {
     const directory = await createTestTempDirectory("rea-vb6-skill-");
-    const selected = join(
-      directory,
-      ".claude/skills/reverse-engineer-anything",
-    );
+    const selected = join(directory, `.claude/skills/${BRAND.skillName}`);
     const reference = "references/vb6-native-ocx.md";
     const guide = join(selected, reference);
     const expected = await readFile(
-      resolve("skills/reverse-engineer-anything", reference),
+      resolve(`skills/${BRAND.skillName}`, reference),
     );
     const run = (args: readonly string[]) =>
       cli.run({
@@ -352,14 +341,12 @@ cliTest(
       },
     });
     await access(join(directory, ".codex/config.toml"));
-    await access(
-      join(directory, ".claude/skills/reverse-engineer-anything/SKILL.md"),
-    );
+    await access(join(directory, `.claude/skills/${BRAND.skillName}/SKILL.md`));
     await expect(access(join(directory, ".claude.json"))).rejects.toMatchObject(
       { code: "ENOENT" },
     );
     await expect(
-      access(join(directory, ".agents/skills/reverse-engineer-anything")),
+      access(join(directory, `.agents/skills/${BRAND.skillName}`)),
     ).rejects.toMatchObject({ code: "ENOENT" });
   },
 );

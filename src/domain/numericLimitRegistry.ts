@@ -28,7 +28,7 @@ export const NUMERIC_LIMIT_REGISTRY = [
     policy: "restart-only",
     read: "startup",
     reason:
-      "Caps how many debugger sessions the session manager created at startup will admit. Changing the pool size of a manager that already exists requires a new REA process.",
+      "Caps how many debugger sessions the session manager created at startup will admit. Changing the pool size of a manager that already exists requires a new process.",
   },
   {
     name: "REA_GHIDRA_CANCEL_GRACE_MS",
@@ -36,7 +36,7 @@ export const NUMERIC_LIMIT_REGISTRY = [
     policy: "restart-only",
     read: "startup",
     reason:
-      "Parsed once when REA starts and fixed for each Ghidra session when its request queue is constructed. It bounds how long a cancelled read may take to answer before that session is closed, so a session keeps the grace it opened with.",
+      "Parsed once at startup and fixed for each Ghidra session when its request queue is constructed. It bounds how long a cancelled read may take to answer before that session is closed, so a session keeps the grace it opened with.",
   },
   {
     name: "REA_GHIDRA_CHECKPOINT_SAVE_WAIT_MS",
@@ -44,7 +44,7 @@ export const NUMERIC_LIMIT_REGISTRY = [
     policy: "restart-only",
     read: "startup",
     reason:
-      "Parsed once when REA starts and fixed for each Ghidra session when its checkpoint owner is constructed. It bounds how long a close waits on another session's save, so a session keeps the bound it opened with.",
+      "Parsed once at startup and fixed for each Ghidra session when its checkpoint owner is constructed. It bounds how long a close waits on another session's save, so a session keeps the bound it opened with.",
   },
   {
     name: "REA_HOPPER_DEMO_DIALOG_TIMEOUT_MS",
@@ -52,7 +52,7 @@ export const NUMERIC_LIMIT_REGISTRY = [
     policy: "restart-only",
     read: "startup",
     reason:
-      "The Linux private-display adapter reads this watch from the process environment when that helper starts. A running adapter does not observe a value stored only in the REA process.",
+      "The Linux private-display adapter reads this watch from the process environment when that helper starts. A running adapter does not observe a value stored only in the server process.",
     provenance: {
       kind: "external-reader",
       source: "scripts/hopper-demo-x11.py",
@@ -168,6 +168,6 @@ export const NUMERIC_LIMIT_REGISTRY = [
     policy: "restart-only",
     read: "startup",
     reason:
-      "Captured when the Darwin ownership-helper reader is constructed at process start. That helper compile uses the captured deadline, so a later value needs a new REA process.",
+      "Captured when the Darwin ownership-helper reader is constructed at process start. That helper compile uses the captured deadline, so a later value needs a new process.",
   },
 ] as const satisfies readonly NumericLimitRegistryEntry[];

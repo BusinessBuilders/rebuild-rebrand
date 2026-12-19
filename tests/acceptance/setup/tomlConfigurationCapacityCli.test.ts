@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { tomlSetupCli } from "./tomlSetupCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 for (const scenario of [
   { client: "codex", path: ".codex/config.toml", line: "\n" },
@@ -38,7 +39,10 @@ for (const scenario of [
       const configured = await readFile(config, "utf8");
       expect(configured.startsWith(original.trimEnd())).toBe(true);
       expect(parseToml(configured)).toMatchObject({
-        mcp_servers: { other: { command: "other-local-control" }, rea: {} },
+        mcp_servers: {
+          other: { command: "other-local-control" },
+          [BRAND.mcpServerKey]: {},
+        },
       });
 
       await setup.expectNoNewActions();

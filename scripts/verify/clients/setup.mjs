@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { isPathWithinRoot } from "#dist/domain/localPath.js";
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 
 export async function verifyClientSetup({
   client,
@@ -72,7 +75,7 @@ export async function verifyClientSetupAndReadSkillBody(options) {
     join(options.skillDirectory, "SKILL.md"),
     "utf8",
   );
-  assert(installedSkill.includes("name: reverse-engineer-anything"));
+  assert(installedSkill.includes(`name: ${brand.skillName}`));
   const lines = installedSkill.split("\n");
   const headerEnd = lines.indexOf("---", 1);
   assert(

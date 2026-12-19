@@ -3,9 +3,9 @@ import {
   literalSubstringPredicate,
   matchProcedureNames,
 } from "../domain/analysisSearch.js";
+import { BRAND } from "../generatedBrand.js";
 
-export const GHIDRA_LITERAL_CANDIDATES_LIMITATION =
-  "For this case-insensitive literal search, raw_result contains Ghidra's candidate rows before REA's Unicode-aware filtering; normalized_result contains the matches.";
+export const GHIDRA_LITERAL_CANDIDATES_LIMITATION = `For this case-insensitive literal search, raw_result contains Ghidra's candidate rows before ${BRAND.shortName}'s Unicode-aware filtering; normalized_result contains the matches.`;
 
 const asciiFoldEquivalent = (
   character: string,

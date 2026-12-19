@@ -8,6 +8,7 @@ import {
   unresolvedDefinitionsSchema,
   validateUnresolvedDefinitions,
 } from "./managedUnresolvedDefinitions.js";
+import { BRAND } from "../../generatedBrand.js";
 
 /** Build-local ECMA-335 metadata token emitted as an eight-digit lowercase hex value. */
 export const managedMetadataTokenSchema = z.string().regex(/^0x[0-9a-f]{8}$/u);
@@ -145,7 +146,7 @@ const managedSignatureSchema = z.object({
   resolved_sha256: digestSchema
     .nullable()
     .describe(
-      "SHA-256 of the raw signature with each TypeDef or TypeRef operand replaced by that type's namespace-qualified name; equals raw_sha256 when the signature names no types. Unlike raw_sha256 it does not depend on build-local metadata rows. Null when the signature could not be decoded or names a type REA could not resolve, such as a TypeSpec.",
+      `SHA-256 of the raw signature with each TypeDef or TypeRef operand replaced by that type's namespace-qualified name; equals raw_sha256 when the signature names no types. Unlike raw_sha256 it does not depend on build-local metadata rows. Null when the signature could not be decoded or names a type ${BRAND.shortName} could not resolve, such as a TypeSpec.`,
     ),
   kind: z.enum(["method", "field", "unknown"]),
   parse_status: z.enum(["decoded", "partial", "unsupported", "malformed"]),

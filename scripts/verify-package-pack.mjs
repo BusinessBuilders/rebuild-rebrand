@@ -12,6 +12,9 @@ import {
   pluginPackageMetadata,
   pluginPlatformPackages,
 } from "./lib/plugin-package.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const { parseSkillManifestMetadata } = await importVerifierSource(
   new URL("../src/domain/skillManifest.ts", import.meta.url).href,
@@ -118,7 +121,7 @@ export async function verifyPackagePack({ root, workspace, commands }) {
   const metadataCandidates = [
     "package/package.json",
     "package/npm-shrinkwrap.json",
-    "package/skills/reverse-engineer-anything/SKILL.md",
+    `package/skills/${brand.skillName}/SKILL.md`,
     "package/.claude-plugin/plugin.json",
     "package/.codex-plugin/plugin.json",
     "package/.codex-plugin/mcp.json",
@@ -174,16 +177,22 @@ export async function verifyPackagePack({ root, workspace, commands }) {
   )
     throw new Error("package retained a lifecycle-dependent PTY installation");
   if (
-    packedManifest.bin?.rea !== "scripts/rea.mjs" ||
-    packedManifest.bin?.["rea-agents"] !== "scripts/rea.mjs"
+    [brand.cliCommand, ...brand.cliAliases].some(
+      (command) => packedManifest.bin?.[command] !== "scripts/rea.mjs",
+    )
   )
-    throw new Error("package did not expose both rea command entry points");
+    throw new Error("package did not expose every command entry point");
   if (!packedFileSet.has("package/scripts/lib/cli-compiled-runtime.mjs"))
     throw new Error("package omitted the compiled CLI runtime check");
   if (!packedFileSet.has("package/scripts/lib/cli-process-environment.mjs"))
     throw new Error("package omitted the CLI process environment owner");
   if (!packedFileSet.has("package/scripts/lib/runtime-admission.mjs"))
     throw new Error("package omitted the CLI runtime admission owner");
+  if (
+    !packedFileSet.has("package/scripts/lib/brand.mjs") ||
+    !packedFileSet.has("package/brand/brand.json")
+  )
+    throw new Error("package omitted the brand file its launcher reads");
   if (packedFiles.some((path) => path.startsWith("package/.agents/")))
     throw new Error(
       "package included authored skill sources instead of only the generated bundle",
@@ -195,7 +204,7 @@ export async function verifyPackagePack({ root, workspace, commands }) {
   if (packedFiles.some((path) => path.startsWith("package/.cache/")))
     throw new Error("package included development cache or test metadata");
   const skill = await readPackedText(
-    "package/skills/reverse-engineer-anything/SKILL.md",
+    `package/skills/${brand.skillName}/SKILL.md`,
   );
   const skillMetadata = parseSkillManifestMetadata(skill);
   if (
@@ -224,11 +233,12 @@ export async function verifyPackagePack({ root, workspace, commands }) {
       manifest.skills !== "./skills" ||
       (path.startsWith(".codex")
         ? manifest.mcpServers !== "./.codex-plugin/mcp.json" ||
-          serverConfig.mcpServers?.rea?.cwd !== "." ||
-          serverConfig.mcpServers?.rea?.startup_timeout_sec !== 30
+          serverConfig.mcpServers?.[brand.mcpServerKey]?.cwd !== "." ||
+          serverConfig.mcpServers?.[brand.mcpServerKey]?.startup_timeout_sec !==
+            30
         : false) ||
-      serverConfig.mcpServers?.rea?.command !== "node" ||
-      JSON.stringify(serverConfig.mcpServers?.rea?.args) !==
+      serverConfig.mcpServers?.[brand.mcpServerKey]?.command !== "node" ||
+      JSON.stringify(serverConfig.mcpServers?.[brand.mcpServerKey]?.args) !==
         JSON.stringify(expectedArgs)
     )
       throw new Error(
@@ -239,7 +249,7 @@ export async function verifyPackagePack({ root, workspace, commands }) {
       : [manifest.icon];
     for (const icon of icons)
       if (
-        icon !== "./assets/rea-plugin.png" ||
+        icon !== `./${brand.pluginIcon}` ||
         !packedFileSet.has(`package/${icon.slice(2)}`)
       )
         throw new Error(`Packaged plugin ${path} is missing its shared icon`);
@@ -249,15 +259,14 @@ export async function verifyPackagePack({ root, workspace, commands }) {
   );
   const cursorServer = await readPackedJson("package/mcp.json");
   const cursorLogo = String(cursorManifest.logo ?? "").replace(/^\.\//u, "");
-  const cursorSkill =
-    "package/.cursor-plugin/skills/reverse-engineer-anything/SKILL.md";
+  const cursorSkill = `package/.cursor-plugin/skills/${brand.skillName}/SKILL.md`;
   if (
     cursorManifest.version !== packedManifest.version ||
     cursorManifest.skills !== ".cursor-plugin/skills" ||
-    cursorLogo !== "assets/rea-plugin.png" ||
+    cursorLogo !== brand.pluginIcon ||
     cursorManifest.mcpServers !== undefined ||
-    cursorServer.mcpServers?.rea?.command !== "npx" ||
-    JSON.stringify(cursorServer.mcpServers?.rea?.args) !==
+    cursorServer.mcpServers?.[brand.mcpServerKey]?.command !== "npx" ||
+    JSON.stringify(cursorServer.mcpServers?.[brand.mcpServerKey]?.args) !==
       JSON.stringify([
         "-y",
         `${packedManifest.name}@${packedManifest.version}`,

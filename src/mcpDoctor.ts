@@ -55,10 +55,9 @@ import { errorMessage } from "./kernel/errorMessage.js";
 const OUTPUT_FORMATS = CLI_DOCUMENT_OUTPUT_FORMATS;
 type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
-const MCP_DOCTOR_COMMAND = "rea mcp doctor";
+const MCP_DOCTOR_COMMAND = `${PRODUCT_IDENTITY.cliBinary} mcp doctor`;
 const MCP_DOCTOR_DESCRIPTION = "Validate MCP adapter startup and tool listing";
-const MCP_DOCTOR_SCOPE =
-  "Checks this REA adapter using the current runtime; does not verify a client's registered command or launch environment.";
+const MCP_DOCTOR_SCOPE = `Checks this ${PRODUCT_IDENTITY.displayName} adapter using the current runtime; does not verify a client's registered command or launch environment.`;
 
 const HELP_FLAGS: ReadonlySet<string> = new Set(["--help", "-h"]);
 

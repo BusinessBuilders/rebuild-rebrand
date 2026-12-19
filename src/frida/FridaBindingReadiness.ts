@@ -8,6 +8,7 @@ import {
   execFileOutput,
   execFileOutputFailure,
 } from "../process/ExecFileOutput.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PROBE_TIMEOUT_MS = 10_000;
 const PROBE_OUTPUT_BYTES = 64 * 1024;
@@ -65,8 +66,7 @@ export const fridaBindingReadiness = async (
     status: "unknown",
     reason: "probe-failed",
     detail,
-    remediation:
-      "Frida native module readiness could not be checked. Inspect the diagnostic, then rerun rea update.",
+    remediation: `Frida native module readiness could not be checked. Inspect the diagnostic, then rerun ${BRAND.cliCommand} update.`,
   });
   try {
     const output = await execFileOutput(
@@ -104,8 +104,7 @@ export const fridaBindingReadiness = async (
         status: "unavailable",
         reason: "dependency-absent",
         detail,
-        remediation:
-          "Frida is not installed. Reinstall REA with its owning package manager, including optional dependencies, to use Frida instrumentation; then rerun rea update.",
+        remediation: `Frida is not installed. Reinstall ${BRAND.shortName} with its owning package manager, including optional dependencies, to use Frida instrumentation; then rerun ${BRAND.cliCommand} update.`,
       };
     const fridaRoot =
       result.manifest === undefined ? undefined : dirname(result.manifest);
@@ -116,8 +115,8 @@ export const fridaBindingReadiness = async (
       detail,
       remediation:
         fridaRoot === undefined
-          ? "Frida could not load. Inspect the diagnostic and repair this installation, then rerun rea update."
-          : "Frida could not load. Run the recovery command in its working directory to execute Frida's install script (it may download or build its native binding), then rerun rea update. Other dependency install scripts remain disabled during updates.",
+          ? `Frida could not load. Inspect the diagnostic and repair this installation, then rerun ${BRAND.cliCommand} update.`
+          : `Frida could not load. Run the recovery command in its working directory to execute Frida's install script (it may download or build its native binding), then rerun ${BRAND.cliCommand} update. Other dependency install scripts remain disabled during updates.`,
       ...(fridaRoot === undefined
         ? {}
         : {

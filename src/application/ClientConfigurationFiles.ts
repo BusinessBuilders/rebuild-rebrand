@@ -78,10 +78,10 @@ const invalidEnvironment = (
     );
   const location =
     overrideSettings.length > 0
-      ? `The proposed registration environment includes launch overrides (${overrideSettings.join(", ")}) that do not satisfy the effective REA configuration constraints`
+      ? `The proposed registration environment includes launch overrides (${overrideSettings.join(", ")}) that do not satisfy the effective ${PRODUCT_IDENTITY.displayName} configuration constraints`
       : overrideNames.size > 0
-        ? `The effective REA server environment for ${path} is invalid; check the client configuration and proposed launch overrides`
-        : `Configuration ${path} has an invalid REA server environment`;
+        ? `The effective ${PRODUCT_IDENTITY.displayName} server environment for ${path} is invalid; check the client configuration and proposed launch overrides`
+        : `Configuration ${path} has an invalid ${PRODUCT_IDENTITY.displayName} server environment`;
   return {
     kind: "malformed",
     path,
@@ -326,7 +326,7 @@ export const reachedReadOnlyFileDetail = ({
   readonly path: string;
   readonly readOnlyFile: string;
 }): string =>
-  `${path} reaches the system configuration file ${readOnlyFile}, which REA does not edit. Select a file that does not reach it.`;
+  `${path} reaches the system configuration file ${readOnlyFile}, which ${PRODUCT_IDENTITY.displayName} does not edit. Select a file that does not reach it.`;
 
 export const currentUpperLayers = async <
   Client extends Pick<
@@ -583,7 +583,7 @@ const ambiguousOpenCodeUpperRow = (
   return {
     kind: "unresolved",
     path,
-    detail: `OpenCode V1 and V2 select different MCP settings from these legacy rows. Confirm the running OpenCode version and use its native server layout before changing the REA registration. The highest row is in ${path}.`,
+    detail: `OpenCode V1 and V2 select different MCP settings from these legacy rows. Confirm the running OpenCode version and use its native server layout before changing the ${PRODUCT_IDENTITY.displayName} registration. The highest row is in ${path}.`,
   };
 };
 
@@ -1678,7 +1678,7 @@ const piProjectOverride = (
     kind: "malformed",
     path: project.source.sourcePath,
     scope: "project",
-    detail: `Invalid Pi project REA server in ${project.source.sourcePath}: ${reason}.`,
+    detail: `Invalid Pi project ${PRODUCT_IDENTITY.displayName} server in ${project.source.sourcePath}: ${reason}.`,
   });
 };
 

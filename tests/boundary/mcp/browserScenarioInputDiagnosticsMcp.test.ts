@@ -12,6 +12,7 @@ import {
 } from "../../fixtures/mcpToolError.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const schemaValidation = createMcpSchemaValidation();
 afterAll(() => schemaValidation.clear());
@@ -155,7 +156,9 @@ cliTest(
           category: "invalid_input",
           retryable: false,
           remediation: {
-            action: expect.stringContaining("rea capture-browser-scenario"),
+            action: expect.stringContaining(
+              `${BRAND.cliCommand} capture-browser-scenario`,
+            ),
           },
           recovery: {
             kind: "inspect_input_contract",

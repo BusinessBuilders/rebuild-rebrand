@@ -62,6 +62,7 @@ import { HOPPER_SHUTDOWN_TIMEOUT_MS } from "./HopperSessionValues.js";
 import { verifyMacHopperNativeHelper } from "./HopperMacPublisher.js";
 import type { LinuxHopperLauncherVerification } from "../ports/LinuxHopperLauncherVerification.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 const HOPPER_BACKGROUND_STARTUP_MS = 5_000;
@@ -506,9 +507,9 @@ export class HopperApplicationLauncher implements BridgeLauncher {
           new HopperStartError({
             ownerRunId: acquisition.owner.runId,
             userMessage: applicationLease
-              ? `Linux Hopper is already active in REA session ${acquisition.owner.runId}; it cannot open ${this.options.targetPath} in another session. This build forwards new launches to the existing application. Use the owning REA session to switch targets, or close it before retrying.`
-              : `This Hopper target is already open in REA session ${acquisition.owner.runId}. ` +
-                "Use that REA session or close it before opening this target again.",
+              ? `Linux Hopper is already active in ${BRAND.shortName} session ${acquisition.owner.runId}; it cannot open ${this.options.targetPath} in another session. This build forwards new launches to the existing application. Use the owning ${BRAND.shortName} session to switch targets, or close it before retrying.`
+              : `This Hopper target is already open in ${BRAND.shortName} session ${acquisition.owner.runId}. ` +
+                `Use that ${BRAND.shortName} session or close it before opening this target again.`,
           }),
         );
       return ok(acquisition.lease);
@@ -724,7 +725,7 @@ const unverifiableLinuxLauncher: LinuxHopperLauncherVerification["inspect"] =
       err(
         Object.assign(
           new Error(
-            "Linux Hopper launcher verification is not configured; REA does not run an unverified launcher.",
+            `Linux Hopper launcher verification is not configured; ${BRAND.shortName} does not run an unverified launcher.`,
           ),
           { reason: "verification_unavailable" },
         ),

@@ -13,6 +13,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const runDshJson =
   (cli: TestCli, cwd: string, environment: () => NodeJS.ProcessEnv) =>
@@ -115,12 +116,7 @@ cliTest.for([
     const home = join(root, "home");
     const cwd = join(root, "workspace");
     const config = join(root, dshRoot, "cordis.patch.yml");
-    const skillRoot = join(
-      root,
-      agentsRoot,
-      "skills",
-      "reverse-engineer-anything",
-    );
+    const skillRoot = join(root, agentsRoot, "skills", BRAND.skillName);
     const skill = join(skillRoot, "SKILL.md");
     await mkdir(home);
     await mkdir(cwd);
@@ -148,9 +144,7 @@ cliTest.for([
     expect(text).toContain("# caller patch");
     expect(text).toContain("rea-mcp");
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
-    expect(await readFile(skill, "utf8")).toContain(
-      "name: reverse-engineer-anything",
-    );
+    expect(await readFile(skill, "utf8")).toContain(`name: ${BRAND.skillName}`);
     const doctor = await run(["doctor", "--client", "dsh", "--skill"]);
     expect(doctor.exitCode).toBe(0);
     expect(doctor.json).toMatchObject({ healthy: true });
@@ -176,10 +170,7 @@ cliTest(
     const home = await createTestTempDirectory("rea-dsh-lifecycle-");
     const profile = join(home, "selected harness");
     const config = join(profile, "cordis.patch.yml");
-    const skill = join(
-      home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
-    );
+    const skill = join(home, `.agents/skills/${BRAND.skillName}/SKILL.md`);
     await mkdir(profile);
     const original = `# caller home patch
 - insert:

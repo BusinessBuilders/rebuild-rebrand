@@ -66,6 +66,7 @@ import {
   type McpHttpResponseFailure,
   validateMcpHttpResponse,
 } from "../providers/Utf8McpResponse.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class IdaToolRejection extends AnalysisProtocolError {}
 
@@ -514,7 +515,7 @@ export const createIdaMcpConnection = (
     const controller = new AbortController();
     const cancellation = new SdkError(
       SdkErrorCode.RequestTimeout,
-      "REA caller cancelled this IDA MCP request",
+      `${BRAND.shortName} caller cancelled this IDA MCP request`,
     );
     const abort = () => controller.abort(cancellation);
     let subscription: Disposable | undefined;

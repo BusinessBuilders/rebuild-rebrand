@@ -29,6 +29,9 @@ import {
 import { openGhidraVerifierWorkspace } from "./lib/ghidra-verifier-workspace.mjs";
 import { requireLaneToolchain } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
 import { completeEvidenceCliArguments } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length > 2)
   throw new Error(
@@ -94,7 +97,7 @@ async function verifyFixture(byteOrder, kernelModule) {
   assert.deepEqual(
     resolved.value.mips,
     independent.mips,
-    "REA ELF/ABI interpretation disagrees with GNU readelf",
+    `${brand.shortName} ELF/ABI interpretation disagrees with GNU readelf`,
   );
   assert.equal(resolved.value.sha256, fixture.sha256);
   const label = `${byteOrder}${kernelModule ? "-module" : ""}`;

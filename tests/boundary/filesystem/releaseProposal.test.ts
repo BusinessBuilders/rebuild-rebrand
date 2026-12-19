@@ -21,6 +21,7 @@ import {
 } from "../../../scripts/lib/release-proposal.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { copyScriptsWithImports } from "../../support/scriptImportClosure.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const execute = promisify(execFile);
 const require = createRequire(import.meta.url);
@@ -500,7 +501,7 @@ const defaultConfiguration = {
   "include-v-in-tag": false,
   packages: {
     ".": {
-      "package-name": "rea-agents",
+      "package-name": BRAND.packageName,
       "extra-files": [{ type: "generic", path: "version.txt" }],
     },
   },
@@ -514,11 +515,11 @@ function releaseFileEntries(
     "release-please-config.json": configuration,
     ".release-please-manifest.json": releasedVersions,
     "package.json": {
-      name: "rea-agents",
+      name: BRAND.packageName,
       version: releasedVersions["."] ?? "0.0.0",
     },
     "pkg/package.json": {
-      name: "rea-agents",
+      name: BRAND.packageName,
       version: releasedVersions.pkg ?? "0.0.0",
     },
   };
@@ -1001,7 +1002,10 @@ it.each([
     name: "package exclusion",
     config: {
       packages: {
-        ".": { "package-name": "rea-agents", "exclude-paths": ["docs"] },
+        ".": {
+          "package-name": BRAND.packageName,
+          "exclude-paths": ["docs"],
+        },
       },
     },
     excluded: true,
@@ -1023,7 +1027,7 @@ it.each([
   },
   {
     name: "subpackage",
-    config: { packages: { pkg: { "package-name": "rea-agents" } } },
+    config: { packages: { pkg: { "package-name": BRAND.packageName } } },
     excluded: true,
   },
 ])("retains file-backed semantics for $name", async ({ config, excluded }) => {
@@ -1155,12 +1159,12 @@ it("recuts the abandoned patch from the last published manifest version", async 
       },
       {
         sha: "c".repeat(40),
-        message: "chore(main): release rea-agents 6.10.1",
+        message: `chore(main): release ${BRAND.packageName} 6.10.1`,
         files: [".release-please-manifest.json"],
       },
       {
         sha: baseline,
-        message: "chore(main): release rea-agents 6.10.0",
+        message: `chore(main): release ${BRAND.packageName} 6.10.0`,
         files: [".release-please-manifest.json"],
       },
     ],
@@ -1359,7 +1363,7 @@ it("preserves complete mixed bootstrap history with all known release boundaries
     releasedVersions: { ".": "6.7.0", pkg: "0.0.0" },
     config: {
       packages: {
-        ".": { "package-name": "rea-agents" },
+        ".": { "package-name": BRAND.packageName },
         pkg: { "package-name": "unreleased" },
       },
     },

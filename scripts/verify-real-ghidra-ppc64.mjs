@@ -36,6 +36,9 @@ import {
   requireLaneToolchain,
 } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
 import { completeEvidenceCliArguments } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length !== 2)
   throw new Error("Usage: node scripts/verify-real-ghidra-ppc64.mjs");
@@ -126,7 +129,7 @@ try {
       assert.deepEqual(
         resolved.value.powerpc,
         independent.powerpc,
-        "REA ELF interpretation disagrees with GNU readelf",
+        `${brand.shortName} ELF interpretation disagrees with GNU readelf`,
       );
       assert.equal(resolved.value.sha256, fixture.sha256);
       const { symbols, localEntries } = independent;

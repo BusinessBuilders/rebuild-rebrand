@@ -5,6 +5,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "keeps Qwen profile registration and shared skill consistent through setup, doctor and uninstall",
@@ -13,13 +14,7 @@ cliTest(
     const home = join(root, "account");
     const profile = join(root, "selected profile");
     const settings = join(profile, "settings.json");
-    const skill = join(
-      home,
-      ".agents",
-      "skills",
-      "reverse-engineer-anything",
-      "SKILL.md",
-    );
+    const skill = join(home, ".agents", "skills", BRAND.skillName, "SKILL.md");
     const environment = { USERPROFILE: home, QWEN_HOME: profile };
     const original =
       '{\n  // Keep my configuration.\n  "model": {"name": "existing"},\n  "mcpServers": {"other": {"command": "other-server"}}\n}\n';
@@ -36,7 +31,7 @@ cliTest(
         { kind: "configure_client", target: settings },
         {
           kind: "install_skill",
-          target: join(home, ".agents", "skills", "reverse-engineer-anything"),
+          target: join(home, ".agents", "skills", BRAND.skillName),
         },
       ],
     });
@@ -53,15 +48,13 @@ cliTest(
       model: { name: "existing" },
       mcpServers: {
         other: { command: "other-server" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: process.execPath,
           args: [resolve("scripts/rea.mjs"), "mcp"],
         },
       },
     });
-    expect(await readFile(skill, "utf8")).toContain(
-      "name: reverse-engineer-anything",
-    );
+    expect(await readFile(skill, "utf8")).toContain(`name: ${BRAND.skillName}`);
 
     const doctor = await run(["doctor", "--client", "qwen_code", "--skill"]);
     expect(doctor.exitCode, doctor.stderr).toBe(0);

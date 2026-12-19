@@ -18,6 +18,7 @@ import {
   tokenizeDesktopExec,
   unwrapDesktopCommand,
 } from "./desktopEntry.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const NOBLE_SUITE =
   / noble(?:-updates|-security|-backports)?\/(?:main|restricted|universe|multiverse) /u;
@@ -245,7 +246,7 @@ const vendorInstall = (
   if (repositories.some(aptRepositoryHoldsCredentials))
     return err({
       refusal: refusal(
-        "The capture recorded a user name or password in an apt repository's URI, from before REA removed them, so it cannot tell which library packages only that repository offers.",
+        `The capture recorded a user name or password in an apt repository's URI, from before ${BRAND.shortName} removed them, so it cannot tell which library packages only that repository offers.`,
         "capture",
         "Capture the application again.",
       ),

@@ -32,6 +32,7 @@ import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { z } from "zod";
 import { hasReadableProcDescriptor } from "../../fixtures/desktopDconfHost.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const files = async (root: string, prefix = ""): Promise<string[]> =>
   (
@@ -365,7 +366,9 @@ it("refuses an older build runtime before capturing the app", async () => {
   );
   expect(error.message).toContain("does not support synthetic seeds");
   expect(JSON.stringify(error)).toContain("pack:build-computer-runtime");
-  expect(JSON.stringify(error)).toContain("restart the REA MCP server");
+  expect(JSON.stringify(error)).toContain(
+    `restart the ${BRAND.shortName} MCP server`,
+  );
   const calls = (await rea.notes("calls.jsonl")) as { argv: string[] }[];
   expect(calls.map(({ argv }) => argv[0])).not.toContain(
     "capture-desktop-application",
@@ -406,7 +409,9 @@ it("reports an unsuccessful runtime schema command without diagnosing its cause"
   expect(error.message).toContain("exited 23");
   expect(error.message).toContain("runtime cannot load its export command");
   expect(error.message).not.toContain("does not support synthetic seeds");
-  expect(JSON.stringify(error)).toContain("restart the REA MCP server");
+  expect(JSON.stringify(error)).toContain(
+    `restart the ${BRAND.shortName} MCP server`,
+  );
   const calls = (await rea.notes("calls.jsonl")) as { argv: string[] }[];
   expect(calls.map(({ argv }) => argv[0])).not.toContain(
     "capture-desktop-application",

@@ -7,6 +7,7 @@ import {
   readerAnswerView,
   readerCommand,
 } from "./appTaskReaders.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const POSTER = "Documents/poster.xcf";
 
@@ -274,7 +275,7 @@ describe("the reader runner's command and answer", () => {
 
   it("refuses an answer that is not the runner's", () => {
     expect(() => readerAnswerView("Traceback (most recent call last)")).toThrow(
-      "REA's reader runner",
+      `${BRAND.shortName}'s reader runner`,
     );
   });
 });

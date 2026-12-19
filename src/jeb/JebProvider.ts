@@ -56,6 +56,7 @@ import {
   type JebMcpConnectionFactory,
 } from "./JebMcpConnection.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const JEB_CONNECTION_STEPS = `Start a JEB client serving MCP (default ${DEFAULT_JEB_MCP_ENDPOINT}) or set REA_JEB_MCP_URL to the running endpoint.`;
 const JEB_CONNECTION_REMEDIATION = toolSetupRemediation(
@@ -481,7 +482,7 @@ export class JebProvider implements JebAnalysisPort {
       createAnalysisExecution(result, this.#identity(engine.version), {
         rawResult: payload,
         limitations: [
-          "JEB resolves and analyzes the artifact on the engine host; REA did not open the target itself.",
+          `JEB resolves and analyzes the artifact on the engine host; ${BRAND.shortName} did not open the target itself.`,
         ],
       }),
     );

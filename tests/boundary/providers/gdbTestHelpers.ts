@@ -7,10 +7,11 @@ import { readFile } from "node:fs/promises";
 import { expect } from "vitest";
 
 import type { GdbSessionManager } from "../../../src/gdb/GdbSessionManager.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 export const FAKE_GDB_VERSION = "99.1.rea-fake";
 
-export const fakeGdbVersionStream = `~"GNU gdb (REA fake) ${FAKE_GDB_VERSION}\\n"\n`;
+export const fakeGdbVersionStream = `~"GNU gdb (${BRAND.shortName} fake) ${FAKE_GDB_VERSION}\\n"\n`;
 
 export const answerFakeGdbStartup = (
   stdout: { write(text: string): unknown },

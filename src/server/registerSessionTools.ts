@@ -20,6 +20,7 @@ import {
 import { withAdmittedAnalysis } from "./analysisAdmission.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import type { ArtifactPathInspectionDependencies } from "../application/artifacts/ArtifactPathInspection.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface LifecycleToolRegistration
   extends SessionStatusToolOptions, SessionLifecycleOptions {}
@@ -90,7 +91,7 @@ export const registerSessionTools = (
     },
   });
   server.registerCloseHook(() => processResources.close(), {
-    failureMessage: "REA session cleanup failed",
+    failureMessage: `${BRAND.shortName} session cleanup failed`,
     alwaysAggregate: true,
   });
   server.registerTransportCloseHook(() => {

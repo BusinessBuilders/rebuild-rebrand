@@ -4,6 +4,7 @@ import {
   parameterBudgetLimit,
   type ParameterBudget,
 } from "./parameterBudget.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const WEB_SOURCE_MAP_LIMITS = {
   mapBytes: 8 * 1024 * 1024,
@@ -137,7 +138,7 @@ export const sourceMapLimitRecovery = (
     value < maximum
       ? `Increase that per-call field (range ${String(minimum)}..${String(maximum)}) and retry the same complete map after cleanup`
       : "This is the maximum supported value; use a smaller complete map or an independent source-map reader for this workload";
-  return `source_map_limits.${field} is ${String(value)} ${unitLabel}. ${action}; no REA restart is required. Other byte, record, heap and client limits remain independent.`;
+  return `source_map_limits.${field} is ${String(value)} ${unitLabel}. ${action}; no ${BRAND.shortName} restart is required. Other byte, record, heap and client limits remain independent.`;
 };
 
 export const sourceMapLimitSelection = (

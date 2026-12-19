@@ -19,6 +19,7 @@ import { kunaAddressFromJsonNumber } from "./KunaJson.js";
 import { strictUtf8Decoder } from "../domain/strictUtf8.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { detachText } from "../kernel/detachText.js";
+import { BRAND } from "../generatedBrand.js";
 
 const { jsonParser } = streamJsonParser as unknown as {
   readonly jsonParser: (
@@ -508,8 +509,7 @@ export abstract class KunaJsonDocumentReader<Parsed> extends Writable {
         },
         {
           measuredExhaustion: true,
-          remediationAction:
-            "Close other targets in this REA process, or start REA with a larger Node.js heap (--max-old-space-size), then reopen the target.",
+          remediationAction: `Close other targets in this ${BRAND.shortName} process, or start ${BRAND.shortName} with a larger Node.js heap (--max-old-space-size), then reopen the target.`,
         },
       );
     this.#nextAdmission = this.#projectedBytes + ADMISSION_INTERVAL_BYTES;

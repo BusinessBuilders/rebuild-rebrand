@@ -27,6 +27,7 @@ import {
 } from "../../../src/domain/firmware/firmwareAnalysis.js";
 import { createHash } from "node:crypto";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const firmwareFailure = (
   cause: unknown,
@@ -122,7 +123,7 @@ it.each([
         },
       },
     });
-    expect(projected.message).not.toContain("rea doctor");
+    expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
     expect(projected.remediation.action).toContain("diagnostics.report_state");
     expect(projected.remediation.action).toContain("cannot be replayed as-is");
     if (state === "oversized") {
@@ -131,16 +132,18 @@ it.each([
         /unchanged request.*fails/iu,
       );
       expect(projected.remediation.action).not.toContain(
-        "Rerun the same REA request",
+        `Rerun the same ${BRAND.shortName} request`,
       );
       expect(projected.message).toContain("no runtime override");
-      expect(projected.message).not.toContain("Rerun the same REA request");
+      expect(projected.message).not.toContain(
+        `Rerun the same ${BRAND.shortName} request`,
+      );
     } else {
       expect(projected.remediation.action).toContain(
         "replacing every private path",
       );
       expect(projected.remediation.action).toContain(
-        "Rerun the same REA request",
+        `Rerun the same ${BRAND.shortName} request`,
       );
       expect(projected.remediation.action).not.toMatch(
         /unchanged request.*fails/iu,

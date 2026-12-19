@@ -101,6 +101,7 @@ import {
   MediaAssetArtifactReader,
   type MediaAssetFormat,
 } from "./mediaAsset/MediaAssetArtifactReader.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type AbsentInventory = "platform" | "universal" | "unavailable" | "root";
 
@@ -794,8 +795,7 @@ const NON_ZIP_FORMATS = {
   }),
   dfuse: container("dfuse", {
     ...EXTRACTABLE_ROLE_CONTAINER,
-    readerLimitation:
-      "DfuSe inventory lists each target element as one region at its declared address. It does not establish CPU, byte order, memory map, or an entry point; an alternate setting selects a device memory, not an address space REA can interpret.",
+    readerLimitation: `DfuSe inventory lists each target element as one region at its declared address. It does not establish CPU, byte order, memory map, or an entry point; an alternate setting selects a device memory, not an address space ${BRAND.shortName} can interpret.`,
     createReader: (path, options) =>
       new DfuSeArtifactReader(path, sourceOf(options)),
   }),
@@ -884,8 +884,7 @@ const NON_ZIP_FORMATS = {
   }),
   "mql-program": container("mql-program", {
     ...EXTRACTABLE_ROLE_CONTAINER,
-    readerLimitation:
-      "MetaTrader EX4 and EX5 inventory reports the container, program type, build value, the copyright, link and version properties, and the resource table. The code body and resource payloads are listed as stored byte ranges; REA does not decrypt, decompress, disassemble or decompile them. #property description and other source facts are not in the readable header.",
+    readerLimitation: `MetaTrader EX4 and EX5 inventory reports the container, program type, build value, the copyright, link and version properties, and the resource table. The code body and resource payloads are listed as stored byte ranges; ${BRAND.shortName} does not decrypt, decompress, disassemble or decompile them. #property description and other source facts are not in the readable header.`,
     createReader: (path, options) =>
       new MqlProgramArtifactReader(
         path,

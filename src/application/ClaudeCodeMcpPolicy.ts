@@ -40,7 +40,7 @@ export const readClaudeCodeMcpPolicy = async (
     return ok({
       control: {
         path: paths.mcp,
-        reason: `Claude Code manages MCP through ${paths.mcp}. Use that file to inspect the managed server set. REA leaves this file and the shadowed registration alone during setup.`,
+        reason: `Claude Code manages MCP through ${paths.mcp}. Use that file to inspect the managed server set. ${PRODUCT_IDENTITY.displayName} leaves this file and the shadowed registration alone during setup.`,
       },
       denied: [],
     });

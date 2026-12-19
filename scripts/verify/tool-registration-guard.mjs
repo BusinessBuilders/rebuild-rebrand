@@ -4,6 +4,9 @@ import {
   isMemberAccess,
   tokenize,
 } from "./source-tokens.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 /**
  * Files that own registration rather than bypass it. Each entry gives the
@@ -22,7 +25,7 @@ export const TOOL_REGISTRATION_OWNERS = new Map([
   ],
   [
     "src/server/environment/serveEnvironment.ts",
-    "The agent environment server serves its own catalog, not REA's.",
+    `The agent environment server serves its own catalog, not ${brand.shortName}'s.`,
   ],
 ]);
 

@@ -9,6 +9,7 @@ import { parseConfig } from "../config/parseConfig.js";
 import type { BinaryTarget } from "../domain/binaryTargetTypes.js";
 import { silentLogger } from "../logger.js";
 import { HopperProvider } from "./HopperProvider.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("Hopper provider discovery", () => {
   it.each(["darwin", "linux"] as const)(
@@ -131,7 +132,9 @@ describe("Hopper provider discovery", () => {
     ).toMatchObject({
       status: "unsupported",
       code: "target_kind_unsupported",
-      reason: expect.stringContaining("cannot start REA's analysis bridge"),
+      reason: expect.stringContaining(
+        `cannot start ${BRAND.shortName}'s analysis bridge`,
+      ),
       diagnostics: {
         target_kind: "database",
         target_format: "analysis-database",

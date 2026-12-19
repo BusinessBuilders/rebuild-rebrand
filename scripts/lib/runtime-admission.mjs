@@ -1,8 +1,11 @@
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 export const unsupportedRuntimeMessage = (range, version) => {
   if (typeof range !== "string" || range.length === 0) return undefined;
   if (satisfiesNodeRange(range, version)) return undefined;
   return (
-    `REA requires ${supportedReleaseProse(range)}; this process runs Node.js ${version}. ` +
+    `${brand.shortName} requires ${supportedReleaseProse(range)}; this process runs Node.js ${version}. ` +
     "Install a supported release, then retry."
   );
 };

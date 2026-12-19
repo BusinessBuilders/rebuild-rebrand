@@ -31,7 +31,7 @@ it.each([
         ? {
             mcp: {
               servers: {
-                rea: {
+                [PRODUCT_IDENTITY.mcpServerKey]: {
                   type: "local",
                   command: ownedCommand,
                   disabled: false,
@@ -41,15 +41,19 @@ it.each([
           }
         : {
             mcp: {
-              rea: { type: "local", command: ownedCommand, enabled: true },
+              [PRODUCT_IDENTITY.mcpServerKey]: {
+                type: "local",
+                command: ownedCommand,
+                enabled: true,
+              },
             },
           },
     );
     const upperRow = { command: ["/usr/bin/false"] };
     const partial = JSON.stringify(
       dialect === "native"
-        ? { mcp: { servers: { rea: upperRow } } }
-        : { mcp: { rea: upperRow } },
+        ? { mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: upperRow } } }
+        : { mcp: { [PRODUCT_IDENTITY.mcpServerKey]: upperRow } },
     );
     await writeFile(lower, owned);
     await writeFile(upper, partial);
@@ -68,7 +72,7 @@ it.each([
         ),
         undefined,
         HOST_PLATFORM.platform,
-      )?.servers.rea;
+      )?.servers[PRODUCT_IDENTITY.mcpServerKey];
     const before = await effective();
     expect(before).toEqual(
       dialect === "native"
@@ -116,12 +120,22 @@ it("preflights a foreign legacy registration across OpenCode layers before remov
   const lower = join(directory, "opencode.json");
   const upper = join(directory, "opencode.jsonc");
   const legacy = JSON.stringify({
-    mcp: { rea: { type: "local", command: ["/usr/bin/false"], enabled: true } },
+    mcp: {
+      [PRODUCT_IDENTITY.mcpServerKey]: {
+        type: "local",
+        command: ["/usr/bin/false"],
+        enabled: true,
+      },
+    },
   });
   const native = JSON.stringify({
     mcp: {
       servers: {
-        rea: { type: "local", command: ownedCommand, disabled: false },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: ownedCommand,
+          disabled: false,
+        },
       },
     },
   });
@@ -158,13 +172,19 @@ it("preflights a foreign legacy registration across OpenCode layers before remov
   expect(removed.items).toContainEqual(
     expect.objectContaining({ name: "opencode", status: "removed" }),
   );
-  expect(await readFile(upper, "utf8")).not.toContain('"rea"');
+  expect(await readFile(upper, "utf8")).not.toContain(
+    `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+  );
 
   await writeFile(lower, native);
   const foreignNative = JSON.stringify({
     mcp: {
       servers: {
-        rea: { type: "local", command: ["/usr/bin/false"], disabled: false },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: ["/usr/bin/false"],
+          disabled: false,
+        },
       },
     },
   });
@@ -174,7 +194,9 @@ it("preflights a foreign legacy registration across OpenCode layers before remov
     systemUninstallHost(home, undefined, environment),
   );
   expect(alreadyForeign.status).toBe("complete");
-  expect(await readFile(lower, "utf8")).not.toContain('"rea"');
+  expect(await readFile(lower, "utf8")).not.toContain(
+    `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+  );
   expect(await readFile(upper, "utf8")).toBe(foreignNative);
 
   await writeFile(
@@ -182,7 +204,11 @@ it("preflights a foreign legacy registration across OpenCode layers before remov
     JSON.stringify({
       mcp: {
         servers: {},
-        rea: { type: "local", command: ownedCommand, enabled: true },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: ownedCommand,
+          enabled: true,
+        },
       },
     }),
   );
@@ -191,6 +217,8 @@ it("preflights a foreign legacy registration across OpenCode layers before remov
     systemUninstallHost(home, undefined, environment),
   );
   expect(legacyAlreadyForeign.status).toBe("complete");
-  expect(await readFile(lower, "utf8")).not.toContain('"rea"');
+  expect(await readFile(lower, "utf8")).not.toContain(
+    `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+  );
   expect(await readFile(upper, "utf8")).toBe(foreignNative);
 });

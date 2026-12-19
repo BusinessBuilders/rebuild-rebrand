@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import { InternalInvariantError } from "../domain/internalInvariant.js";
 import { inspectJadxJava } from "./JadxJavaProbe.js";
 import { createInspectionResources } from "../../tests/fixtures/inspectionResources.js";
+import { BRAND } from "../generatedBrand.js";
 
 vi.mock("../process/OwnedCommand.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../process/OwnedCommand.js")>()),
@@ -10,7 +11,7 @@ vi.mock("../process/OwnedCommand.js", async (importOriginal) => ({
   runOwnedCommand: async () => undefined,
 }));
 
-it("reports an unobserved completed Java probe as a REA defect, not a Java refusal", async () => {
+it(`reports an unobserved completed Java probe as a ${BRAND.shortName} defect, not a Java refusal`, async () => {
   const resources = createInspectionResources();
   try {
     const rejected: unknown = await inspectJadxJava(

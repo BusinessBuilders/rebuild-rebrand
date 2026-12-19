@@ -33,6 +33,7 @@ import { primaryAnalysisError } from "../../../src/domain/analysisErrorBase.js";
 import { AnalysisCapabilityUnavailableError } from "../../../src/domain/analysisErrorCore.js";
 import { OwnedFileHandle } from "../../../src/filesystem/OwnedFileHandle.js";
 import { waitFor } from "../../support/testWait.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const linux = it.skipIf(process.platform !== "linux");
 
@@ -852,7 +853,9 @@ it.each([
       expect(projected.remediation.action).toContain(
         "do not recreate a completed report from a refused decode",
       );
-      expect(projected.remediation.action).not.toContain("rea doctor");
+      expect(projected.remediation.action).not.toContain(
+        `${BRAND.cliCommand} doctor`,
+      );
       expect(result.error.partialObservation).toMatchObject({
         kind: "file-snapshot-hash",
         path,

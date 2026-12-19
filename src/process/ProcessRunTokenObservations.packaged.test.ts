@@ -5,6 +5,7 @@ import {
   readProcessRunToken,
   readProcessRunTokens,
 } from "./ProcessRunTokenObservations.js";
+import { BRAND } from "../generatedBrand.js";
 
 const reader = vi.hoisted(() => ({
   prepare: vi.fn(async () => undefined),
@@ -71,7 +72,7 @@ it.each([
                 })();
     await expect(observing).rejects.toBe(failure);
     expect(failure.message).toContain(failure.path);
-    expect(failure.message).toContain("Reinstall REA");
+    expect(failure.message).toContain(`Reinstall ${BRAND.shortName}`);
     await host.close?.();
   },
 );

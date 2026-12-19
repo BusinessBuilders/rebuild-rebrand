@@ -4,6 +4,7 @@ import {
   readGuidanceSectionWithReader,
   searchGuidanceWithReader,
 } from "./GuidanceAccess.js";
+import { BRAND } from "../generatedBrand.js";
 
 const moduleGuide = `# JavaScript applications\n\n## Read a module without repeating analysis\n\nFor an exact JavaScript module (javascript-module), select its source path and module identity:\n\n\`\`\`json\n{"node_id":"module:main.js","kind":"javascript-module"}\n\`\`\`\n`;
 const guideFixture = async (path: string): Promise<string> =>
@@ -311,7 +312,7 @@ it("ranks co-located terms before broader matches and treats heading words as ow
       { query: "recovery alphaword" },
       async (path) =>
         path === "SKILL.md"
-          ? "# REA\n\n## Focused\n\nThe alphaword recovery recipe.\n"
+          ? `# ${BRAND.shortName}\n\n## Focused\n\nThe alphaword recovery recipe.\n`
           : nestedReader(path),
       new ArtifactResourceScope(),
     ),

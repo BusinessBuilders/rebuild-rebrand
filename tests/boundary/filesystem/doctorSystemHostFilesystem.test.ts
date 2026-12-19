@@ -8,6 +8,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { systemDoctorHost } from "../../../src/application/Doctor.js";
 import { AnalysisCancelledError } from "../../../src/domain/analysisErrorCore.js";
 import { ExecFileOutputCancelledError } from "../../../src/process/ExecFileOutput.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("threads the selected host and environment into system diagnostics", async () => {
   const environment = {
@@ -34,7 +35,8 @@ it("threads the selected host and environment into system diagnostics", async ()
       calls.push({ command, arguments: arguments_, environment: options?.env });
       if (command === "/usr/bin/sw_vers") return commandOutput("15.0\n");
       if (command === "ldd") return commandOutput("linux-vdso.so.1");
-      if (command === "which") return commandOutput("/selected/bin/rea\n");
+      if (command === "which")
+        return commandOutput(`/selected/bin/${BRAND.cliCommand}\n`);
       throw new Error(`Unexpected diagnostic command: ${command}`);
     },
   });
@@ -315,9 +317,9 @@ it("groups the Windows npm shims `where` lists under one installation", async ()
   const other = "D:\\tools\\rea";
   const listed = [
     `${npm}\\rea`,
-    `${npm}\\rea.cmd`,
+    `${npm}\\${BRAND.cliCommand}.cmd`,
     `${npm}\\REA.ps1`,
-    `${other}\\rea.cmd`,
+    `${other}\\${BRAND.cliCommand}.cmd`,
   ];
   const host = systemDoctorHost({
     platform: "win32",
@@ -341,10 +343,13 @@ it.skipIf(process.platform === "win32")(
   "resolves POSIX launchers that reach one package through symlinks",
   async () => {
     const root = await createTestTempDirectory("rea-doctor-launchers-");
-    const scripts = join(root, "lib/node_modules/rea-agents/scripts");
+    const scripts = join(root, `lib/node_modules/${BRAND.packageName}/scripts`);
     await mkdir(scripts, { recursive: true });
     await writeFile(join(scripts, "rea.mjs"), "", { mode: 0o755 });
-    const launchers = [join(root, "bin/rea"), join(root, "home/bin/rea")];
+    const launchers = [
+      join(root, `bin/${BRAND.cliCommand}`),
+      join(root, `home/bin/${BRAND.cliCommand}`),
+    ];
     for (const launcher of launchers) {
       await mkdir(dirname(launcher), { recursive: true });
       await symlink(join(scripts, "rea.mjs"), launcher);

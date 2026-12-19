@@ -37,6 +37,7 @@ import {
   type Evidence,
 } from "../../../src/domain/evidence.js";
 import { jsonValueSchema } from "../../../src/domain/jsonValue.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const expectedChange = (
   logicalPath: string,
@@ -51,7 +52,7 @@ const expectedChange = (
 
 const PROVIDER = {
   id: "rea-artifact-graph",
-  name: "REA artifact graph",
+  name: `${BRAND.shortName} artifact graph`,
   version: "1",
 } as const;
 

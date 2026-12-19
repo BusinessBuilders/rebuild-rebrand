@@ -37,6 +37,7 @@ import {
   GHIDRA_RISCV_CALLING_CONVENTION_IDS,
   type GhidraRiscvLoadPreparation,
 } from "../../../../src/ghidra/GhidraRiscvProfile.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const ESP_PREPARATION: GhidraRiscvLoadPreparation = {
   policy: "nobits-reservation-overlay-v1",
@@ -1226,7 +1227,10 @@ describe("Ghidra existing project launcher", () => {
       );
       if (launched.ok) throw new Error("launch unexpectedly succeeded");
       expect(String(launched.error.cause)).toMatch(
-        /overlaps the REA runtime directory/u,
+        new RegExp(
+          String.raw`overlaps the ${BRAND.shortName} runtime directory`,
+          "u",
+        ),
       );
       expect(spawned).toHaveLength(0);
       expect(await readdir(join(runtime.path, "project"))).toEqual([]);
@@ -1258,7 +1262,10 @@ describe("Ghidra existing project symlink overlap", () => {
       );
       if (launched.ok) throw new Error("launch unexpectedly succeeded");
       expect(String(launched.error.cause)).toMatch(
-        /overlaps the REA runtime directory/u,
+        new RegExp(
+          String.raw`overlaps the ${BRAND.shortName} runtime directory`,
+          "u",
+        ),
       );
       expect(spawned).toHaveLength(0);
       expect(await readdir(join(runtime.path, "project"))).toEqual([]);

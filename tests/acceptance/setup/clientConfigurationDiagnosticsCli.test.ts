@@ -17,6 +17,7 @@ import {
   createTestWorkspace,
   removeTestWorkspace,
 } from "../../support/workspace/workspaceFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 let sharedDiagnosticHome = "";
 
@@ -235,8 +236,7 @@ cliTest.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     const locked = join(home, "owned-denied");
     const target = join(locked, "client.json");
     await mkdir(locked);
-    const original =
-      '{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}\n';
+    const original = `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"${BRAND.cliCommand}","args":["mcp"]}}}\n`;
     await writeFile(target, original);
     const config = join(home, ".claude.json");
     await symlink(target, config);
@@ -341,7 +341,7 @@ cliTest(
       await mkdir(dirname(path), { recursive: true });
       await writeFile(
         path,
-        JSON.stringify({ mcpServers: { rea: { command } } }),
+        JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: { command } } }),
       );
     };
     const doctor = (
@@ -396,7 +396,9 @@ cliTest(
     await writeFile(
       userConfig,
       JSON.stringify({
-        mcpServers: { rea: { url: "https://example.invalid/mcp" } },
+        mcpServers: {
+          [BRAND.mcpServerKey]: { url: "https://example.invalid/mcp" },
+        },
       }),
     );
     await writeRegistration(sharedProjectConfig, "shared-project-server");
@@ -425,7 +427,7 @@ cliTest(
       userConfig,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "user-server",
             env: { GHIDRA_INSTALL_DIR: join(home, "missing-ghidra") },
           },
@@ -527,7 +529,9 @@ cliTest(
 
     await writeFile(
       join(project, ".mcp.json"),
-      JSON.stringify({ mcpServers: { rea: { command: "shared-server" } } }),
+      JSON.stringify({
+        mcpServers: { [BRAND.mcpServerKey]: { command: "shared-server" } },
+      }),
     );
     expect((await doctor()).json).toMatchObject({
       identity: {
@@ -541,7 +545,9 @@ cliTest(
     await mkdir(dirname(nativeConfig));
     await writeFile(
       nativeConfig,
-      JSON.stringify({ mcpServers: { rea: { command: "native-server" } } }),
+      JSON.stringify({
+        mcpServers: { [BRAND.mcpServerKey]: { command: "native-server" } },
+      }),
     );
     expect((await doctor()).json).toMatchObject({
       identity: {
@@ -572,9 +578,9 @@ cliTest.for([
       path,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "npx",
-            args: ["-y", "rea-agents@1.0.0", "mcp"],
+            args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
             env: { REA_KUNA_JOBS: 42 },
           },
         },

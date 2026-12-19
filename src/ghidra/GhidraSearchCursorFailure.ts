@@ -1,5 +1,6 @@
 import type { AnalysisErrorOptions } from "../domain/analysisErrorBase.js";
 import { AnalysisInputError } from "../domain/analysisErrorCore.js";
+import { BRAND } from "../generatedBrand.js";
 
 /**
  * Bridge codes for a schema-valid search cursor whose one-way binding does
@@ -18,14 +19,12 @@ const CURSOR_BINDINGS = {
       "bounds",
       "document",
     ],
-    remediation:
-      "Select the original target, analysis profile or Ghidra project, pattern, mask, bounds, and document. When a saved project was used, start REA with the same REA_GHIDRA_PROJECT_PATH and REA_GHIDRA_PROGRAM_NAME. Or start a new search without the cursor. Do not repeat the unchanged call.",
+    remediation: `Select the original target, analysis profile or Ghidra project, pattern, mask, bounds, and document. When a saved project was used, start ${BRAND.shortName} with the same REA_GHIDRA_PROJECT_PATH and REA_GHIDRA_PROGRAM_NAME. Or start a new search without the cursor. Do not repeat the unchanged call.`,
   },
   instruction_search_cursor_mismatch: {
     operation: "search_instructions",
     boundTo: ["target", "analysis_profile", "query", "scope", "document"],
-    remediation:
-      "Select the original target, analysis profile or Ghidra project, query (mnemonic, operand, scalar, scalar_mask, mode and case_sensitive), scope (procedure, start and end), and document. When a saved project was used, start REA with the same REA_GHIDRA_PROJECT_PATH and REA_GHIDRA_PROGRAM_NAME. Or start a new search without the cursor. Do not repeat the unchanged call.",
+    remediation: `Select the original target, analysis profile or Ghidra project, query (mnemonic, operand, scalar, scalar_mask, mode and case_sensitive), scope (procedure, start and end), and document. When a saved project was used, start ${BRAND.shortName} with the same REA_GHIDRA_PROJECT_PATH and REA_GHIDRA_PROGRAM_NAME. Or start a new search without the cursor. Do not repeat the unchanged call.`,
   },
 } as const;
 

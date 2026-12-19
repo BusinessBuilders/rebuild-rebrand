@@ -20,6 +20,9 @@ import {
   verifyRedirectedStdoutSetup,
 } from "./lib/verify-setup-terminal.mjs";
 import { setupPlanFailureMessage } from "./verify-package-setup-plan.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const OPENCODE_ORIGINAL = `{
   // OpenCode preferences must survive setup.
@@ -54,13 +57,15 @@ const verifyMcpAdd = async ({ commands, cli, environment, npxLog, home }) => {
   const settings = JSON.parse(
     await readFile(join(home, ".config", "amp", "settings.json"), "utf8"),
   );
-  const registration = settings?.["amp.mcpServers"]?.rea;
+  const registration = settings?.["amp.mcpServers"]?.[brand.mcpServerKey];
   if (!Array.isArray(registration?.args))
-    throw new Error("REA mcp add did not write the native Amp registration");
+    throw new Error(
+      `${brand.shortName} mcp add did not write the native Amp registration`,
+    );
   const command = [registration.command, ...registration.args];
   if (!(await isDirectRegistration(command, cli)))
     throw new Error(
-      "REA mcp add did not register the selected absolute runtime and REA script",
+      `${brand.shortName} mcp add did not register the selected absolute runtime and ${brand.shortName} script`,
     );
   if (await pathExists(npxLog))
     throw new Error("Native MCP registration invoked an external installer");
@@ -141,9 +146,9 @@ const verifyAbsentOpenCodeSetup = async ({
     execution.status !== 0 ||
     result.status !== "ready" ||
     !result.appliedActions.includes("configured_opencode") ||
-    config.mcp?.rea?.type !== "local" ||
-    config.mcp.rea.enabled !== true ||
-    !(await isDirectRegistration(config.mcp.rea.command, cli))
+    config.mcp?.[brand.mcpServerKey]?.type !== "local" ||
+    config.mcp[brand.mcpServerKey].enabled !== true ||
+    !(await isDirectRegistration(config.mcp[brand.mcpServerKey].command, cli))
   )
     throw new Error(
       `packaged setup did not configure explicitly selected OpenCode without a config file: ${JSON.stringify(result)}`,
@@ -195,8 +200,8 @@ const verifyAbsentClaudeCodeSetup = async ({
     !first.appliedActions.includes("configured_claude_code") ||
     !(await isDirectRegistration(
       [
-        config.mcpServers?.rea?.command,
-        ...(config.mcpServers?.rea?.args ?? []),
+        config.mcpServers?.[brand.mcpServerKey]?.command,
+        ...(config.mcpServers?.[brand.mcpServerKey]?.args ?? []),
       ],
       cli,
     )) ||
@@ -294,8 +299,8 @@ export const assertClientConfig = async (cli, configPath, original) => {
     config.existing !== true ||
     !(await isDirectRegistration(
       [
-        config.mcpServers?.rea?.command,
-        ...(config.mcpServers?.rea?.args ?? []),
+        config.mcpServers?.[brand.mcpServerKey]?.command,
+        ...(config.mcpServers?.[brand.mcpServerKey]?.args ?? []),
       ],
       cli,
     ))
@@ -321,10 +326,10 @@ const assertOpenCodeConfig = async ({
     config?.model !== "provider/model" ||
     mcp?.other?.command?.[0] !== "node" ||
     (expectedRegistration &&
-      (mcp?.rea?.type !== "local" ||
-        mcp.rea.enabled !== true ||
-        !(await isDirectRegistration(mcp.rea.command, cli)))) ||
-    (!expectedRegistration && mcp?.rea !== undefined)
+      (mcp?.[brand.mcpServerKey]?.type !== "local" ||
+        mcp[brand.mcpServerKey].enabled !== true ||
+        !(await isDirectRegistration(mcp[brand.mcpServerKey].command, cli)))) ||
+    (!expectedRegistration && mcp?.[brand.mcpServerKey] !== undefined)
   )
     throw new Error("packaged OpenCode JSONC registration readback failed");
 };
@@ -336,11 +341,11 @@ const assertCodexSymlink = async ({
   codexTarget,
 }) => {
   const codex = await readFile(codexTarget, "utf8");
-  const registration = parseToml(codex).mcp_servers?.rea;
+  const registration = parseToml(codex).mcp_servers?.[brand.mcpServerKey];
   if (
     !(await lstat(codexConfig)).isSymbolicLink() ||
     !(await lstat(cursorConfig)).isSymbolicLink() ||
-    !codex.includes("[mcp_servers.rea]") ||
+    !codex.includes(`[mcp_servers.${brand.mcpServerKey}]`) ||
     !(await isDirectRegistration(
       [registration?.command, ...(registration?.args ?? [])],
       cli,
@@ -355,12 +360,12 @@ const assertCodexSymlink = async ({
 const assertSkill = async ({ skillPath, siblingSkillPath, root }) => {
   const skill = await readFile(skillPath, "utf8");
   const canonicalSkill = await readFile(
-    join(root, "skills/reverse-engineer-anything/SKILL.md"),
+    join(root, `skills/${brand.skillName}/SKILL.md`),
     "utf8",
   );
   if (skill !== canonicalSkill)
     throw new Error("packaged skill did not match its canonical source");
-  const canonicalRoot = join(root, "skills/reverse-engineer-anything");
+  const canonicalRoot = join(root, `skills/${brand.skillName}`);
   for (const reference of await readdir(join(canonicalRoot, "references"))) {
     const installed = await readFile(
       join(dirname(skillPath), "references", reference),
@@ -464,7 +469,7 @@ const verifySetupFailureRecovery = async ({
     !failed.remediation?.includes("Claude Desktop") ||
     (await readFile(claudeConfig, "utf8")) !== "malformed" ||
     cursorAfterFailure.existing !== true ||
-    cursorAfterFailure.mcpServers?.rea !== undefined
+    cursorAfterFailure.mcpServers?.[brand.mcpServerKey] !== undefined
   )
     throw new Error(
       `packaged setup mutated clients after a preflight failure: ${JSON.stringify(failed)}`,
@@ -477,7 +482,7 @@ const verifySetupFailureRecovery = async ({
   );
   const recovered = JSON.parse(recoveredExecution.stdout);
   const registration = JSON.parse(await readFile(cursorConfig, "utf8"))
-    .mcpServers?.rea;
+    .mcpServers?.[brand.mcpServerKey];
   if (
     recovered.status !== "ready" ||
     recoveredExecution.status !== 0 ||
@@ -550,12 +555,12 @@ const verifyUninstall = async ({
     !(await lstat(cursorConfig)).isSymbolicLink() ||
     !(await lstat(codexConfig)).isSymbolicLink() ||
     cursorAfterUninstall.existing !== true ||
-    cursorAfterUninstall.mcpServers?.rea !== undefined ||
+    cursorAfterUninstall.mcpServers?.[brand.mcpServerKey] !== undefined ||
     codexAfterUninstall !== CODEX_ORIGINAL ||
-    codexAfterUninstall.includes("mcp_servers.rea") ||
+    codexAfterUninstall.includes(`mcp_servers.${brand.mcpServerKey}`) ||
     openCodeErrors.length !== 0 ||
     openCodeAfterUninstall?.model !== "provider/model" ||
-    openCodeAfterUninstall?.mcp?.rea !== undefined ||
+    openCodeAfterUninstall?.mcp?.[brand.mcpServerKey] !== undefined ||
     openCodeAfterUninstall?.mcp?.other?.command?.[0] !== "node" ||
     !(await readFile(`${opencodeConfig}.rea.backup`, "utf8")).includes(
       "OpenCode preferences must survive setup",
@@ -592,10 +597,7 @@ export async function verifyPackageSetup({
 }) {
   const cliOptions = { commands, cli, environment };
   await verifyMcpAdd({ ...cliOptions, npxLog, home });
-  const skillPath = join(
-    home,
-    ".agents/skills/reverse-engineer-anything/SKILL.md",
-  );
+  const skillPath = join(home, `.agents/skills/${brand.skillName}/SKILL.md`);
   const siblingSkillPath = join(home, ".agents/skills/unrelated/SKILL.md");
   if (supportedSetupHost) {
     await writeFile(codexTarget, CODEX_ORIGINAL);

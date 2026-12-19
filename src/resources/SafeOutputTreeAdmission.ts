@@ -1,5 +1,6 @@
 import { AnalysisInputError } from "../domain/analysisErrorCore.js";
 import { ArtifactReaderFailure } from "./ArtifactReader.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class SafeOutputTreeDestinationRefusal extends ArtifactReaderFailure {
   constructor(message: string, options?: { readonly cause?: unknown }) {
@@ -29,8 +30,7 @@ export const outputDirectoryAdmissionRefusal = (
           cause,
           userMessage: refusal.message,
           conformsToInputContract: true,
-          remediationAction:
-            "Choose a different destination path that resolves what the issue message reports, and rerun the call. REA never overwrites caller files.",
+          remediationAction: `Choose a different destination path that resolves what the issue message reports, and rerun the call. ${BRAND.shortName} never overwrites caller files.`,
         },
         [{ path: [field], reason: "invalid_value", message: refusal.message }],
       );

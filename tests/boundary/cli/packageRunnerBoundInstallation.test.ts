@@ -21,10 +21,14 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import type { TestProcesses } from "../../support/process/processFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const registrationSchema = z.object({
   mcpServers: z.object({
-    rea: z.object({ command: z.string(), args: z.array(z.string()) }),
+    [PRODUCT_IDENTITY.mcpServerKey]: z.object({
+      command: z.string(),
+      args: z.array(z.string()),
+    }),
   }),
 });
 
@@ -88,7 +92,7 @@ cliTest.skipIf(process.platform === "win32")(
     const configPath = join(home, ".omp", "agent", "mcp.json");
     const original = await readFile(configPath, "utf8");
     const registration = registrationSchema.parse(JSON.parse(original))
-      .mcpServers.rea;
+      .mcpServers[PRODUCT_IDENTITY.mcpServerKey];
     const alias = registration.args[0];
     expect(alias).toBeDefined();
     if (alias === undefined) throw new Error("Missing registered entrypoint");
@@ -115,7 +119,7 @@ cliTest.skipIf(process.platform === "win32")(
       JSON.stringify({
         name: PRODUCT_IDENTITY.packageName,
         version: PRODUCT_IDENTITY.packageVersion,
-        bin: { rea: "candidate.cjs" },
+        bin: { [PRODUCT_IDENTITY.cliBinary]: "candidate.cjs" },
       }),
     );
     await writeFile(
@@ -125,7 +129,7 @@ cliTest.skipIf(process.platform === "win32")(
     );
     await symlink(
       `../${PRODUCT_IDENTITY.packageName}/candidate.cjs`,
-      join(project, "node_modules", ".bin", "rea"),
+      join(project, "node_modules", ".bin", BRAND.cliCommand),
     );
     await writeFile(join(project, ".npmrc"), "registry=http://127.0.0.1:9/\n");
     const clientEnvironment = {
@@ -201,7 +205,7 @@ cliTest.skipIf(process.platform === "win32")(
       await runOfflineSetup(processes, trusted, environment);
       return registrationSchema.parse(
         JSON.parse(await readFile(configPath, "utf8")),
-      ).mcpServers.rea;
+      ).mcpServers[PRODUCT_IDENTITY.mcpServerKey];
     };
     const connect = async (registration: {
       command: string;
@@ -285,7 +289,10 @@ cliTest.skipIf(process.platform === "win32")(
     const settings = z
       .object({
         "amp.mcpServers": z.object({
-          rea: z.object({ command: z.string(), args: z.array(z.string()) }),
+          [PRODUCT_IDENTITY.mcpServerKey]: z.object({
+            command: z.string(),
+            args: z.array(z.string()),
+          }),
         }),
       })
       .parse(
@@ -293,9 +300,11 @@ cliTest.skipIf(process.platform === "win32")(
           await readFile(join(home, ".config", "amp", "settings.json"), "utf8"),
         ),
       );
-    expect(settings["amp.mcpServers"].rea.args).toEqual([alias, "mcp"]);
+    expect(
+      settings["amp.mcpServers"][PRODUCT_IDENTITY.mcpServerKey].args,
+    ).toEqual([alias, "mcp"]);
     const start = await processes.run(
-      settings["amp.mcpServers"].rea.command,
+      settings["amp.mcpServers"][PRODUCT_IDENTITY.mcpServerKey].command,
       [alias, "--version"],
       { cwd: home },
     );

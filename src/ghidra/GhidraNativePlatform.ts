@@ -8,6 +8,7 @@ import {
   type BinaryArchitecture,
 } from "../domain/binaryTargetTypes.js";
 import type { GhidraExecutableHeaderProbe } from "./GhidraExecutableHeader.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const NATIVE_PLATFORMS: Readonly<
   Partial<
@@ -101,12 +102,11 @@ export const assessNativeDecompiler = (
   return {
     status: "incompatible",
     detail: `${path} reports ${observed}, but ${platform}/${architecture} requires ${expected}`,
-    remediation: `Provide an executable Ghidra/Features/Decompiler/os/${nativeDirectory ?? "<platform>"}/${executable} built for ${expected}, or its build/os equivalent. REA does not build or install native tools.`,
+    remediation: `Provide an executable Ghidra/Features/Decompiler/os/${nativeDirectory ?? "<platform>"}/${executable} built for ${expected}, or its build/os equivalent. ${BRAND.shortName} does not build or install native tools.`,
   };
 };
 
-const INSTALLATION_GUIDE =
-  "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md";
+const INSTALLATION_GUIDE = `${BRAND.repositoryUrl}/blob/main/docs/getting-started/installation.md`;
 
 export const nativeDecompilerBuildHint = (
   platform: NodeJS.Platform,

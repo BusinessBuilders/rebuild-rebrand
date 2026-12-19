@@ -29,6 +29,7 @@ import {
   EF_MIPS_NOREORDER,
   EF_MIPS_PIC,
 } from "../domain/mipsElfFlags.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MIPS_FP_ABI_DOUBLE = 1;
 const MIPS_FP_ABI_SOFT = 3;
@@ -347,12 +348,12 @@ export const ghidraMips1Limitations = (
     "conformance to the MIPS-I subset is not established from the header alone.";
   if (providerPinned)
     return [
-      `The ELF header declares the MIPS-I ISA. REA pins the generic 32-bit MIPS language, which also decodes later MIPS32 instructions; ${consequence}`,
+      `The ELF header declares the MIPS-I ISA. ${BRAND.shortName} pins the generic 32-bit MIPS language, which also decodes later MIPS32 instructions; ${consequence}`,
     ];
   return [
     importLanguage === undefined
       ? `The ELF header declares the MIPS-I ISA. No import language is committed to the profile, so the decoder's MIPS-I conformance is not established from the header alone.`
-      : `The ELF header declares the MIPS-I ISA. REA imports it with the caller-selected ${importLanguage.languageId} language, which may decode instructions outside the MIPS-I subset; ${consequence}`,
+      : `The ELF header declares the MIPS-I ISA. ${BRAND.shortName} imports it with the caller-selected ${importLanguage.languageId} language, which may decode instructions outside the MIPS-I subset; ${consequence}`,
   ];
 };
 
@@ -387,7 +388,7 @@ export const ghidraMipsSoftFloatLimitations = (
 ): readonly string[] =>
   expected
     ? [
-        "Soft-float o32: Ghidra's MIPS32 compiler specifications model hard-float o32 only. After analysis REA installs a program-specific `__rea_soft_float` prototype, derived from the default o32 model without its floating-point registers and rules, and assigns it to every function, external function and function-pointer definition whose declared types use float or double, so those values keep their types and use integer registers and stack slots.",
+        `Soft-float o32: Ghidra's MIPS32 compiler specifications model hard-float o32 only. After analysis ${BRAND.shortName} installs a program-specific \`__rea_soft_float\` prototype, derived from the default o32 model without its floating-point registers and rules, and assigns it to every function, external function and function-pointer definition whose declared types use float or double, so those values keep their types and use integer registers and stack slots.`,
         ...(report === undefined
           ? []
           : [
@@ -445,7 +446,7 @@ export const ghidraMipsSharedLimitations = (
   if (!isGhidraMipsStandardSharedTarget(target)) return [];
   const load = target.mips.sharedLoad;
   return [
-    "MIPS32 shared ELF: REA loads the image at its ELF link base, so returned addresses equal the addresses readelf and objdump report, not a process's runtime addresses. The source bytes remain unchanged; inspect_native_load_image retains original relocation bytes, loaded memory bytes and provider relocation status.",
+    `MIPS32 shared ELF: ${BRAND.shortName} loads the image at its ELF link base, so returned addresses equal the addresses readelf and objdump report, not a process's runtime addresses. The source bytes remain unchanged; inspect_native_load_image retains original relocation bytes, loaded memory bytes and provider relocation status.`,
     "Ghidra fills local and global GOT entries itself; global entries for undefined symbols point at the EXTERNAL block, or at an imported function's .MIPS.stubs lazy-binding stub, so calls through them name the imported function without resolving its defining image. External GOT bindings remain unverified without their defining images.",
     ...(target.mips.hasInterpreter === true &&
     load?.status === "complete" &&

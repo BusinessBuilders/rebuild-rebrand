@@ -1,4 +1,4 @@
-$ rea inspect-byte-entropy <workspace>/sample.bin --block-size 100 --format md
+$ rebuild-rebrand inspect-byte-entropy <workspace>/sample.bin --block-size 100 --format md
 exit: 1
 --- stdout
 ## code
@@ -7,7 +7,7 @@ VALIDATION_ERROR
 
 ## message
 
-REA could not read the command arguments. Check the named argument and its expected type, then try again.
+R&amp;R could not read the command arguments. Check the named argument and its expected type, then try again.
 
 ## fieldErrors
 

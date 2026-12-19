@@ -26,6 +26,7 @@ import {
   functionSnapshotFixture,
 } from "./functionDossierEvidence.fixture.js";
 import { verifyReconstruction } from "./reconstructionVerification.js";
+import { BRAND } from "../generatedBrand.js";
 const dossier = jsonValueSchema.parse(
   functionDossierFixture("return 0;", "0x1000", []),
 );
@@ -79,7 +80,7 @@ const plural = {
 };
 const provider = {
   id: "rea-function-comparison",
-  name: "REA function comparison",
+  name: `${BRAND.shortName} function comparison`,
   version: "1",
 };
 const baselineResult = compareFunctions(

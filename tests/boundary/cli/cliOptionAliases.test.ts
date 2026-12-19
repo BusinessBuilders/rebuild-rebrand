@@ -9,6 +9,7 @@ import {
   cliCommandOptionNames,
   createCliInventory,
 } from "../../../scripts/lib/catalog-cli.mjs";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type CliInstance = ReturnType<typeof createCli>;
 
@@ -25,7 +26,7 @@ const registeredAliases = (
 describe("CLI option aliases", () => {
   it("rejects an empty primary command inventory", () => {
     expect(() => createCliInventory([])).toThrow(
-      "REA exposed no primary CLI commands",
+      `${BRAND.shortName} exposed no primary CLI commands`,
     );
   });
 

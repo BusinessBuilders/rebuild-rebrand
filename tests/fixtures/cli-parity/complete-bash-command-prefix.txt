@@ -1,4 +1,4 @@
-$ COMPLETE=bash rea -- rea inspect-byte-e
+$ COMPLETE=bash rebuild-rebrand -- rea inspect-byte-e
 exit: 0
 --- stdout
 inspect-byte-entropy<end>

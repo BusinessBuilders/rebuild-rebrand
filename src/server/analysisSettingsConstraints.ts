@@ -1,6 +1,7 @@
 import { getHeapStatistics } from "node:v8";
 import { MAX_JSON_DEPTH } from "../domain/jsonValue.js";
 import type { ToolResultDelivery } from "./ToolResultDelivery.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
   {
@@ -9,8 +10,7 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: delivery.maximumResponseBytes,
     unit: "bytes",
     observation: "known" as const,
-    recovery:
-      "Change the launch environment and restart REA with a matching client receive buffer. Prefer retained Evidence, paging or export for completed results.",
+    recovery: `Change the launch environment and restart ${BRAND.shortName} with a matching client receive buffer. Prefer retained Evidence, paging or export for completed results.`,
   },
   {
     control: "mcp.client_deadline",
@@ -18,8 +18,7 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: null,
     unit: "ms",
     observation: "unknown" as const,
-    recovery:
-      "The MCP host owns its tool-call deadline. REA cannot observe or raise it. Allow execution, cleanup and delivery headroom.",
+    recovery: `The MCP host owns its tool-call deadline. ${BRAND.shortName} cannot observe or raise it. Allow execution, cleanup and delivery headroom.`,
   },
   {
     control: "mcp.client_receive_buffer",
@@ -27,8 +26,7 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: null,
     unit: "bytes",
     observation: "unknown" as const,
-    recovery:
-      "The MCP host owns its receive buffer; raising a REA output budget alone does not raise it.",
+    recovery: `The MCP host owns its receive buffer; raising an ${BRAND.shortName} output budget alone does not raise it.`,
   },
   {
     control: "node.parent_heap",
@@ -36,8 +34,7 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: getHeapStatistics().heap_size_limit,
     unit: "bytes",
     observation: "known" as const,
-    recovery:
-      "This is the current process heap ceiling, not available memory. On Node, change --max-old-space-size at launch and restart REA. Worker heap settings do not raise it.",
+    recovery: `This is the current process heap ceiling, not available memory. On Node, change --max-old-space-size at launch and restart ${BRAND.shortName}. Worker heap settings do not raise it.`,
   },
   {
     control: "json.maximum_depth",
@@ -45,7 +42,6 @@ export const analysisSettingsConstraints = (delivery: ToolResultDelivery) => [
     value: MAX_JSON_DEPTH,
     unit: "levels",
     observation: "known" as const,
-    recovery:
-      "REA's JSON representation has this fixed nesting policy. This release has no runtime override; increasing byte or worker budgets does not change it.",
+    recovery: `${BRAND.shortName}'s JSON representation has this fixed nesting policy. This release has no runtime override; increasing byte or worker budgets does not change it.`,
   },
 ];

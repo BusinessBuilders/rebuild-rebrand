@@ -1,5 +1,6 @@
+import { BRAND } from "../generatedBrand.js";
 export const PYTHON_WHEEL_PROVIDER_IDENTITY = {
   id: "rea-python-wheel",
-  name: "REA Python wheel reader",
+  name: `${BRAND.shortName} Python wheel reader`,
   version: "1",
 } as const;

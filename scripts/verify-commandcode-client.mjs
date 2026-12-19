@@ -20,6 +20,9 @@ import {
 import { createVerifierRun, completeVerifierRun } from "./lib/verifier-run.mjs";
 import { createOpenAiModelFixture } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 assert(
   process.platform !== "win32",
@@ -56,14 +59,9 @@ const workspace = join(lab, "workspace");
 const target = join(workspace, "fixture α测试");
 const profile = join(account, ".commandcode");
 const configPath = join(profile, "mcp.json");
-const skillDirectory = join(
-  account,
-  ".agents",
-  "skills",
-  "reverse-engineer-anything",
-);
+const skillDirectory = join(account, ".agents", "skills", brand.skillName);
 const expectedNames = TOOL_CONTRACTS.map(
-  (tool) => "mcp__rea__" + tool.name,
+  (tool) => `mcp__${brand.mcpServerKey}__` + tool.name,
 ).sort();
 let clientVersion = null;
 let expectedSkill;
@@ -134,7 +132,7 @@ await withVerifierCleanup(async () => {
       assert.deepEqual(
         entries.map((entry) => entry[1]).sort(),
         expectedNames,
-        "Native exact-name search must return every REA input schema",
+        `Native exact-name search must return every ${brand.shortName} input schema`,
       );
       for (const entry of entries) {
         const schema = JSON.parse(entry[2]);
@@ -165,19 +163,19 @@ await withVerifierCleanup(async () => {
           assert.deepEqual(
             names,
             expectedNames,
-            "Default native deferred-tool prompt must advertise the complete REA inventory",
+            `Default native deferred-tool prompt must advertise the complete ${brand.shortName} inventory`,
           );
           assert.equal(
-            tools.filter((tool) => tool.name.startsWith("mcp__rea__")).length,
+            tools.filter((tool) =>
+              tool.name.startsWith(`mcp__${brand.mcpServerKey}__`),
+            ).length,
             0,
             "Keep native lazy schema delivery enabled",
           );
           assert(
             tools
               .find((tool) => tool.name === "activate_skill")
-              ?.parameters.properties.name.enum.includes(
-                "reverse-engineer-anything",
-              ),
+              ?.parameters.properties.name.enum.includes(brand.skillName),
           );
           inventoryChecked = true;
         }
@@ -191,7 +189,7 @@ await withVerifierCleanup(async () => {
         }
         if (stage === 0) {
           const request = call("activate_skill", {
-            name: "reverse-engineer-anything",
+            name: brand.skillName,
           });
           skillCallId = request.tool_calls[0].id;
           return request;
@@ -238,18 +236,20 @@ await withVerifierCleanup(async () => {
               schemas: schemasChecked,
               sha256: catalogDigest,
             };
-            const query =
-              "const fs=require('node:fs'),crypto=require('node:crypto');const text=fs.readFileSync(process.argv[1],'utf8');const schemas=[...text.matchAll(/^### (mcp__rea__[A-Za-z0-9_]+)\\n/gm)].length;console.log(JSON.stringify({rea_catalog:{schemas,sha256:crypto.createHash('sha256').update(text).digest('hex')}}));";
+            const query = `const fs=require('node:fs'),crypto=require('node:crypto');const text=fs.readFileSync(process.argv[1],'utf8');const schemas=[...text.matchAll(/^### (mcp__${brand.mcpServerKey}__[A-Za-z0-9_]+)\\n/gm)].length;console.log(JSON.stringify({rea_catalog:{schemas,sha256:crypto.createHash('sha256').update(text).digest('hex')}}));`;
             return call("shell_command", {
               command: process.execPath,
               args: ["-e", query, catalogArtifact],
             });
           }
           await validateCatalog(last);
-          return call("mcp__rea__analyze_javascript_application", {
-            input_path: target,
-            format: "directory",
-          });
+          return call(
+            `mcp__${brand.mcpServerKey}__analyze_javascript_application`,
+            {
+              input_path: target,
+              format: "directory",
+            },
+          );
         }
         if (catalogArtifact && !artifactProjectionSeen) {
           const line = last
@@ -261,10 +261,13 @@ await withVerifierCleanup(async () => {
           );
           assert.deepEqual(JSON.parse(line).rea_catalog, catalogProjection);
           artifactProjectionSeen = true;
-          return call("mcp__rea__analyze_javascript_application", {
-            input_path: target,
-            format: "directory",
-          });
+          return call(
+            `mcp__${brand.mcpServerKey}__analyze_javascript_application`,
+            {
+              input_path: target,
+              format: "directory",
+            },
+          );
         }
         await assertClientJavaScriptFixtureEvidence(
           JSON.parse(last),
@@ -345,7 +348,7 @@ await withVerifierCleanup(async () => {
             "-p",
             mode === "chat"
               ? "Say hello briefly."
-              : `Use the REA skill to analyze ${target}.`,
+              : `Use the ${brand.shortName} skill to analyze ${target}.`,
             "-m",
             "rea-local/rea-client-fixture",
             "--local-only",

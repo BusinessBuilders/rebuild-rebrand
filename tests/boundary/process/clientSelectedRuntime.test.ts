@@ -9,6 +9,7 @@ import { clientCatalogFixture } from "../../../scripts/verify/clients/catalog.mj
 import { assertClientJavaScriptFixtureEvidence } from "../../../scripts/verify/clients/javascript-fixture.mjs";
 import { importSelectedRuntime } from "../../../scripts/verify/clients/selected-runtime.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const RUNTIME_SELECTING_VERIFIERS = [
   "claude",
@@ -101,7 +102,7 @@ it("expects the catalog the selected runtime declares", async () => {
     fixture.assertNames(["analyze_javascript_application", "binary_session"]),
   ).not.toThrow();
   expect(() => fixture.assertNames(["analyze_javascript_application"])).toThrow(
-    "exactly the configured REA catalog",
+    `exactly the configured ${BRAND.shortName} catalog`,
   );
 });
 
@@ -112,7 +113,7 @@ it("names the runtime and module when a selected runtime lacks a contract export
       "TOOL_CONTRACTS",
     ]),
   ).rejects.toThrow(
-    `Selected REA runtime ${root} has no TOOL_CONTRACTS export in dist/contracts/toolContracts.js`,
+    `Selected ${BRAND.shortName} runtime ${root} has no TOOL_CONTRACTS export in dist/contracts/toolContracts.js`,
   );
 });
 

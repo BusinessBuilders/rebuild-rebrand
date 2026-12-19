@@ -11,15 +11,24 @@ import { excerptEnd } from "./excerpt.js";
 import type { JsonValue } from "./jsonValue.js";
 import { jsonValueByteLength } from "./jsonValueByteLength.js";
 import { unknownTarget } from "./targetIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 const FAILURE_EVIDENCE = {
   mcp: {
     operation: "mcp_tool_error",
-    provider: { id: "rea-mcp", name: "REA MCP delivery", version: "1" },
+    provider: {
+      id: "rea-mcp",
+      name: `${BRAND.shortName} MCP delivery`,
+      version: "1",
+    },
   },
   cli: {
     operation: "cli_command_error",
-    provider: { id: "rea-cli", name: "REA CLI delivery", version: "1" },
+    provider: {
+      id: "rea-cli",
+      name: `${BRAND.shortName} CLI delivery`,
+      version: "1",
+    },
   },
 } as const;
 

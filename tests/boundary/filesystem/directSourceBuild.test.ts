@@ -24,6 +24,7 @@ import {
   type TestProcesses,
 } from "../../support/process/processFixture.js";
 import { copyScriptsWithImports } from "../../support/scriptImportClosure.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 const turboLauncher = join(repository, "scripts/run-turbo.mjs");
@@ -314,7 +315,7 @@ const createDirectBuildFixture = async ({
     "turbo.json",
     "tsconfig.json",
     "tsconfig.build.json",
-    ".agents/skills/reverse-engineer-anything/SKILL.md",
+    `.agents/skills/${BRAND.skillName}/SKILL.md`,
     "src/generatedPackageMetadata.ts",
   ];
   await Promise.all(

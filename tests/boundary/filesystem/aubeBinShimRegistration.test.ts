@@ -10,6 +10,7 @@ import {
   inspectClientRegistrationCommand,
 } from "../../../src/application/ClientRegistrationIdentity.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const aubeShim = (target: string): string => `#!/bin/sh
 # aube-bin-shim v2 target=${target}
@@ -33,7 +34,7 @@ fi
 `;
 
 const storeTarget = (version: string): string =>
-  `../.mise/rea-agents@${version}/node_modules/rea-agents/scripts/rea.mjs`;
+  `../.mise/rea-agents@${version}/node_modules/${BRAND.packageName}/scripts/rea.mjs`;
 
 const installWithMise = async (
   installs: string,
@@ -136,7 +137,7 @@ const registerWithClaudeCode = async (
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: { command: command[0], args: command.slice(1) },
+        [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) },
       },
     }),
   );
@@ -203,7 +204,9 @@ it.skipIf(process.platform === "win32")(
       writeFile(
         configPath,
         JSON.stringify({
-          mcp: { servers: { rea: { type: "local", command } } },
+          mcp: {
+            servers: { [BRAND.mcpServerKey]: { type: "local", command } },
+          },
         }),
       );
     const readProject = async () =>
@@ -216,7 +219,7 @@ it.skipIf(process.platform === "win32")(
       ).find(({ client }) => client === "opencode");
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(project);
     try {
-      await registerProject(["npx", "-y", "rea-agents@1.0.0", "mcp"]);
+      await registerProject(["npx", "-y", `${BRAND.packageName}@1.0.0`, "mcp"]);
       expect(await readProject()).toMatchObject({
         state: "stale",
         scope: "project",
@@ -244,7 +247,7 @@ it.skipIf(process.platform === "win32")(
   async () => {
     const { home, entrypoint, shim } =
       await createMiseFixture("rea-aube-link-");
-    const link = join(home, "bin", "rea");
+    const link = join(home, "bin", BRAND.cliCommand);
     await mkdir(dirname(link), { recursive: true });
     await symlink(shim, link);
 
@@ -345,7 +348,7 @@ it
 
 it.skipIf(process.platform === "win32").each([
   ["this installation's script", "owned", "owned", "stale"],
-  ["an installed REA package", "owned", "owned", "stale"],
+  [`an installed ${BRAND.shortName} package`, "owned", "owned", "stale"],
   ["an unverified package", "unknown", "foreign", "unknown"],
 ] as const)(
   "classifies a saved Aube launcher of another runtime whose target is %s",
@@ -358,10 +361,13 @@ it.skipIf(process.platform === "win32").each([
         ? entrypoint
         : (await installWithMise(join(home, "other", "rea"), "6.8.0"))
             .entrypoint;
-    if (target === "an installed REA package")
+    if (target === `an installed ${BRAND.shortName} package`)
       await writeFile(
         join(dirname(dirname(entrypoint)), "package.json"),
-        JSON.stringify({ name: "rea-agents", bin: { rea: "scripts/rea.mjs" } }),
+        JSON.stringify({
+          name: BRAND.packageName,
+          bin: { [BRAND.cliCommand]: "scripts/rea.mjs" },
+        }),
       );
     await rm(join(dirname(shim), "node"));
     const runtime = join(home, "old-node", "node");
@@ -404,7 +410,7 @@ it.skipIf(process.platform === "win32")(
     const aliasParent = join(home, "alias");
     await mkdir(aliasParent);
     await symlink(dirname(shim), join(aliasParent, ".bin"), "dir");
-    const alias = join(aliasParent, ".bin", "rea");
+    const alias = join(aliasParent, ".bin", BRAND.cliCommand);
     expect(classifyClientRegistrationCommand([alias, "mcp"], entrypoint)).toBe(
       "unknown",
     );
@@ -604,7 +610,7 @@ it.skipIf(process.platform === "win32")(
     });
     await symlink(join(nativeBase, "sub"), join(lexicalBin, "..", "helper"));
     await rm(shim);
-    await symlink("../helper/../.bin/rea", shim);
+    await symlink(`../helper/../.bin/${BRAND.cliCommand}`, shim);
     const direct = [shim, "mcp"];
     expect(
       inspectClientRegistrationCommand(direct, entrypoint).installation,

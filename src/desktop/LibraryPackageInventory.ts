@@ -34,6 +34,7 @@ import { readFileHandleRange } from "../filesystem/readFileHandleRange.js";
 import { hostReadFailure, isRefusedRead } from "./HostFileRead.js";
 import { queryDpkgOwnership } from "./DpkgOwnershipQuery.js";
 import { queryUtf8Text, succeeded, type QueryRunner } from "./HostQuery.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type LibraryPackages = {
   readonly [
@@ -260,7 +261,13 @@ const incompleteReason = (
   const [first] = closure.unreadable;
   const reasons = [
     ...(closure.truncated
-      ? [desktopLibraryLimit(policy, "libraries", "REA dependency closure")]
+      ? [
+          desktopLibraryLimit(
+            policy,
+            "libraries",
+            `${BRAND.shortName} dependency closure`,
+          ),
+        ]
       : []),
     ...(first === undefined
       ? []

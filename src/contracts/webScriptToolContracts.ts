@@ -25,6 +25,7 @@ import {
   webSourceLocationResultSchema,
 } from "../domain/webSourceLocation.js";
 import { presentRootDiscriminator } from "../domain/schemaAnnotations.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const webSourceLocationRequestSchema = presentRootDiscriminator(
   z.discriminatedUnion("detail", [
@@ -87,8 +88,7 @@ export const WEB_SCRIPT_TOOL_CONTRACTS = [
         accessesNetwork: true,
       }),
     ),
-    description:
-      "Resolve native ES imports/re-exports from one script in a local export_web_scripts manifest. Verifies the selected source digest/size and returns source positions, resolved URLs/errors and every matching captured candidate. URL query/fragment identities remain distinct; computed imports, bundler IDs and execution remain unknown. Supply importer_url when inline/document-base context is unknown and an import_map when needed. Literal resolution requires absolute REA_BROWSER_EXECUTABLE: caller-supplied Chromium runs only a trusted REA resolver stub with page requests fulfilled locally or blocked, without captured app execution or asset refetch. The native deadline is 20 seconds; cleanup may extend it.",
+    description: `Resolve native ES imports/re-exports from one script in a local export_web_scripts manifest. Verifies the selected source digest/size and returns source positions, resolved URLs/errors and every matching captured candidate. URL query/fragment identities remain distinct; computed imports, bundler IDs and execution remain unknown. Supply importer_url when inline/document-base context is unknown and an import_map when needed. Literal resolution requires absolute REA_BROWSER_EXECUTABLE: caller-supplied Chromium runs only a trusted ${BRAND.shortName} resolver stub with page requests fulfilled locally or blocked, without captured app execution or asset refetch. The native deadline is 20 seconds; cleanup may extend it.`,
     kind: "application",
     inputSchema: webModuleTraceInputSchema,
     outputSchema: evidenceResultOf(webModuleTraceResultSchema),

@@ -2,6 +2,7 @@ import type { BinaryTarget } from "../binaryTargetTypes.js";
 import type { MachoSliceEncryption } from "./machoEncryption.js";
 import { readMachoEncryption } from "./machoEncryptionReader.js";
 import type { ReadAt } from "./machoLoadCommandReader.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const sliceName = (slice: MachoSliceEncryption): string =>
   slice.architecture === null
@@ -60,7 +61,7 @@ const unestablishedMapping = (program: MachoProgramInput): string | undefined =>
   program.kind === "rea-thin-image"
     ? undefined
     : program.kind === "rea-thin-image-unverified-base"
-      ? `${program.engine} loaded REA's thin image of this slice, but REA has not verified that ${program.engine} maps it at the slice's declared addresses`
+      ? `${program.engine} loaded ${BRAND.shortName}'s thin image of this slice, but ${BRAND.shortName} has not verified that ${program.engine} maps it at the slice's declared addresses`
       : program.kind === "rea-universal-container"
         ? `${program.engine} loaded the universal container and selected this slice itself`
         : program.reason;
@@ -73,8 +74,8 @@ export const machoProgramKeepsDeclaredAddresses = (
   unestablishedMapping(program) === undefined;
 const unestablishedSlice = (program: MachoProgramInput): string =>
   program.kind === "rea-universal-container"
-    ? `${program.engine} loaded the universal container and selected a slice itself, and REA has not established which slice its program holds`
-    : `${unestablishedMapping(program) ?? "REA did not create this program"}, and REA has not established which slice its program holds`;
+    ? `${program.engine} loaded the universal container and selected a slice itself, and ${BRAND.shortName} has not established which slice its program holds`
+    : `${unestablishedMapping(program) ?? `${BRAND.shortName} did not create this program`}, and ${BRAND.shortName} has not established which slice its program holds`;
 
 export const machoEncryptionUnknownLimitation = (reason: string): string =>
   `Encryption status of the analyzed Mach-O slice is unknown: ${reason.replace(/\.+$/u, "")}. Results may be derived from ciphertext.`;

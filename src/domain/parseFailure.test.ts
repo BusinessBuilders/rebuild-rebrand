@@ -8,6 +8,7 @@ import {
   malformedInput,
   parseFailureFromCause,
 } from "./parseFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 const thrown = (run: () => unknown): unknown => {
   try {
@@ -51,7 +52,7 @@ it.each([
     undefined,
   ],
   [
-    "a RangeError REA threw itself",
+    `a RangeError ${BRAND.shortName} threw itself`,
     new RangeError("Truncated header"),
     undefined,
   ],

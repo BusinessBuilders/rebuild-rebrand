@@ -25,6 +25,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({
   platform: process.platform,
@@ -144,7 +145,7 @@ describe("FreeBuff configuration paths", () => {
     ).toEqual([
       {
         client: "shared",
-        path: join("/home/a", ".agents", "skills", "reverse-engineer-anything"),
+        path: join("/home/a", ".agents", "skills", BRAND.skillName),
       },
     ]);
   });
@@ -173,7 +174,11 @@ describe("FreeBuff shared-row activation", () => {
       JSON.stringify(
         {
           mcpServers: {
-            rea: { command: command[0], args: command.slice(1), enable: false },
+            [BRAND.mcpServerKey]: {
+              command: command[0],
+              args: command.slice(1),
+              enable: false,
+            },
           },
         },
         null,
@@ -189,7 +194,7 @@ describe("FreeBuff shared-row activation", () => {
       (await configureClientConfiguration(client, {}, command)).status,
     );
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
-    expect(parsed.mcpServers.rea).toMatchObject({
+    expect(parsed.mcpServers[BRAND.mcpServerKey]).toMatchObject({
       command: command[0],
       args: command.slice(1),
       enable: false,
@@ -343,7 +348,7 @@ describe("uninstall applicability for shared FreeBuff storage", () => {
         name: "uninstall",
         status: "skipped",
         detail: expect.stringContaining(
-          "No REA registration, skill, or data was removed",
+          `No ${BRAND.shortName} registration, skill, or data was removed`,
         ),
       }),
     );

@@ -29,12 +29,13 @@ import type {
 } from "../../ports/DesktopApplicationSession.js";
 import type { OutputRefusal } from "./DesktopCaptureOutput.js";
 import { processInspectionCancellationError } from "../../providers/OwnedCommandCleanup.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const DESKTOP_OPERATION = "capture_desktop_application";
 
 export const DESKTOP_PROVIDER = {
   id: "rea-desktop",
-  name: "REA desktop application capture",
+  name: `${BRAND.shortName} desktop application capture`,
   version: "1",
 } as const;
 
@@ -115,14 +116,14 @@ export const alreadyOpen = (
 export const windowsUnreadable = () =>
   unavailable(
     "display_unreadable",
-    "The X11 client list could not be read with xprop, so REA cannot tell whether the application is already open.",
+    `The X11 client list could not be read with xprop, so ${BRAND.shortName} cannot tell whether the application is already open.`,
     "Check that DISPLAY names the running X11 session and that this user may connect to it (XAUTHORITY), then retry.",
   );
 
 export const clientListMissing = () =>
   unavailable(
     "window_manager_unsupported",
-    "The window manager does not publish _NET_CLIENT_LIST, so REA cannot list the application's windows. Desktop capture requires an EWMH-compliant window manager.",
+    `The window manager does not publish _NET_CLIENT_LIST, so ${BRAND.shortName} cannot list the application's windows. Desktop capture requires an EWMH-compliant window manager.`,
     "Run the capture in a desktop session whose window manager supports EWMH, such as xfwm4, Mutter, KWin or Openbox.",
   );
 

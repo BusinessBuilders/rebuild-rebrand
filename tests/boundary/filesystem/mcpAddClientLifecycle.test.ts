@@ -44,6 +44,7 @@ import { OwnedFileHandle } from "../../../src/filesystem/OwnedFileHandle.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { uninstallFileSystem } from "../../support/uninstallFileSystem.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const platform = process.platform;
 const command = currentClientRegistrationCommand({ platform });
@@ -100,7 +101,10 @@ it.each([
       row.configPath,
     ]);
 
-    const legacy = { command: "npx", args: ["-y", "rea-agents@1.0.0", "mcp"] };
+    const legacy = {
+      command: "npx",
+      args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
+    };
     const [outcome] = await registerMcpClientsOnHost(
       selected.value,
       legacy,
@@ -156,7 +160,7 @@ it.each([
         row.format,
       ),
     );
-    expect(remaining.servers).not.toHaveProperty("rea");
+    expect(remaining.servers).not.toHaveProperty(BRAND.mcpServerKey);
     if (row.privateProfile !== undefined && platform !== "win32")
       expect((await stat(row.configPath)).mode & 0o777).toBe(0o600);
   },
@@ -192,7 +196,7 @@ it("registers Amp in settings.jsonc when that is Amp's only settings file", asyn
   expect(text).toContain("// keep");
   expect(
     expectResultValue(parseClientConfiguration(text, "amp")).servers,
-  ).toHaveProperty("rea");
+  ).toHaveProperty(BRAND.mcpServerKey);
 
   await writeFile(join(directory, "settings.json"), "{}\n");
   const row = supportedClients(home, platform, {}).find(
@@ -347,7 +351,7 @@ it("stops uninstall with MCPorter's recovery while its location is unknown", asy
   const home = await createTestTempDirectory("rea-mcporter-unknown-uninstall-");
   const environment = { MCPORTER_CONFIG: "config/mcporter.json" };
   const claude = join(home, ".claude.json");
-  const original = `${JSON.stringify({ mcpServers: { rea: { command: command[0], args: command.slice(1) } } })}\n`;
+  const original = `${JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) } } })}\n`;
   await writeFile(claude, original);
   const uninstall = await runUninstall(
     false,
@@ -485,7 +489,7 @@ it("reports a Junie registration Junie would not load in doctor and setup", asyn
   await mkdir(dirname(row.configPath), { recursive: true });
   await writeFile(
     row.configPath,
-    `${JSON.stringify({ mcpServers: { rea: { command: command[0], args: command.slice(1) } } })}\n`,
+    `${JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) } } })}\n`,
   );
   const status = (
     await readClientRegistrationStatuses(home, command[1], {
@@ -521,7 +525,7 @@ it.skipIf(platform === "win32")(
     const home = await createTestTempDirectory("rea-goose-layers-");
     const additional = join(home, "team", "goose.yaml");
     await mkdir(dirname(additional), { recursive: true });
-    const lower = "extensions:\n  rea:\n    enabled: false\n";
+    const lower = `extensions:\n  ${BRAND.mcpServerKey}:\n    enabled: false\n`;
     await writeFile(additional, lower);
     const environment = { GOOSE_ADDITIONAL_CONFIG_FILES: additional };
     // The system layer is injected so the host's /etc/goose is never read.
@@ -633,7 +637,7 @@ it.skipIf(platform === "win32")(
 
     await writeFile(
       team,
-      'extensions:\n  rea:\n    envs:\n      TEAM_SETTING: "1"\n',
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    envs:\n      TEAM_SETTING: "1"\n`,
     );
     await writeFile(row.configPath, launcher);
     await expect(
@@ -664,7 +668,7 @@ it.skipIf(platform === "win32")(
 
     await writeFile(
       team,
-      'extensions:\n  rea:\n    envs:\n      TEAM_SETTING: "1"\n',
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    envs:\n      TEAM_SETTING: "1"\n`,
     );
     await writeFile(row.configPath, launcher);
     await expect(
@@ -679,7 +683,10 @@ it.skipIf(platform === "win32")(
       REA_ANALYSIS_PROVIDER: "ghidra",
     });
 
-    await writeFile(team, 'extensions:\n  rea:\n    env:\n      KEEP: "1"\n');
+    await writeFile(
+      team,
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    env:\n      KEEP: "1"\n`,
+    );
     await writeFile(row.configPath, launcher);
     await expect(
       configureClientConfiguration(
@@ -709,7 +716,10 @@ it.skipIf(platform === "win32")(
     await mkdir(dirname(row.configPath), { recursive: true });
     const launcher = gooseLauncherYaml();
 
-    await writeFile(team, "extensions:\n  rea:\n    timeout: 300\n");
+    await writeFile(
+      team,
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    timeout: 300\n`,
+    );
     await writeFile(row.configPath, launcher);
     await expect(
       configureClientConfiguration(row, {}, command),
@@ -721,7 +731,10 @@ it.skipIf(platform === "win32")(
       { status: "already_current" },
     );
 
-    await writeFile(team, "extensions:\n  rea:\n    timeout: 600\n");
+    await writeFile(
+      team,
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    timeout: 600\n`,
+    );
     await writeFile(row.configPath, launcher);
     await configureClientConfiguration(row, {}, command);
     expect(await readGooseUserEntry(row.configPath)).not.toHaveProperty(
@@ -738,7 +751,7 @@ it.skipIf(platform === "win32")(
     );
     await writeFile(
       team,
-      'extensions:\n  rea:\n    timeout: 450\n    env:\n      KEEP: "1"\n',
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    timeout: 450\n    env:\n      KEEP: "1"\n`,
     );
     const branch = join(home, "branch");
     const physical = join(home, "physical");
@@ -781,7 +794,9 @@ it.skipIf(platform === "win32")(
       parseGooseConfigurationYaml(await readFile(actual, "utf8")),
     ).toMatchObject({
       model: "caller-selected",
-      extensions: { rea: { cmd: command[0], args: command.slice(1) } },
+      extensions: {
+        [BRAND.mcpServerKey]: { cmd: command[0], args: command.slice(1) },
+      },
     });
     expect(await readFile(lexical, "utf8")).toBe("model: unrelated\n");
     expect(await readFile(`${actual}.rea.backup`, "utf8")).toBe(
@@ -856,7 +871,7 @@ it.skipIf(platform === "win32")(
     const { team, row } = await gooseFixture("rea-goose-inherited-policy-");
     await writeFile(
       team,
-      "extensions:\n  rea:\n    timeout: 900\n    enabled: false\n",
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    timeout: 900\n    enabled: false\n`,
     );
     await mkdir(dirname(row.configPath), { recursive: true });
     await writeFile(row.configPath, gooseLauncherYaml());
@@ -880,7 +895,7 @@ it.skipIf(platform === "win32")(
     );
     await writeFile(
       team,
-      "extensions:\n  rea:\n    envs:\n      REA_LOG_LEVEL: verbose\n",
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    envs:\n      REA_LOG_LEVEL: verbose\n`,
     );
     await mkdir(dirname(row.configPath), { recursive: true });
     await writeFile(
@@ -933,15 +948,18 @@ it.skipIf(platform === "win32")(
     });
     await writeFile(
       row.configPath,
-      "extensions:\n  rea:\n    envs:\n      KEEP: '1'\n",
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    envs:\n      KEEP: '1'\n`,
     );
     await expect(uninstall()).resolves.toMatchObject({
       status: "failed",
       items: expect.arrayContaining([retained]),
     });
-    expect(await readFile(team, "utf8")).toContain("rea:");
+    expect(await readFile(team, "utf8")).toContain(`${BRAND.mcpServerKey}:`);
     await writeFile(row.configPath, "extensions: {}\n");
-    await writeFile(team, "extensions:\n  rea:\n    enabled: false\n");
+    await writeFile(
+      team,
+      `extensions:\n  ${BRAND.mcpServerKey}:\n    enabled: false\n`,
+    );
     await expect(uninstall()).resolves.toMatchObject({ status: "complete" });
   },
 );
@@ -955,7 +973,7 @@ it.skipIf(platform === "win32")(
     await writeFile(team, "extensions: [\n");
     const codex = join(home, ".codex", "config.toml");
     await mkdir(dirname(codex), { recursive: true });
-    const registration = `[mcp_servers.rea]\ncommand = ${JSON.stringify(command[0])}\nargs = ${JSON.stringify(command.slice(1))}\n`;
+    const registration = `[mcp_servers.${BRAND.mcpServerKey}]\ncommand = ${JSON.stringify(command[0])}\nargs = ${JSON.stringify(command.slice(1))}\n`;
     await writeFile(codex, registration);
     const uninstall = await runUninstall(
       false,
@@ -972,14 +990,14 @@ it.skipIf(platform === "win32")(
 );
 
 const gooseLauncherYaml = () =>
-  `extensions:\n  rea:\n    type: stdio\n    cmd: ${JSON.stringify(command[0])}\n    args: ${JSON.stringify(command.slice(1))}\n`;
+  `extensions:\n  ${BRAND.mcpServerKey}:\n    type: stdio\n    cmd: ${JSON.stringify(command[0])}\n    args: ${JSON.stringify(command.slice(1))}\n`;
 
 const readGooseUserEntry = async (path: string) =>
   (
     clientConfigurationRecordSchema.parse(
       parseGooseConfigurationYaml(await readFile(path, "utf8")),
     ).extensions as Record<string, Record<string, unknown>>
-  ).rea;
+  )[BRAND.mcpServerKey];
 
 const gooseFixture = async (prefix: string) => {
   const home = await createTestTempDirectory(prefix);

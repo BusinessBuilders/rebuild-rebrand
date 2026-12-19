@@ -7,6 +7,7 @@ import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 
 import { jsonClientRegistrationContract } from "../../support/jsonClientRegistrationContract.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 beforeEach(clearClientLocationEnvironment);
 afterEach(() => vi.unstubAllEnvs());
@@ -58,21 +59,12 @@ describe("Trae configuration paths", () => {
       skillDestinations("/home/a", ["trae"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      join("/home/a", ".trae", "skills", "reverse-engineer-anything"),
-    ]);
+    ).toEqual([join("/home/a", ".trae", "skills", BRAND.skillName)]);
     expect(
       skillDestinations("C:\\Users\\a", ["trae"], {}, "win32").map(
         ({ path }) => path,
       ),
-    ).toEqual([
-      win32.join(
-        "C:\\Users\\a",
-        ".trae",
-        "skills",
-        "reverse-engineer-anything",
-      ),
-    ]);
+    ).toEqual([win32.join("C:\\Users\\a", ".trae", "skills", BRAND.skillName)]);
   });
 });
 

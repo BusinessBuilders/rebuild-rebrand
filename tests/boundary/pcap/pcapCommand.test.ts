@@ -24,6 +24,7 @@ import {
 } from "../../../src/domain/analysisErrorCore.js";
 import { ConfigurationError } from "../../../src/domain/configurationErrors.js";
 import { PCAP_TOOL_REMEDIATION } from "../../../src/pcap/PcapConfiguration.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const posixIt = test.skipIf(process.platform === "win32");
 import { ProviderCleanupError } from "../../../src/domain/providerCleanupError.js";
@@ -576,7 +577,7 @@ it("reports a Windows batch percent expansion as configuration, not a missing to
   expect(projected.code).toBe("configuration_invalid");
   expect(projected.message).toContain("tshark%PATH%");
   expect(projected.message).toContain("percent expansions");
-  expect(projected.message).not.toContain("rea doctor");
+  expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
 });
 
 it("reports an unusable Windows COMSPEC as configuration, not a missing tool", async () => {
@@ -594,7 +595,7 @@ it("reports an unusable Windows COMSPEC as configuration, not a missing tool", a
   const projected = projectAnalysisError(failure);
   expect(projected.code).toBe("configuration_invalid");
   expect(projected.message).toContain("absolute cmd.exe path");
-  expect(projected.message).not.toContain("rea doctor");
+  expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
 });
 
 it("quotes an ampersand in a Windows batch tool path and still launches it", async () => {

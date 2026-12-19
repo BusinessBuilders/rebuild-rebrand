@@ -23,6 +23,7 @@ import {
 } from "../../../src/application/Uninstall.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const command = currentClientRegistrationCommand({
   platform: process.platform,
@@ -101,7 +102,7 @@ describe("Hermes registration source retention", () => {
   });
 
   it("keeps other servers inherited when setup updates REA", async () => {
-    const original = `shared: &shared\n  mcp_servers:\n    rea: ${ownedYamlInline}\n    other: {command: other-server}\n<<: *shared\n`;
+    const original = `shared: &shared\n  mcp_servers:\n    ${BRAND.mcpServerKey}: ${ownedYamlInline}\n    other: {command: other-server}\n<<: *shared\n`;
     const { path, client } = await writeHermesConfiguration(
       "inherited-setup",
       original,
@@ -112,7 +113,7 @@ describe("Hermes registration source retention", () => {
     const written = await readFile(path, "utf8");
     expect(parseYaml(written, { version: "1.1" })).toMatchObject({
       mcp_servers: {
-        rea: { env: { CUSTOM: "value" } },
+        [BRAND.mcpServerKey]: { env: { CUSTOM: "value" } },
         other: { command: "other-server" },
       },
     });
@@ -127,7 +128,7 @@ describe("Hermes registration source retention", () => {
 
 describe("Hermes inherited registration removal", () => {
   it("does not remove an override if that would reactivate an inherited registration", async () => {
-    const original = `shared: &shared\n  mcp_servers:\n    rea: ${ownedYamlInline}\n    other: {command: other-server}\n<<: *shared\n`;
+    const original = `shared: &shared\n  mcp_servers:\n    ${BRAND.mcpServerKey}: ${ownedYamlInline}\n    other: {command: other-server}\n<<: *shared\n`;
     const { home, path, client } = await writeHermesConfiguration(
       "inherited-override",
       original,
@@ -146,8 +147,8 @@ describe("Hermes inherited registration removal", () => {
   });
 
   it.each([
-    `shared: &shared\n  rea: ${ownedYamlInline}\nmcp_servers:\n  <<: *shared\n`,
-    `shared: &shared\n  mcp_servers:\n    rea: ${ownedYamlInline}\n<<: *shared\n`,
+    `shared: &shared\n  ${BRAND.mcpServerKey}: ${ownedYamlInline}\nmcp_servers:\n  <<: *shared\n`,
+    `shared: &shared\n  mcp_servers:\n    ${BRAND.mcpServerKey}: ${ownedYamlInline}\n<<: *shared\n`,
   ])(
     "reports an inherited registration without writing its shared source",
     async (original) => {
@@ -185,12 +186,14 @@ describe("Hermes inherited registration removal", () => {
     );
     expect(isMap(servers) && servers.items).toHaveLength(1);
     expect(parseYaml(written, { version: "1.1" })).toMatchObject({
-      mcp_servers: { rea: { marker: "retained", env: { CUSTOM: "value" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { marker: "retained", env: { CUSTOM: "value" } },
+      },
     });
   });
 
   it("retains inherited registration settings through setup", async () => {
-    const original = `defaults: &defaults\n  metadata: {marker: old}\nmcp_servers:\n  rea:\n    <<: *defaults\n    ${ownedYamlBlock}\n`;
+    const original = `defaults: &defaults\n  metadata: {marker: old}\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    <<: *defaults\n    ${ownedYamlBlock}\n`;
     const { path, client } = await writeHermesConfiguration(
       "merged-fields",
       original,
@@ -202,13 +205,13 @@ describe("Hermes inherited registration removal", () => {
     expect(written).toContain("<<: *defaults");
     const changed = written.replace("marker: old", "marker: new");
     expect(parseYaml(changed, { version: "1.1" })).toMatchObject({
-      mcp_servers: { rea: { metadata: { marker: "new" } } },
+      mcp_servers: { [BRAND.mcpServerKey]: { metadata: { marker: "new" } } },
     });
     expect(await readFile(`${path}.rea.backup`, "utf8")).toBe(original);
   });
 
   it("preserves distinct keys beside a changed launcher field", async () => {
-    const original = `mcp_servers:\n  rea:\n    ${ownedYamlBlock}\n    1: numeric\n    "1": string\n`;
+    const original = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    ${ownedYamlBlock}\n    1: numeric\n    "1": string\n`;
     const { path, client } = await writeHermesConfiguration(
       "mixed-fields",
       original,
@@ -226,7 +229,7 @@ describe("Hermes inherited registration removal", () => {
   ])(
     "retains distinct YAML keys in an existing registration: %s",
     async (keys) => {
-      const original = `mcp_servers:\n  rea:\n    ${ownedYamlBlock}\n    metadata:\n${keys}\n`;
+      const original = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    ${ownedYamlBlock}\n    metadata:\n${keys}\n`;
       const { path, client } = await writeHermesConfiguration(
         "mixed-keys",
         original,
@@ -519,8 +522,7 @@ describe("Hermes YAML shape diagnostics", () => {
     async ({ original, problem }) => {
       const { home, client } = await hermesClient();
       const cursor = join(home, ".cursor", "mcp.json");
-      const cursorOriginal =
-        '{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}';
+      const cursorOriginal = `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"${BRAND.cliCommand}","args":["mcp"]}}}`;
       await mkdir(join(home, ".cursor"));
       await writeFile(cursor, cursorOriginal);
       await writeFile(client.configPath, original);
@@ -582,7 +584,7 @@ mcp_servers:
       display: { language: "en" },
       mcp_servers: {
         other: { command: "other-server" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: command[0],
           args: command.slice(1),
           enabled: true,
@@ -657,7 +659,11 @@ mcp_servers:
     expect(text.startsWith(original)).toBe(true);
     expect(parseYaml(text, { intAsBigInt: true })).toMatchObject({
       mcp_servers: {
-        rea: { command: command[0], args: command.slice(1), enabled: true },
+        [BRAND.mcpServerKey]: {
+          command: command[0],
+          args: command.slice(1),
+          enabled: true,
+        },
       },
     });
     expect((await systemUninstallHost(home).removeClient(client)).status).toBe(
@@ -676,7 +682,7 @@ mcp_servers:
       parseYaml(await readFile(client.configPath, "utf8"), { version: "1.1" }),
     ).toEqual({
       mcp_servers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: command[0],
           args: command.slice(1),
           env: environment,
@@ -691,7 +697,7 @@ mcp_servers:
     "refuses an environment value %s that Hermes parses as a non-string",
     async (value) => {
       const { home, client } = await hermesClient();
-      const original = `mcp_servers:\n  rea:\n    ${ownedYamlBlock}\n    env:\n      CUSTOM_SETTING: ${value}\n`;
+      const original = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    ${ownedYamlBlock}\n    env:\n      CUSTOM_SETTING: ${value}\n`;
       await writeFile(client.configPath, original);
       expect(
         await inspectClientConfiguration(client, {}, command),
@@ -704,7 +710,7 @@ mcp_servers:
       ).toMatchObject({ status: "failed" });
       expect(
         (
-          await readClientRegistrationStatuses(home, "rea", {
+          await readClientRegistrationStatuses(home, BRAND.mcpServerKey, {
             platform: HOST_PLATFORM.platform,
             environment: {},
           })
@@ -721,7 +727,7 @@ mcp_servers:
 describe("Hermes YAML empty configurations", () => {
   it("rejects multiple YAML documents before treating an empty first root as absent", async () => {
     const { client } = await hermesClient();
-    const original = `---\n---\nmcp_servers:\n  rea:\n    ${ownedYamlBlock}\n`;
+    const original = `---\n---\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    ${ownedYamlBlock}\n`;
     await writeFile(client.configPath, original);
     expect(await inspectClientConfiguration(client, {}, command)).toMatchObject(
       { status: "invalid" },
@@ -755,7 +761,7 @@ describe("Hermes YAML empty configurations", () => {
       expect(text.slice(0, kept.length)).toBe(kept);
       expect(parseYaml(text)).toEqual({
         mcp_servers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: command[0],
             args: command.slice(1),
             enabled: true,

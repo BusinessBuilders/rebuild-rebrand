@@ -6,6 +6,7 @@ import {
   parseWindowsNativeManifest,
   validateWindowsNativeArtifact,
 } from "./windowsNativeArtifact.js";
+import { BRAND } from "../generatedBrand.js";
 
 it("produces and admits the exact manifest/byte identity", () => {
   const { bytes, manifest } = windowsNativeArtifactFixture();
@@ -21,8 +22,7 @@ it("produces and admits the exact manifest/byte identity", () => {
   expect(parseWindowsNativeManifest(manifest, "2.0.0")).toMatchObject({
     ok: false,
     error: {
-      message:
-        'Windows native artifact belongs to another REA version: its manifest declares packageVersion "1.0.0" and this REA package is "2.0.0"',
+      message: `Windows native artifact belongs to another ${BRAND.shortName} version: its manifest declares packageVersion "1.0.0" and this ${BRAND.shortName} package is "2.0.0"`,
     },
   });
   expect(

@@ -23,6 +23,7 @@ import {
   createDeferred,
   createTestBinarySession,
 } from "../../fixtures/binarySession.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("reports ordinary and retained debugger shutdown failures at their owning boundary", async () => {
   const retained = new OwnedDebuggerCleanupError(
@@ -44,8 +45,13 @@ it("reports ordinary and retained debugger shutdown failures at their owning bou
     },
     {
       failure: new AggregateError(
-        [new AggregateError([retained], "REA provider cleanup failed")],
-        "REA server cleanup failed",
+        [
+          new AggregateError(
+            [retained],
+            `${BRAND.shortName} provider cleanup failed`,
+          ),
+        ],
+        `${BRAND.shortName} server cleanup failed`,
       ),
       stderr: [
         `${MCP_SHUTDOWN_FAILED}\n`,

@@ -2,6 +2,7 @@ import { Budget } from "../domain/budget.js";
 import { BinaryReader } from "../domain/binaryContainer.js";
 import { formatGuidLittleEndian, guidBytesLittleEndian } from "./UefiGuid.js";
 import { UEFI_FIRMWARE_LIMITS } from "../domain/uefi/uefiLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 const EFI_VARIABLE_GUID = "ddcf3616-3275-4164-98b6-fe85707ffe7d";
 const EFI_AUTHENTICATED_VARIABLE_GUID = "aaf32c78-947b-439a-a180-2e144ec37792";
@@ -435,7 +436,7 @@ const noteFaultTolerantWriteQueues = (
     if (image[queueStart] === 0xff) continue;
     reported += 1;
     note(
-      `EDK2 fault-tolerant-write working block at 0x${hit.toString(16)} holds write records. REA does not replay them or reconstruct a store from the FTW spare area, so a store interrupted mid-reclaim may be reported from its stale copy.`,
+      `EDK2 fault-tolerant-write working block at 0x${hit.toString(16)} holds write records. ${BRAND.shortName} does not replay them or reconstruct a store from the FTW spare area, so a store interrupted mid-reclaim may be reported from its stale copy.`,
     );
   }
 };

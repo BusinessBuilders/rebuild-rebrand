@@ -1,9 +1,12 @@
+import { BRAND } from "../generatedBrand.js";
 export class CapabilityScope {
   readonly #pending = new Map<string, () => Promise<void>>();
   #accepting = true;
   #closing: Promise<void> | undefined;
 
-  constructor(readonly failureMessage = "REA provider cleanup failed") {}
+  constructor(
+    readonly failureMessage = `${BRAND.shortName} provider cleanup failed`,
+  ) {}
 
   own<Value>(id: string, value: Value, close: () => Promise<void>): Value {
     if (!this.#accepting)

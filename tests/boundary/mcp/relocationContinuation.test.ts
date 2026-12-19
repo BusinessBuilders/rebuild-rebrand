@@ -4,6 +4,7 @@ import { createEvidence, parseEvidence } from "../../../src/domain/evidence.js";
 import { callStructured } from "../../support/mcp/mcpFixture.js";
 import { analysisViewResultSchema } from "../../../src/domain/analysisView/analysisViewResult.js";
 import { nativeRawLoadImageFixture } from "../../fixtures/nativeLoadImage.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 it("preserves relocation source indices across a filtered oversized MCP page", async () => {
   const report = nativeRawLoadImageFixture();
   const symbol = "x".repeat(1_200_000);
@@ -28,7 +29,7 @@ it("preserves relocation source indices across a filtered oversized MCP page", a
       sha256: report.target_sha256,
       format: "file",
     },
-    { id: "rea-workflow", name: "REA workflow", version: "1" },
+    { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
     {
       operation: "inspect_native_load_image",
       parameters: {},

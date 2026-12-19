@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { contractsForToolFamilies } from "../../../dist/contracts/toolFamilies.js";
+import { readBrand } from "../../lib/brand.mjs";
+
+const brand = readBrand();
 
 const scopedFamilies = ["electron", "javascript-runtime"];
 
@@ -14,7 +17,7 @@ export function clientCatalogFixture(
     assert.deepEqual(
       [...names].sort(),
       expected.map(({ name }) => prefix + name).sort(),
-      "The native client must expose exactly the configured REA catalog",
+      `The native client must expose exactly the configured ${brand.shortName} catalog`,
     );
   };
   return {

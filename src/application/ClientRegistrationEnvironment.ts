@@ -87,7 +87,7 @@ export class ClientRegistrationEnvironmentShapeError extends ConfigurationError 
     field: string,
     readonly invalidKeys: readonly string[],
   ) {
-    super("Invalid REA server environment", {
+    super(`Invalid ${PRODUCT_IDENTITY.displayName} server environment`, {
       settings: (invalidKeys.length === 0
         ? [field]
         : invalidKeys.map((key) => `${field}.${key}`)

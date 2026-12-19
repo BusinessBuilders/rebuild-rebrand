@@ -62,6 +62,7 @@ import { CAPABILITIES as GHIDRA_CAPABILITIES } from "../../../src/ghidra/GhidraP
 import { GHIDRA_PROVIDER_IDENTITY } from "../../../src/ghidra/GhidraProviderMetadata.js";
 import { nativeInventoryRowsSchemas } from "../../../src/domain/native/nativeInventory.js";
 import { APPLE_DISPATCH_METADATA_ANALYSIS_PROFILE } from "../../../src/native/NativeMacOSProviderMetadata.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const IDENTITY = {
   id: "snapshot-fixture",
@@ -809,7 +810,7 @@ const withEarlierHistoricalEvidence = (
           "binary_overview",
         ),
         confidence: "derived",
-        limitations: ["Derived by an REA composed workflow."],
+        limitations: [`Derived by an ${BRAND.shortName} composed workflow.`],
       },
     ),
   ).find((record) => record.evidence_id < current.evidence_id);
@@ -1079,7 +1080,10 @@ it.each([
     const prior = withAlternateWorkflowProfile(
       saved.value,
       fixture.path,
-      { ...first, limitations: ["Derived by an REA composed workflow."] },
+      {
+        ...first,
+        limitations: [`Derived by an ${BRAND.shortName} composed workflow.`],
+      },
       priorProfile,
     );
     const written = await withArtifactResourceScope((resources) =>
@@ -1309,7 +1313,7 @@ describe("Ghidra composed workflow runtime-budget admission", () => {
         expect(parseEvidence(replay).limitations).toEqual(
           expect.arrayContaining([
             expect.stringContaining(
-              "Loaded from a local REA analysis snapshot",
+              `Loaded from a local ${BRAND.shortName} analysis snapshot`,
             ),
           ]),
         );

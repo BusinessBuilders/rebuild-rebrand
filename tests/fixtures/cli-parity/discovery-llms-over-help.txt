@@ -1,15 +1,15 @@
-$ rea inspect-byte-entropy --llms --help
+$ rebuild-rebrand inspect-byte-entropy --llms --help
 exit: 0
 --- stdout
-# rea
+# rebuild-rebrand
 
-Reverse engineer anything from your terminal or agent.
+Understand how any app, binary or website works, from your terminal or coding agent, with one CLI and MCP server.
 
 | Command | Description |
 |---------|-------------|
-| `rea inspect-byte-entropy <path>` | Inspect file-wide and block byte entropy without executing the file |
+| `rebuild-rebrand inspect-byte-entropy <path>` | Inspect file-wide and block byte entropy without executing the file |
 
-Run `rea --llms-full` for full manifest. Run `rea <command> --schema` for argument details.
+Run `rebuild-rebrand --llms-full` for full manifest. Run `rebuild-rebrand <command> --schema` for argument details.
 <end>
 --- stderr
 <end>

@@ -42,6 +42,7 @@ import {
   createProductCatalog,
   serializeProductCatalog,
 } from "../../../scripts/lib/product-catalog.mjs";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -101,7 +102,7 @@ describe("canonical product catalog", () => {
       catalog.providers.find(({ id }) => id === BYTE_ENTROPY_PROVIDER.id),
     ).toEqual({
       id: "byte-entropy",
-      name: "REA byte entropy",
+      name: `${BRAND.shortName} byte entropy`,
       version: "1",
       capabilities: ["inspect_byte_entropy"],
     });
@@ -197,7 +198,7 @@ describe("canonical product catalog drift", () => {
     );
     expect(issues).not.toContain("README.md: missing Future Client");
     expect(issues).toContain(
-      ".agents/skills/reverse-engineer-anything/references/connection-and-recovery.md: missing `future_client`",
+      `.agents/skills/${BRAND.skillName}/references/connection-and-recovery.md: missing \`future_client\``,
     );
   });
 

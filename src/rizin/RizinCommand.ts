@@ -9,6 +9,7 @@ import type {
 } from "../domain/reverseEngineering.js";
 import { absoluteCallerPath } from "../filesystem/callerPath.js";
 import { RIZIN_PROVIDER_IDENTITY } from "./RizinProviderIdentity.js";
+import { BRAND } from "../generatedBrand.js";
 
 const VERSION_BANNER =
   /^(?<tool>[A-Za-z][\w.+-]*) (?<version>\d[\w.+-]*)(?: [^\s@]+)* @ [A-Za-z0-9]+-[A-Za-z0-9]+[-_]\d+(?:, .*)?$/u;
@@ -28,7 +29,7 @@ export const identifyRizinTool = (
   return {
     identity: { id: RIZIN_PROVIDER_IDENTITY.id, name: tool, version },
     limitations: [
-      `REA_RIZIN_COMMAND selected ${tool} ${version}, not Rizin. REA ran it with Rizin's arguments; the output follows ${tool}'s command semantics, which REA has not verified.`,
+      `REA_RIZIN_COMMAND selected ${tool} ${version}, not Rizin. ${BRAND.shortName} ran it with Rizin's arguments; the output follows ${tool}'s command semantics, which ${BRAND.shortName} has not verified.`,
     ],
   };
 };
@@ -64,12 +65,12 @@ export const rizinCommandLimitations = (
   input.asm_cpu === undefined
     ? []
     : [
-        "REA does not confirm that Rizin applied the selected asm_* values. Rizin uses another arch or bits value when it cannot apply one, at most reporting it on stderr, and e asm.cpu echoes any value, so compare it with e asm.cpu=?.",
+        `${BRAND.shortName} does not confirm that Rizin applied the selected asm_* values. Rizin uses another arch or bits value when it cannot apply one, at most reporting it on stderr, and e asm.cpu echoes any value, so compare it with e asm.cpu=?.`,
       ]),
   ...(input.base_address === undefined
     ? []
     : [
-        "With base_address, REA passed -n and -m so that Rizin maps file offset 0 at that address as a raw image; REA does not confirm the map, which oml shows. -n skips Rizin's format loaders, so expect no sections, symbols or entry point, and arch, bits and byte order stay at Rizin's defaults unless the call selects them.",
+        `With base_address, ${BRAND.shortName} passed -n and -m so that Rizin maps file offset 0 at that address as a raw image; ${BRAND.shortName} does not confirm the map, which oml shows. -n skips Rizin's format loaders, so expect no sections, symbols or entry point, and arch, bits and byte order stay at Rizin's defaults unless the call selects them.`,
       ]),
 ];
 

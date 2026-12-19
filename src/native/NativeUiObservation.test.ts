@@ -14,6 +14,7 @@ import { ExecFileOutputCancelledError } from "../process/ExecFileOutput.js";
 import { PackagedDarwinHelperError } from "../process/packagedDarwinHelper.js";
 import { AnalysisCleanupLease } from "../resources/AnalysisCleanupLease.js";
 import type { BinaryTarget } from "../domain/binaryTargetTypes.js";
+import { BRAND } from "../generatedBrand.js";
 
 const target: BinaryTarget = {
   path: "/fixture/App",
@@ -634,7 +635,7 @@ describe("native UI interruption provenance", () => {
       diagnostics: {
         helper_path: executable,
         reason: "exec format error",
-        remediation: expect.stringContaining("Reinstall REA"),
+        remediation: expect.stringContaining(`Reinstall ${BRAND.shortName}`),
       },
     });
   });

@@ -29,6 +29,7 @@ import {
 } from "../../src/application/Uninstall.js";
 import { isUninstallFailure } from "../../src/application/UninstallFailure.js";
 import { CLI_COMMANDS } from "../../src/contracts/cliCommandNames.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const originalExitCode = process.exitCode;
 
@@ -97,7 +98,7 @@ describe("CLI command outcome classification", () => {
     const installation = {
       manager: "npm",
       prefix: "/fixture",
-      packageRoot: "/fixture/lib/node_modules/rea-agents",
+      packageRoot: `/fixture/lib/node_modules/${BRAND.packageName}`,
     } as const;
     const updateHost: UpdateHost = {
       installation: () => Promise.resolve(installation),

@@ -277,7 +277,7 @@ const archiveFact = async (
           path,
           source,
           status: "unknown",
-          detail: `REA could not inspect ${path}: ${errorMessage(cause)}`,
+          detail: `${PRODUCT_IDENTITY.displayName} could not inspect ${path}: ${errorMessage(cause)}`,
         };
   }
   const python = await pythonForArchive();
@@ -286,7 +286,7 @@ const archiveFact = async (
       path,
       source,
       status: "unknown",
-      detail: `REA could not identify the selected runner's Python to inspect ${path}.`,
+      detail: `${PRODUCT_IDENTITY.displayName} could not identify the selected runner's Python to inspect ${path}.`,
     };
   const packed = await attempt(input, python, [
     "-I",
@@ -299,7 +299,7 @@ const archiveFact = async (
       path,
       source,
       status: "unknown",
-      detail: `REA could not inspect ${path}: ${packed.reason}`,
+      detail: `${PRODUCT_IDENTITY.displayName} could not inspect ${path}: ${packed.reason}`,
     };
   const parsed = safeParseJson(packed.stdout);
   const observation = parsed.ok
@@ -311,7 +311,7 @@ const archiveFact = async (
       path,
       source,
       status: "invalid",
-      detail: `${version === null ? path : `${path} declares REA ${version}`}. ${problem}`,
+      detail: `${version === null ? path : `${path} declares ${PRODUCT_IDENTITY.displayName} ${version}`}. ${problem}`,
     };
   }
   const version =
@@ -323,13 +323,13 @@ const archiveFact = async (
           path,
           source,
           status: "unknown",
-          detail: `REA could not identify the version of the runnable archive ${path}.`,
+          detail: `${PRODUCT_IDENTITY.displayName} could not identify the version of the runnable archive ${path}.`,
         }
       : {
           path,
           source,
           status: "stale",
-          detail: `${path} holds REA ${version}; this is REA ${PRODUCT_IDENTITY.packageVersion}.`,
+          detail: `${path} holds ${PRODUCT_IDENTITY.displayName} ${version}; this is ${PRODUCT_IDENTITY.displayName} ${PRODUCT_IDENTITY.packageVersion}.`,
         };
 };
 

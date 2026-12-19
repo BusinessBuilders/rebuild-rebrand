@@ -13,6 +13,9 @@ import { join, resolve } from "node:path";
 
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const cli = resolve("scripts/rea.mjs");
 const runCli = async (...arguments_) => {
@@ -65,7 +68,7 @@ await withVerifierCleanup(async () => {
   assert.equal(
     discovery.discovery_status,
     "sessions_found",
-    "Open upstream Cutter with the REA plugin before running this smoke test.",
+    `Open upstream Cutter with the ${brand.shortName} plugin before running this smoke test.`,
   );
   assert.ok(discovery.sessions.length > 0);
   const session = discovery.sessions[0];

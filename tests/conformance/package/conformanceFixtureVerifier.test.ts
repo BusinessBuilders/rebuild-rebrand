@@ -24,6 +24,7 @@ import { runningTestDeadline } from "../../support/runningTestDeadline.js";
 import { sha256 } from "../../support/sha256.js";
 import { waitFor } from "../../support/testWait.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const verifier = fileURLToPath(
   new URL("../../../scripts/verify-conformance-fixtures.mjs", import.meta.url),
@@ -42,7 +43,10 @@ const builder = fileURLToPath(
 
 it.skipIf(process.platform !== "darwin" && process.platform !== "linux").each([
   ["empty setting", "REA_CONFORMANCE_BUILD must name"],
-  ["unrelated directory", "Cannot identify an existing REA fixture build"],
+  [
+    "unrelated directory",
+    `Cannot identify an existing ${BRAND.shortName} fixture build`,
+  ],
   ["directory symlink", "must not be a symbolic link"],
 ] as const)(
   "preserves caller files for a fixture build with %s",

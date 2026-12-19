@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HOPPER_PUBLISHER } from "../domain/hopperPublisher.js";
 import { unsupportedLinuxHopperSetupRemediation } from "./LinuxHopper.js";
 import { setupInstallFailure } from "./SetupInstallFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("macOS Hopper setup failure projection", () => {
   it("projects a publisher mismatch onto its own code and recovery", () => {
@@ -15,7 +16,7 @@ describe("macOS Hopper setup failure projection", () => {
       HOPPER_PUBLISHER.bundleIdentifier,
       HOPPER_PUBLISHER.teamIdentifier,
       "HOPPER_LAUNCHER_PATH",
-      "rea setup",
+      `${BRAND.cliCommand} setup`,
     ])
       expect(result.remediation).toContain(fact);
     expect(result.remediation).toMatch(/nothing was copied or launched/i);
@@ -26,7 +27,9 @@ describe("macOS Hopper setup failure projection", () => {
     expect(result).toMatchObject({ status: "failed", code: "bundle_invalid" });
     expect(result.remediation).toMatch(/bundle/i);
     expect(result.remediation).toMatch(/retry setup/i);
-    expect(result.remediation).toMatch(/update REA/i);
+    expect(result.remediation).toMatch(
+      new RegExp(String.raw`update ${BRAND.shortName}`, "i"),
+    );
   });
 
   it("keeps a host below the release minimum distinct from an unsupported host", () => {
@@ -108,7 +111,7 @@ describe("Linux package-manager setup failure projection", () => {
     });
     expect(result.remediation).toMatch(/package.manager/i);
     expect(result.remediation).toMatch(/Linux runtime dependencies/i);
-    expect(result.remediation).toContain("rea setup");
+    expect(result.remediation).toContain(`${BRAND.cliCommand} setup`);
   });
 
   it("keeps truncated package output within its excerpt budget", () => {

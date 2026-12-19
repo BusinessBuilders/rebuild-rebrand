@@ -15,6 +15,7 @@ import { cliTest } from "../../support/cli/cliFixture.js";
 import { managedComparisonCommand } from "../../fixtures/managedComparisonCommand.js";
 import { createDirectAnalysis } from "../../../src/composition/directAnalysis.js";
 import { OwnedFileHandle } from "../../../src/filesystem/OwnedFileHandle.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "compares proven same-artifact TypeSpec rows through CLI and MCP",
@@ -169,7 +170,7 @@ cliTest(
     expect(refused.json).toMatchObject({
       remediation: {
         action: expect.stringContaining(
-          "--max-snapshot-bytes on the next rea compare-managed-members run",
+          `--max-snapshot-bytes on the next ${BRAND.cliCommand} compare-managed-members run`,
         ),
       },
     });

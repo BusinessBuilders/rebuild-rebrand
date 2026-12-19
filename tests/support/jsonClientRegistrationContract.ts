@@ -9,6 +9,7 @@ import { configureClientConfiguration } from "../../src/application/SetupClientC
 import { supportedClients } from "../../src/application/SupportedClients.js";
 import { systemUninstallHost } from "../../src/application/Uninstall.js";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 type JsonClientLocation = {
   readonly markerPath: string;
@@ -103,7 +104,7 @@ export const jsonClientRegistrationContract = (
       for (const [key, value] of Object.entries(initialSettings))
         expect(parsed[key]).toEqual(value);
       expect(parsed.mcpServers.other).toEqual(unrelatedServer);
-      expect(parsed.mcpServers.rea).toEqual({
+      expect(parsed.mcpServers[BRAND.mcpServerKey]).toEqual({
         command: command[0],
         args: command.slice(1),
       });
@@ -132,7 +133,7 @@ export const jsonClientRegistrationContract = (
       const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
       for (const [key, value] of Object.entries(settingsWithoutServers))
         expect(parsed[key]).toEqual(value);
-      expect(parsed.mcpServers.rea).toEqual({
+      expect(parsed.mcpServers[BRAND.mcpServerKey]).toEqual({
         command: command[0],
         args: command.slice(1),
       });
@@ -145,7 +146,7 @@ export const jsonClientRegistrationContract = (
         (await configureClientConfiguration(client, {}, command)).status,
       ).toBe("configured");
       const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
-      expect(parsed.mcpServers.rea).toEqual({
+      expect(parsed.mcpServers[BRAND.mcpServerKey]).toEqual({
         command: command[0],
         args: command.slice(1),
       });
@@ -165,7 +166,7 @@ export const jsonClientRegistrationContract = (
       ).toBe("removed");
       const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
       expect(parsed.mcpServers.other).toEqual({ command: "other-server" });
-      expect(parsed.mcpServers.rea).toBeUndefined();
+      expect(parsed.mcpServers[BRAND.mcpServerKey]).toBeUndefined();
     });
   });
 };

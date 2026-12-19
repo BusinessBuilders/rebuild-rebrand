@@ -46,6 +46,7 @@ import {
 } from "./ClientConfigurationCleanup.js";
 import { ClientConfigurationPublication } from "./ClientConfigurationPublication.js";
 import { userConfigFilePath } from "./UserConfigurationLocation.js";
+import { BRAND } from "../generatedBrand.js";
 
 const resources = new ArtifactResourceScope();
 type ConfigSnapshot = Awaited<ReturnType<typeof readRegularFileTextSnapshot>>;
@@ -56,7 +57,7 @@ const configFileError = (
   options?: FileErrorOptions,
 ): ConfigurationError =>
   new ConfigurationError(
-    `Cannot use the REA user configuration at ${path}. ${detail}`,
+    `Cannot use the ${BRAND.shortName} user configuration at ${path}. ${detail}`,
     {
       settings: [{ setting: path, constraint: detail }],
       remediationAction:
@@ -331,11 +332,10 @@ export const invalidUserConfigRequest = (
   settings: ConfigurationError["settings"],
   cause?: ConfigurationError,
 ): ConfigurationError =>
-  new ConfigurationError("Invalid rea config request", {
+  new ConfigurationError(`Invalid ${BRAND.cliCommand} config request`, {
     settings,
     cause,
-    remediationAction:
-      "Run rea config --help, then correct the options or values in your rea config command and retry.",
+    remediationAction: `Run ${BRAND.cliCommand} config --help, then correct the options or values in your ${BRAND.cliCommand} config command and retry.`,
   });
 
 export const updateUserConfig = async (

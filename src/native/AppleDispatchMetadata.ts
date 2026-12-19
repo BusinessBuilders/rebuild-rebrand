@@ -80,6 +80,7 @@ import { inspectObjcClassImportBindings } from "./AppleObjcClassImportBindings.j
 import { invariantViolation } from "../domain/internalInvariant.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const LONG_METADATA_STRING_BYTES = 4096;
 
@@ -447,7 +448,7 @@ const inputBudgetExceeded = (
     observedBytes === null
       ? "The file grew while it was read. Retry once the file is stable."
       : observedBytes <= MAXIMUM_DISPATCH_METADATA_INPUT_BYTES
-        ? `Retry with max_input_bytes of at least ${String(observedBytes)}, at most ${bytesWithUnits(MAXIMUM_DISPATCH_METADATA_INPUT_BYTES)}; REA holds that many bytes in memory for the read.`
+        ? `Retry with max_input_bytes of at least ${String(observedBytes)}, at most ${bytesWithUnits(MAXIMUM_DISPATCH_METADATA_INPUT_BYTES)}; ${BRAND.shortName} holds that many bytes in memory for the read.`
         : `The file exceeds the largest selectable budget of ${bytesWithUnits(MAXIMUM_DISPATCH_METADATA_INPUT_BYTES)}; use a deep analysis provider for its Objective-C and Swift metadata.`;
   return new AnalysisResourceConstraintError(
     OPERATION,

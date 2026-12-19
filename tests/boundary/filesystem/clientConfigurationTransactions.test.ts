@@ -37,6 +37,7 @@ import {
   cursorJsonClient,
   supportedClientRegistrationProfile,
 } from "../../fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const codexClientAt = (configPath: string) =>
   ({
@@ -126,7 +127,7 @@ const editedSinceSetup = async (prefix: string) => {
     await configureClientConfiguration(client, {}, [
       "npx",
       "-y",
-      "rea-agents@6.1.0",
+      `${BRAND.packageName}@6.1.0`,
       "mcp",
     ]),
   ).toMatchObject({ status: "configured" });
@@ -334,7 +335,7 @@ it("previews the recovery path without writing and then backs up the applied upd
   });
   expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
     keep: "edited after setup",
-    mcpServers: { rea: ownedPackageRegistration },
+    mcpServers: { [BRAND.mcpServerKey]: ownedPackageRegistration },
   });
   expect(await readFile(firstBackup, "utf8")).toBe(beforeSetup);
   expect(await readFile(recoveryPath, "utf8")).toBe(beforeUninstall);
@@ -404,7 +405,7 @@ describe("TOML client configuration comparison", () => {
     const value = "-inf";
     const root = await createTestTempDirectory("rea-client-toml-");
     const configPath = join(root, "config.toml");
-    const original = `unrelated = ${value}\n[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents@6.1.0", "mcp"]\nstartup_timeout_sec = ${value}\n`;
+    const original = `unrelated = ${value}\n[mcp_servers.${BRAND.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${BRAND.packageName}@6.1.0", "mcp"]\nstartup_timeout_sec = ${value}\n`;
     await writeFile(configPath, original);
     const client = codexClientAt(configPath);
     expect(
@@ -429,7 +430,7 @@ const unrelatedToml = [
   "# Keep this explanation.",
   'notify = ["a", "b"]',
   "literal = 'C:\\demo\\path'",
-  'disabled_mcp_servers = ["rea", "other"] # Not a Codex registration.',
+  `disabled_mcp_servers = ["${BRAND.mcpServerKey}", "other"] # Not a Codex registration.`,
   "",
 ].join("\n");
 
@@ -444,17 +445,17 @@ describe("Codex configuration text preservation", () => {
   it.each([
     {
       name: "quoted tables and nested environment",
-      original: `${unrelatedToml}[mcp_servers."rea"]\ncommand = "npx"\nargs = ["-y", "rea-agents@6.1.0", "mcp"]\n[mcp_servers.rea.env]\nOLD = "value"\n${unrelatedServer}`,
+      original: `${unrelatedToml}[mcp_servers."${BRAND.mcpServerKey}"]\ncommand = "npx"\nargs = ["-y", "${BRAND.packageName}@6.1.0", "mcp"]\n[mcp_servers.${BRAND.mcpServerKey}.env]\nOLD = "value"\n${unrelatedServer}`,
       preserved: [unrelatedToml, unrelatedServer],
     },
     {
       name: "dotted registration keys",
-      original: `${unrelatedToml}mcp_servers.rea.command = "npx"\nmcp_servers.rea.args = ["-y", "rea-agents@6.1.0", "mcp"]\n${unrelatedServer}`,
+      original: `${unrelatedToml}mcp_servers.${BRAND.mcpServerKey}.command = "npx"\nmcp_servers.${BRAND.mcpServerKey}.args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"]\n${unrelatedServer}`,
       preserved: [unrelatedToml, unrelatedServer],
     },
     {
       name: "inline server table",
-      original: `${unrelatedToml}mcp_servers = { rea = { command = "npx", args = ["-y", "rea-agents@6.1.0", "mcp"] }, other = { command = 'other' } } # Shared table.\n`,
+      original: `${unrelatedToml}mcp_servers = { rea = { command = "npx", args = ["-y", "${BRAND.packageName}@6.1.0", "mcp"] }, other = { command = 'other' } } # Shared table.\n`,
       preserved: [
         unrelatedToml,
         "other = { command = 'other' }",
@@ -464,13 +465,13 @@ describe("Codex configuration text preservation", () => {
     {
       name: "BOM, CRLF, and multiline text resembling a registration",
       original:
-        `\uFEFF${unrelatedToml}banner = '''\n[mcp_servers.rea]\n# This is string content.\n'''\n`.replaceAll(
+        `\uFEFF${unrelatedToml}banner = '''\n[mcp_servers.${BRAND.mcpServerKey}]\n# This is string content.\n'''\n`.replaceAll(
           "\n",
           "\r\n",
         ),
       preserved: [
         unrelatedToml.replaceAll("\n", "\r\n"),
-        "banner = '''\r\n[mcp_servers.rea]\r\n# This is string content.\r\n'''",
+        `banner = '''\r\n[mcp_servers.${BRAND.mcpServerKey}]\r\n# This is string content.\r\n'''`,
       ],
     },
   ])(
@@ -501,7 +502,9 @@ describe("Codex configuration text preservation", () => {
       const removed = await readFile(configPath, "utf8");
       for (const text of preserved) expect(removed).toContain(text);
       expect(unrelatedValues(removed)).toEqual(unrelatedValues(original));
-      expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+      expect(parseToml(removed)).not.toHaveProperty(
+        `mcp_servers.${BRAND.mcpServerKey}`,
+      );
       expect(removed.startsWith("\uFEFF")).toBe(original.startsWith("\uFEFF"));
       expect(await readFile(`${configPath}.rea.backup`, "utf8")).toBe(original);
     },
@@ -523,7 +526,9 @@ describe("Codex configuration text preservation", () => {
     });
     const configured = await readFile(configPath, "utf8");
     expect(configured).toContain(original.trimEnd());
-    expect(parseToml(configured)).toHaveProperty("mcp_servers.rea");
+    expect(parseToml(configured)).toHaveProperty(
+      `mcp_servers.${BRAND.mcpServerKey}`,
+    );
     expect(await configure()).toEqual({ status: "unchanged" });
     expect(await readFile(configPath, "utf8")).toBe(configured);
 
@@ -532,11 +537,13 @@ describe("Codex configuration text preservation", () => {
     );
     const removed = await readFile(configPath, "utf8");
     expect(removed).toContain(original.trimEnd());
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${BRAND.mcpServerKey}`,
+    );
     expect(await readFile(backup, "utf8")).toBe(original);
     expect(await configure()).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toHaveProperty(
-      "mcp_servers.rea",
+      `mcp_servers.${BRAND.mcpServerKey}`,
     );
     expect(await readFile(backup, "utf8")).toBe(original);
   });
@@ -545,8 +552,7 @@ describe("Codex configuration text preservation", () => {
     const root = await createTestTempDirectory("rea-codex-malformed-");
     const configPath = join(root, "config.toml");
     const client = codexClientAt(configPath);
-    const original =
-      "# Keep this explanation.\n[mcp_servers.rea]\ncommand = [broken\n";
+    const original = `# Keep this explanation.\n[mcp_servers.${BRAND.mcpServerKey}]\ncommand = [broken\n`;
     await writeFile(configPath, original);
     expect(
       await configureClientConfiguration(client, {}, ownedPackageCommand),
@@ -570,7 +576,7 @@ it
     const configPath = join(root, "config.json");
     await writeFile(
       configPath,
-      `{"mcpServers":{"rea":${JSON.stringify(ownedPackageRegistration)}},"keep":true}\n`,
+      `{"mcpServers":{"${BRAND.mcpServerKey}":${JSON.stringify(ownedPackageRegistration)}},"keep":true}\n`,
     );
     await chmod(configPath, mode);
     const host = systemUninstallHost(root);

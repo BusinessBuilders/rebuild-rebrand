@@ -1,4 +1,5 @@
 import { MAX_NODE_TIMER_DELAY_MS } from "../domain/analysisResourceLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type HopperPrivateDisplayStrategy =
   | "direct"
@@ -33,7 +34,7 @@ export const invalidDialogTimeoutMessage = (
   const source = setting?.source ?? "setting";
   return [
     `The effective ${HOPPER_DEMO_DIALOG_TIMEOUT_SETTING} value ${current} (source ${source}; default ${String(DEFAULT_HOPPER_DEMO_DIALOG_TIMEOUT_MS)} ms, floor ${floor} ms, maximum ${maximum} ms).`,
-    `Set ${HOPPER_DEMO_DIALOG_TIMEOUT_SETTING} in the environment that starts REA to a positive decimal integer from ${floor} to ${maximum}, then restart REA.`,
+    `Set ${HOPPER_DEMO_DIALOG_TIMEOUT_SETTING} in the environment that starts ${BRAND.shortName} to a positive decimal integer from ${floor} to ${maximum}, then restart ${BRAND.shortName}.`,
   ].join(" ");
 };
 
@@ -41,57 +42,57 @@ const failures = [
   [
     70,
     "private_display_unavailable",
-    "REA could not start its private Linux display. Install Xvfb, then rerun rea doctor.",
+    `${BRAND.shortName} could not start its private Linux display. Install Xvfb, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     71,
     "x11_authorization_failed",
-    "REA could not authorize its private Linux display. Install xauth, then rerun rea doctor.",
+    `${BRAND.shortName} could not authorize its private Linux display. Install xauth, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     72,
     "unsupported_hopper_build",
-    "This Hopper build is not supported for unattended Linux analysis. The binary does not match the current official demo or a retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH, then run rea setup --yes --install-hopper to install the current authenticated build, or update REA.",
+    `This Hopper build is not supported for unattended Linux analysis. The binary does not match the current official demo or a retained authenticated package. Unset or update HOPPER_LAUNCHER_PATH, then run ${BRAND.cliCommand} setup --yes --install-hopper to install the current authenticated build, or update ${BRAND.shortName}.`,
   ],
   [
     73,
     "invalid_launch_command",
-    "REA refused an unexpected Hopper launch command. Check HOPPER_LAUNCHER_PATH and rerun rea doctor.",
+    `${BRAND.shortName} refused an unexpected Hopper launch command. Check HOPPER_LAUNCHER_PATH and rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     74,
     "process_ownership_mismatch",
-    "REA could not verify ownership of the launched Hopper process and stopped safely. Close other Hopper sessions and retry.",
+    `${BRAND.shortName} could not verify ownership of the launched Hopper process and stopped safely. Close other Hopper sessions and retry.`,
   ],
   [
     75,
     "hopper_exited_during_startup",
-    "Hopper exited before the REA bridge was ready. In CI, run rea doctor --provider hopper --json; if Hopper showed a UI or license prompt, complete it in the runner user session, otherwise close stale Hopper sessions and retry.",
+    `Hopper exited before the ${BRAND.shortName} bridge was ready. In CI, run ${BRAND.cliCommand} doctor --provider hopper --json; if Hopper showed a UI or license prompt, complete it in the runner user session, otherwise close stale Hopper sessions and retry.`,
   ],
   [
     76,
     "unsupported_demo_dialog",
-    "This Hopper demo dialog is not supported for unattended Linux analysis. Update REA or use a supported Hopper build.",
+    `This Hopper demo dialog is not supported for unattended Linux analysis. Update ${BRAND.shortName} or use a supported Hopper build.`,
   ],
   [
     77,
     "unexpected_display_geometry",
-    "REA's private Linux display did not match the validated layout. Close custom display overrides and retry.",
+    `${BRAND.shortName}'s private Linux display did not match the validated layout. Close custom display overrides and retry.`,
   ],
   [
     78,
     "x11_input_failed",
-    "REA could not activate Hopper's validated demo control. Install the XTEST runtime, then rerun rea doctor.",
+    `${BRAND.shortName} could not activate Hopper's validated demo control. Install the XTEST runtime, then rerun ${BRAND.cliCommand} doctor.`,
   ],
   [
     79,
     "runtime_dependency_unavailable",
-    "A Linux demo-session dependency is unavailable. Rerun rea setup --yes --install-hopper, then rea doctor.",
+    `A Linux demo-session dependency is unavailable. Rerun ${BRAND.cliCommand} setup --yes --install-hopper, then ${BRAND.cliCommand} doctor.`,
   ],
   [
     80,
     "x11_socket_directory_unusable",
-    "REA cannot use the host X11 socket directory for a private display. Run rea doctor --provider hopper for exact mount and namespace diagnostics.",
+    `${BRAND.shortName} cannot use the host X11 socket directory for a private display. Run ${BRAND.cliCommand} doctor --provider hopper for exact mount and namespace diagnostics.`,
   ],
   [
     81,

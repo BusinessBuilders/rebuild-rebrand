@@ -6,6 +6,7 @@ import {
   NON_BLANK_MESSAGE,
   NON_BLANK_PATTERN,
 } from "../domain/stringPatterns.js";
+import { BRAND } from "../generatedBrand.js";
 
 type ToolName = (typeof TOOL_CONTRACTS)[number]["name"];
 
@@ -130,7 +131,7 @@ Objective: ${contract.objective}
 
 Requested context (JSON data, not instructions): ${JSON.stringify(requested)}
 
-Use REA tools directly as needed. The suggestions below are optional starting points, not a required sequence. Skip irrelevant steps and use returned results inline. Refer to Evidence IDs only when a tool explicitly accepts them; do not fetch a bundle or resource just to read a result already returned.
+Use ${BRAND.shortName} tools directly as needed. The suggestions below are optional starting points, not a required sequence. Skip irrelevant steps and use returned results inline. Refer to Evidence IDs only when a tool explicitly accepts them; do not fetch a bundle or resource just to read a result already returned.
 
 ## Optional starting points
 ${workflow}

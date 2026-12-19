@@ -26,6 +26,7 @@ import {
   type UninstallFileSystem,
   type UninstallItem,
 } from "./UninstallShared.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const purgeSelectedData = async (
   home: string,
@@ -132,7 +133,7 @@ const purgeManagedData = async (
         item(
           name,
           "retained",
-          `REA did not remove this item because its managed data root ${root} is ${linked ? "a symbolic link" : "not a directory"}. Verify the root before removing its data manually.`,
+          `${BRAND.shortName} did not remove this item because its managed data root ${root} is ${linked ? "a symbolic link" : "not a directory"}. Verify the root before removing its data manually.`,
         ),
       );
   } catch (cause: unknown) {
@@ -169,7 +170,7 @@ const removeManagedPath = async (
       return item(
         name,
         "retained",
-        "REA did not remove this item because its managed path is a symbolic link. Verify the link target before removing it manually.",
+        `${BRAND.shortName} did not remove this item because its managed path is a symbolic link. Verify the link target before removing it manually.`,
       );
     await fileSystem.remove(path);
     return item(name, "removed", `Removed ${path}.`);
@@ -247,7 +248,11 @@ export const inspectManagedSkill = async (
       : item(name, "failed", "Skill manifest could not be read.");
   }
   if (!isManagedSkillManifest(content))
-    return item(name, "retained", "Skill manifest is not REA-owned.");
+    return item(
+      name,
+      "retained",
+      `Skill manifest is not ${BRAND.shortName}-owned.`,
+    );
 
   return undefined;
 };
@@ -279,7 +284,7 @@ const removeManagedSkill = async (
       item(
         name,
         "retained",
-        "REA ownership manifest was retained because a managed file could not be safely removed.",
+        `${BRAND.shortName} ownership manifest was retained because a managed file could not be safely removed.`,
       ),
     );
   else {
@@ -309,7 +314,7 @@ const removeManagedSkill = async (
   return item(
     name,
     removed ? "removed" : "skipped",
-    "REA-managed skill files were removed; other files were preserved.",
+    `${BRAND.shortName}-managed skill files were removed; other files were preserved.`,
   );
 };
 

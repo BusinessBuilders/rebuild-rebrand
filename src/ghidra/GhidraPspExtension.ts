@@ -24,6 +24,7 @@ import {
 } from "../resources/index.js";
 import { OwnedDirectoryHandle } from "../filesystem/OwnedDirectoryHandle.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const ghidraPspExtensionSchema = z.strictObject({
   id: z.literal("ghidra-allegrex"),
@@ -230,7 +231,7 @@ const GHIDRA_PSP_INSPECTION_DIALECT: ProviderFailureDialect = {
     const admission =
       primary instanceof GhidraAdmissionError ? primary : undefined;
     const identity = admission?.code ?? errorMessage(primary);
-    const reason = `PSP_EXTENSION_UNAVAILABLE: ${identity} Use a compatible caller-installed ghidra-allegrex under GHIDRA_INSTALL_DIR/Ghidra/Extensions; REA does not install it.`;
+    const reason = `PSP_EXTENSION_UNAVAILABLE: ${identity} Use a compatible caller-installed ghidra-allegrex under GHIDRA_INSTALL_DIR/Ghidra/Extensions; ${BRAND.shortName} does not install it.`;
     return new AnalysisCapabilityUnavailableError(
       "ghidra",
       "resolve_analysis_profile",

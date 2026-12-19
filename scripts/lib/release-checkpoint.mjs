@@ -8,6 +8,9 @@ import {
   releaseMigrationWording,
   releaseSection,
 } from "./release-markdown.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 const shaSchema = z.string().regex(/^[a-f0-9]{40}$/u);
 const versionSchema = z.object({ version: z.string() });
@@ -24,7 +27,7 @@ const PLUGIN_MANIFEST_PATHS = [
 ];
 const inlinePluginManifestSchema = versionSchema.extend({
   mcpServers: z.object({
-    rea: z.object({
+    [brand.mcpServerKey]: z.object({
       command: z.literal("node"),
       args: z.tuple([
         z.literal("${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs"),
@@ -38,7 +41,7 @@ const codexPluginManifestSchema = versionSchema.extend({
 });
 const codexServerConfigSchema = z.object({
   mcpServers: z.object({
-    rea: z.object({
+    [brand.mcpServerKey]: z.object({
       command: z.literal("node"),
       args: z.tuple([
         z.literal("./scripts/plugin-mcp-launcher.mjs"),
@@ -53,7 +56,7 @@ const cursorPluginManifest = ".cursor-plugin/plugin.json";
 const cursorPluginServer = "mcp.json";
 const cursorServerConfigSchema = z.object({
   mcpServers: z.object({
-    rea: z.object({
+    [brand.mcpServerKey]: z.object({
       command: z.literal("npx"),
       args: z.tuple([z.literal("-y"), z.string(), z.literal("mcp")]),
     }),
@@ -263,7 +266,7 @@ async function validateCandidate(
       packages: z.tuple([
         z.object({
           registryType: z.literal("npm"),
-          identifier: z.literal("rea-agents"),
+          identifier: z.literal(brand.npmName),
           version: z.string(),
         }),
       ]),
@@ -272,7 +275,7 @@ async function validateCandidate(
   const [npmPackage] = server.packages;
   versions.push(
     ["server.json", server.version],
-    ["server.json rea-agents package", npmPackage.version],
+    [`server.json ${brand.npmName} package`, npmPackage.version],
   );
   const launches = [];
   for (const path of PLUGIN_MANIFEST_PATHS) {
@@ -285,12 +288,12 @@ async function validateCandidate(
     const server = codex
       ? await read(".codex-plugin/mcp.json", codexServerConfigSchema)
       : manifest;
-    launches.push([path, server.mcpServers.rea.args[1]]);
+    launches.push([path, server.mcpServers[brand.mcpServerKey].args[1]]);
   }
   const cursorManifest = await read(cursorPluginManifest, versionSchema);
   versions.push([cursorPluginManifest, cursorManifest.version]);
   const cursorServer = await read(cursorPluginServer, cursorServerConfigSchema);
-  const cursorPin = cursorServer.mcpServers.rea.args[1];
+  const cursorPin = cursorServer.mcpServers[brand.mcpServerKey].args[1];
   const generated = await git([
     "show",
     `${sha}:src/generatedPackageMetadata.ts`,
@@ -310,9 +313,9 @@ async function validateCandidate(
       );
     }
   }
-  if (cursorPin !== `rea-agents@${version}`) {
+  if (cursorPin !== `${brand.npmName}@${version}`) {
     throw new Error(
-      `${cursorPluginServer}@${sha} launches ${cursorPin}; release branch requires rea-agents@${version}.`,
+      `${cursorPluginServer}@${sha} launches ${cursorPin}; release branch requires ${brand.npmName}@${version}.`,
     );
   }
   for (const [location, launched] of launches) {

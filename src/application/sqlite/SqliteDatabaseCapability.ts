@@ -1,9 +1,9 @@
 import { satisfies } from "semver";
 import { toolContract } from "../../contracts/toolContracts.js";
 import { SQLITE_PROVIDER_IDENTITY } from "../../domain/sqlite/SqliteProviderIdentity.js";
+import { BRAND } from "../../generatedBrand.js";
 
-const SQLITE_RUNTIME_REQUIREMENT =
-  "SQLite inspection requires the native DatabaseSync.limits API, which REA's supported Node.js 24.x and 26.x runtimes provide; it is unavailable on Node.js 22.x. Other REA features retain their published runtime requirements. The inspection worker verifies the API before querying the snapshot.";
+const SQLITE_RUNTIME_REQUIREMENT = `SQLite inspection requires the native DatabaseSync.limits API, which ${BRAND.shortName}'s supported Node.js 24.x and 26.x runtimes provide; it is unavailable on Node.js 22.x. Other ${BRAND.shortName} features retain their published runtime requirements. The inspection worker verifies the API before querying the snapshot.`;
 
 export const sqliteDatabaseCapability = (nodeVersion: string) => {
   const contract = toolContract("inspect_sqlite_database");

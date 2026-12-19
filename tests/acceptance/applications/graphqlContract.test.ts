@@ -15,6 +15,7 @@ import { parseEvidence, type Evidence } from "../../../src/domain/evidence.js";
 import { evidenceBundleSchema } from "../../../src/domain/evidenceBundle.js";
 import { graphqlContractSchema } from "../../../src/domain/apiContract/graphqlContract.js";
 import { analysisViewResultSchema } from "../../../src/domain/analysisView/analysisViewResult.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixture = new URL(
   "../../fixtures/graphql/swapi.graphql.txt",
@@ -537,7 +538,9 @@ cliTest(
       cliRefused.json as { remediation?: { action?: string } }
     ).remediation?.action;
     expect(cliRemediation).toContain("--max-file-bytes");
-    expect(cliRemediation).toContain("rea inspect-api-contract");
+    expect(cliRemediation).toContain(
+      `${BRAND.cliCommand} inspect-api-contract`,
+    );
 
     const cliAdmitted = await cli.run({
       arguments: [

@@ -32,6 +32,7 @@ import { createServer } from "../../../src/server/createServer.js";
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const captureEvidence = (
   side: "left" | "right",
@@ -233,7 +234,10 @@ it.each([
   },
 );
 
-it.each([PROCESS_PROVIDER.name, "REA deterministic process harness"])(
+it.each([
+  PROCESS_PROVIDER.name,
+  `${BRAND.upstreamName} deterministic process harness`,
+])(
   "preserves authenticated CLI/MCP comparison Evidence for provider name %s",
   async (name) => {
     const provider = { ...PROCESS_PROVIDER, name };

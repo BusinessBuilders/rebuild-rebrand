@@ -6,6 +6,7 @@ import {
   planClientDeadlines,
 } from "./ClientDeadlines.js";
 import { clientDeadlines } from "./SupportedClients.js";
+import { BRAND } from "../generatedBrand.js";
 
 const inputs = {
   analysisProvider: "ghidra",
@@ -15,7 +16,7 @@ const inputs = {
 const zed = clientDeadlines({ name: "zed" });
 
 describe("client deadline planning", () => {
-  it("raises a default below REA's recommendation within the client's maximum", () => {
+  it(`raises a default below ${BRAND.shortName}'s recommendation within the client's maximum`, () => {
     expect(planClientDeadlines(zed, {}, inputs)).toMatchObject([
       {
         current: { kind: "default", ms: 60_000 },
@@ -42,7 +43,7 @@ describe("client deadline planning", () => {
     });
     expect(capped).not.toHaveProperty("write");
     expect(clientDeadlineAdvisories("Zed", [capped!], long)).toEqual([
-      "The configured timeout (600 seconds) is shorter than the 2820 seconds REA recommends: its known provider allowance (2700000 ms) plus 120 seconds of operation headroom. Zed caps timeout at 600 seconds, so lower ghidra.startup_timeout_ms or split long work into smaller calls.",
+      `The configured timeout (600 seconds) is shorter than the 2820 seconds ${BRAND.shortName} recommends: its known provider allowance (2700000 ms) plus 120 seconds of operation headroom. Zed caps timeout at 600 seconds, so lower ghidra.startup_timeout_ms or split long work into smaller calls.`,
     ]);
   });
 

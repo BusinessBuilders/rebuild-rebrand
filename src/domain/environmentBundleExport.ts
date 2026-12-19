@@ -6,6 +6,7 @@ import { prefixedDigestSchema } from "./digests.js";
 import { retainedEvidenceReferenceSchema } from "./evidenceReference.js";
 import { absoluteLocalPathStringSchema } from "./localPath.js";
 import { portableBundleNameSchema } from "./portableBundleName.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type EnvironmentBundlePublication = {
   readonly kind: "environment-bundle-publication";
@@ -46,7 +47,7 @@ export const exportEnvironmentBundleInputSchema = z.strictObject({
   package_tarball: absoluteLocalPathStringSchema
     .optional()
     .describe(
-      "Absolute path of a packed rea-agents tarball the bundle installs instead of the registry package of this version.",
+      `Absolute path of a packed ${BRAND.packageName} tarball the bundle installs instead of the registry package of this version.`,
     ),
   dry_run: z
     .boolean()

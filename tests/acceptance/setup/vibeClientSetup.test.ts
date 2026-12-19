@@ -9,6 +9,7 @@ import {
   type CliResult,
   type TestCli,
 } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const vibeEnvironment = (
   home: string,
@@ -103,7 +104,7 @@ cliTest(
           args: ["mcp-server-fetch"],
         },
         {
-          name: "rea",
+          name: BRAND.mcpServerKey,
           transport: "stdio",
           args: expect.arrayContaining(["mcp"]),
         },
@@ -160,7 +161,7 @@ cliTest(
 
     const foreign = [
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       'command = "custom-rea"',
       'args = ["serve"]',
@@ -179,7 +180,7 @@ cliTest(
       code: "ENOENT",
     });
 
-    const malformed = '[[mcp_servers]\nname = "rea"\n';
+    const malformed = `[[mcp_servers]\nname = "${BRAND.mcpServerKey}"\n`;
     await writeFile(config, malformed, "utf8");
     const invalid = await setupVibe(cli, home);
     expect(invalid.exitCode).toBe(1);
@@ -251,7 +252,7 @@ cliTest(
     );
     expect(skill).toHaveLength(1);
     expect(skill[0]!.target).toBe(
-      join(home, ".agents", "skills", "reverse-engineer-anything"),
+      join(home, ".agents", "skills", BRAND.skillName),
     );
   },
 );

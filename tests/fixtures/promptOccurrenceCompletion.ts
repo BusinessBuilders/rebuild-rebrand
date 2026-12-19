@@ -18,6 +18,7 @@ import { compareUnicodeCodePoints } from "../../src/domain/unicodeCodePointOrder
 import { createEvidence } from "../../src/domain/evidence.js";
 import { createServer } from "../../src/server/createServer.js";
 import { createMcpSchemaValidation } from "./mcpSchemaValidation.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 const count = Number(process.argv[2]);
 const started = performance.now();
@@ -89,7 +90,11 @@ const graphSha256 = artifactGraphDigest({
 });
 const evidence = createEvidence(
   { path: "synthetic-inventory.zip", sha256, format: "zip" },
-  { id: "rea-artifact", name: "REA artifact graph", version: "1" },
+  {
+    id: "rea-artifact",
+    name: `${BRAND.shortName} artifact graph`,
+    version: "1",
+  },
   {
     operation: "inventory_artifact",
     parameters: {},

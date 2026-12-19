@@ -9,9 +9,9 @@ import {
 import type { IdaConfiguration } from "./IdaConfiguration.js";
 import { resolveIdaWorkspaceParent } from "./IdaWorkspace.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
-export const IDA_WORKSPACE_ROOT_REMEDIATION =
-  "Set workspaceRoot to an existing directory REA can create entries in, or omit it to use the system temporary directory; see docs/providers/ida-provider.md.";
+export const IDA_WORKSPACE_ROOT_REMEDIATION = `Set workspaceRoot to an existing directory ${BRAND.shortName} can create entries in, or omit it to use the system temporary directory; see docs/providers/ida-provider.md.`;
 
 export type IdaAdmissionRefusal =
   | {

@@ -27,6 +27,7 @@ import {
   probeGhidraTemporaryDirectory,
   type GhidraTemporaryDirectoryProbe,
 } from "./GhidraTemporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const GHIDRA_DOCTOR_SETTINGS = [
   "GHIDRA_INSTALL_DIR",
@@ -118,7 +119,7 @@ const temporaryDirectoryCheck = (
         name: "temp_directory",
         ok: true,
         code: null,
-        detail: `REA created and deleted a file under the Ghidra session root ${probe.directory}, where session runtimes are created. This does not test writes by Ghidra's child JVM.`,
+        detail: `${BRAND.shortName} created and deleted a file under the Ghidra session root ${probe.directory}, where session runtimes are created. This does not test writes by Ghidra's child JVM.`,
         remediation: null,
         classification: "healthy",
       }
@@ -126,7 +127,7 @@ const temporaryDirectoryCheck = (
         name: "temp_directory",
         ok: false,
         code: "temp_directory_unwritable",
-        detail: `REA could not ${probe.stage === "write" ? "write" : "clean up"} a probe file under the Ghidra session root ${probe.directory}, where session runtimes are created${probe.code === undefined ? "" : ` (${probe.code})`}: ${probe.message}${probe.retainedPath === undefined ? "" : `. The probe file ${probe.retainedPath} remains; REA retains its cleanup and retries removal when doctor finishes.`}`,
+        detail: `${BRAND.shortName} could not ${probe.stage === "write" ? "write" : "clean up"} a probe file under the Ghidra session root ${probe.directory}, where session runtimes are created${probe.code === undefined ? "" : ` (${probe.code})`}: ${probe.message}${probe.retainedPath === undefined ? "" : `. The probe file ${probe.retainedPath} remains; ${BRAND.shortName} retains its cleanup and retries removal when doctor finishes.`}`,
         remediation: GHIDRA_RESTRICTED_TEMP_REMEDIATION,
         classification: "runtime_failure",
         details: {
@@ -232,7 +233,7 @@ const formatJavaRemediation = (
 ): string =>
   candidates.length === 0
     ? base
-    : `Set JAVA_HOME to a compatible installed JDK before starting REA: ${candidates
+    : `Set JAVA_HOME to a compatible installed JDK before starting ${BRAND.shortName}: ${candidates
         .map((candidate) => `${candidate.home} (JDK ${candidate.version})`)
         .join(", ")}.`;
 

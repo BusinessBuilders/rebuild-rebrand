@@ -27,6 +27,7 @@ import { errorMessage } from "../kernel/errorMessage.js";
 import type { ComputerRelease } from "../domain/desktop/computerRelease.js";
 import { AGENTENV_PROVIDER } from "./AgentEnvProviderIdentity.js";
 import { AGENTENV_BRIDGE_SOURCES } from "./AgentEnvBridgeSources.js";
+import { BRAND } from "../generatedBrand.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -34,8 +35,7 @@ const HELPER = fileURLToPath(AGENTENV_BRIDGE_SOURCES.computer);
 const HANDSHAKE_BYTES = 64 * 1024;
 const STDERR_BYTES = 16 * 1024;
 const TEARDOWN_MS = 120_000;
-const RUNNER_REMEDIATION =
-  "Put agent-env on PATH, or set REA_AGENT_ENV_COMMAND to the absolute path of the agent-env program of an agentenv-framework install (a venv, uv tool or pipx), then restart REA. rea doctor --provider desktop_build checks the build host.";
+const RUNNER_REMEDIATION = `Put agent-env on PATH, or set REA_AGENT_ENV_COMMAND to the absolute path of the agent-env program of an agentenv-framework install (a venv, uv tool or pipx), then restart ${BRAND.shortName}. ${BRAND.cliCommand} doctor --provider desktop_build checks the build host.`;
 
 const handshakeSchema = z.union([
   z.strictObject({
@@ -90,7 +90,7 @@ export const agentEnvInterpreter = async (
   if (command === undefined || !isAbsolute(command))
     throw unavailable(
       operation,
-      "Build computers need REA_AGENT_ENV_COMMAND, the absolute path of agentenv's agent-env program, or agent-env on PATH; REA runs its helper with that runner's Python.",
+      `Build computers need REA_AGENT_ENV_COMMAND, the absolute path of agentenv's agent-env program, or agent-env on PATH; ${BRAND.shortName} runs its helper with that runner's Python.`,
     );
   let program: string;
   let head: string;
@@ -306,7 +306,7 @@ export class ComputerHelper {
       if (this.#stopped === attempt) this.#stopped = undefined;
       return {
         verified: false,
-        reason: `REA's agentenv helper did not stop: ${stopped}`,
+        reason: `${BRAND.shortName}'s agentenv helper did not stop: ${stopped}`,
         resources: [
           `process group ${String(this.spawned.ownership.processGroupId)}`,
         ],
@@ -319,7 +319,7 @@ export class ComputerHelper {
     if (sandbox === undefined)
       return {
         verified: false,
-        reason: `REA's agentenv helper ended (exit ${String(exit)}) before naming its sandbox; look for its container with docker ps -a --filter name=agent- and docker ps -a --filter label=agentenv.sandbox.`,
+        reason: `${BRAND.shortName}'s agentenv helper ended (exit ${String(exit)}) before naming its sandbox; look for its container with docker ps -a --filter name=agent- and docker ps -a --filter label=agentenv.sandbox.`,
         resources: ["an unnamed agentenv sandbox"],
       };
     const failure = await removeSandbox(this.environment, sandbox);

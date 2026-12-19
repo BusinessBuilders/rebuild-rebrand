@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseClientConfiguration } from "./ClientConfigurationDocument.js";
 import { inlineRegistrationOverride } from "./ClientConfigurationFiles.js";
+import { BRAND } from "../generatedBrand.js";
 
 const client = { configPath: "/home/u/.config/kilo/kilo.json" };
 const command = ["/usr/bin/node", "/opt/rea/cli.js", "mcp"];
@@ -19,7 +20,7 @@ const sources = (
   {
     ...expectResultValue(
       parseClientConfiguration(
-        JSON.stringify({ mcp: { rea: kilo(file) } }),
+        JSON.stringify({ mcp: { [BRAND.mcpServerKey]: kilo(file) } }),
         "kilo",
       ),
     ),
@@ -28,7 +29,9 @@ const sources = (
   {
     ...expectResultValue(
       parseClientConfiguration(
-        JSON.stringify({ mcp: { rea: { environment: inline } } }),
+        JSON.stringify({
+          mcp: { [BRAND.mcpServerKey]: { environment: inline } },
+        }),
         "kilo",
       ),
     ),

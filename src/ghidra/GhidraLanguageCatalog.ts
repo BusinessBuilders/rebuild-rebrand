@@ -25,6 +25,7 @@ import { parseLimitConstraint } from "../domain/parseFailureAnalysisError.js";
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { RegularFileOperationCancelled } from "../filesystem/RegularFile.js";
 import { readBoundedFileBytes } from "../process/BoundedFileBytes.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface GhidraLanguageDefinition {
   readonly id: string;
@@ -290,26 +291,32 @@ export const admitGhidraLanguageOverride = (
           ),
         },
       );
-    return new ConfigurationError("Invalid REA environment configuration", {
-      settings: [
-        {
-          setting: "REA_GHIDRA_LANGUAGE_ID",
-          constraint: `is not a language defined by Ghidra ${providerVersion}`,
-        },
-      ],
-    });
+    return new ConfigurationError(
+      `Invalid ${BRAND.shortName} environment configuration`,
+      {
+        settings: [
+          {
+            setting: "REA_GHIDRA_LANGUAGE_ID",
+            constraint: `is not a language defined by Ghidra ${providerVersion}`,
+          },
+        ],
+      },
+    );
   }
   if (
     override.compilerSpecId !== undefined &&
     !language.compilerSpecIds.includes(override.compilerSpecId)
   )
-    return new ConfigurationError("Invalid REA environment configuration", {
-      settings: [
-        {
-          setting: "REA_GHIDRA_COMPILER_SPEC_ID",
-          constraint: `must be one of the selected language's compiler specs: ${language.compilerSpecIds.join(", ")}`,
-        },
-      ],
-    });
+    return new ConfigurationError(
+      `Invalid ${BRAND.shortName} environment configuration`,
+      {
+        settings: [
+          {
+            setting: "REA_GHIDRA_COMPILER_SPEC_ID",
+            constraint: `must be one of the selected language's compiler specs: ${language.compilerSpecIds.join(", ")}`,
+          },
+        ],
+      },
+    );
   return null;
 };

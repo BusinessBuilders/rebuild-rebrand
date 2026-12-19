@@ -24,6 +24,7 @@ import {
   offsetText,
   u32,
 } from "./espImageStructures.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const ESP_IMAGE_MAGIC = 0xe9;
 export const ESP_IMAGE_HEADER_BYTES = 24;
@@ -42,9 +43,9 @@ const ESP8266_LOAD_REGIONS = [
 const ESP8266_UNNAMED =
   "ESP8266 images share the 0xE9 magic with ESP32-family images, and their 8-byte header does not name the chip";
 
-export const ESP8266_REFUSAL = `REA reads an ESP8266 image only when the caller names the chip: ${ESP8266_UNNAMED}. To read this file as one, use open_binary with format esp8266-image, or inspect-artifact or extract-artifact with --target-format esp8266-image.`;
+export const ESP8266_REFUSAL = `${BRAND.shortName} reads an ESP8266 image only when the caller names the chip: ${ESP8266_UNNAMED}. To read this file as one, use open_binary with format esp8266-image, or inspect-artifact or extract-artifact with --target-format esp8266-image.`;
 
-export const ESP8266_REGION_REFUSAL = `The region begins with an ESP8266 image header, which REA reads only when the caller names the chip: ${ESP8266_UNNAMED}. To read it, extract the region with extract_artifact or extract-artifact, then open the extracted file with open_binary format esp8266-image, or inspect-artifact --target-format esp8266-image.`;
+export const ESP8266_REGION_REFUSAL = `The region begins with an ESP8266 image header, which ${BRAND.shortName} reads only when the caller names the chip: ${ESP8266_UNNAMED}. To read it, extract the region with extract_artifact or extract-artifact, then open the extracted file with open_binary format esp8266-image, or inspect-artifact --target-format esp8266-image.`;
 
 export type EspImageRecognition = "esp-image" | "esp8266";
 
@@ -152,8 +153,7 @@ export const admitEsp8266ImageHeader = (
   if (header[0] === ESP8266_V2_MAGIC)
     return err({
       kind: "unsupported",
-      message:
-        "ESP8266 v2 images (magic 0xea), which second-stage bootloaders load, are not supported; REA reads ESP8266 images with magic 0xe9, esptool's v1 layout",
+      message: `ESP8266 v2 images (magic 0xea), which second-stage bootloaders load, are not supported; ${BRAND.shortName} reads ESP8266 images with magic 0xe9, esptool's v1 layout`,
     });
   if (header[0] !== ESP_IMAGE_MAGIC)
     return err({

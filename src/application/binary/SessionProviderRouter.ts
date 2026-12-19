@@ -23,6 +23,7 @@ import {
   alternativeProviderFor,
   type ProviderAlternative,
 } from "../OperationAlternatives.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export interface SessionProviderRoute {
   readonly identity: ProviderIdentity;
@@ -265,7 +266,7 @@ const emptyClient = (identity: ProviderIdentity): AnalysisClient => ({
 
 const emptyProviderIdentity = (): ProviderIdentity => ({
   id: "composite:none",
-  name: "REA composite analysis provider",
+  name: `${BRAND.shortName} composite analysis provider`,
   version: null,
 });
 

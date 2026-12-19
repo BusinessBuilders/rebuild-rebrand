@@ -12,6 +12,7 @@ import {
   readPartialCapture,
 } from "../../../../src/native/LldbRetainedObservations.js";
 import { LldbReadbackFiles } from "../../../../src/native/LldbReadbackFiles.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const event = {
   sequence: 0,
@@ -84,7 +85,7 @@ describe("LLDB retained observations", () => {
     const partial = await observation("cancelled", journal);
     expect(partial.events).toEqual([event, attributed]);
     expect(partial.limitations).toContain(
-      "Source paths and lines are LLDB line-table attribution; REA did not read or verify the referenced source bytes.",
+      `Source paths and lines are LLDB line-table attribution; ${BRAND.shortName} did not read or verify the referenced source bytes.`,
     );
   });
 

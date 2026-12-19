@@ -9,6 +9,7 @@ import {
   carPlayEntitlementsSchema,
   carPlayInfoPlistSchema,
 } from "../apple/carPlay.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const hexAddress = z.string().regex(/^0x[a-fA-F0-9]+$/u);
 const bytesHex = z.string().regex(/^(?:[0-9a-f]{2})*$/u);
@@ -240,7 +241,7 @@ export const inspectSignatureSchema = z.object({
       .string()
       .nullable()
       .describe(
-        "codesign architecture of the slice the identity, hashes, designated requirement, entitlements and runtime state describe: the selector REA passed for a universal file, or the architecture codesign names for a thin one (null when it names none). Its signing state is the top-level signed.",
+        `codesign architecture of the slice the identity, hashes, designated requirement, entitlements and runtime state describe: the selector ${BRAND.shortName} passed for a universal file, or the architecture codesign names for a thin one (null when it names none). Its signing state is the top-level signed.`,
       ),
     architectures: z
       .array(z.string())

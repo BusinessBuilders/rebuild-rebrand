@@ -27,6 +27,9 @@ import {
   toolCallMessage,
 } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 assert(
   process.platform !== "win32",
@@ -70,12 +73,7 @@ const account = join(lab, "account");
 const profile = join(lab, "selected profile");
 const workspace = join(lab, "workspace");
 const configPath = join(profile, "mcp-config.json");
-const skillDirectory = join(
-  account,
-  ".agents",
-  "skills",
-  "reverse-engineer-anything",
-);
+const skillDirectory = join(account, ".agents", "skills", brand.skillName);
 let clientVersion = null;
 let fixture;
 let passed = false;
@@ -141,7 +139,10 @@ await withVerifierCleanup(async () => {
         const analysis = tools.find((t) =>
           t.name.endsWith("analyze_javascript_application"),
         );
-        assert(analysis, "Copilot CLI must expose the REA analysis tool");
+        assert(
+          analysis,
+          `Copilot CLI must expose the ${brand.shortName} analysis tool`,
+        );
         const prefix = analysis.name.slice(
           0,
           -"analyze_javascript_application".length,
@@ -152,7 +153,7 @@ await withVerifierCleanup(async () => {
         assert.deepEqual(
           reaTools.map((t) => t.name).sort(),
           expected,
-          "Copilot CLI must forward the complete REA catalog",
+          `Copilot CLI must forward the complete ${brand.shortName} catalog`,
         );
         if (schemasChecked === 0) {
           for (const tool of reaTools) {
@@ -211,11 +212,11 @@ await withVerifierCleanup(async () => {
           const skill = tools.find((t) => t.name === "skill");
           assert(skill, "Copilot CLI must expose its native skill tool");
           skillRequested = true;
-          return call(skill.name, { skill: "reverse-engineer-anything" });
+          return call(skill.name, { skill: brand.skillName });
         }
         assert(
           skillLoaded,
-          "Copilot CLI must load the installed personal REA skill",
+          `Copilot CLI must load the installed personal ${brand.shortName} skill`,
         );
         const spilled = replies.find(
           (message) =>
@@ -284,9 +285,10 @@ await withVerifierCleanup(async () => {
       });
       await writeFile(join(lab, `${name}.stdout`), result.stdout);
       await writeFile(join(lab, `${name}.stderr`), result.stderr);
-      if (name === "mcp-list") assert(result.stdout.includes("rea"));
+      if (name === "mcp-list")
+        assert(result.stdout.includes(brand.mcpServerKey));
       if (name === "skill-list")
-        assert(result.stdout.includes("reverse-engineer-anything"));
+        assert(result.stdout.includes(brand.skillName));
     }
     const response = await saveVerifierCommandOutput(
       () =>
@@ -303,13 +305,13 @@ await withVerifierCleanup(async () => {
             model,
             "--allow-tool=skill",
             "--allow-tool=read",
-            "--allow-tool=rea(analyze_javascript_application)",
+            `--allow-tool=${brand.mcpServerKey}(analyze_javascript_application)`,
             "--add-dir",
             target,
             "--prompt",
             mode === "chat"
               ? "Say hello briefly."
-              : `Use the REA skill and tools to analyze the JavaScript directory ${target}. Report the result.`,
+              : `Use the ${brand.shortName} skill and tools to analyze the JavaScript directory ${target}. Report the result.`,
           ],
           {
             env: { ...environment, COPILOT_PROVIDER_BASE_URL: fixture.baseUrl },

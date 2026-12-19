@@ -29,6 +29,7 @@ import {
   DEFAULT_APKTOOL_STRING_TABLE_BYTES,
 } from "../domain/apktool/apktoolResourceAnalysis.js";
 import type { ApktoolRequest } from "../domain/apktool/apktoolResourceAnalysis.js";
+import { BRAND } from "../generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -1941,7 +1942,7 @@ test("reports a Windows batch launcher refusal as invalid configuration when dec
     expect(projected.code).toBe("configuration_invalid");
     expect(projected.message).toContain("apk%tool%");
     expect(projected.message).toContain("REA_APKTOOL_COMMAND");
-    expect(projected.message).not.toContain("rea doctor");
+    expect(projected.message).not.toContain(`${BRAND.cliCommand} doctor`);
   } finally {
     await provider.close();
   }

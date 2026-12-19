@@ -24,6 +24,9 @@ import {
   toolCallMessage,
 } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 assert(
   process.platform !== "win32",
@@ -50,12 +53,7 @@ const account = join(lab, "account");
 const profile = join(lab, "selected profile");
 const workspace = join(lab, "workspace");
 const configPath = join(profile, "config.toml");
-const skillDirectory = join(
-  account,
-  ".agents",
-  "skills",
-  "reverse-engineer-anything",
-);
+const skillDirectory = join(account, ".agents", "skills", brand.skillName);
 const expectedNames = TOOL_CONTRACTS.map((tool) => "rea__" + tool.name).sort();
 let clientVersion = null;
 let expectedSkill;
@@ -71,7 +69,7 @@ const searchLimit = 255;
 const discovered = new Map();
 const searchedQueries = new Set();
 const discoveryPages = [];
-let pendingQuery = "rea";
+let pendingQuery = brand.mcpServerKey;
 let schemasChecked = 0;
 let analysisRequested = false;
 let evidenceSeen = false;
@@ -214,8 +212,7 @@ await withVerifierCleanup(async () => {
               .join(" ");
             return call("run_terminal_command", {
               command: `${diagnostic} > ${shellQuote(diagnosticFile)} && ${projection}`,
-              description:
-                "Diagnose REA registration while native MCP discovery is pending",
+              description: `Diagnose ${brand.shortName} registration while native MCP discovery is pending`,
             });
           }
           if (lastTool === "run_terminal_command") {
@@ -224,7 +221,7 @@ await withVerifierCleanup(async () => {
               .find((item) => item.startsWith('{"rea_client_diagnostic":'));
             assert(
               line,
-              "Native REA diagnostics failed or did not return the selected status",
+              `Native ${brand.shortName} diagnostics failed or did not return the selected status`,
             );
             const diagnostic = JSON.parse(line).rea_client_diagnostic;
             assert.equal(diagnostic.healthy, true);
@@ -246,7 +243,7 @@ await withVerifierCleanup(async () => {
           discoveryPages.push({ query: pendingQuery, response: discovery });
           searchedQueries.add(pendingQuery);
           for (const tool of discovery.results
-            .filter((result) => result.server === "rea")
+            .filter((result) => result.server === brand.mcpServerKey)
             .flatMap((result) => result.tools)) {
             const previous = discovered.get(tool.tool_name);
             if (previous !== undefined)
@@ -271,7 +268,7 @@ await withVerifierCleanup(async () => {
           assert.deepEqual(
             inventory.map((tool) => tool.tool_name).sort(),
             expectedNames,
-            "Native search_tool must discover the complete REA catalog",
+            `Native search_tool must discover the complete ${brand.shortName} catalog`,
           );
           for (const tool of inventory) {
             assert(
@@ -325,8 +322,7 @@ await withVerifierCleanup(async () => {
             command: [process.execPath, "-e", recoveryCode, file]
               .map(shellQuote)
               .join(" "),
-            description:
-              "Query full saved REA Evidence while preserving artifact identity",
+            description: `Query full saved ${brand.shortName} Evidence while preserving artifact identity`,
           });
         }
         const line = last
@@ -349,7 +345,7 @@ await withVerifierCleanup(async () => {
     });
     const q = JSON.stringify;
     const original = `# Keep unrelated settings and server state.
-disabled_mcp_servers = ["rea", "other"]
+disabled_mcp_servers = ["${brand.mcpServerKey}", "other"]
 [cli]
 auto_update = false
 [features]
@@ -403,7 +399,7 @@ enabled = false
             "-p",
             mode === "chat"
               ? "Say hello briefly."
-              : `Use the REA skill to analyze ${target}.`,
+              : `Use the ${brand.shortName} skill to analyze ${target}.`,
             "-m",
             "rea-client-fixture",
             "--output-format",
@@ -432,10 +428,12 @@ enabled = false
     const init = events.find(
       (event) => event.type === "system" && event.subtype === "init",
     );
-    assert(init?.mcp_servers?.some((server) => server.name === "rea"));
+    assert(
+      init?.mcp_servers?.some((server) => server.name === brand.mcpServerKey),
+    );
     assert(
       init.mcp_servers.every((server) =>
-        ["rea", "other"].includes(server.name),
+        [brand.mcpServerKey, "other"].includes(server.name),
       ),
       "Do not inherit foreign MCP configuration",
     );
@@ -478,8 +476,7 @@ enabled = false
         "loopback OpenAI completions/SSE, declared one-million-token custom model and synthetic usage; no live model claim",
       discovery:
         "native GROK_HOME, isolated additional skill directory, disabled foreign compatibility sources; default OS-home skill discovery and Windows unverified",
-      interface:
-        "default native search_tool/use_tool with bounded keyword queries checked against the complete catalog; asynchronous partial discovery may trigger native REA diagnosis; large MCP outputs are queried via native terminal",
+      interface: `default native search_tool/use_tool with bounded keyword queries checked against the complete catalog; asynchronous partial discovery may trigger native ${brand.shortName} diagnosis; large MCP outputs are queried via native terminal`,
       catalogChecked,
       catalogSize,
       discoveryQueries: discoveryPages.map((page) => page.query),

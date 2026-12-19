@@ -17,6 +17,9 @@ import {
 } from "./lib/verifier-fixture.mjs";
 import { clientCatalogFixture } from "./verify/clients/catalog.mjs";
 import { readClientVersion } from "./verify/clients/version.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 const native = process.env.REA_VERIFY_CODEX_COMMAND ?? "codex";
 assert.equal(
@@ -156,14 +159,14 @@ await withVerifierFixture(
           name,
         );
       assert.deepEqual(servers.get("control"), ["probe_environment_absent"]);
-      const tools = servers.get("rea");
-      assert(tools, "Codex must launch the REA registration");
+      const tools = servers.get(brand.mcpServerKey);
+      assert(tools, `Codex must launch the ${brand.shortName} registration`);
       fixture.assertNames(tools);
       process.stdout.write(
         JSON.stringify({
           client: version,
           catalogSize: tools.length,
-          checked: ["plain", "structured", "control", "rea"],
+          checked: ["plain", "structured", "control", brand.mcpServerKey],
         }) + "\n",
       );
     } catch (cause) {

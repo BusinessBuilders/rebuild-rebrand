@@ -49,6 +49,7 @@ import {
 import { posix } from "node:path";
 import { relativeHomePath, roleFacts, stateDirectoryOf } from "./stateRoles.js";
 import { shellQuote } from "./shellQuote.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const DESKTOP_EXPORT_FRAMEWORK_VERSION = "0.9.1485";
 
@@ -663,7 +664,7 @@ const seedWording = ({
 
 export const renderAppClass = (plan: DesktopAppExportPlan): string => {
   const hooks = classBody(plan);
-  return `"""${docText(plan.title)} as an agentenv computer app, exported by REA from a desktop application capture.
+  return `"""${docText(plan.title)} as an agentenv computer app, exported by ${BRAND.shortName} from a desktop application capture.
 
 ${plan.download === undefined ? `Package: ${plan.aptPackage}${plan.packageVersion === null ? "" : ` (captured at ${plan.packageVersion})`}` : `Downloaded: ${docText(plan.download.url)}`}. Capture Evidence: ${plan.captureEvidenceId}.
 ${seedWording(plan).docstring}
@@ -758,7 +759,7 @@ const scrubNotes = ({
   its window, is left out of ${markdownPathList(recovered)}.`,
     unscrubbed.length === 0
       ? ""
-      : `\n- Still holding the capture host's name, user@host or home, in their name or in content REA does not rewrite:
+      : `\n- Still holding the capture host's name, user@host or home, in their name or in content ${BRAND.shortName} does not rewrite:
   ${markdownPathList(unscrubbed)}. Read them before sharing the bundle.`,
   ].join("");
 
@@ -769,7 +770,7 @@ export const renderReadme = (
 ): string =>
   `# ${plan.title} computer app
 
-Exported by REA's \`export-desktop-application\` from a capture of the \`${plan.aptPackage}\` ${plan.download === undefined ? "package" : downloadKind(plan.download)}
+Exported by ${BRAND.shortName}'s \`export-desktop-application\` from a capture of the \`${plan.aptPackage}\` ${plan.download === undefined ? "package" : downloadKind(plan.download)}
 (capture Evidence \`${plan.captureEvidenceId}\`). It targets agentenv-framework
 ${DESKTOP_EXPORT_FRAMEWORK_VERSION}.
 

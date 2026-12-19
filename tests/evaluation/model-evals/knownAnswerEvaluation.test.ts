@@ -19,6 +19,7 @@ import {
 } from "../../../src/dotnet/ManagedPe.fixture.js";
 import type { FixtureClaimExpectation } from "./KnownAnswerEvaluation.js";
 import { createToolResultDelivery } from "../../../src/server/toolResult.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const delivery = createToolResultDelivery(STDIO_DEFAULT_MAX_BUFFER_SIZE);
 
@@ -62,7 +63,7 @@ const delivered = (
   item: {
     id: evidence.evidence_id,
     type: "mcp_tool_call",
-    server: "rea",
+    server: BRAND.mcpServerKey,
     tool: evidence.operation,
     status: "completed",
     result: resultFor(evidence),

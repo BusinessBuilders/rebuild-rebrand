@@ -11,6 +11,7 @@ import {
 import { createTestBinarySession } from "../../fixtures/binarySession.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { callStructured } from "../../support/mcp/mcpFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const traceFixture = () => ({
   query: "goal",
@@ -41,7 +42,7 @@ it("delivers complete oversized native trace rows and follows the retained offse
   ];
   const parent = createEvidence(
     unknownTarget("not-observed"),
-    { id: "rea-workflow", name: "REA workflow", version: "1" },
+    { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
     {
       operation: "trace_feature",
       parameters: { query: "goal", case_sensitive: false },
@@ -100,7 +101,7 @@ it.each(["compact"] as const)(
     const result = traceFixture();
     const parent = createEvidence(
       unknownTarget("not-observed"),
-      { id: "rea-workflow", name: "REA workflow", version: "1" },
+      { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
       {
         operation: "trace_feature",
         parameters: { query: "goal", case_sensitive: false },

@@ -24,6 +24,7 @@ import {
   setupClientAt,
   supportedClientRegistrationProfile,
 } from "../../tests/fixtures/clientRegistrationProfile.js";
+import { BRAND } from "../generatedBrand.js";
 
 const PROFILE = String.raw`C:\Users\a`;
 const ROAMING = join(PROFILE, "AppData", "Roaming");
@@ -429,7 +430,7 @@ describe("configured Linux Hopper selection", () => {
     expect(discovery.installHopper).toBe(false);
   });
 
-  it("still offers repair for an unconfigured REA managed install", async () => {
+  it(`still offers repair for an unconfigured ${BRAND.shortName} managed install`, async () => {
     const host = new FakeSetupHost("linux");
     host.distribution = createSupportedUbuntu();
     host.hopper = "/opt/hopper/bin/Hopper";
@@ -466,12 +467,7 @@ it("offers shared skill intent when the detected personal copy is current", asyn
   expect(result.plannedActions).toEqual([
     expect.objectContaining({
       id: "install_skill",
-      target: join(
-        host.homeDirectory,
-        ".agents",
-        "skills",
-        "reverse-engineer-anything",
-      ),
+      target: join(host.homeDirectory, ".agents", "skills", BRAND.skillName),
     }),
   ]);
   expect(host.configurations).toBe(0);
@@ -692,10 +688,10 @@ describe("MSIX Claude Desktop setup", () => {
   it("names the files to edit by hand when the process view is unknown", () => {
     const client = msixClaudeDesktop("unknown");
     expect(registrationWriteBlocker(client, "setup")).toContain(
-      `Add REA's entry to ${PRIVATE_CONFIG} by hand`,
+      `Add ${BRAND.shortName}'s entry to ${PRIVATE_CONFIG} by hand`,
     );
     expect(registrationWriteBlocker(client, "uninstall")).toContain(
-      `Remove REA's entry by hand from each of ${PRIVATE_CONFIG} and ${APPDATA_CONFIG} that has one`,
+      `Remove ${BRAND.shortName}'s entry by hand from each of ${PRIVATE_CONFIG} and ${APPDATA_CONFIG} that has one`,
     );
   });
 
@@ -795,7 +791,7 @@ describe("MSIX Claude Desktop setup", () => {
   it("refuses registrations whose launcher only one MSIX package can see", async () => {
     const host = new FakeSetupHost("win32");
     host.hopper = join(PROFILE, "Hopper");
-    host.registrationCommandBlocker = "Install REA outside the package.";
+    host.registrationCommandBlocker = `Install ${BRAND.shortName} outside the package.`;
     host.clients = [codexClient()];
 
     const blocked = await runSetup(
@@ -803,7 +799,9 @@ describe("MSIX Claude Desktop setup", () => {
       host,
     );
     expect(blocked.status).toBe("needs_human");
-    expect(blocked.remediation).toBe("Install REA outside the package.");
+    expect(blocked.remediation).toBe(
+      `Install ${BRAND.shortName} outside the package.`,
+    );
     expect(host.configurations).toBe(0);
     expect(host.skillInstalls).toBe(0);
 

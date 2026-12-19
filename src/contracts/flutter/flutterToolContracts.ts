@@ -8,6 +8,7 @@ import { dartAotSummaryViewResultSchema } from "../../domain/analysisView/summar
 import type { ToolContract } from "../toolContractTypes.js";
 import { evidenceResultOf } from "../toolOutputSchemaPrimitives.js";
 import { toolContractMetadata, toolEffects } from "../toolEffects.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const FLUTTER_TOOL_CONTRACTS = [
   {
@@ -20,8 +21,7 @@ export const FLUTTER_TOOL_CONTRACTS = [
         writesFilesystem: true,
       }),
     ),
-    description:
-      "Identify a Flutter app's build facts by pure parsing: observed Dart snapshot hashes from lib/<abi>/libapp.so, per-ABI library digests, the engine library's GNU build-id, and any labeled Dart version or toolchain strings libflutter.so carries. Complete snapshot coverage currently expects two independent headers in the legacy split VM/isolate profile; unified and other layouts can yield partial build facts. The snapshot hash maps to a Dart SDK release through an external dataset; REA performs no lookup. No engine, no execution, no external tools.",
+    description: `Identify a Flutter app's build facts by pure parsing: observed Dart snapshot hashes from lib/<abi>/libapp.so, per-ABI library digests, the engine library's GNU build-id, and any labeled Dart version or toolchain strings libflutter.so carries. Complete snapshot coverage currently expects two independent headers in the legacy split VM/isolate profile; unified and other layouts can yield partial build facts. The snapshot hash maps to a Dart SDK release through an external dataset; ${BRAND.shortName} performs no lookup. No engine, no execution, no external tools.`,
     kind: "flutter-provider",
     inputSchema: flutterInputSchemas.identify_flutter_build,
     outputSchema: evidenceResultOf(flutterResultSchemas.identify_flutter_build),

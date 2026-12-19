@@ -1,7 +1,7 @@
-$ rea inspect-byte-entropy --llms-full
+$ rebuild-rebrand inspect-byte-entropy --llms-full
 exit: 0
 --- stdout
-# rea inspect-byte-entropy
+# rebuild-rebrand inspect-byte-entropy
 
 Inspect file-wide and block byte entropy without executing the file
 

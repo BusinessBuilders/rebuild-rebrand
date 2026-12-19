@@ -25,13 +25,12 @@ import {
   MACHO_INVENTORY_ENTRIES,
   machoInventoryImage,
 } from "./kunaMachoFixture.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const test = mcpTest.skipIf(process.platform === "win32");
 
-const UNPLACED =
-  "1 Kuna inventory entry lies outside every Mach-O section and the header, so REA cannot tell whether it is code or data and keeps it.";
-const UNREADABLE =
-  "REA could not read the target's Mach-O section table (sections __TEXT,__text and __TEXT,__stubs overlap), so Kuna's inventory is kept unclassified and may include data symbols.";
+const UNPLACED = `1 Kuna inventory entry lies outside every Mach-O section and the header, so ${BRAND.shortName} cannot tell whether it is code or data and keeps it.`;
+const UNREADABLE = `${BRAND.shortName} could not read the target's Mach-O section table (sections __TEXT,__text and __TEXT,__stubs overlap), so Kuna's inventory is kept unclassified and may include data symbols.`;
 
 const classificationCaveats = (limitations: readonly string[]) =>
   limitations.filter((limitation) => limitation.includes("Mach-O"));

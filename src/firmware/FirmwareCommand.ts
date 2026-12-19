@@ -55,6 +55,7 @@ import {
   type FirmwareStagingUsage,
 } from "./FirmwareStagingBudget.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const MIN_STAGING_POLL_MS = 100;
 const MAX_STAGING_POLL_MS = 1_000;
@@ -538,8 +539,7 @@ export const readFirmwareCommandReport = async (context: {
     const oversized =
       cause instanceof AnalysisOutputError &&
       cause.diagnostics?.report_state === "oversized";
-    const reportFacts =
-      "Review diagnostics.report_state, the exit status and captured stdout/stderr. REA did not retry or substitute an empty result. diagnostics.command and diagnostics.args record what ran; their workspace paths are REA-private and removed after the attempt, so they cannot be replayed as-is.";
+    const reportFacts = `Review diagnostics.report_state, the exit status and captured stdout/stderr. ${BRAND.shortName} did not retry or substitute an empty result. diagnostics.command and diagnostics.args record what ran; their workspace paths are ${BRAND.shortName}-private and removed after the attempt, so they cannot be replayed as-is.`;
     const reportAllowance = firmwareLimitRecovery(
       `The firmware report allowance is ${String(FIRMWARE_LIMITS.reportBytes)} bytes`,
     );
@@ -552,8 +552,8 @@ export const readFirmwareCommandReport = async (context: {
         diagnostics,
         userMessage: oversized ? `${observed} ${reportAllowance}` : observed,
         remediationAction: oversized
-          ? `${reportFacts} ${reportAllowance} \`rea doctor\` checks configuration only and cannot recover this report.`
-          : `${reportFacts} Rerun the same REA request to check whether this is intermittent; each attempt uses a fresh workspace. If it recurs, copy the selected input bytes into a new directory and run diagnostics.command with the same flags, replacing every private path with your copy and a new report path, under the documented firmware resource limits; confirm that it writes the requested report. \`rea doctor\` checks configuration only and cannot recover this report.`,
+          ? `${reportFacts} ${reportAllowance} \`${BRAND.cliCommand} doctor\` checks configuration only and cannot recover this report.`
+          : `${reportFacts} Rerun the same ${BRAND.shortName} request to check whether this is intermittent; each attempt uses a fresh workspace. If it recurs, copy the selected input bytes into a new directory and run diagnostics.command with the same flags, replacing every private path with your copy and a new report path, under the documented firmware resource limits; confirm that it writes the requested report. \`${BRAND.cliCommand} doctor\` checks configuration only and cannot recover this report.`,
       },
     );
   }

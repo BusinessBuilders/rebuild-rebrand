@@ -10,6 +10,7 @@ import {
   type LinuxDistribution,
   type LinuxPackageInstallFailure,
 } from "./LinuxHopper.js";
+import { BRAND } from "../generatedBrand.js";
 
 export type SetupFailureCode =
   | "unsupported_host"
@@ -119,13 +120,13 @@ const packageManagerRemediation = (
   failure: LinuxPackageInstallFailure | undefined,
 ): string => {
   if (failure === undefined)
-    return "Allow the system package-manager operation or install the planned Hopper package and Linux runtime dependencies, then rerun rea setup.";
+    return `Allow the system package-manager operation or install the planned Hopper package and Linux runtime dependencies, then rerun ${BRAND.cliCommand} setup.`;
   const status =
     failure.exitCode === null ? "no exit status" : `exit ${failure.exitCode}`;
   const excerpt = packageOutputExcerpt(failure);
   const observed =
     excerpt === "" ? "no output was captured." : `its output: ${excerpt}`;
-  return `The system package-manager command failed (${failure.command}; ${status}); ${observed} Resolve the reported problem, grant the authorization the command needs, or install the planned Hopper package and Linux runtime dependencies manually, then rerun rea setup.`;
+  return `The system package-manager command failed (${failure.command}; ${status}); ${observed} Resolve the reported problem, grant the authorization the command needs, or install the planned Hopper package and Linux runtime dependencies manually, then rerun ${BRAND.cliCommand} setup.`;
 };
 
 export const setupInstallFailure = (
@@ -162,22 +163,22 @@ export const setupInstallFailure = (
         "unsupported_host",
         platform === "linux"
           ? unsupportedLinuxHopperSetupRemediation(distribution)
-          : "Use a supported host, then rerun rea setup.",
+          : `Use a supported host, then rerun ${BRAND.cliCommand} setup.`,
       );
     case "incompatible_host_version":
       return failed(
         "incompatible_host_version",
-        "The current Hopper release requires a newer macOS version than this Mac runs, so REA did not install it. Update macOS to at least the version the installer detail names, or install a Hopper release that supports this macOS version yourself and set HOPPER_LAUNCHER_PATH to its launcher, then rerun rea setup.",
+        `The current Hopper release requires a newer macOS version than this Mac runs, so ${BRAND.shortName} did not install it. Update macOS to at least the version the installer detail names, or install a Hopper release that supports this macOS version yourself and set HOPPER_LAUNCHER_PATH to its launcher, then rerun ${BRAND.cliCommand} setup.`,
       );
     case "integrity":
       return failed(
         "integrity_mismatch",
-        "The Hopper download failed integrity verification. Retry setup; if it repeats, update REA before installing.",
+        `The Hopper download failed integrity verification. Retry setup; if it repeats, update ${BRAND.shortName} before installing.`,
       );
     case "launcher_digest_mismatch":
       return failed(
         "integrity_mismatch",
-        "The package signature verified, so the download is authentic, but the vendor release feed describes a different launcher build, so REA cannot identify this Hopper build and did not install it. Retrying setup or updating REA does not change the feed; report the mismatch to the Hopper vendor and rerun setup after the feed is corrected.",
+        `The package signature verified, so the download is authentic, but the vendor release feed describes a different launcher build, so ${BRAND.shortName} cannot identify this Hopper build and did not install it. Retrying setup or updating ${BRAND.shortName} does not change the feed; report the mismatch to the Hopper vendor and rerun setup after the feed is corrected.`,
       );
     case "authorization_or_package_manager":
       return failed(
@@ -187,64 +188,64 @@ export const setupInstallFailure = (
     case "launcher_missing":
       return failed(
         "launcher_missing",
-        "The package operation completed but Hopper is not runnable. Run rea doctor and repair the reported launcher issue.",
+        `The package operation completed but Hopper is not runnable. Run ${BRAND.cliCommand} doctor and repair the reported launcher issue.`,
       );
     case "runtime_dependencies":
       return failed(
         "runtime_dependency_unavailable",
-        "Hopper's required runtime could not be verified. Inspect rea doctor --provider hopper; on a supported system use rea setup --install-hopper to repair its dependencies.",
+        `Hopper's required runtime could not be verified. Inspect ${BRAND.cliCommand} doctor --provider hopper; on a supported system use ${BRAND.cliCommand} setup --install-hopper to repair its dependencies.`,
       );
     case "unsupported_hopper_build":
       return failed(
         "unsupported_hopper_build",
-        "The installed Hopper launcher does not match the authenticated vendor package. Check HOPPER_LAUNCHER_PATH and reinstall the official Hopper demo through rea setup.",
+        `The installed Hopper launcher does not match the authenticated vendor package. Check HOPPER_LAUNCHER_PATH and reinstall the official Hopper demo through ${BRAND.cliCommand} setup.`,
       );
     case "cancelled":
       return failed(
         "setup_cancelled",
-        "Setup was cancelled. Run rea doctor to inspect the current state before retrying.",
+        `Setup was cancelled. Run ${BRAND.cliCommand} doctor to inspect the current state before retrying.`,
       );
     case "destination_inspection":
       return failed(
         "destination_inspection_failed",
-        "REA could not inspect the Hopper installation destination. Check access to the reported path before retrying; an existing installation has not been established.",
+        `${BRAND.shortName} could not inspect the Hopper installation destination. Check access to the reported path before retrying; an existing installation has not been established.`,
       );
     case "archive_write":
       return failed(
         "archive_write_failed",
-        "The Hopper download completed, but REA could not stage its local archive. Check the reported path, permissions and free space, then retry setup.",
+        `The Hopper download completed, but ${BRAND.shortName} could not stage its local archive. Check the reported path, permissions and free space, then retry setup.`,
       );
     case "launcher_inspection":
       return failed(
         "launcher_inspection_failed",
-        "REA could not verify the installed Hopper launcher. Repair the reported inspection failure before retrying; launcher absence has not been established.",
+        `${BRAND.shortName} could not verify the installed Hopper launcher. Repair the reported inspection failure before retrying; launcher absence has not been established.`,
       );
     case "destination_exists":
       return failed(
         "destination_exists",
-        "The Hopper installation destination already exists and was not replaced. Reuse the existing installation or move it aside, then rerun rea setup.",
+        `The Hopper installation destination already exists and was not replaced. Reuse the existing installation or move it aside, then rerun ${BRAND.cliCommand} setup.`,
       );
     case "mount":
       return failed(
         "mount_failed",
-        "The verified Hopper disk image could not be mounted. Eject any stale Hopper image, check local disk access, then rerun rea setup.",
+        `The verified Hopper disk image could not be mounted. Eject any stale Hopper image, check local disk access, then rerun ${BRAND.cliCommand} setup.`,
       );
     case "bundle":
       return failed(
         "bundle_invalid",
-        "The mounted package did not contain the expected Hopper application bundle. Retry setup; if it repeats, update REA before installing.",
+        `The mounted package did not contain the expected Hopper application bundle. Retry setup; if it repeats, update ${BRAND.shortName} before installing.`,
       );
     case "publisher_verification_failed":
       return failed(
         "publisher_verification_failed",
         platform === "linux"
           ? `The Hopper package signature did not verify under the pinned primary PGP fingerprint ${HOPPER_LINUX_PRIMARY_FINGERPRINT}; the package manager was not run. Download the official package and retry setup.`
-          : `The mounted Hopper application is not signed by the publisher REA pins (${HOPPER_PUBLISHER.bundleIdentifier}, Apple team ${HOPPER_PUBLISHER.teamIdentifier}); nothing was copied or launched. Install Hopper yourself and set HOPPER_LAUNCHER_PATH to its launcher, then rerun rea setup.`,
+          : `The mounted Hopper application is not signed by the publisher ${BRAND.shortName} pins (${HOPPER_PUBLISHER.bundleIdentifier}, Apple team ${HOPPER_PUBLISHER.teamIdentifier}); nothing was copied or launched. Install Hopper yourself and set HOPPER_LAUNCHER_PATH to its launcher, then rerun ${BRAND.cliCommand} setup.`,
       );
     case "verification_unavailable":
       return failed(
         "publisher_verification_failed",
-        "REA could not authenticate or retain the signed Hopper package. Check vendor access, native package inspection tools and caller-owned cache permissions, then retry setup.",
+        `${BRAND.shortName} could not authenticate or retain the signed Hopper package. Check vendor access, native package inspection tools and caller-owned cache permissions, then retry setup.`,
       );
     case "cleanup_failed":
       return failed(
@@ -254,12 +255,12 @@ export const setupInstallFailure = (
     case "copy":
       return failed(
         "copy_failed",
-        "The verified Hopper application could not be copied to the installation destination. Check destination permissions and free space, then rerun rea setup.",
+        `The verified Hopper application could not be copied to the installation destination. Check destination permissions and free space, then rerun ${BRAND.cliCommand} setup.`,
       );
     default:
       return failed(
         "download_failed",
-        "REA could not download or unpack the official Hopper package. Check network and filesystem access, then retry setup.",
+        `${BRAND.shortName} could not download or unpack the official Hopper package. Check network and filesystem access, then retry setup.`,
       );
   }
 };

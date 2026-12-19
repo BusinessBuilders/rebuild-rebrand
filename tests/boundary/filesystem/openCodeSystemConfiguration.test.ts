@@ -39,12 +39,15 @@ import {
 } from "../../../src/application/SupportedClients.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const platform = process.platform;
 const command = currentClientRegistrationCommand({ platform });
 const registration = (launcher: readonly string[]) =>
   JSON.stringify({
-    mcp: { rea: { type: "local", command: launcher, enabled: true } },
+    mcp: {
+      [BRAND.mcpServerKey]: { type: "local", command: launcher, enabled: true },
+    },
   });
 
 beforeEach(clearClientLocationEnvironment);
@@ -145,7 +148,7 @@ it("refuses a setup write the system entry would override, editing neither", asy
 it("refuses a setup write that an owned but different system entry overrides", async () => {
   const { directory, row } = await layers({
     "opencode.json": JSON.stringify({
-      mcp: { rea: { type: "local", command, enabled: false } },
+      mcp: { [BRAND.mcpServerKey]: { type: "local", command, enabled: false } },
     }),
   });
   expect(
@@ -156,7 +159,7 @@ it("refuses a setup write that an owned but different system entry overrides", a
   ).toMatchObject({
     alignment: "refused",
     remediation: expect.stringContaining(
-      `${join(directory, "opencode.json")} overrides REA's rea registration`,
+      `${join(directory, "opencode.json")} overrides ${BRAND.shortName}'s rea registration`,
     ),
   });
 });
@@ -174,7 +177,9 @@ it("checks the writable OpenCode dialect when the upper row replaces its environ
   });
   await writeFile(
     user,
-    JSON.stringify({ mcp: { servers: { rea: { type: "local", command } } } }),
+    JSON.stringify({
+      mcp: { servers: { [BRAND.mcpServerKey]: { type: "local", command } } },
+    }),
   );
 
   expect(
@@ -186,7 +191,7 @@ it("checks the writable OpenCode dialect when the upper row replaces its environ
   ).toMatchObject({
     status: "invalid",
     remediation: expect.stringContaining(
-      `${join(directory, "opencode.json")} overrides REA's rea registration`,
+      `${join(directory, "opencode.json")} overrides ${BRAND.shortName}'s rea registration`,
     ),
   });
 });
@@ -229,7 +234,9 @@ it("applies the system entry above a project entry", async () => {
     value: {
       overridingConfigPath: join(directory, "opencode.json"),
       document: {
-        servers: { rea: { command: ["/system/node", "server.js"] } },
+        servers: {
+          [BRAND.mcpServerKey]: { command: ["/system/node", "server.js"] },
+        },
       },
     },
   });
@@ -243,7 +250,13 @@ it("leaves OpenCode unresolved when a system file cannot be parsed", async () =>
 it("keeps the system files as separate layers under native replacement", async () => {
   const { user, row } = await layers({
     "opencode.json": JSON.stringify({
-      mcp: { rea: { type: "local", command, environment: { OLD: "1" } } },
+      mcp: {
+        [BRAND.mcpServerKey]: {
+          type: "local",
+          command,
+          environment: { OLD: "1" },
+        },
+      },
     }),
     "opencode.jsonc": registration(command),
   });
@@ -254,7 +267,7 @@ it("keeps the system files as separate layers under native replacement", async (
     platform,
   );
   if (!effective.ok) throw new Error(effective.error.detail);
-  expect(effective.value.document?.servers.rea).toEqual({
+  expect(effective.value.document?.servers[BRAND.mcpServerKey]).toEqual({
     type: "local",
     command,
     disabled: false,
@@ -311,7 +324,9 @@ it("refuses a project registration the system entry would override", async () =>
 
 const managedFile = "ai.opencode.managed.plist";
 const preferences = (entry: readonly string[]) => ({
-  mcp: { rea: { type: "local", command: [...entry], enabled: true } },
+  mcp: {
+    [BRAND.mcpServerKey]: { type: "local", command: [...entry], enabled: true },
+  },
 });
 
 const managed = async (files: {
@@ -351,7 +366,7 @@ const effectiveCommand = async (row: SetupClient) => {
   );
   if (!effective.ok) throw new Error(effective.error.detail);
   return {
-    command: effective.value.document?.servers.rea,
+    command: effective.value.document?.servers[BRAND.mcpServerKey],
     file: effective.value.overridingConfigPath,
   };
 };
@@ -523,7 +538,7 @@ it("refuses a project registration a system policy blocks", async () => {
 it("keeps the project launcher when the system entry sets only environment", async () => {
   const { home, directory, status, systemPaths } = await layers({
     "opencode.json": JSON.stringify({
-      mcp: { rea: { environment: { NOTE: "system" } } },
+      mcp: { [BRAND.mcpServerKey]: { environment: { NOTE: "system" } } },
     }),
   });
   const project = join(home, "project");
@@ -531,7 +546,7 @@ it("keeps the project launcher when the system entry sets only environment", asy
   const projectFile = join(project, "opencode.json");
   await writeFile(
     projectFile,
-    registration(["npx", "-y", "rea-agents@0.0.1", "mcp"]),
+    registration(["npx", "-y", `${BRAND.packageName}@0.0.1`, "mcp"]),
   );
   vi.spyOn(process, "cwd").mockReturnValue(project);
   const reported = (
@@ -738,7 +753,7 @@ it("reports ambiguity when OpenCode V1 and V2 select different legacy environmen
     user,
     JSON.stringify({
       mcp: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           type: "local",
           command,
           environment: { REA_MCP_TOOL_FAMILIES: "electron" },

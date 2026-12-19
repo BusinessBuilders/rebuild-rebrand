@@ -7,6 +7,7 @@ import type { EvidenceProvider } from "./evidence.js";
 import { localPathStringSchema } from "./localPath.js";
 import { RAW_BINARY_ENTRY_POINT } from "./rawBinary.js";
 import { rejectUnpairedSurrogates } from "./stringPatterns.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const DEFAULT_REVERSE_COMMAND_TIMEOUT_MS = 120_000;
 
@@ -33,7 +34,7 @@ const reverseCommandOutputBytesSchema = z
   .max(MAX_REVERSE_COMMAND_OUTPUT_BYTES)
   .exactOptional()
   .describe(
-    `Combined stdout/stderr byte budget before decoding (default ${String(DEFAULT_REVERSE_COMMAND_OUTPUT_BYTES)}, range 1..${String(MAX_REVERSE_COMMAND_OUTPUT_BYTES)}). Applies on the next call without restarting REA. The maximum reserves JSON-escaping space for both Evidence mirrors under Node's single-string ceiling. Reaching it stops collection and requests provider termination; completion remains unknown. Confirm effects and cleanup before repeating a command. Does not raise the MCP client's receive buffer.`,
+    `Combined stdout/stderr byte budget before decoding (default ${String(DEFAULT_REVERSE_COMMAND_OUTPUT_BYTES)}, range 1..${String(MAX_REVERSE_COMMAND_OUTPUT_BYTES)}). Applies on the next call without restarting ${BRAND.shortName}. The maximum reserves JSON-escaping space for both Evidence mirrors under Node's single-string ceiling. Reaching it stops collection and requests provider termination; completion remains unknown. Confirm effects and cleanup before repeating a command. Does not raise the MCP client's receive buffer.`,
   );
 
 const reverseCommandTimeoutSchema = timerDurationMsSchema
@@ -136,7 +137,7 @@ export const rizinInputSchema = z
       })
       .exactOptional()
       .describe(
-        "Address of file offset 0. REA passes -n and -m, so Rizin maps the file there as a raw image, reads no format headers, and keeps its default decoder unless asm_arch and asm_bits select one.",
+        `Address of file offset 0. ${BRAND.shortName} passes -n and -m, so Rizin maps the file there as a raw image, reads no format headers, and keeps its default decoder unless asm_arch and asm_bits select one.`,
       ),
     ...commandExecutionFields,
   })

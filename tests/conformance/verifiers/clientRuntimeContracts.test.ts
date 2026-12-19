@@ -5,13 +5,14 @@ import { expect, it } from "vitest";
 
 import { matchingClientRuntimeContracts } from "../../../scripts/verify/clients/runtime-contracts.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const runtime = async (tag: string, version = "1.0.0", extraTool = "extra") => {
   const root = await createTestTempDirectory("rea-client-runtime-contracts-");
   await mkdir(join(root, "dist/contracts"), { recursive: true });
   await writeFile(
     join(root, "package.json"),
-    JSON.stringify({ name: "rea-agents", version, type: "module" }),
+    JSON.stringify({ name: BRAND.packageName, version, type: "module" }),
   );
   await writeFile(
     join(root, "dist/contracts/toolFamilies.js"),

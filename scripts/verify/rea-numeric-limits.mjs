@@ -3,6 +3,9 @@ import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript6";
 import { mapWithConcurrency } from "./bounded-file-reads.mjs";
+import { readBrand } from "../lib/brand.mjs";
+
+const brand = readBrand();
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const definitionsPath = join(root, "src/domain/analysisSettingDefinitions.ts");
@@ -1431,7 +1434,7 @@ if (direct) {
   try {
     checkout =
       JSON.parse(await readFile(join(root, "package.json"), "utf8")).name ===
-      "rea-agents";
+      brand.npmName;
   } catch (cause) {
     if (cause?.code !== "ENOENT") throw cause;
   }
@@ -1457,7 +1460,7 @@ if (direct) {
     }
   } else
     console.log(
-      "Documented limit values skipped: this copy is not the REA checkout.",
+      `Documented limit values skipped: this copy is not the ${brand.shortName} checkout.`,
     );
 
   if (failures.length > 0) {

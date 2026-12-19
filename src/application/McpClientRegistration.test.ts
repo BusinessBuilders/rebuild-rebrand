@@ -21,6 +21,7 @@ import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory
 import { phaseGate } from "../../tests/support/lifecycleHarness.js";
 import { ok } from "../domain/result.js";
 import { ArtifactResourceScope } from "../resources/ArtifactResourceScope.js";
+import { BRAND } from "../generatedBrand.js";
 let resources: ArtifactResourceScope;
 beforeEach(() => {
   resources = new ArtifactResourceScope();
@@ -128,7 +129,7 @@ it("registers Cline CLI in the settings file selected by its environment", async
       await registerMcpClientOnHost(client, launcher, undefined, resources),
     ).toEqual(ok({ status: unchanged ? "unchanged" : "configured" }));
     expect(JSON.parse(await readFile(expected, "utf8"))).toMatchObject({
-      mcpServers: { rea: launcher },
+      mcpServers: { [BRAND.mcpServerKey]: launcher },
     });
   }
 });
@@ -401,7 +402,7 @@ describe("Selected argv and client metadata preservation", () => {
   it("preserves every peer and entry metadata while publishing exact argv with a private backup", async () => {
     const document = {
       "amp.mcpServers": {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "old",
           args: ["old"],
           env: { KEEP: "value" },
@@ -424,7 +425,10 @@ describe("Selected argv and client metadata preservation", () => {
       ...document,
       "amp.mcpServers": {
         ...document["amp.mcpServers"],
-        rea: { ...document["amp.mcpServers"].rea, ...launcher },
+        [BRAND.mcpServerKey]: {
+          ...document["amp.mcpServers"][BRAND.mcpServerKey],
+          ...launcher,
+        },
       },
     });
     expect(await readFile(`${path}.rea.backup`, "utf8")).toBe(original);
@@ -451,14 +455,14 @@ describe("Selected argv and client metadata preservation", () => {
       ok({ status: "configured" }),
     );
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
-      "amp.mcpServers": { rea: launcher },
+      "amp.mcpServers": { [BRAND.mcpServerKey]: launcher },
     });
-    const scalar = '{"amp.mcpServers":{"rea":false,"other":7}}';
+    const scalar = `{"amp.mcpServers":{"${BRAND.mcpServerKey}":false,"other":7}}`;
     await writeFile(fixture.path, scalar);
     expect((await register(fixture.path, launcher)).ok).toBe(true);
     expect(
       JSON.parse(await readFile(fixture.path, "utf8"))["amp.mcpServers"],
-    ).toEqual({ rea: launcher, other: 7 });
+    ).toEqual({ [BRAND.mcpServerKey]: launcher, other: 7 });
     expect(await readFile(`${fixture.path}.rea.backup`, "utf8")).toBe(scalar);
   });
 
@@ -546,7 +550,7 @@ describe("Registration cancellation and mixed outcomes", () => {
       ),
     ).toBe(false);
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
-      "amp.mcpServers": { rea: launcher },
+      "amp.mcpServers": { [BRAND.mcpServerKey]: launcher },
     });
     expect(await readdir(directory)).toEqual(["settings.json"]);
   });
@@ -622,7 +626,7 @@ describe("Registration cancellation with independent failures", () => {
     ]);
     expect(outcomes[1]).toMatchObject({ status: "not_started" });
     expect(JSON.parse(await readFile(first.path, "utf8"))).toEqual({
-      "amp.mcpServers": { rea: launcher },
+      "amp.mcpServers": { [BRAND.mcpServerKey]: launcher },
     });
     expect(await readFile(second.path, "utf8")).toBe("{}");
     close.mockRestore();
@@ -721,7 +725,9 @@ describe("Registration cancellation and sibling outcomes", () => {
       { status: "not_started" },
     ]);
     expect(
-      JSON.parse(await readFile(good.path, "utf8")).mcpServers.rea.command,
+      JSON.parse(await readFile(good.path, "utf8")).mcpServers[
+        BRAND.mcpServerKey
+      ].command,
     ).toBe("next");
   });
 });
@@ -837,7 +843,8 @@ describe("Client registration publication recovery", () => {
       expect(resources.hasPending).toBe(false);
       expect(await readdir(first.directory)).toEqual(["settings.json"]);
       expect(
-        JSON.parse(await readFile(second.path, "utf8")).mcp.rea.command,
+        JSON.parse(await readFile(second.path, "utf8")).mcp[BRAND.mcpServerKey]
+          .command,
       ).toEqual([launcher.command, ...launcher.args]);
     } finally {
       close.mockRestore();
@@ -852,14 +859,18 @@ describe("Client registration publication recovery", () => {
     const result = await register(alias, launcher);
     expect(result.ok).toBe(true);
     expect(
-      JSON.parse(await readFile(path, "utf8"))["amp.mcpServers"].rea,
+      JSON.parse(await readFile(path, "utf8"))["amp.mcpServers"][
+        BRAND.mcpServerKey
+      ],
     ).toEqual(launcher);
     expect(await readFile(alias, "utf8")).toBe(await readFile(path, "utf8"));
   });
 });
 
 it("refuses a semantic no-op when the admitted file was replaced with identical bytes", async () => {
-  const original = JSON.stringify({ "amp.mcpServers": { rea: launcher } });
+  const original = JSON.stringify({
+    "amp.mcpServers": { [BRAND.mcpServerKey]: launcher },
+  });
   const { path } = await settingsFixture(original);
   const read = regularReads.readRegularFileTextSnapshot;
   let reads = 0;
@@ -886,7 +897,7 @@ it("canonicalizes an existing Muse legacy selector through MCP registration", as
     schema_version: 1,
     mcpServers: {
       peer: { command: "peer" },
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "old",
         transport: "stdio",
         env: { KEEP: "1" },
@@ -898,7 +909,7 @@ it("canonicalizes an existing Muse legacy selector through MCP registration", as
   await writeFile(path, JSON.stringify(original));
   const result = await registerMcpClientOnHost(
     globalClient(path, "muse", "muse-code"),
-    { command: "rea", args: ["mcp"] },
+    { command: BRAND.cliCommand, args: ["mcp"] },
     undefined,
     resources,
   );
@@ -907,8 +918,8 @@ it("canonicalizes an existing Muse legacy selector through MCP registration", as
     ...original,
     mcpServers: {
       ...original.mcpServers,
-      rea: {
-        command: "rea",
+      [BRAND.mcpServerKey]: {
+        command: BRAND.cliCommand,
         args: ["mcp"],
         type: "stdio",
         env: { KEEP: "1" },

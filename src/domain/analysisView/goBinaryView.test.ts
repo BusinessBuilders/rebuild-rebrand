@@ -10,6 +10,7 @@ import { createEvidence } from "../evidence.js";
 import type { GoBinary } from "../go/goBinary.js";
 import { projectAnalysisView } from "./analysisView.js";
 import type { AnalysisViewParent } from "./analysisViewParent.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const report: GoBinary = {
   artifact: { path: "/artifacts/program", sha256: "a".repeat(64), bytes: 512 },
@@ -30,7 +31,7 @@ const parent = (): AnalysisViewParent => {
     },
     {
       id: "go-build-info",
-      name: "REA Go build-information reader",
+      name: `${BRAND.shortName} Go build-information reader`,
       version: "1",
     },
     {
@@ -299,7 +300,7 @@ it("fits Go string_literals pages to the byte budget, respects fields, and deliv
     },
     {
       id: "go-build-info",
-      name: "REA Go build-information reader",
+      name: `${BRAND.shortName} Go build-information reader`,
       version: "1",
     },
     {
@@ -395,7 +396,7 @@ it("fits Go string_literals pages to the byte budget, respects fields, and deliv
     },
     {
       id: "go-build-info",
-      name: "REA Go build-information reader",
+      name: `${BRAND.shortName} Go build-information reader`,
       version: "1",
     },
     {

@@ -15,6 +15,7 @@ import {
   executeWorkflowFixture as execFileAsync,
   workflowGit as git,
 } from "../../support/workflowGit.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const verifier = fileURLToPath(
   new URL("../../../scripts/verify-release-checkpoint.mjs", import.meta.url),
@@ -28,7 +29,7 @@ const pluginManifestPaths = [
 const pluginManifest = (version: string, launch = version) => ({
   version,
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command: "node",
       args: ["${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs", launch],
     },
@@ -37,7 +38,7 @@ const pluginManifest = (version: string, launch = version) => ({
 
 const codexServerConfig = (version: string, launch = version) => ({
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command: "node",
       args: ["./scripts/plugin-mcp-launcher.mjs", launch],
       cwd: ".",
@@ -65,14 +66,14 @@ async function metadata(
     ".cursor-plugin/plugin.json": { version },
     "mcp.json": {
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
-          args: ["-y", `rea-agents@${version}`, "mcp"],
+          args: ["-y", `${BRAND.packageName}@${version}`, "mcp"],
         },
       },
     },
     "package.json": {
-      name: "rea-agents",
+      name: BRAND.packageName,
       version,
       repository: {
         type: "git",
@@ -83,7 +84,9 @@ async function metadata(
     ".release-please-manifest.json": { ".": version },
     "server.json": {
       version,
-      packages: [{ registryType: "npm", identifier: "rea-agents", version }],
+      packages: [
+        { registryType: "npm", identifier: BRAND.packageName, version },
+      ],
     },
     "release-please-config.json": {
       ...(versioning === undefined ? {} : { versioning }),
@@ -562,7 +565,7 @@ it.each([
     if (legacySource === true) {
       await writeFile(
         join(f.directory, "package.json"),
-        '{"name":"rea-agents","version":"5.0.0"}',
+        `{"name":"${BRAND.packageName}","version":"5.0.0"}`,
       );
       await git(f.directory, ["add", "package.json"]);
       await git(f.directory, [
@@ -583,7 +586,7 @@ it.each([
         ? {}
         : {
             "package.json": JSON.stringify({
-              name: "rea-agents",
+              name: BRAND.packageName,
               version: "6.0.0",
               repository: { url: candidateRepository },
             }),
@@ -983,7 +986,7 @@ it.each(["6.01.0", "6.0", "not-a-version", "6.0.0+build"])(
 it.each([
   {
     path: "package.json",
-    content: JSON.stringify({ name: "rea-agents", version: "5.1.0" }),
+    content: JSON.stringify({ name: BRAND.packageName, version: "5.1.0" }),
     location: "package.json",
   },
   {
@@ -999,10 +1002,14 @@ it.each([
     content: JSON.stringify({
       version: "6.0.0",
       packages: [
-        { registryType: "npm", identifier: "rea-agents", version: "5.1.0" },
+        {
+          registryType: "npm",
+          identifier: BRAND.packageName,
+          version: "5.1.0",
+        },
       ],
     }),
-    location: "server.json rea-agents package",
+    location: `server.json ${BRAND.packageName} package`,
   },
   {
     path: "src/generatedPackageMetadata.ts",
@@ -1027,14 +1034,26 @@ it.each([
   {
     label: "non-npm",
     packages: [
-      { registryType: "oci", identifier: "rea-agents", version: "6.0.0" },
+      {
+        registryType: "oci",
+        identifier: BRAND.packageName,
+        version: "6.0.0",
+      },
     ],
   },
   {
     label: "ambiguous",
     packages: [
-      { registryType: "npm", identifier: "rea-agents", version: "6.0.0" },
-      { registryType: "npm", identifier: "rea-agents", version: "5.1.0" },
+      {
+        registryType: "npm",
+        identifier: BRAND.packageName,
+        version: "6.0.0",
+      },
+      {
+        registryType: "npm",
+        identifier: BRAND.packageName,
+        version: "5.1.0",
+      },
     ],
   },
 ])("refuses invalid MCP package entries: $label", async ({ packages }) => {
@@ -1086,11 +1105,13 @@ it.each([
     path: "mcp.json",
     manifest: {
       mcpServers: {
-        rea: { command: "npx", args: ["-y", "rea-agents@5.1.0", "mcp"] },
+        [BRAND.mcpServerKey]: {
+          command: "npx",
+          args: ["-y", `${BRAND.packageName}@5.1.0`, "mcp"],
+        },
       },
     },
-    failure:
-      "launches rea-agents@5.1.0; release branch requires rea-agents@6.0.0",
+    failure: `launches ${BRAND.packageName}@5.1.0; release branch requires ${BRAND.packageName}@6.0.0`,
   },
 ])(
   "rejects a stale release pin in $path",

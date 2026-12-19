@@ -27,6 +27,7 @@ import {
 } from "../../fixtures/fakeCdpBrowser.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { phaseGate } from "../../support/lifecycleHarness.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const pageFile = async (contents = "<h1>local</h1>") => {
   const directory = await createTestTempDirectory("rea-file-page-");
@@ -196,7 +197,7 @@ describe("file: page screenshots", () => {
       bytes: null,
     });
     expect(result.value.limitations).toContain(
-      `REA could not read ${page.path} after capture, so the page's file has no digest.`,
+      `${BRAND.shortName} could not read ${page.path} after capture, so the page's file has no digest.`,
     );
   });
 
@@ -215,7 +216,7 @@ describe("file: page screenshots", () => {
         bytes: null,
       });
       expect(result.value.limitations).toContain(
-        `${page.path} is not a regular file, so REA did not read it and the page's file has no digest.`,
+        `${page.path} is not a regular file, so ${BRAND.shortName} did not read it and the page's file has no digest.`,
       );
     },
   );
@@ -332,7 +333,7 @@ describe("file: page screenshots", () => {
       bytes: null,
     });
     expect(result.value.limitations).toContain(
-      `${page.path} changed or was replaced while REA hashed it, so the page's file has no digest.`,
+      `${page.path} changed or was replaced while ${BRAND.shortName} hashed it, so the page's file has no digest.`,
     );
   });
 
@@ -434,7 +435,7 @@ it("drains an active file hash before retrying its failed close at shutdown", as
     await closing;
     expect(closeCalls).toBe(2);
     expect(result.value.limitations).toContain(
-      "The file digest describes REA's local filesystem at this path. The browser may use a different filesystem; it does not prove which bytes the browser loaded.",
+      `The file digest describes ${BRAND.shortName}'s local filesystem at this path. The browser may use a different filesystem; it does not prove which bytes the browser loaded.`,
     );
   } finally {
     reading.release();

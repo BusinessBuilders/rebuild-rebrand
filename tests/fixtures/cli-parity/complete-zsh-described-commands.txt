@@ -1,4 +1,4 @@
-$ COMPLETE=zsh rea -- rea inspect-pe-
+$ COMPLETE=zsh rebuild-rebrand -- rea inspect-pe-
 exit: 0
 --- stdout
 inspect-pe-unwind-ranges:Inspect x64 PE exception-directory function ranges without executing the image

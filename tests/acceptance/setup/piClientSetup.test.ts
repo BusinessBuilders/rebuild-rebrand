@@ -10,6 +10,7 @@ import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { COMPACT_INPUT_SCHEMA_BUDGET_BYTES } from "../../../src/contracts/mcpSchemaPresentation.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 for (const [setting, profile] of [
   ["REA_MCP_INPUT_SCHEMA_PROFILE", ""],
@@ -25,9 +26,9 @@ for (const [setting, profile] of [
       const config = join(agent, "mcp.json");
       const original = JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             type: "stdio",
-            command: "rea",
+            command: BRAND.cliCommand,
             args: ["mcp"],
             env: { [setting]: profile },
           },
@@ -93,10 +94,10 @@ cliTest(
     };
     const original = JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           type: "stdio",
           command: "npx",
-          args: ["-y", "rea-agents@1.0.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
           env: custom,
         },
       },
@@ -148,14 +149,14 @@ cliTest(
     const registration = z
       .object({
         mcpServers: z.object({
-          rea: z.object({
+          [BRAND.mcpServerKey]: z.object({
             command: z.string(),
             args: z.array(z.string()),
             env: z.record(z.string(), z.string()).optional(),
           }),
         }),
       })
-      .parse(JSON.parse(configured)).mcpServers.rea;
+      .parse(JSON.parse(configured)).mcpServers[BRAND.mcpServerKey];
     const transport = new StdioClientTransport({
       command: registration.command,
       args: registration.args,
@@ -211,10 +212,7 @@ cliTest(
     const home = await createTestTempDirectory("rea-pi-cli-");
     const agent = join(home, "custom-agent");
     const config = join(agent, "mcp.json");
-    const skill = join(
-      home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
-    );
+    const skill = join(home, `.agents/skills/${BRAND.skillName}/SKILL.md`);
     const original =
       '{ "mcpServers": { "other": { "command": "other-server" } }, "autoEnableCodemode": false }\n';
     await mkdir(agent);
@@ -283,7 +281,7 @@ cliTest(
     expect(JSON.parse(configured)).toMatchObject({
       mcpServers: {
         other: { command: "other-server" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           type: "stdio",
           command: process.execPath,
           args: [cliPath, "mcp"],
@@ -292,9 +290,7 @@ cliTest(
       autoEnableCodemode: false,
     });
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
-    expect(await readFile(skill, "utf8")).toContain(
-      "reverse-engineer-anything",
-    );
+    expect(await readFile(skill, "utf8")).toContain(BRAND.skillName);
 
     const doctor = await run(["doctor", "--client", "pi", "--json"]);
     expect(doctor.exitCode).toBe(0);
@@ -358,7 +354,7 @@ cliTest(
     const text = await readFile(config, "utf8");
     expect(() => JSON.parse(text)).not.toThrow();
     expect(JSON.parse(text)).toMatchObject({
-      mcpServers: { rea: { type: "stdio" } },
+      mcpServers: { [BRAND.mcpServerKey]: { type: "stdio" } },
     });
     const doctor = await run(["doctor", "--client", "pi", "--json"]);
     expect(doctor.exitCode).toBe(0);
@@ -372,7 +368,7 @@ cliTest(
     });
     await run(["uninstall", "--json"]);
     expect(
-      JSON.parse(await readFile(config, "utf8")).mcpServers.rea,
+      JSON.parse(await readFile(config, "utf8")).mcpServers[BRAND.mcpServerKey],
     ).toBeUndefined();
 
     const blocked = await createTestTempDirectory("rea-pi-cli-malformed-");

@@ -12,6 +12,7 @@ import {
   type JsonValue,
 } from "../../../src/domain/jsonValue.js";
 import { canonicalJson } from "../../../src/domain/comparisonSemantics.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 export interface FixtureClaimContext {
   readonly evidence: Evidence;
@@ -243,7 +244,7 @@ const parseToolResult = (
       ? error.code
       : null;
   const evidenceValue =
-    server?.toLowerCase() === "rea" &&
+    server?.toLowerCase() === BRAND.mcpServerKey &&
     item.status !== "failed" &&
     (item.error === undefined || item.error === null) &&
     consistentJsonAliases(item, "result", "output") &&

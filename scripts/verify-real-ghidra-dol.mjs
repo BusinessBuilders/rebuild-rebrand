@@ -40,6 +40,9 @@ import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
 import { createVerifierCommands } from "./lib/verify-commands.mjs";
 import { openGhidraVerifierWorkspace } from "./lib/ghidra-verifier-workspace.mjs";
 import { requireLaneToolchain } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length !== 2)
   throw new Error("Usage: node scripts/verify-real-ghidra-dol.mjs");
@@ -276,7 +279,7 @@ try {
       );
     } else {
       console.log(
-        `skipped: ${GEKKO_LANGUAGE} (not in the Ghidra installation catalog that REA admits); stock lane still verified`,
+        `skipped: ${GEKKO_LANGUAGE} (not in the Ghidra installation catalog that ${brand.shortName} admits); stock lane still verified`,
       );
     }
   }, [

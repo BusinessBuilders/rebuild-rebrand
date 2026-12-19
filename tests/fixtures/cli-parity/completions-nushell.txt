@@ -1,10 +1,10 @@
-$ rea completions nushell
+$ rebuild-rebrand completions nushell
 exit: 0
 --- stdout
-# External completer for rea
+# External completer for rebuild-rebrand
 # Add to $env.config.completions.external.completer or use in a dispatch completer.
-let _incur_complete_rea = {|spans|
-    COMPLETE=nushell rea -- ...$spans | from json
+let _incur_complete_rebuild_rebrand = {|spans|
+    COMPLETE=nushell rebuild-rebrand -- ...$spans | from json
 }
 <end>
 --- stderr

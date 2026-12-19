@@ -10,6 +10,7 @@ import {
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { RegularFileChangedError } from "../filesystem/RegularFile.js";
 import { OwnedFileHandle } from "../filesystem/OwnedFileHandle.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const PRIVATE_PROFILE_MODES = {
   directory: 0o700,
@@ -79,7 +80,7 @@ export const securePrivateDirectory = async (
     const homeFolder = await stat(home);
     if (homeFolder.dev === before.dev && homeFolder.ino === before.ino)
       throw new ClientPrivateProfileError(
-        `The private profile folder ${path} is the home folder; REA will not make the home folder private. Point the client at its own profile folder; no settings were written.`,
+        `The private profile folder ${path} is the home folder; ${BRAND.shortName} will not make the home folder private. Point the client at its own profile folder; no settings were written.`,
       );
     changed = (before.mode & 0o777) !== PRIVATE_PROFILE_MODES.directory;
     checkCancellation();

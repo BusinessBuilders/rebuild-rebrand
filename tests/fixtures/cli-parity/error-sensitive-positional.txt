@@ -1,8 +1,8 @@
-$ rea inspect-web-network-capture <workspace>/capture.har har secret-literal --sensitive-value secret-literal
+$ rebuild-rebrand inspect-web-network-capture <workspace>/capture.har har secret-literal --sensitive-value secret-literal
 exit: 1
 --- stdout
 code: PARSE_ERROR
-message: "Unexpected positional arguments: \"[REDACTED]\". Use 'rea inspect-web-network-capture --help' for the declared argument shape."
+message: "Unexpected positional arguments: \"[REDACTED]\". Use 'rebuild-rebrand inspect-web-network-capture --help' for the declared argument shape."
 retryable: false
 <end>
 --- stderr

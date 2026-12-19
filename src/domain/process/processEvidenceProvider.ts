@@ -1,8 +1,10 @@
 import type { EvidenceProvider } from "../evidence.js";
+import { BRAND } from "../../generatedBrand.js";
+import { isRecordedProviderName } from "../evidenceProviderName.js";
 
 export const PROCESS_PROVIDER = {
   id: "rea-process",
-  name: "REA process capture",
+  name: `${BRAND.shortName} process capture`,
   version: "3",
 } as const;
 
@@ -11,5 +13,5 @@ export const isProcessEvidenceProvider = (
 ): boolean =>
   provider.id === PROCESS_PROVIDER.id &&
   provider.version === PROCESS_PROVIDER.version &&
-  (provider.name === PROCESS_PROVIDER.name ||
-    provider.name === "REA deterministic process harness");
+  (isRecordedProviderName(provider.name, PROCESS_PROVIDER.name) ||
+    provider.name === `${BRAND.upstreamName} deterministic process harness`);

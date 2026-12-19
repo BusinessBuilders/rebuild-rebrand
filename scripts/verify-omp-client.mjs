@@ -23,6 +23,9 @@ import {
   toolCallMessage,
 } from "./verify/clients/model-fixture.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 assert(
   process.platform !== "win32",
@@ -49,12 +52,7 @@ const account = join(lab, "account");
 const agent = join(lab, "selected agent");
 const workspace = join(lab, "workspace");
 const configPath = join(agent, "mcp.json");
-const skillDirectory = join(
-  account,
-  ".agents",
-  "skills",
-  "reverse-engineer-anything",
-);
+const skillDirectory = join(account, ".agents", "skills", brand.skillName);
 const expectedDevices = TOOL_CONTRACTS.map(
   (tool) => "mcp__rea_" + tool.name,
 ).sort();
@@ -121,8 +119,8 @@ await withVerifierCleanup(async () => {
         );
         if (requestIndex === 1)
           return call(requestIndex, "read", {
-            i: "Load REA skill",
-            path: "skill://reverse-engineer-anything:raw",
+            i: `Load ${brand.shortName} skill`,
+            path: `skill://${brand.skillName}:raw`,
           });
         assert(
           expectedSkillBody !== undefined &&
@@ -132,7 +130,7 @@ await withVerifierCleanup(async () => {
         skillLoaded = true;
         if (requestIndex === 2)
           return call(requestIndex, "read", {
-            i: "Inspect REA native tool contract",
+            i: `Inspect ${brand.shortName} native tool contract`,
             path: analysisDevice,
           });
         assert(
@@ -176,7 +174,7 @@ await withVerifierCleanup(async () => {
     const original = JSON.stringify(
       {
         mcpServers: { other: { command: "unrelated-server", enabled: false } },
-        disabledServers: ["rea", "other"],
+        disabledServers: [brand.mcpServerKey, "other"],
       },
       null,
       2,
@@ -313,7 +311,7 @@ await withVerifierCleanup(async () => {
             "rea-fixture/rea-client-fixture",
             mode === "chat"
               ? "Say hello briefly."
-              : `Use the REA skill to analyze ${target}.`,
+              : `Use the ${brand.shortName} skill to analyze ${target}.`,
           ],
           {
             env: environment,
@@ -347,7 +345,7 @@ await withVerifierCleanup(async () => {
     assert.deepEqual(
       mounted.sort(),
       expectedDevices,
-      "Native OMP must mount the complete REA catalog",
+      `Native OMP must mount the complete ${brand.shortName} catalog`,
     );
     catalogMounted = true;
     assert(

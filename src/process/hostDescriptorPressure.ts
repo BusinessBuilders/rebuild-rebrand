@@ -5,14 +5,14 @@ import {
 import type { JsonValue } from "../domain/jsonValue.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { systemCodeFromError } from "../kernel/reportedSystemCode.js";
+import { BRAND } from "../generatedBrand.js";
 
 const DESCRIPTOR_EXHAUSTION_CODES: ReadonlySet<string> = new Set([
   "EMFILE",
   "ENFILE",
 ]);
 
-export const DESCRIPTOR_PRESSURE_REMEDIATION =
-  "Close unused files or raise the open-file limit of the REA process, then retry; the request does not need to change.";
+export const DESCRIPTOR_PRESSURE_REMEDIATION = `Close unused files or raise the open-file limit of the ${BRAND.shortName} process, then retry; the request does not need to change.`;
 
 export const hostDescriptorPressure = (
   operation: string,

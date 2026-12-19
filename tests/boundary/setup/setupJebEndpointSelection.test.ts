@@ -5,6 +5,7 @@ import { createCli } from "../../../src/cli.js";
 import { parseConfig } from "../../../src/config/parseConfig.js";
 import { ownedPackageRegistration } from "../../fixtures/ownedPackageRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("validates selected and existing JEB endpoints without losing caller selection", async () => {
   const home = await createTestTempDirectory("rea-setup-jeb-selection-");
@@ -16,7 +17,7 @@ it("validates selected and existing JEB endpoints without losing caller selectio
   const registration = (endpoint: string) =>
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           ...ownedPackageRegistration,
           env: { REA_JEB_MCP_URL: endpoint },
         },
@@ -61,5 +62,7 @@ it("validates selected and existing JEB endpoints without losing caller selectio
   const repaired = await setup();
   expect(repaired.status, JSON.stringify(repaired)).toBe("ready");
   const saved = JSON.parse(await readFile(path, "utf8"));
-  expect(saved.mcpServers.rea.env.REA_JEB_MCP_URL).toBe(selectedEndpoint);
+  expect(saved.mcpServers[BRAND.mcpServerKey].env.REA_JEB_MCP_URL).toBe(
+    selectedEndpoint,
+  );
 });

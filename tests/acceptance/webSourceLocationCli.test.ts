@@ -13,6 +13,7 @@ import { webSourceLocationFixture } from "../fixtures/webSourceLocation.js";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../support/cli/cliFixture.js";
 import { testWaitDeadline } from "../support/testWait.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 // distinct-adapter: CLI checks byte flags and retries the owned codec. MCP checks retained summaries and process capability diagnostics.
 
@@ -174,8 +175,7 @@ const expectInvalidSourceLocation = (
 };
 
 const expectSourceLocationLimitations = (json: unknown) => {
-  const limitation =
-    "Source names and sourceRoot are reported declarations. REA derives resolved URLs using WHATWG URL resolution; the pinned upstream codec decodes mappings. No original source is fetched or executed.";
+  const limitation = `Source names and sourceRoot are reported declarations. ${BRAND.shortName} derives resolved URLs using WHATWG URL resolution; the pinned upstream codec decodes mappings. No original source is fetched or executed.`;
   expect(json).toMatchObject({
     limitations: expect.arrayContaining([limitation]),
     normalized_result: { limitations: expect.arrayContaining([limitation]) },

@@ -46,6 +46,7 @@ import {
 } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const client = (fail = false): AnalysisClient => ({
   execute: () => Promise.resolve(fail ? err(new HopperStartError()) : ok(null)),
@@ -945,7 +946,7 @@ describe("replay of exact immutable calls", () => {
     expect(cached.ok).toBe(true);
     if (cached.ok)
       expect(cached.value.limitations).toContainEqual(
-        expect.stringContaining("local REA analysis snapshot"),
+        expect.stringContaining(`local ${BRAND.shortName} analysis snapshot`),
       );
     expect(
       (

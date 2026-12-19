@@ -504,8 +504,7 @@ export const serveEnvironment = async (
                 reason: "Environment shutdown remains incomplete.",
                 resources: owner.cleanupResources,
               },
-              remediationAction:
-                "Keep this REA process available for cleanup. Confirm the reported resources are released before starting a replacement environment server.",
+              remediationAction: `Keep this ${PRODUCT_IDENTITY.displayName} process available for cleanup. Confirm the reported resources are released before starting a replacement environment server.`,
             },
           ).bindCleanupResourceOwner(owner);
           throw (shutdownRelease ??= new AnalysisCleanupRelease()).bind(

@@ -8,6 +8,7 @@ import {
 } from "../domain/analysisSettingDefinitions.js";
 import { toolContractMetadata, toolEffects } from "./toolEffects.js";
 import type { ToolContract } from "./toolContractTypes.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const inspectAnalysisSettingsInputSchema = z.strictObject({
   settings: z
@@ -130,8 +131,7 @@ export const ANALYSIS_SETTINGS_TOOL_CONTRACTS = [
     name: "inspect_analysis_settings",
     ...toolContractMetadata("inspect_analysis_settings", toolEffects()),
     kind: "application",
-    description:
-      "Inspect REA's editable runtime admission sizes, deadlines and worker heaps, their bounds, launch values and application points. No active target is required. Filters intersect. If an error already names a setting and its bounds, update_analysis_settings can be called directly. Explicit per-call arguments override runtime defaults. Active worker values are not observed by this configuration view.",
+    description: `Inspect ${BRAND.shortName}'s editable runtime admission sizes, deadlines and worker heaps, their bounds, launch values and application points. No active target is required. Filters intersect. If an error already names a setting and its bounds, update_analysis_settings can be called directly. Explicit per-call arguments override runtime defaults. Active worker values are not observed by this configuration view.`,
     inputSchema: inspectAnalysisSettingsInputSchema,
     outputSchema: analysisSettingsResultSchema,
     examples: [
@@ -148,7 +148,7 @@ export const ANALYSIS_SETTINGS_TOOL_CONTRACTS = [
       toolEffects({ mutatesSession: true }),
     ),
     kind: "application",
-    description: `Atomically set or reset editable runtime defaults for new work. A set needs a value within that setting's minimum and maximum, as inspect_analysis_settings reports; a reset takes no value; only ${nullableSettingIds.join(" and ")} accept null. Changes survive target close/open but disappear on REA restart; reset restores launch configuration. Follow an error's named setting/bounds directly, then retry after work and cleanup settle; no inspection is needed when they are supplied. Does not change active work, edit files, restart providers, raise client limits or override explicit per-call arguments.`,
+    description: `Atomically set or reset editable runtime defaults for new work. A set needs a value within that setting's minimum and maximum, as inspect_analysis_settings reports; a reset takes no value; only ${nullableSettingIds.join(" and ")} accept null. Changes survive target close/open but disappear on ${BRAND.shortName} restart; reset restores launch configuration. Follow an error's named setting/bounds directly, then retry after work and cleanup settle; no inspection is needed when they are supplied. Does not change active work, edit files, restart providers, raise client limits or override explicit per-call arguments.`,
     inputSchema: updateAnalysisSettingsInputSchema,
     outputSchema: updateAnalysisSettingsResultSchema,
     examples: [

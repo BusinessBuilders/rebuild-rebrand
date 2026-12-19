@@ -4,6 +4,7 @@ import { jsonRecordSchema } from "../jsonRecord.js";
 import { jsonValueSchema, MAX_JSON_DEPTH } from "../jsonValue.js";
 import { err, ok, type Result } from "../result.js";
 import type { TaskFileView } from "./appTaskChecks.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const fileViewSchema = z.object({
   format: z.string().nullable(),
@@ -27,7 +28,7 @@ export const appStateViews = (
       return ok(new Map(Object.entries(parsed.data.data.state)));
   }
   return err(
-    "The app's data/get returned no state views; witness a bundle exported by REA, whose app serves them.",
+    `The app's data/get returned no state views; witness a bundle exported by ${BRAND.shortName}, whose app serves them.`,
   );
 };
 
@@ -52,7 +53,7 @@ _STATE_TEXT_FIELDS = ${JSON.stringify(nullableTextFields)}
 
 def _valid_state_json(state) -> bool:
     # Stack of iterators avoids copying the decoded reply or relying on Python's
-    # recursion limit. The state map is the root of the same bound as in REA.
+    # recursion limit. The state map is the root of the same bound as in ${BRAND.shortName}.
     frames = [iter((state,))]
     while frames:
         value = next(frames[-1], MISSING)

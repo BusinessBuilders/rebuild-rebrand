@@ -12,6 +12,7 @@ import { analysisDetailSchema } from "../analysisDetail.js";
 import type { ToolContract } from "../toolContractTypes.js";
 import { evidenceResultOf } from "../toolOutputSchemaPrimitives.js";
 import { toolContractMetadata, toolEffects } from "../toolEffects.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const decodeAndroidResourcesRequestSchema =
   apktoolInputSchemas.decode_android_resources
@@ -44,8 +45,7 @@ export const APKTOOL_TOOL_CONTRACTS = [
         launchesProcess: true,
       }),
     ),
-    description:
-      "Inspect the caller-selected apktool launcher: resolved command, selection source, and version. Decodes nothing. REA never installs Apktool or Java; select a launcher with REA_APKTOOL_COMMAND (absolute) or apktool on PATH.",
+    description: `Inspect the caller-selected apktool launcher: resolved command, selection source, and version. Decodes nothing. ${BRAND.shortName} never installs Apktool or Java; select a launcher with REA_APKTOOL_COMMAND (absolute) or apktool on PATH.`,
     kind: "apktool-provider",
     inputSchema: apktoolInputSchemas.inspect_apktool_client,
     outputSchema: evidenceResultOf(apktoolResultSchemas.inspect_apktool_client),

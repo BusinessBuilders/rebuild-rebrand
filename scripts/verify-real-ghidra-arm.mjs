@@ -45,6 +45,9 @@ import {
   VerifierFixture,
   withVerifierFixture,
 } from "./lib/verifier-fixture.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (!["linux", "darwin"].includes(process.platform))
   throw new Error(
@@ -127,7 +130,7 @@ try {
         cpuArch: 10,
         cpuArchProfile: "A",
       },
-      "REA ELF interpretation disagrees with GNU readelf or the declared ISA",
+      `${brand.shortName} ELF interpretation disagrees with GNU readelf or the declared ISA`,
     );
     const readelfCommand = process.env.REA_ARM_READELF ?? "readelf";
     const readelfAttributes = await execute(

@@ -26,6 +26,7 @@ import {
   MAXIMUM_AGENT_RESULT_BUDGET_BYTES,
   MINIMUM_AGENT_RESULT_BUDGET_BYTES,
 } from "../domain/analysisResourceLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 const VALID_SEED_BYTES = 16_384;
 import { createEvidence, type Evidence } from "../domain/evidence.js";
@@ -373,7 +374,7 @@ it("charges plain and escaped fragments at the exact retained read limits", () =
   expect(retainedEvidenceReadFits(evidence, bytes, units - 1)).toBe(false);
 });
 
-it("names the bound a refused retained read crossed: REA's string limit before the byte budget", async () => {
+it(`names the bound a refused retained read crossed: ${BRAND.shortName}'s string limit before the byte budget`, async () => {
   const evidence = await largeEntropyEvidence();
   const ledger = new EvidenceLedger();
   expect(ledger.record(evidence).ok).toBe(true);
@@ -424,7 +425,7 @@ it("names the bound a refused retained read crossed: REA's string limit before t
     next: narrow.data.next,
   });
   expect(long.message).toContain(
-    `REA's reserved single-string limit is ${String(completeBytes)} UTF-16 code units`,
+    `${BRAND.shortName}'s reserved single-string limit is ${String(completeBytes)} UTF-16 code units`,
   );
   expect(long.message).toContain("REA_MCP_MAX_RESPONSE_BYTES does not raise");
   expect(long.message).not.toContain(`${String(roomy)} bytes`);
@@ -433,7 +434,7 @@ it("names the bound a refused retained read crossed: REA's string limit before t
   const both = refusal(2048, 2048);
   expect(both.data).toMatchObject({ constraint: "string-length" });
   expect(both.message).toContain(
-    "REA's reserved single-string limit is 2048 UTF-16 code units",
+    `${BRAND.shortName}'s reserved single-string limit is 2048 UTF-16 code units`,
   );
 });
 

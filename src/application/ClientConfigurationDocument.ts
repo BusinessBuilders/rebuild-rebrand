@@ -376,7 +376,7 @@ const readClientDocument = (
     document.mcp_servers !== undefined
   )
     throw new ClientConfigurationShapeError(
-      `Muse Code holds both "mcpServers" and the legacy "mcp_servers"; it disables MCP for the session when both exist, so REA will not choose one. Keep a single table (preferably "mcpServers") and run setup again.`,
+      `Muse Code holds both "mcpServers" and the legacy "mcp_servers"; it disables MCP for the session when both exist, so ${PRODUCT_IDENTITY.displayName} will not choose one. Keep a single table (preferably "mcpServers") and run setup again.`,
     );
   if (
     format === "muse" &&
@@ -1188,7 +1188,7 @@ export const clientRegistrationLauncherEntry = (
   format: ClientRegistrationDialect,
   command: readonly string[],
 ): Record<string, unknown> => {
-  const [executable = "rea", ...args] = command;
+  const [executable = PRODUCT_IDENTITY.cliBinary, ...args] = command;
   switch (format) {
     case "opencode":
     case "opencode_v2":

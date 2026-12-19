@@ -66,6 +66,7 @@ import type {
 } from "./ProcessOwnership.js";
 import type { ProcessOwnershipEvidenceOwner } from "./ProcessOwnershipEvidence.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 export class ProcessTableInspectionError extends Error {
   readonly _tag = "ProcessTableInspectionError";
@@ -1825,7 +1826,7 @@ export const signalProcessWithStartIdentity = async (
   }
 };
 
-export const LINUX_PROCESS_OWNERSHIP_REMEDIATION = `Install your distribution's procps or procps-ng package so a procps-compatible ps exists at ${LINUX_SYSTEM_PS_LOCATIONS.join(", ")}; REA uses its own PATH only when none of those exists. Then retry.`;
+export const LINUX_PROCESS_OWNERSHIP_REMEDIATION = `Install your distribution's procps or procps-ng package so a procps-compatible ps exists at ${LINUX_SYSTEM_PS_LOCATIONS.join(", ")}; ${BRAND.shortName} uses its own PATH only when none of those exists. Then retry.`;
 
 export interface LinuxOwnedProcessPrerequisiteOptions {
   readonly missing?: boolean;
@@ -1902,8 +1903,7 @@ export class LinuxOwnedProcessPrerequisiteError extends AnalysisCapabilityUnavai
   }
 }
 
-export const DARWIN_PROCESS_OWNERSHIP_REMEDIATION =
-  "Check the selected Xcode or Command Line Tools and Swift compiler configuration, then restart REA and retry.";
+export const DARWIN_PROCESS_OWNERSHIP_REMEDIATION = `Check the selected Xcode or Command Line Tools and Swift compiler configuration, then restart ${BRAND.shortName} and retry.`;
 
 export const processOwnershipAdmissionRecovery = (
   code: string,
@@ -1913,12 +1913,12 @@ export const processOwnershipAdmissionRecovery = (
 ): string => {
   if (code === "identity_snapshot_unavailable")
     return platform === "darwin"
-      ? "Check host process churn and ensure REA has permission to inspect process identities, then retry once process state settles."
-      : "Check host process churn and ensure REA has permission to inspect /proc entries for running processes, then retry once process state settles.";
+      ? `Check host process churn and ensure ${BRAND.shortName} has permission to inspect process identities, then retry once process state settles.`
+      : `Check host process churn and ensure ${BRAND.shortName} has permission to inspect /proc entries for running processes, then retry once process state settles.`;
   if (code === "current_process_unreported")
     return platform === "darwin"
-      ? "Ensure the host process table reports the running REA process under ps, then retry."
-      : "Ensure the host process table reports the running REA process under /proc or ps, then retry.";
+      ? `Ensure the host process table reports the running ${BRAND.shortName} process under ps, then retry.`
+      : `Ensure the host process table reports the running ${BRAND.shortName} process under /proc or ps, then retry.`;
   if (code === "baseline_unavailable") {
     if (systemCode === "ENOENT")
       return platform === "darwin"

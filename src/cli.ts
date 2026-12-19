@@ -82,6 +82,7 @@ import * as webModuleModule from "./cli/webModuleCommands.js";
 import * as webSourceLocationModule from "./cli/webSourceLocationCommands.js";
 import * as applicationModule from "./cli/applicationCommands.js";
 import * as nativeFunctionMatchingModule from "./cli/nativeFunctionMatchingCommands.js";
+import { BRAND } from "./generatedBrand.js";
 
 export { closeCliResources } from "./cli/cliResources.js";
 
@@ -183,7 +184,7 @@ export const createCli = (
 
 if (isDirectEntrypoint(CURRENT_ENTRYPOINT_PATH, import.meta.url)) {
   process.stderr.write(
-    "dist/cli.js is the command registry, not the CLI entry point. Run `rea` (scripts/rea.mjs) instead.\n",
+    `dist/cli.js is the command registry, not the CLI entry point. Run \`${BRAND.cliCommand}\` (scripts/rea.mjs) instead.\n`,
   );
   process.exitCode = 1;
 }

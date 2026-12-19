@@ -1,5 +1,6 @@
+import { BRAND } from "../generatedBrand.js";
 export const VSIX_PACKAGE_PROVIDER_IDENTITY = {
   id: "rea-vsix-package",
-  name: "REA VS Code vsix reader",
+  name: `${BRAND.shortName} VS Code vsix reader`,
   version: "1",
 } as const;

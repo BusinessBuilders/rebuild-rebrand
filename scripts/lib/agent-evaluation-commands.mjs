@@ -9,6 +9,9 @@ import {
 } from "../../dist/process/OwnedCommand.js";
 import { ArtifactResourceScope } from "../../dist/resources/ArtifactResourceScope.js";
 import { retainOwnedCommandCleanup } from "../../dist/providers/OwnedCommandCleanup.js";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 export function createAgentEvaluationCommands({
   codex,
@@ -77,7 +80,7 @@ export function createAgentEvaluationCommands({
         'approval_policy="never"',
         ...approvedTools.flatMap((name) => [
           "-c",
-          `mcp_servers.rea.tools.${name}.approval_mode="approve"`,
+          `mcp_servers.${brand.mcpServerKey}.tools.${name}.approval_mode="approve"`,
         ]),
         ...(optionalModel === undefined ? [] : ["--model", optionalModel]),
         prompt,

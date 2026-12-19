@@ -31,6 +31,7 @@ import {
   readBuildSecretFile,
   writeBuildSecretFile,
 } from "../../desktop/BuildSecretFiles.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const ACT = "act_on_build_computer";
 const MAX_KEPT_HANDLES = 99;
@@ -94,7 +95,7 @@ export class DesktopBuildSecrets {
   async keep(handle: string, bytes: Buffer): Promise<string> {
     if (!buildSecretHandleSchema.safeParse(handle).success)
       throw new ProviderAdapterError(AGENTENV_PROVIDER, "build_secret_file", {
-        userMessage: `The computer named ${JSON.stringify(handle)} as a withheld file's handle, which is not a secret's handle; REA kept nothing.`,
+        userMessage: `The computer named ${JSON.stringify(handle)} as a withheld file's handle, which is not a secret's handle; ${BRAND.shortName} kept nothing.`,
         remediationAction:
           "Export again; a handle is lowercase letters, digits, dot, dash and underscore, at most 63 characters.",
       });
@@ -125,7 +126,7 @@ export class DesktopBuildSecrets {
       if (held.ok && held.value === value) return candidate;
     }
     throw new ProviderAdapterError(AGENTENV_PROVIDER, "build_secret_file", {
-      userMessage: `REA has no handle free to keep a withheld file as, from ${handle} on, in ${this.directory}.`,
+      userMessage: `${BRAND.shortName} has no handle free to keep a withheld file as, from ${handle} on, in ${this.directory}.`,
       remediationAction:
         "Ask the person to delete the secret files of builds they no longer witness, then export again.",
     });
@@ -172,7 +173,7 @@ export class DesktopBuildSecrets {
       handles = await listBuildSecretHandles(this.directory);
     } catch (cause: unknown) {
       throw new AnalysisInputError("export_build_environment", {
-        userMessage: `REA cannot check the declared secrets in ${this.directory}.`,
+        userMessage: `${BRAND.shortName} cannot check the declared secrets in ${this.directory}.`,
         remediationAction:
           "Make the secrets folder readable and retry the export.",
         cause,
@@ -197,7 +198,7 @@ export class DesktopBuildSecrets {
     const refused = read.find(({ file }) => !file.ok);
     if (refused !== undefined && !refused.file.ok)
       throw new AnalysisInputError("export_build_environment", {
-        userMessage: `REA cannot check the declared secret ${refused.handle}: ${refused.file.error}`,
+        userMessage: `${BRAND.shortName} cannot check the declared secret ${refused.handle}: ${refused.file.error}`,
         remediationAction:
           "Repair or remove the secret file, then retry the export.",
       });
@@ -222,7 +223,7 @@ const notTyped = (handle: string, signal: AbortSignal): AnalysisError =>
   signal.aborted
     ? cancelledBy(ACT, signal)
     : new ProviderAdapterError(AGENTENV_PROVIDER, ACT, {
-        userMessage: `The computer did not type the secret ${handle}; REA does not show its answer, which could quote the secret.`,
+        userMessage: `The computer did not type the secret ${handle}; ${BRAND.shortName} does not show its answer, which could quote the secret.`,
         remediationAction:
           "Take a screenshot to see where the focus is, click into the field, and type the secret again; if it fails again, ask the person to check that the secret's file holds only characters a keyboard types.",
       });
@@ -273,7 +274,7 @@ export const typeSecret = async (
       value.error instanceof AnalysisError
         ? value.error
         : new AnalysisInputError(ACT, {
-            userMessage: `REA did not type the secret ${handle}: ${value.error}`,
+            userMessage: `${BRAND.shortName} did not type the secret ${handle}: ${value.error}`,
             remediationAction: `Ask the person to write the secret, and nothing else, in ${secrets.directory}/${handle} on this host, readable only by them (chmod 600), then type it again. Never ask for the secret itself.`,
             conformsToInputContract: true,
           }),
@@ -318,7 +319,7 @@ export const settingsEnvironment = async (
         value.error instanceof AnalysisError
           ? value.error
           : new AnalysisInputError("start_build_computer", {
-              userMessage: `REA cannot supply ${variable}: ${value.error}`,
+              userMessage: `${BRAND.shortName} cannot supply ${variable}: ${value.error}`,
               remediationAction:
                 "Name the handle the export's withheld_files gives, or ask the person to write the value, the file's bytes in base64, in that secret's file.",
               conformsToInputContract: true,

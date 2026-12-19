@@ -33,6 +33,7 @@ import {
 } from "./DesktopOutputTree.js";
 import { errorMessage } from "../../kernel/errorMessage.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const CHECK = "check_build_task";
 const RECORD = "witness.json";
@@ -225,8 +226,8 @@ const howChecked = (task: DesktopTask): string => {
   if (isScreenTask(task))
     return "Checks took a screenshot of the computer and ran the bundle's own verifier as its judge, with the agentenv runner's Python and model endpoint, three votes a question; the judge sent each screenshot and the build's two examples to that model.";
   return task.readers === undefined
-    ? "Checks read the app's data/get views with REA's evaluator, as the exported verifier does; the verifier itself did not run."
-    : "Checks read the app's data/get views and the task's readers' views, the readers run in the computer through computer-exec/v1, with REA's evaluator, as the exported verifier does; the verifier itself did not run.";
+    ? `Checks read the app's data/get views with ${BRAND.shortName}'s evaluator, as the exported verifier does; the verifier itself did not run.`
+    : `Checks read the app's data/get views and the task's readers' views, the readers run in the computer through computer-exec/v1, with ${BRAND.shortName}'s evaluator, as the exported verifier does; the verifier itself did not run.`;
 };
 
 export type WitnessWrite =

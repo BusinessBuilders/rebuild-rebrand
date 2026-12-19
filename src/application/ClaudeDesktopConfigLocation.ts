@@ -8,6 +8,7 @@ import {
   type MsixPackageView,
 } from "./MsixPackageStorage.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const CONFIG_FILE = "claude_desktop_config.json";
 
@@ -105,7 +106,7 @@ export const resolveWindowsClaudeDesktopLocation = (
     if (!isMissingPathError(cause))
       return err({
         path: packagesDirectory,
-        message: `MSIX package storage ${packagesDirectory} could not be inspected, so REA cannot establish whether Claude Desktop reads ${appDataConfigPath} or a package-private copy: ${errorMessage(cause)}. Repair access to that directory, then rerun.`,
+        message: `MSIX package storage ${packagesDirectory} could not be inspected, so ${BRAND.shortName} cannot establish whether Claude Desktop reads ${appDataConfigPath} or a package-private copy: ${errorMessage(cause)}. Repair access to that directory, then rerun.`,
       });
     families = [];
   }
@@ -119,12 +120,12 @@ export const resolveWindowsClaudeDesktopLocation = (
   if (foreign.length > 0)
     return err({
       path: join(packagesDirectory, foreign[0] ?? ""),
-      message: `MSIX package storage ${foreign.map((name) => join(packagesDirectory, name)).join(", ")} has an unrecognized Claude Desktop package identity or deployment (the supported identities are ${CLAUDE_DESKTOP_PACKAGES.map(({ family }) => family).join(" and ")}). REA cannot establish which ${CONFIG_FILE} that package reads and does not fall back to ${appDataConfigPath}. Quit Claude Desktop fully and register REA in the configuration the installed app reads.`,
+      message: `MSIX package storage ${foreign.map((name) => join(packagesDirectory, name)).join(", ")} has an unrecognized Claude Desktop package identity or deployment (the supported identities are ${CLAUDE_DESKTOP_PACKAGES.map(({ family }) => family).join(" and ")}). ${BRAND.shortName} cannot establish which ${CONFIG_FILE} that package reads and does not fall back to ${appDataConfigPath}. Quit Claude Desktop fully and register ${BRAND.shortName} in the configuration the installed app reads.`,
     });
   if (installed.length > 1)
     return err({
       path: join(packagesDirectory, installed[0]?.family ?? ""),
-      message: `MSIX package storage ${installed.map(({ family }) => join(packagesDirectory, family)).join(" and ")} holds more than one Claude Desktop package. REA cannot establish which one is in use, so it does not choose a ${CONFIG_FILE} and does not fall back to ${appDataConfigPath}. Uninstall the Claude Desktop you do not use and rerun, or quit Claude Desktop fully and register REA by hand in the configuration it reads.`,
+      message: `MSIX package storage ${installed.map(({ family }) => join(packagesDirectory, family)).join(" and ")} holds more than one Claude Desktop package. ${BRAND.shortName} cannot establish which one is in use, so it does not choose a ${CONFIG_FILE} and does not fall back to ${appDataConfigPath}. Uninstall the Claude Desktop you do not use and rerun, or quit Claude Desktop fully and register ${BRAND.shortName} by hand in the configuration it reads.`,
     });
   const [selected] = installed;
   if (selected === undefined) {
@@ -135,7 +136,7 @@ export const resolveWindowsClaudeDesktopLocation = (
       if (left.value)
         return err({
           path: join(data, CONFIG_FILE),
-          message: `Claude Desktop data remains at ${data}, but its MSIX package ${known.family} is not installed for this Windows account. REA cannot establish which ${CONFIG_FILE} the installed Claude Desktop reads and does not fall back to ${appDataConfigPath}. Quit Claude Desktop fully and register REA by hand in the configuration it reads.`,
+          message: `Claude Desktop data remains at ${data}, but its MSIX package ${known.family} is not installed for this Windows account. ${BRAND.shortName} cannot establish which ${CONFIG_FILE} the installed Claude Desktop reads and does not fall back to ${appDataConfigPath}. Quit Claude Desktop fully and register ${BRAND.shortName} by hand in the configuration it reads.`,
         });
     }
     return ok({ configPath: appDataConfigPath, markerPath: appDataDirectory });
@@ -173,7 +174,7 @@ export const resolveWindowsClaudeDesktopLocation = (
     if (thirdParty.value)
       return unresolved({
         path: thirdPartyConfigPath,
-        message: `Claude Desktop keeps its data at ${data}, and ${thirdPartyConfigPath} holds a third-party deployment configuration. REA cannot establish which deployment the installed app runs, so it does not choose between ${dataConfigPath} and ${thirdPartyConfigPath}. Quit Claude Desktop fully and register REA by hand in the configuration it reads.`,
+        message: `Claude Desktop keeps its data at ${data}, and ${thirdPartyConfigPath} holds a third-party deployment configuration. ${BRAND.shortName} cannot establish which deployment the installed app runs, so it does not choose between ${dataConfigPath} and ${thirdPartyConfigPath}. Quit Claude Desktop fully and register ${BRAND.shortName} by hand in the configuration it reads.`,
       });
     return ok({
       configPath: dataConfigPath,
@@ -184,7 +185,7 @@ export const resolveWindowsClaudeDesktopLocation = (
   if (!known.readsPackageStorage)
     return unresolved({
       path: container,
-      message: `Claude Desktop is installed as MSIX package ${family}, which has not moved its data to ${data}. REA cannot establish which ${CONFIG_FILE} that package reads before the move or in a third-party deployment, and does not fall back to ${appDataConfigPath}. If Claude Desktop has never been started, start it once, quit it fully, then rerun. Otherwise, quit Claude Desktop fully and register REA by hand in the configuration it reads.`,
+      message: `Claude Desktop is installed as MSIX package ${family}, which has not moved its data to ${data}. ${BRAND.shortName} cannot establish which ${CONFIG_FILE} that package reads before the move or in a third-party deployment, and does not fall back to ${appDataConfigPath}. If Claude Desktop has never been started, start it once, quit it fully, then rerun. Otherwise, quit Claude Desktop fully and register ${BRAND.shortName} by hand in the configuration it reads.`,
     });
   if (!privateCopy.ok) return privateCopy;
   const appDataCopy = privateCopy.value
@@ -356,7 +357,7 @@ const present = (
     if (isMissingPathError(cause)) return ok(false);
     return err({
       path,
-      message: `${path} could not be inspected, so REA cannot establish which ${CONFIG_FILE} Claude Desktop's MSIX package reads: ${errorMessage(cause)}. Repair access to that path, then rerun.`,
+      message: `${path} could not be inspected, so ${BRAND.shortName} cannot establish which ${CONFIG_FILE} Claude Desktop's MSIX package reads: ${errorMessage(cause)}. Repair access to that path, then rerun.`,
     });
   }
 };

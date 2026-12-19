@@ -38,6 +38,7 @@ import type {
 } from "../../../src/domain/process/processCapture.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 const delivery = createToolResultDelivery(STDIO_DEFAULT_MAX_BUFFER_SIZE);
 const UNTRUSTED_TARGET_CONTENT = {
   provenance: { untrusted_content: true, source: "analysis_target" },
@@ -481,7 +482,9 @@ describe("response-budget recovery routes", () => {
   it("names the CLI command only for a one-shot contract that reads no session", () => {
     const stateless = overflowed("inspect_byte_entropy");
     expect(stateless.limits).not.toHaveProperty("next_operation");
-    expect(stateless.action).toContain("`rea inspect-byte-entropy`");
+    expect(stateless.action).toContain(
+      `\`${BRAND.cliCommand} inspect-byte-entropy\``,
+    );
     expect(overflowed("list_unknowns").action).not.toContain("CLI");
     const committed = overflowed("record_unknown");
     expect(committed.action).not.toContain("CLI");

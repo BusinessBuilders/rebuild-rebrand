@@ -7,6 +7,7 @@ import { readClientPolicyBlock } from "../../../src/application/GeminiClientSett
 import type { SetupClient } from "../../../src/application/SupportedClients.js";
 import { supportedClientRegistrationProfile } from "../../fixtures/clientRegistrationProfile.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixture = async () => {
   const home = await createTestTempDirectory("rea-gemini-policy-sources-");
@@ -34,7 +35,10 @@ it("keeps observed user absence until the caller reads a new configuration", asy
   expect(absent).toEqual({ ok: true, value: undefined });
   if (!absent.ok) throw absent.error;
 
-  await writeFile(configPath, JSON.stringify({ mcp: { excluded: ["rea"] } }));
+  await writeFile(
+    configPath,
+    JSON.stringify({ mcp: { excluded: [BRAND.mcpServerKey] } }),
+  );
   expect(await readClientPolicyBlock(client, absent.value)).toEqual({
     ok: true,
     value: undefined,
@@ -50,7 +54,10 @@ it("keeps observed user absence until the caller reads a new configuration", asy
 
 it("preserves the parsed user policy when its source disappears", async () => {
   const { client, configPath } = await fixture();
-  await writeFile(configPath, JSON.stringify({ mcp: { excluded: ["rea"] } }));
+  await writeFile(
+    configPath,
+    JSON.stringify({ mcp: { excluded: [BRAND.mcpServerKey] } }),
+  );
   const observed = await readConfigurationFile(configPath, "json");
   if (!observed.ok) throw observed.error;
   await rm(configPath);
@@ -65,7 +72,10 @@ it("still reads independent system policy when the user file was absent", async 
   const { client, configPath, systemPath } = await fixture();
   const absent = await readConfigurationFile(configPath, "json");
   if (!absent.ok) throw absent.error;
-  await writeFile(systemPath, JSON.stringify({ mcp: { excluded: ["rea"] } }));
+  await writeFile(
+    systemPath,
+    JSON.stringify({ mcp: { excluded: [BRAND.mcpServerKey] } }),
+  );
 
   expect(await readClientPolicyBlock(client, absent.value)).toMatchObject({
     ok: true,
@@ -93,7 +103,9 @@ it("accepts a system registration whose Windows environment names differ only in
   });
   await writeFile(
     systemPath,
-    JSON.stringify({ mcpServers: { rea: entry({ Path: "C:\\bin" }) } }),
+    JSON.stringify({
+      mcpServers: { [BRAND.mcpServerKey]: entry({ Path: "C:\\bin" }) },
+    }),
   );
   expect(
     await readClientPolicyBlock(windows, undefined, entry({ PATH: "C:\\bin" })),

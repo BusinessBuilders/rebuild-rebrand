@@ -5,6 +5,7 @@ import { knownCoverageStatusSchema } from "../coverage.js";
 import { artifactReportSourceSchema } from "../artifactReportSource.js";
 import { absoluteLocalPathStringSchema } from "../localPath.js";
 import type { AnalysisParameterLimit } from "../analysisSettings.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const INSPECT_YARA_MATCHES_OPERATION = "inspect_yara_matches";
 
@@ -180,7 +181,7 @@ export const yaraMatchesSchema = z.strictObject({
   implementation: z
     .enum(YARA_IMPLEMENTATIONS)
     .describe(
-      "The implementation REA ran: yara (YARA 4.x) or yara-x (the YARA-X yr command)",
+      `The implementation ${BRAND.shortName} ran: yara (YARA 4.x) or yara-x (the YARA-X yr command)`,
     ),
   fast_scan: z.boolean(),
   matches: z.array(yaraRuleMatchSchema),

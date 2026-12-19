@@ -34,6 +34,7 @@ import {
   WIDEST_VIEW_PAGE_COVERAGE,
 } from "./analysisViewPageBudget.js";
 import { createAnalysisViewResultReader } from "./analysisViewParent.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const endpointSchema =
   webBundleAnalysisSchema.shape.observations.shape.endpoints.element;
@@ -157,7 +158,7 @@ export const projectWebBundleView = (
     limitations: boundedViewLimitations(parent, report.limitations),
     unknowns: boundedViewMessages(
       [
-        "Static bundle findings are observations or bounded inferences; REA does not execute captured JavaScript.",
+        `Static bundle findings are observations or bounded inferences; ${BRAND.shortName} does not execute captured JavaScript.`,
         "String-built routes and endpoints, encrypted configuration, and server-side behavior may remain unknown.",
         ...report.unknowns.map((u) => `${u.dimension}: ${u.reason}`),
       ],

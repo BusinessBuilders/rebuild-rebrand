@@ -8,6 +8,7 @@ import {
   scopeChecksOf,
 } from "./Doctor.fixture.js";
 import { runDoctor, systemDoctorHost, type DoctorHost } from "./Doctor.js";
+import { BRAND } from "../generatedBrand.js";
 
 const inspection = (
   id: string,
@@ -134,7 +135,7 @@ it("compares a caller selection as setup spells it", async () => {
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "/current/rea",
           args: ["mcp"],
           env: {
@@ -189,7 +190,7 @@ it("states each comparison result without a claim it did not establish", async (
   );
   expect(check?.detail).toContain("It records other values for JAVA_HOME.");
   expect(check?.detail).toContain(
-    "REA could not resolve its GHIDRA_INSTALL_DIR.",
+    `${BRAND.shortName} could not resolve its GHIDRA_INSTALL_DIR.`,
   );
   expect(check?.detail).not.toContain("does not record");
 });
@@ -209,7 +210,7 @@ it.each([
       join(directory, "claude_desktop_config.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "/current/rea",
             args: ["mcp"],
             ...(env === undefined ? {} : { env }),
@@ -236,7 +237,7 @@ it("does not read Hopper records for clients that keep TCC responsibility", asyn
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "/current/rea",
           args: ["mcp"],
           env: { HOPPER_LAUNCHER_PATH: "/private/custom/hopper" },

@@ -71,6 +71,7 @@ import {
   type JadxBridgeIdentity,
 } from "./JadxRelease.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const BRIDGE_SOURCE = fileURLToPath(JADX_BRIDGE_SOURCE_URL);
 type Outcome = Awaited<ReturnType<AndroidAnalysisPort["execute"]>>;
@@ -564,7 +565,7 @@ export class JadxProvider implements AndroidAnalysisPort {
         throw new AnalysisCapabilityUnavailableError(
           "jadx",
           request.operation,
-          `${identity.error} (${BRIDGE_SOURCE}); reinstall REA to restore the packaged JADX bridge.`,
+          `${identity.error} (${BRIDGE_SOURCE}); reinstall ${BRAND.shortName} to restore the packaged JADX bridge.`,
         );
       const bridgeIdentity = identity.value;
       let targetHash: string;

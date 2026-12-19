@@ -23,6 +23,7 @@ import type {
 } from "./artifactGraph.js";
 import { createEvidence, type Evidence } from "./evidence.js";
 import { jsonValueSchema } from "./jsonValue.js";
+import { BRAND } from "../generatedBrand.js";
 
 interface FixtureOptions {
   readonly rootSha: string;
@@ -41,7 +42,7 @@ interface FixtureOptions {
 
 const provider = {
   id: "rea-artifact",
-  name: "REA artifact graph",
+  name: `${BRAND.shortName} artifact graph`,
   version: "1",
 } as const;
 

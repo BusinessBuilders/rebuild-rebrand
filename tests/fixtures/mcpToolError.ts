@@ -3,6 +3,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 
 import { analysisErrorProjectionSchema } from "../../src/domain/analysisErrorProjectionSchema.js";
+import { BRAND } from "../../src/generatedBrand.js";
 
 export function parseMcpToolError(result: CallToolResult) {
   expect(result.isError).toBe(true);
@@ -28,7 +29,7 @@ export function expectAdapterErrorParity(
   expect(cliRecovery.action).not.toContain(operation);
   if (mcpRecovery.action.includes(operation))
     expect(cliRecovery.action).toContain(
-      `rea ${operation.replaceAll("_", "-")}`,
+      `${BRAND.cliCommand} ${operation.replaceAll("_", "-")}`,
     );
 }
 

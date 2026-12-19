@@ -16,6 +16,7 @@ import { MANAGED_SKILL_FILES } from "../../../src/application/SetupSkill.js";
 import { parseClientConfiguration } from "../../../src/application/ClientConfigurationDocument.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const [launcherCommand, ...launcherArgs] = currentClientRegistrationCommand({
   entrypointPath: resolve("scripts/rea.mjs"),
@@ -40,13 +41,10 @@ cliTest.skipIf(process.platform === "win32")(
     await mkdir(dirname(lexicalConfig), { recursive: true });
     await writeFile(config, original);
     await writeFile(lexicalConfig, sentinel);
-    const manifest = join(
-      home,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
-    );
+    const manifest = join(home, `.agents/skills/${BRAND.skillName}/SKILL.md`);
     const lexicalManifest = join(
       root,
-      ".agents/skills/reverse-engineer-anything/SKILL.md",
+      `.agents/skills/${BRAND.skillName}/SKILL.md`,
     );
     await mkdir(dirname(manifest), { recursive: true });
     await mkdir(dirname(lexicalManifest), { recursive: true });
@@ -82,7 +80,7 @@ cliTest.skipIf(process.platform === "win32")(
     );
     expect(registered.document.model).toBe("selected-model");
     expect(registered.servers.other).toMatchObject({ command: "other-server" });
-    expect(registered.servers.rea).toEqual({
+    expect(registered.servers[BRAND.mcpServerKey]).toEqual({
       command: launcherCommand,
       args: launcherArgs,
       env: {
@@ -94,7 +92,7 @@ cliTest.skipIf(process.platform === "win32")(
       tool_timeout_sec: 450n,
     });
     const installed = await readFile(manifest, "utf8");
-    expect(installed).toContain("name: reverse-engineer-anything");
+    expect(installed).toContain(`name: ${BRAND.skillName}`);
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
     expect(await readFile(`${manifest}.rea.backup`, "utf8")).toBe(
       originalSkill,
@@ -134,7 +132,7 @@ cliTest.skipIf(process.platform === "win32")(
     await mkdir(join(selected, "nested"), { recursive: true });
     await symlink(join(selected, "nested"), join(root, "alias"));
     const home = `${root}/alias/..`;
-    const relative = ".agents/skills/reverse-engineer-anything";
+    const relative = `.agents/skills/${BRAND.skillName}`;
     const skill = join(selected, relative);
     const lexicalSkill = join(root, relative);
     const original = "previous selected instructions\n";
@@ -170,7 +168,7 @@ cliTest.skipIf(process.platform === "win32")(
       appliedActions: ["installed_skill"],
     });
     const installed = await readFile(join(skill, "SKILL.md"), "utf8");
-    expect(installed).toContain("name: reverse-engineer-anything");
+    expect(installed).toContain(`name: ${BRAND.skillName}`);
     const installedReference = await readFile(join(skill, reference), "utf8");
     expect(installedReference).not.toBe(oldReference);
     expect(await readFile(join(skill, "SKILL.md.rea.backup"), "utf8")).toBe(

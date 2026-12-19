@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { createEvidence } from "../evidence.js";
 import type { AnalysisViewParent } from "./analysisViewParent.js";
 import { vsixPackageSummaryViewResultSchema } from "./summarySchemas/vsixPackageSummarySchema.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const report = vsixInspectionReport();
 
@@ -14,7 +15,11 @@ const parent = (override: typeof report = report): AnalysisViewParent => {
       sha256: override.artifact.sha256,
       format: "file",
     },
-    { id: "rea-vsix-package", name: "REA VS Code vsix reader", version: "1" },
+    {
+      id: "rea-vsix-package",
+      name: `${BRAND.shortName} VS Code vsix reader`,
+      version: "1",
+    },
     {
       operation: "inspect_vsix_package",
       parameters: {},

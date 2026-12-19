@@ -123,7 +123,7 @@ const versionCheckRemediation = (
   release: Result<string, ReleaseLookupFailure>,
 ): string => {
   if (release.ok) {
-    return "REA received invalid version metadata. Check the installed version and npm registry, then rerun rea update.";
+    return `${PRODUCT_IDENTITY.displayName} received invalid version metadata. Check the installed version and npm registry, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`;
   }
   const failure = release.error;
   const kind = failure.kind;
@@ -132,11 +132,11 @@ const versionCheckRemediation = (
     case "unsupported-package-manager":
       return failure.detail;
     case "package-manager-unavailable":
-      return `REA's local ${failure.manager} command failed: ${detail} Make ${failure.manager} available on PATH or repair its launcher, then rerun rea update.`;
+      return `${PRODUCT_IDENTITY.displayName}'s local ${failure.manager} command failed: ${detail} Make ${failure.manager} available on PATH or repair its launcher, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`;
     case "unavailable":
-      return `REA could not resolve the latest release: ${detail} Check the package-manager diagnostic and registry access, then rerun rea update.`;
+      return `${PRODUCT_IDENTITY.displayName} could not resolve the latest release: ${detail} Check the package-manager diagnostic and registry access, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`;
     case "invalid-metadata":
-      return `REA could not resolve the latest release: ${detail} Check the npm release metadata, then rerun rea update.`;
+      return `${PRODUCT_IDENTITY.displayName} could not resolve the latest release: ${detail} Check the npm release metadata, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`;
     default: {
       const exhaustive: never = kind;
       throw new TypeError(
@@ -216,9 +216,9 @@ const runUpdateWorkflow = async (
       latestVersion: targetVersion,
       reason: "unknown-install-method",
       remediation: [
-        "REA could not confirm how this copy was installed. The update stopped before installation.",
-        `If you set up REA with npx, run npx ${PRODUCT_IDENTITY.packageSpecifier} setup to get the latest version and refresh your agents.`,
-        'If you used the Linux curl installer, run npm_config_prefix="$HOME/.local" rea update. Use the prefix you installed REA into if it differs from $HOME/.local.',
+        `${PRODUCT_IDENTITY.displayName} could not confirm how this copy was installed. The update stopped before installation.`,
+        `If you set up ${PRODUCT_IDENTITY.displayName} with npx, run npx ${PRODUCT_IDENTITY.packageSpecifier} setup to get the latest version and refresh your agents.`,
+        `If you used the Linux curl installer, run npm_config_prefix="$HOME/.local" ${PRODUCT_IDENTITY.cliBinary} update. Use the prefix you installed ${PRODUCT_IDENTITY.displayName} into if it differs from $HOME/.local.`,
         "You can ask your agent to run the command. For other installations, update with the tool you originally used.",
       ].join(" "),
     };
@@ -233,7 +233,7 @@ const runUpdateWorkflow = async (
       currentVersion,
       latestVersion: targetVersion,
       reason: "install",
-      remediation: `REA could not install ${targetVersion} in ${installation.manager === "npm" ? installation.prefix : installation.globalDirectory}: ${installed.error}. Repair this ${installation.manager} installation, then rerun rea update.`,
+      remediation: `${PRODUCT_IDENTITY.displayName} could not install ${targetVersion} in ${installation.manager === "npm" ? installation.prefix : installation.globalDirectory}: ${installed.error}. Repair this ${installation.manager} installation, then rerun ${PRODUCT_IDENTITY.cliBinary} update.`,
     };
   const verified = await host.installedVersion(installation);
   if (!verified.ok || verified.value !== targetVersion)
@@ -243,7 +243,7 @@ const runUpdateWorkflow = async (
       latestVersion: targetVersion,
       reason: "verification",
       ...(verified.ok ? { installedVersion: verified.value } : {}),
-      remediation: `${installation.manager} completed, but REA could not verify ${targetVersion} in ${installation.packageRoot}: ${verified.ok ? `the executable reported ${verified.value}` : verified.error}. The installation may have changed; repair it before retrying.`,
+      remediation: `${installation.manager} completed, but ${PRODUCT_IDENTITY.displayName} could not verify ${targetVersion} in ${installation.packageRoot}: ${verified.ok ? `the executable reported ${verified.value}` : verified.error}. The installation may have changed; repair it before retrying.`,
     };
   const maintenance = await host.planMaintenance(installation);
   const optionalProviderReadiness =
@@ -264,10 +264,10 @@ const runUpdateWorkflow = async (
     optionalProviderReadiness,
     remediation: `${
       maintenance.status === "planned"
-        ? "REA is updated. Run the maintenance command to review and approve changes to existing REA integrations, then restart affected agents."
+        ? `${PRODUCT_IDENTITY.displayName} is updated. Run the maintenance command to review and approve changes to existing ${PRODUCT_IDENTITY.displayName} integrations, then restart affected agents.`
         : maintenance.status === "unavailable"
-          ? "REA is updated. Integration maintenance could not be planned; inspect the maintenance diagnostic before changing configuration."
-          : "REA is updated. Restart agents running this installation to load the new version."
+          ? `${PRODUCT_IDENTITY.displayName} is updated. Integration maintenance could not be planned; inspect the maintenance diagnostic before changing configuration.`
+          : `${PRODUCT_IDENTITY.displayName} is updated. Restart agents running this installation to load the new version.`
     }${unresolvedNotice}`,
   };
 };

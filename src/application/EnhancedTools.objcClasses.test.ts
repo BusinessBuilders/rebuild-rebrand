@@ -20,6 +20,7 @@ import {
 } from "../domain/analysisErrorCore.js";
 import { createAnalysisProfile } from "../domain/analysisProfile.js";
 import type { MachoTargetSelection } from "../domain/apple/machoTargetSelection.js";
+import { BRAND } from "../generatedBrand.js";
 
 const objcClassesRequest = (pattern: string) =>
   ({ name: "get_objc_classes", input: { pattern } }) as const;
@@ -615,8 +616,7 @@ describe("Objective-C classes when the class-list read is refused", () => {
       { input_bytes: 67_108_864 },
       {
         retryable: false,
-        remediationAction:
-          "Retry with max_input_bytes of at least 70000000, at most 1073741824 bytes (1 GiB); REA holds that many bytes in memory for the read.",
+        remediationAction: `Retry with max_input_bytes of at least 70000000, at most 1073741824 bytes (1 GiB); ${BRAND.shortName} holds that many bytes in memory for the read.`,
         ...(cleanupIncomplete
           ? { cleanup: { reason: "close failed", resources: ["target"] } }
           : {}),

@@ -15,6 +15,7 @@ import {
   type ElfReadBudgets,
 } from "./elfReadBudgets.js";
 import { maxStructureBytesSchema } from "./nativeStructureBudget.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const uint = z.number().int().min(0).max(0xffffffff);
 const uint8 = z.number().int().min(0).max(255);
@@ -384,7 +385,7 @@ export const kernelModuleSchema = z.strictObject({
       operation: z
         .literal("external_decompression")
         .describe(
-          "External decompression with a codec utility, not a REA tool",
+          `External decompression with a codec utility, not an ${BRAND.shortName} tool`,
         ),
       rationale: z.string().min(1),
     })

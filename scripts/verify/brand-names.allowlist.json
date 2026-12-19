@@ -1,0 +1,917 @@
+{
+  "exceptions": [
+    {
+      "rule": "all",
+      "path": "bridge/",
+      "reason": "Bridge sources are verified by digest and run inside Ghidra, Hopper, IDA and other tools that cannot be exercised here, so they are not edited."
+    },
+    {
+      "rule": "all",
+      "path": "native/",
+      "reason": "Native helper sources are compiled and verified by digest; they are not edited."
+    },
+    {
+      "rule": "all",
+      "path": "third_party/",
+      "reason": "Third-party material keeps its own text."
+    },
+    {
+      "rule": "all",
+      "path": "licenses/",
+      "reason": "Third-party license texts are reproduced verbatim."
+    },
+    {
+      "rule": "all",
+      "path": "LICENSE",
+      "reason": "The license is not edited."
+    },
+    {
+      "rule": "all",
+      "path": "THIRD_PARTY_NOTICES.md",
+      "reason": "Third-party notices are reproduced verbatim."
+    },
+    {
+      "rule": "phrase",
+      "path": "CHANGELOG.md",
+      "reason": "Release history is a record and is not rewritten."
+    },
+    {
+      "rule": "phrase",
+      "path": "docs/releases/",
+      "reason": "Published release records are history and are not rewritten."
+    },
+    {
+      "rule": "phrase",
+      "path": "UPSTREAM.md",
+      "reason": "Names the upstream project's original tagline to document what changed."
+    },
+    {
+      "rule": "phrase",
+      "path": "REBRANDING.md",
+      "reason": "Names the upstream project's original tagline to document what changed."
+    },
+    {
+      "rule": "new-name",
+      "path": "brand/",
+      "reason": "The one place the product name is written."
+    },
+    {
+      "rule": "new-name",
+      "path": "**/*.svg",
+      "reason": "Exported artwork: the name is drawn or written into the image's title, and an image cannot read the brand file. Re-export from brand/assets when the name changes."
+    },
+    {
+      "rule": "new-name",
+      "path": "src/generatedBrand.ts",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "src/generatedPackageMetadata.ts",
+      "reason": "Generated from package.json by scripts/generate-package-metadata.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "turbo.json",
+      "text": ".agents/skills/",
+      "reason": "Path of the authored skill folder, which is named after the skill; a task input list cannot read the brand file."
+    },
+    {
+      "rule": "new-name",
+      "path": "package.json",
+      "reason": "Brand fields are generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "package-lock.json",
+      "reason": "Brand fields are generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "server.json",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "mcp.json",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "release-please-config.json",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": ".claude-plugin/",
+      "reason": "Plugin manifests are generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": ".codex-plugin/",
+      "reason": "Plugin manifests are generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": ".cursor-plugin/",
+      "reason": "The plugin manifest and its skill copy are generated from brand/brand.json and the authored skill."
+    },
+    {
+      "rule": "new-name",
+      "path": ".agents/plugins/marketplace.json",
+      "reason": "Generated from brand/brand.json by scripts/generate-brand.mjs."
+    },
+    {
+      "rule": "new-name",
+      "path": "examples/github-actions/rea-analysis.yml",
+      "reason": "Lines written by scripts/generate-brand.mjs; a workflow people copy cannot read the brand file."
+    },
+    {
+      "rule": "new-name",
+      "path": "tests/fixtures/cli-parity/",
+      "reason": "Recorded CLI output. Record it again with REA_RECORD_CLI_PARITY=1 npm run test:focused -- tests/boundary/cli/cliParityGoldens.test.ts."
+    },
+    {
+      "rule": "new-name",
+      "path": "install.sh",
+      "text": "PRODUCT_NAME='",
+      "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."
+    },
+    {
+      "rule": "new-name",
+      "path": "install.sh",
+      "text": "PACKAGE='",
+      "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."
+    },
+    {
+      "rule": "new-name",
+      "path": "install.sh",
+      "text": "COMMAND='",
+      "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."
+    },
+    {
+      "rule": "new-name",
+      "path": "install.sh",
+      "text": "REPOSITORY='",
+      "reason": "Variable written by scripts/generate-brand.mjs; the installer cannot read JSON."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/generatedBrand.ts",
+      "reason": "Generated from brand/brand.json: it records the upstream project's name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/macosPkg/MacosPkg.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/handheldRom.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/iso9660/iso9660.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/megaDriveRom.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/n64Rom.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/ndsRom.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificates.fixture.ts",
+      "reason": "Sample file content (a title, identifier or certificate subject inside a generated file image) with fixed bytes that tests read back."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/build-conformance-fixtures.mjs",
+      "equals": "REA conformance fixtures\n",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/fixtures/browser-verifier-site.mjs",
+      "text": "REA browser verifier",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/browser-scenario-environment-e2e.mjs",
+      "equals": "REA/Invalid",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/kuna-string-verifier.mjs",
+      "equals": "REA-empty-string-inventory",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/kuna-string-verifier.mjs",
+      "equals": "\u0000REA-negative-string-query\u0000",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-boundaries.mjs",
+      "equals": "REA boundary bookmark 测试",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-boundaries.mjs",
+      "equals": "REA boundary bookmark before clear",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-boundaries.mjs",
+      "equals": "REA boundary bookmark replacement",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-boundaries.mjs",
+      "equals": "REA boundary comment 测试",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-boundaries.mjs",
+      "equals": "REA inline\nsecond line",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-function-basics.mjs",
+      "equals": "REA terminal instruction comment",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-navigation.mjs",
+      "equals": "REA representation boundary 测试",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-semantic.mjs",
+      "equals": "REA real-Hopper conformance verifier",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lib/real-hopper-workflows.mjs",
+      "equals": "REA boundary phrase",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lint/new-comments.mjs",
+      "equals": "// @category REA",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/lint/new-comments.mjs",
+      "equals": "//@category REA Verification",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-apk-signature.mjs",
+      "equals": "CN=REA Lane One",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-apk-signature.mjs",
+      "equals": "CN=REA Lane Two",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-claude-client.mjs",
+      "equals": "REA fixture title",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-commandcode-client.mjs",
+      "equals": "Disposable REA client verification account\n",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-copilot-client.mjs",
+      "equals": "REA fixture title",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-deepseek-client.mjs",
+      "equals": "REA validation",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-go-binary.mjs",
+      "text": "REA fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-grok-client.mjs",
+      "equals": "REA fixture auxiliary response",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-native-ui.mjs",
+      "text": "REA UI Fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-native-ui.mjs",
+      "equals": "Increment REA fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-native-ui.mjs",
+      "equals": "REA fixture incremented 1",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-native-ui.mjs",
+      "equals": "REA fixture incremented 2",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-native-ui.mjs",
+      "equals": "REA fixture incremented 3",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-omp-client.mjs",
+      "equals": "REA local fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-opencode-client.mjs",
+      "equals": "REA fixture title",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-opencode-client.mjs",
+      "equals": "REA local model fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-opencode-client.mjs",
+      "equals": "REA fixture",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-packet-capture.mjs",
+      "equals": "REA",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-checkpoints.mjs",
+      "equals": "REA checkpoint comment from the later session",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-checkpoints.mjs",
+      "equals": "REA checkpoint first comment",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-checkpoints.mjs",
+      "equals": "REA checkpoint second comment",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-checkpoints.mjs",
+      "text": "REA checkpoint second comment",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-function-bundle.mjs",
+      "text": "REA disabled analyzers",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-ghidra-riscv.mjs",
+      "text": "REA ELF load preparation",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-kuna.mjs",
+      "text": "REA unicode marker",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-real-kuna.mjs",
+      "equals": "REA wide marker",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-signal-recording.mjs",
+      "equals": "REA",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify-web-network-captures.mjs",
+      "equals": "REA offline native mitmproxy adapter",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/android/windows-guardian-isolation.mjs",
+      "equals": "REA synthetic guardian isolation test\n",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/android/windows-lifecycle.mjs",
+      "text": "REA owner exited before",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/firmware/devicetree.mjs",
+      "text": "REA DTB verification",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/ghidra/seeds.mjs",
+      "equals": "REA Unknown Analyzer",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/ghidra/seeds.mjs",
+      "equals": "REA setting rejected: ",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/ghidra/seeds.mjs",
+      "equals": "REA Unregistered Option",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/ghidra/seeds.mjs",
+      "equals": "REA Unknown Option",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/ghidra/seeds.mjs",
+      "equals": "names option \"REA Unknown Option\" of ",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "scripts/verify/javascript/recovery.mjs",
+      "text": "REA",
+      "reason": "Verifier data: text written into or read back from a real tool, fixture or sample, not a message about the product."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/application/binary/NativeProviderSelection.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/application/desktop/DesktopSeveralTasks.test.ts",
+      "text": "REA",
+      "reason": "The reader line marker. Exported task readers print lines that start with it, so bundles already exported depend on it."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/application/desktop/DesktopTaskExport.test.ts",
+      "text": "REA version",
+      "reason": "The reader line marker. Exported task readers print lines that start with it, so bundles already exported depend on it."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/application/desktop/DesktopTaskExport.ts",
+      "text": "REA",
+      "reason": "The reader line marker. Exported task readers print lines that start with it, so bundles already exported depend on it."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/MacosPkgArtifactReader.test.ts",
+      "equals": "REA Fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/MacosPkgArtifactReader.test.ts",
+      "equals": "REA Test Packager",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/MacosPkgArtifactReader.test.ts",
+      "equals": "REA Multi",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/MacosPkgArtifactReader.test.ts",
+      "text": "REA Alias Budget",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/N64RomArtifactReader.test.ts",
+      "equals": "REA TEST",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/NdsRomArtifactReader.test.ts",
+      "equals": "REA-APPENDED-PAYLOAD",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/artifacts/ZipArtifactReader.test.ts",
+      "equals": "REA ZIP routing fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/browser/history/CaptureProviderIdentities.ts",
+      "equals": "REA offline native mitmproxy adapter",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/cutter/CutterBridgeClient.ts",
+      "equals": "REA",
+      "reason": "Directory the Cutter plugin already uses under LocalAppData; a state directory name is a compatibility identifier."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/desktop/DebianPackageFile.test.ts",
+      "equals": "Maintainer: REA <rea@example.com>",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/analysisView/analysisViewErrors.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/apkSignature/apkV1SignatureBlock.test.ts",
+      "equals": "REA Root",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/apkSignature/apkV1SignatureBlock.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/artifactComparison.test.ts",
+      "equals": "REA TEST",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/desktop/appExportInstall.test.ts",
+      "equals": "\"/opt/REA App/typora\" %U",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/desktop/appExportInstall.test.ts",
+      "equals": "\"/opt/REA App/typora\" --no-sandbox %U",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/desktop/appTask.ts",
+      "text": "REA",
+      "reason": "The reader line marker. Exported task readers print lines that start with it, so bundles already exported depend on it."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/desktop/appTaskReaders.ts",
+      "text": "REA",
+      "reason": "The reader line marker. Exported task readers print lines that start with it, so bundles already exported depend on it."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/handheldRom.test.ts",
+      "equals": "REA TEST\u0000\u0000\u0000\u0000",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/handheldRom.test.ts",
+      "equals": "REA TEST",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/iso9660/iso9660Structures.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/iso9660/iso9660Structures.test.ts",
+      "equals": "REA FIXTURE",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/n64Rom.test.ts",
+      "equals": "REA TEST            ",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/ndsRom.test.ts",
+      "equals": "REA TEST",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/ndsRom.test.ts",
+      "equals": "REA?TEST",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/domain/ndsRom.test.ts",
+      "equals": "REA-APPENDED-PAYLOAD",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraAnalysisSeeds.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraArmProfile.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraDiagnostics.test.ts",
+      "text": "REA setting rejected",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraDiagnostics.ts",
+      "equals": "REA setting rejected: ",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraLauncherEnvironment.test.ts",
+      "equals": "C:\\REA Runtime\\home",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraLauncherEnvironment.test.ts",
+      "equals": "C:\\REA Runtime\\tmp",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraLauncherEnvironment.test.ts",
+      "text": "REA Runtime",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraMipsProfile.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraProvider.behavior.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraRiscvProfile.test.ts",
+      "text": "REA cannot verify their",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraRiscvProfile.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraSessionValues.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraSessionValues.test.ts",
+      "equals": "REA Unknown Analyzer",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraSessionValues.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraSnapshotCache.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraXtensaProfile.test.ts",
+      "equals": "REA Ghidra bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/hopper/HopperReplyContracts.test.ts",
+      "equals": "REA Hopper bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/hopper/HopperReplyContracts.ts",
+      "equals": "REA Hopper bridge",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ida/IdaHexRaysProtocol.test.ts",
+      "equals": "\"\"\"Read-only REA queries",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/elf/ElfNoteParser.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/hardening/BinaryHardeningParsers.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificateParser.test.ts",
+      "equals": "commonName=REA Fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificateParser.test.ts",
+      "equals": "REA Fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificateParser.test.ts",
+      "equals": "REA Tests",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificateParser.test.ts",
+      "equals": "REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeCertificateParser.test.ts",
+      "equals": "commonName=REA",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeUnsignedDigest.test.ts",
+      "equals": "commonName=REA Fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeUnsignedDigest.test.ts",
+      "equals": "REA Fixture",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/native/pe/PeUnsignedDigest.test.ts",
+      "equals": "REA Tests",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/server/http/serveStreamableHttp.test.ts",
+      "equals": "REA.LAN",
+      "reason": "Test data: a value inside a sample file, path or record that the test reads back, not the product name."
+    },
+    {
+      "rule": "old-name",
+      "path": "src/ghidra/GhidraProvider.behavior.test.ts",
+      "text": "REA setting rejected",
+      "reason": "Text a bridge or its tool writes. Bridge sources are not edited, so this side matches them as written."
+    },
+    {
+      "rule": "phrase",
+      "path": "**",
+      "text": "rea.reverse-engineering.command-observation",
+      "reason": "Evidence predicate type: a schema identifier recorded in saved Evidence, kept so existing records keep their meaning."
+    },
+    {
+      "rule": "all",
+      "path": "scripts/verify/brand-names.allowlist.json",
+      "reason": "This file quotes the text each exception covers."
+    },
+    {
+      "rule": "phrase",
+      "path": "tests/evaluation/model-evals/AgentEvaluationScenarios.ts",
+      "text": "Reverse engineer my desktop app",
+      "reason": "A simulated user's request in a model evaluation; it stands for what people type, not for product wording."
+    },
+    {
+      "rule": "phrase",
+      "path": "DISCLAIMER.md",
+      "text": "engineering may be restricted in your jurisdiction",
+      "reason": "The DISCLAIMER legal sentence: licenses and laws use this exact term, and readers must recognise it in their own agreements."
+    },
+    {
+      "rule": "phrase",
+      "path": "**",
+      "text": "reverse-engineering-tools",
+      "reason": "File name and route of docs/reverse-engineering-tools.md, kept because code and links refer to it."
+    },
+    {
+      "rule": "new-name",
+      "path": ".github/ISSUE_TEMPLATE/",
+      "reason": "GitHub issue forms are rendered by GitHub from YAML; they cannot read brand/brand.json and their links must name the repository."
+    }
+  ]
+}

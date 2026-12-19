@@ -13,6 +13,7 @@ import { createEvidence } from "../../../src/domain/evidence.js";
 
 import { artifactOccurrenceAt } from "../../fixtures/artifactEvidence.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const observeZip = async (entries: readonly (readonly [string, string])[]) => {
   const root = await createTestTempDirectory("rea-directory-identity-");
@@ -29,7 +30,11 @@ const observeZip = async (entries: readonly (readonly [string, string])[]) => {
     inventory,
     evidence: createEvidence(
       { path, sha256: inventory.manifest.root_sha256, format: "zip" },
-      { id: "rea-artifact-graph", name: "REA artifact graph", version: "1" },
+      {
+        id: "rea-artifact-graph",
+        name: `${BRAND.shortName} artifact graph`,
+        version: "1",
+      },
       {
         operation: "inventory_artifact",
         parameters: {},

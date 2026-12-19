@@ -4,6 +4,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 for (const { command, limit, recovery, cliFlag } of [
   {
@@ -85,7 +86,9 @@ exit 1
         });
         if (command === "inspect-go-binary") {
           expect(refusal.remediation.action).toContain(cliFlag);
-          expect(refusal.remediation.action).toContain(`rea ${command}`);
+          expect(refusal.remediation.action).toContain(
+            `${BRAND.cliCommand} ${command}`,
+          );
         } else if (command === "inspect-il2cpp-metadata") {
           expect(refusal.remediation.action).toContain(cliFlag);
           expect(refusal.remediation.action).toContain(
@@ -94,7 +97,9 @@ exit 1
           expect(refusal.remediation.action).not.toContain("Pass a larger");
         } else {
           expect(refusal.remediation.action).toContain(cliFlag);
-          expect(refusal.remediation.action).toContain(`rea ${command}`);
+          expect(refusal.remediation.action).toContain(
+            `${BRAND.cliCommand} ${command}`,
+          );
         }
       }
       expect(refusal.remediation.action).not.toMatch(

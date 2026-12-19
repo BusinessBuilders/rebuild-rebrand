@@ -58,6 +58,7 @@ import {
 } from "./JavaScriptArtifactGraphStructure.js";
 import { addJavaScriptBundlerNodes } from "./JavaScriptArtifactGraphBundlers.js";
 import { addElectronBoundaries } from "./ElectronBoundaryGraph.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export function* buildImmutableJavaScriptArtifactGraphSteps(
   snapshot: ArtifactInventorySnapshot,
@@ -428,7 +429,7 @@ const graphLimitations = (
       "the importing module",
     ),
     "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
-    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code.",
+    `Webpack/Rspack factories were recovered from AST literals; ${BRAND.shortName} did not invoke push handlers or bundle bootstrap code.`,
     "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
     ...(hasCandidateElectronFindings(context.analysis)
       ? [
@@ -469,7 +470,7 @@ const graphLimitations = (
         (javascript?.electron.sender_validations.length ?? 0) > 0,
     )
       ? [
-          "Sender, frame, URL, and origin checks are observations only; REA does not claim that they enforce a complete authorization policy.",
+          `Sender, frame, URL, and origin checks are observations only; ${BRAND.shortName} does not claim that they enforce a complete authorization policy.`,
         ]
       : []),
     ...resourceBounds.map(({ limit, precision }) =>

@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { runSettledConcurrent } from "./lib/verify-package-core.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 export async function verifyPackageInstall({
   tarball,
@@ -15,7 +18,7 @@ export async function verifyPackageInstall({
     const capabilityUrl = pathToFileURL(
       join(
         installedPrefix,
-        "lib/node_modules/rea-agents/dist/process/capture/ProcessCaptureCapability.js",
+        `lib/node_modules/${brand.npmName}/dist/process/capture/ProcessCaptureCapability.js`,
       ),
     ).href;
     const { stdout } = await commands.exec(
@@ -31,7 +34,7 @@ export async function verifyPackageInstall({
   };
 
   const cli = join(prefix, "bin", "rea");
-  const packageRunnerCli = join(prefix, "bin", "rea-agents");
+  const packageRunnerCli = join(prefix, "bin", brand.npmName);
   const verifyInstalledPackage = async () => {
     await commands.execNpm(
       [
@@ -53,7 +56,7 @@ export async function verifyPackageInstall({
         "setup",
       )
     )
-      throw new Error("packaged rea-agents alias did not expose setup");
+      throw new Error(`packaged ${brand.npmName} alias did not expose setup`);
     const processCaptureCapability = await readInstalledCapability(prefix);
     if (processCaptureCapability.available !== true)
       throw new Error(
@@ -81,7 +84,7 @@ export async function verifyPackageInstall({
     await rm(
       join(
         noOptionalPrefix,
-        "lib/node_modules/rea-agents/node_modules/@lydell",
+        `lib/node_modules/${brand.npmName}/node_modules/@lydell`,
         `node-pty-${process.platform}-${process.arch}`,
       ),
       { recursive: true, force: true },
@@ -125,7 +128,10 @@ const verifyInstalledPackageCanRepack = async (
   prefix,
   environment,
 ) => {
-  const installedPackageRoot = join(prefix, "lib/node_modules/rea-agents");
+  const installedPackageRoot = join(
+    prefix,
+    `lib/node_modules/${brand.npmName}`,
+  );
   const repackedTarball = (
     await commands.execNpm(["pack", "--silent"], {
       cwd: installedPackageRoot,

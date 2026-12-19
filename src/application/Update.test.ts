@@ -22,6 +22,7 @@ import {
 import type { IntegrationMaintenance } from "./UpdateMaintenance.js";
 import { isUpdateFailure } from "./UpdateFailure.js";
 import type { OptionalProviderReadiness } from "../domain/OptionalProviderReadiness.js";
+import { BRAND } from "../generatedBrand.js";
 
 class FakeUpdateHost implements UpdateHost {
   readiness: readonly OptionalProviderReadiness[] = [];
@@ -34,7 +35,7 @@ class FakeUpdateHost implements UpdateHost {
   installationResult: UpdateInstallation | undefined = {
     manager: "npm",
     prefix: "/fixture",
-    packageRoot: "/fixture/lib/node_modules/rea-agents",
+    packageRoot: `/fixture/lib/node_modules/${BRAND.packageName}`,
   };
   installResult: Result<void, string> = ok(undefined);
   verified: Result<string, string> = ok("3.3.0");
@@ -78,7 +79,7 @@ class FakeUpdateHost implements UpdateHost {
     Promise.resolve(this.cleanupFailure);
 }
 
-describe("REA update", () => {
+describe(`${BRAND.shortName} update`, () => {
   it("identifies an already-current installation without mutation", async () => {
     const host = new FakeUpdateHost();
     expect(await runUpdate("3.3.0", host)).toEqual({
@@ -95,7 +96,7 @@ describe("REA update", () => {
   });
 });
 
-describe("REA update optional native readiness", () => {
+describe(`${BRAND.shortName} update optional native readiness`, () => {
   it.each(["3.2.1", "3.3.0"])(
     "reports an unavailable optional provider without failing an update from %s",
     async (version) => {
@@ -107,7 +108,7 @@ describe("REA update optional native readiness", () => {
           status: "unavailable",
           reason: "module-load-failed",
           detail: "Could not locate the bindings file.",
-          remediation: "Run the recovery command, then rerun rea update.",
+          remediation: `Run the recovery command, then rerun ${BRAND.cliCommand} update.`,
         },
       ];
       const result = await runUpdate(version, host);
@@ -145,7 +146,7 @@ describe("REA update optional native readiness", () => {
   });
 });
 
-describe("REA update outcomes", () => {
+describe(`${BRAND.shortName} update outcomes`, () => {
   it("preserves update status while marking incomplete resource cleanup as failure", async () => {
     const host = new FakeUpdateHost();
     host.cleanupFailure = "Regular file remains open: /fixture/skill/SKILL.md";
@@ -185,7 +186,7 @@ describe("REA update outcomes", () => {
         "--ignore-scripts",
         "--prefix",
         "/fixture",
-        "rea-agents@3.3.0",
+        `${BRAND.packageName}@3.3.0`,
       ],
     });
     expect(host.installedVersions).toEqual(["3.3.0"]);
@@ -198,7 +199,7 @@ describe("REA update outcomes", () => {
     host.installationResult = {
       manager: "bun",
       globalDirectory: "/home/user/.bun/install/global",
-      packageRoot: "/home/user/.bun/install/global/node_modules/rea-agents",
+      packageRoot: `/home/user/.bun/install/global/node_modules/${BRAND.packageName}`,
     };
     expect(await runUpdate("3.2.1", host, "structured")).toMatchObject({
       status: "updated",
@@ -209,7 +210,7 @@ describe("REA update outcomes", () => {
         "add",
         "--global",
         "--ignore-scripts",
-        "rea-agents@3.3.0",
+        `${BRAND.packageName}@3.3.0`,
       ],
     });
     expect(host.verifiedInstallation).toEqual(host.installationResult);
@@ -249,14 +250,20 @@ describe("REA update outcomes", () => {
     host.maintenance = {
       status: "planned",
       scope: { clients: ["codex"], skill: false },
-      command: ["rea", "setup", "--client", "codex", "--skill=false"],
+      command: [
+        BRAND.cliCommand,
+        "setup",
+        "--client",
+        "codex",
+        "--skill=false",
+      ],
       plannedActions: [
         {
           id: "configure_client:codex",
           kind: "configure_client",
           label: "Codex",
           target: "/home/.codex/config.toml",
-          detail: "Refresh REA",
+          detail: `Refresh ${BRAND.shortName}`,
           external: false,
           operation: "update",
         },
@@ -300,7 +307,7 @@ describe("update maintenance notices", () => {
     const result = await runUpdate("3.2.1", host);
     expect(result).toMatchObject({ status: "updated" });
     expect(result.status === "updated" && result.remediation).toBe(
-      "REA is updated. Restart agents running this installation to load the new version. REA did not maintain one client whose registration it cannot update: mcporter (config/mcporter.json): Set an absolute MCPORTER_CONFIG.",
+      `${BRAND.shortName} is updated. Restart agents running this installation to load the new version. ${BRAND.shortName} did not maintain one client whose registration it cannot update: mcporter (config/mcporter.json): Set an absolute MCPORTER_CONFIG.`,
     );
   });
 });
@@ -436,19 +443,19 @@ describe("update failures and version boundaries", () => {
     expect(result).toHaveProperty(
       "remediation",
       expect.stringContaining(
-        "If you set up REA with npx, run npx rea-agents@latest setup",
+        `If you set up ${BRAND.shortName} with npx, run npx ${BRAND.packageName}@latest setup`,
       ),
     );
     expect(result).toHaveProperty(
       "remediation",
       expect.stringContaining(
-        'If you used the Linux curl installer, run npm_config_prefix="$HOME/.local" rea update.',
+        `If you used the Linux curl installer, run npm_config_prefix="$HOME/.local" ${BRAND.cliCommand} update.`,
       ),
     );
     expect(result).toHaveProperty(
       "remediation",
       expect.stringContaining(
-        "Use the prefix you installed REA into if it differs from $HOME/.local.",
+        `Use the prefix you installed ${BRAND.shortName} into if it differs from $HOME/.local.`,
       ),
     );
     expect(host.installedVersions).toEqual([]);
@@ -456,12 +463,16 @@ describe("update failures and version boundaries", () => {
 
   it("reports actual npm failures and skips verification", async () => {
     const host = new FakeUpdateHost();
-    host.installResult = err("EACCES /fixture/lib/node_modules/rea-agents");
+    host.installResult = err(
+      `EACCES /fixture/lib/node_modules/${BRAND.packageName}`,
+    );
     const result = await runUpdate("3.2.1", host);
     expect(result).toMatchObject({ status: "failed", reason: "install" });
     expect(result).toHaveProperty(
       "remediation",
-      expect.stringContaining("EACCES /fixture/lib/node_modules/rea-agents"),
+      expect.stringContaining(
+        `EACCES /fixture/lib/node_modules/${BRAND.packageName}`,
+      ),
     );
     expect(host.verifiedInstallation).toBeUndefined();
   });
@@ -479,7 +490,7 @@ describe("npm installation ownership", () => {
 
   it("identifies the global prefix and package root", async () => {
     const npmRoot = resolve("/usr/local/lib/node_modules");
-    const packageRoot = join(npmRoot, "rea-agents");
+    const packageRoot = join(npmRoot, BRAND.packageName);
     await expect(
       detectNpmInstallation(packageRoot, host(npmRoot)),
     ).resolves.toEqual({
@@ -492,7 +503,7 @@ describe("npm installation ownership", () => {
   it("honors a custom prefix only when npm reports the same package root", async () => {
     const prefix = resolve("/home/user/.local");
     const npmRoot = join(prefix, "lib", "node_modules");
-    const packageRoot = join(npmRoot, "rea-agents");
+    const packageRoot = join(npmRoot, BRAND.packageName);
     await expect(
       detectNpmInstallation(packageRoot, host(npmRoot, prefix)),
     ).resolves.toEqual({ manager: "npm", prefix, packageRoot });
@@ -507,7 +518,7 @@ describe("npm installation ownership", () => {
       const prefix = resolve("/home/user/.local");
       const npmRoot = join(prefix, "lib", "node_modules");
       await expect(
-        detectNpmInstallation(join(npmRoot, "rea-agents"), {
+        detectNpmInstallation(join(npmRoot, BRAND.packageName), {
           ...host(npmRoot, prefix),
           [probe]: () => Promise.reject(new Error("fixture npm probe failed")),
         }),
@@ -517,8 +528,8 @@ describe("npm installation ownership", () => {
 
   it.each([
     "/work/rea",
-    "/work/node_modules/rea-agents",
-    "/cache/_npx/abc/node_modules/rea-agents",
+    `/work/node_modules/${BRAND.packageName}`,
+    `/cache/_npx/abc/node_modules/${BRAND.packageName}`,
   ])("rejects unrelated invocation %s", async (packageRoot) => {
     await expect(
       detectNpmInstallation(packageRoot, host("/usr/local/lib/node_modules")),
@@ -532,7 +543,7 @@ describe("npm installation ownership", () => {
     };
     await expect(
       detectNpmInstallation(
-        "/home/.local/lib/node_modules/rea-agents",
+        `/home/.local/lib/node_modules/${BRAND.packageName}`,
         failing,
       ),
     ).resolves.toBeUndefined();
@@ -541,7 +552,7 @@ describe("npm installation ownership", () => {
 
 describe("Bun installation ownership", () => {
   const globalDirectory = "/home/user/.bun/install/global";
-  const packageRoot = `${globalDirectory}/node_modules/rea-agents`;
+  const packageRoot = `${globalDirectory}/node_modules/${BRAND.packageName}`;
   const host = (
     manifests: readonly string[] = [`${globalDirectory}/package.json`],
   ): BunInstallationHost => ({
@@ -571,13 +582,16 @@ describe("Bun installation ownership", () => {
         "outer",
         "global",
         "node_modules",
-        "rea-agents",
+        BRAND.packageName,
       );
       await mkdir(selectedPackage, { recursive: true });
       await writeFile(`${selected}/package.json`, "{}");
-      await mkdir(join(directory, "global", "node_modules", "rea-agents"), {
-        recursive: true,
-      });
+      await mkdir(
+        join(directory, "global", "node_modules", BRAND.packageName),
+        {
+          recursive: true,
+        },
+      );
       await writeFile(join(directory, "global", "package.json"), "{}");
       const installation = await detectBunInstallation(
         selectedPackage,
@@ -611,9 +625,9 @@ describe("Bun installation ownership", () => {
   });
 
   it.each([
-    "/home/user/project/node_modules/rea-agents",
-    "/usr/local/lib/node_modules/rea-agents",
-    "/home/user/.bun/install/cache/rea-agents@6.4.0@@@1",
+    `/home/user/project/node_modules/${BRAND.packageName}`,
+    `/usr/local/lib/node_modules/${BRAND.packageName}`,
+    `/home/user/.bun/install/cache/${BRAND.packageName}@6.4.0@@@1`,
   ])("rejects package root %s outside the global project", async (root) => {
     await expect(
       detectBunInstallation(root, globalDirectory, host()),

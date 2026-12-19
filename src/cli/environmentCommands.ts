@@ -45,6 +45,7 @@ import { finishCliEvidenceCommand } from "./cliEvidenceCallerPath.js";
 import { registerCliCommand } from "./commandRegistry.js";
 import type { CliInstance } from "./types.js";
 import { cliDecimalField, publishArgvInput } from "./options.js";
+import { BRAND } from "../generatedBrand.js";
 
 const cliError = (error: AnalysisError): JsonValue => ({
   error: "Application workflow failed",
@@ -501,7 +502,7 @@ const registerBuildCommand = (
         packageTarball: localPathStringSchema
           .optional()
           .describe(
-            "Packed rea-agents tarball (npm pack) copied into the env folder and installed by the Dockerfile instead of the registry package pinned to this version",
+            `Packed ${BRAND.packageName} tarball (npm pack) copied into the env folder and installed by the Dockerfile instead of the registry package pinned to this version`,
           ),
         dryRun: z
           .boolean()
@@ -649,7 +650,7 @@ const registerExportCommand = (cli: CliInstance, logger: Logger): void => {
       packageTarball: localPathStringSchema
         .optional()
         .describe(
-          "Packed rea-agents tarball (npm pack) copied into the env folder and installed by the Dockerfile instead of the registry package pinned to this version",
+          `Packed ${BRAND.packageName} tarball (npm pack) copied into the env folder and installed by the Dockerfile instead of the registry package pinned to this version`,
         ),
       name: z
         .string()

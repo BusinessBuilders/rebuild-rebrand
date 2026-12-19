@@ -1,9 +1,9 @@
-$ rea guidance --help
+$ rebuild-rebrand guidance --help
 exit: 0
 --- stdout
-rea guidance — Search or read the installed REA workflow guidance
+rebuild-rebrand guidance — Search or read the installed R&R workflow guidance
 
-Usage: rea guidance [options]
+Usage: rebuild-rebrand guidance [options]
 
 Options:
   --action <search|read>  Guidance action to perform: search or read (default: search)

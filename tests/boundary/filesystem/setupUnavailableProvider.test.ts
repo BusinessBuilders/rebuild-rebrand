@@ -9,6 +9,7 @@ import { options } from "../../../src/application/Setup.fixture.js";
 import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { readClientRegistrationStatuses } from "../../../src/application/ClientRegistrationStatus.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 describe("setup with configured but unavailable providers", () => {
   it("preserves Hopper settings and makes the second setup perform no writes", async () => {
@@ -67,7 +68,7 @@ describe("setup with configured but unavailable providers", () => {
     const configured = await readFile(client.configPath, "utf8");
     expect(JSON.parse(configured)).toMatchObject({
       theme: "dark",
-      mcpServers: { rea: { env: environment } },
+      mcpServers: { [BRAND.mcpServerKey]: { env: environment } },
     });
     await expect(
       readFile(`${client.configPath}.rea.backup`, "utf8"),

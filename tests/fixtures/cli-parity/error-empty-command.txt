@@ -1,13 +1,13 @@
-$ rea ""
+$ rebuild-rebrand ""
 exit: 1
 --- stdout
 code: COMMAND_NOT_FOUND
-message: '' is not a command for 'rea'. Did you mean 'mcp'?
+message: '' is not a command for 'rebuild-rebrand'. Did you mean 'mcp'?
 cta:
   description: "Suggested commands:"
   commands[2]:
-    - command: rea mcp
-    - command: rea --help
+    - command: rebuild-rebrand mcp
+    - command: rebuild-rebrand --help
       description: see all available commands
 <end>
 --- stderr

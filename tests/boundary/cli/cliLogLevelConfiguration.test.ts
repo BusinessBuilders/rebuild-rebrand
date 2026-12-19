@@ -1,9 +1,9 @@
 import { expect } from "vitest";
 
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
-const invalidLogLevelMessage =
-  'REA configuration is invalid: REA_LOG_LEVEL: Invalid option: expected one of "trace"|"debug"|"info"|"warn"|"error"|"fatal"|"silent".\n';
+const invalidLogLevelMessage = `${BRAND.shortName} configuration is invalid: REA_LOG_LEVEL: Invalid option: expected one of "trace"|"debug"|"info"|"warn"|"error"|"fatal"|"silent".\n`;
 
 for (const level of ["loud", "INFO"])
   cliTest(

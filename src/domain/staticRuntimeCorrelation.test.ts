@@ -24,6 +24,7 @@ import {
   correlateStaticAndRuntime,
   staticRuntimeCorrelationResultSchema,
 } from "./staticRuntimeCorrelation.js";
+import { BRAND } from "../generatedBrand.js";
 
 const staticComparison = FUNCTION_COMPARISON_EVIDENCE;
 
@@ -102,7 +103,7 @@ const processComparison = (
     unknownTarget("derived-from-linked-evidence"),
     {
       id: "rea-process",
-      name: "REA deterministic process harness",
+      name: `${BRAND.upstreamName} deterministic process harness`,
       version: "3",
     },
     {

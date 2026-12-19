@@ -61,6 +61,7 @@ import { isRecord } from "../kernel/isRecord.js";
 import { INSPECT_ANALYSIS_VIEW_OPERATION } from "../domain/analysisView/analysisViewErrors.js";
 import type { EvidenceLookup } from "../application/EvidenceInputResolver.js";
 import { registerRetainedEvidenceResource } from "./retainedEvidenceResource.js";
+import { BRAND } from "../generatedBrand.js";
 
 const captureInputValidation = <Schema extends StandardSchemaWithJSON>(
   tool: string,
@@ -214,14 +215,15 @@ export class EvidenceMcpServerCore extends RequestTrackingMcpServer {
     if (alwaysAggregateHook !== undefined)
       throw new AggregateError(
         failures,
-        alwaysAggregateHook.failureMessage ?? "REA server cleanup failed",
+        alwaysAggregateHook.failureMessage ??
+          `${BRAND.shortName} server cleanup failed`,
       );
     if (failures.length === 1) throw failures[0];
     const message =
       [...this.closeHooks]
         .reverse()
         .find((hook) => hook.failureMessage !== undefined)?.failureMessage ??
-      "REA server cleanup failed";
+      `${BRAND.shortName} server cleanup failed`;
     throw new AggregateError(failures, message);
   }
 

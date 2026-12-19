@@ -24,6 +24,7 @@ import {
 } from "../../../src/process/ownedDebuggerSession.js";
 import { ProviderProcessSupervisor } from "../../../src/process/ProviderProcess.js";
 import { cleanupOwnedProcessGroup } from "../../../src/process/ProcessOwnership.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const triggerDescendantOutput = (port: number): void => {
   const socket = connect(port, "127.0.0.1");
@@ -1688,7 +1689,12 @@ it("finds retained debugger IDs through composed failures without looping on cyc
 
 it("names every retained debugger in its remediation", () => {
   const remediation = retainedDebuggerRemediation([4242, 4243]);
-  expect(remediation).toMatch(/no later REA command can retry this cleanup/iu);
+  expect(remediation).toMatch(
+    new RegExp(
+      String.raw`no later ${BRAND.shortName} command can retry this cleanup`,
+      "iu",
+    ),
+  );
   expect(remediation).toMatch(/\b4242\b/u);
   expect(remediation).toMatch(/\b4243\b/u);
 });

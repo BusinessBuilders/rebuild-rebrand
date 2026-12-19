@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { ownedPackageCommand } from "../../fixtures/ownedPackageRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const setupArguments = [
   "setup",
@@ -31,7 +32,7 @@ const layeredOpenCode = async (
   const originalLower = JSON.stringify({
     mcp: {
       servers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           type: "local",
           command: ownedPackageCommand,
           disabled,
@@ -78,7 +79,7 @@ for (const disabled of [true, false]) {
         expect(parse(configured)).toMatchObject({
           mcp: {
             servers: {
-              rea: {
+              [BRAND.mcpServerKey]: {
                 type: "local",
               },
             },
@@ -86,7 +87,9 @@ for (const disabled of [true, false]) {
           theme: "system",
         });
         if (disabled)
-          expect(parse(configured).mcp.servers.rea.disabled).toBe(false);
+          expect(
+            parse(configured).mcp.servers[BRAND.mcpServerKey].disabled,
+          ).toBe(false);
         if (jsonc)
           expect(configured).toContain(
             "// Keep the user configuration comment.",

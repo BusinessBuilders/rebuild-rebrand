@@ -51,6 +51,7 @@ import type {
   ProcessTableEntry,
 } from "./ProcessOwnership.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const removeHelperRootAtExit = (path: string): void => {
   try {
@@ -59,7 +60,7 @@ const removeHelperRootAtExit = (path: string): void => {
     try {
       writeSync(
         2,
-        `REA could not remove the Darwin ownership helper root ${path} at exit: ${errorMessage(cause)}\n`,
+        `${BRAND.shortName} could not remove the Darwin ownership helper root ${path} at exit: ${errorMessage(cause)}\n`,
       );
     } catch {
       // Exit is not the place to report a failed report.
@@ -156,7 +157,7 @@ export const resolveSwiftcCompileTimeoutMs = (
 };
 
 const swiftcCompileTimeoutRecovery = (timeoutMs: number): string =>
-  `The effective REA_SWIFTC_COMPILE_TIMEOUT_MS value is ${String(timeoutMs)} ms (integer range 1..${String(MAX_NODE_TIMER_DELAY_MS)}; omitted default ${String(DEFAULT_SWIFTC_COMPILE_TIMEOUT_MS)} ms). Set it in the environment that starts REA and restart REA; the next ownership-helper compile uses the new value.`;
+  `The effective REA_SWIFTC_COMPILE_TIMEOUT_MS value is ${String(timeoutMs)} ms (integer range 1..${String(MAX_NODE_TIMER_DELAY_MS)}; omitted default ${String(DEFAULT_SWIFTC_COMPILE_TIMEOUT_MS)} ms). Set it in the environment that starts ${BRAND.shortName} and restart ${BRAND.shortName}; the next ownership-helper compile uses the new value.`;
 
 const STDERR_EXCERPT_LIMIT = 512;
 

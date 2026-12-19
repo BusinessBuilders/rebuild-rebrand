@@ -58,6 +58,7 @@ import {
   JADX_WINDOWS_NATIVE_REMEDIATION,
 } from "./JadxRelease.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { BRAND } from "../generatedBrand.js";
 
 const JAR_METADATA_READ_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -480,7 +481,7 @@ const requireSupportedHost = (host: HostPlatform): void => {
       if (loaded.authority.inspection.protocolStdin === true) return;
       throw configurationFailure(
         "runtime_missing",
-        "The bundled Windows native artifact lacks owned protocol stdin; use a matching current Windows x64 REA package.",
+        `The bundled Windows native artifact lacks owned protocol stdin; use a matching current Windows x64 ${BRAND.shortName} package.`,
         {
           platform: platform,
           architecture: architecture,
@@ -614,7 +615,7 @@ const resolveJava = async (
     }
     throw configurationFailure(
       "runtime_missing",
-      `Cannot find an executable ${executable} on the selected ${windows ? "Windows " : ""}PATH. Select a full JDK with JAVA_HOME or PATH, then verify it with java --list-modules. REA does not install Java.`,
+      `Cannot find an executable ${executable} on the selected ${windows ? "Windows " : ""}PATH. Select a full JDK with JAVA_HOME or PATH, then verify it with java --list-modules. ${BRAND.shortName} does not install Java.`,
       { java_executable: executable, phase: "path-lookup" },
       "java_runtime",
     );

@@ -4,6 +4,7 @@ import {
   artifactReaderLimitMaximum,
   type ArtifactReaderLimitParameter,
 } from "../domain/artifactReaderLimits.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const artifactReaderLimitFailure = (
   parameter: ArtifactReaderLimitParameter,
@@ -26,7 +27,7 @@ export const artifactReaderLimitFailure = (
         ? requiredValue <= BigInt(maximum)
         : requiredValue <= maximum));
   const recovery = canIncrease
-    ? `Select a larger ${parameter} (1..${String(maximum)} ${unit}) and retry the same complete artifact. Changes apply on the next call without restarting REA.`
+    ? `Select a larger ${parameter} (1..${String(maximum)} ${unit}) and retry the same complete artifact. Changes apply on the next call without restarting ${BRAND.shortName}.`
     : `No supported increase to ${parameter} can admit this observation; the maximum is ${String(maximum)} ${unit}. Keep the complete input and inspect its declared dimensions and validity. If those declarations are valid, use an explicitly selected format-specific reader that supports the required representation.`;
   const detail = `Artifact admission reached ${parameter} (${String(effectiveValue)} ${unit})${required === undefined ? "." : `; requires ${String(required)} ${unit}.`} ${recovery} Delivery paging does not raise this producer admission.`;
   return new ArtifactReaderFailure("limit", detail, {

@@ -57,6 +57,7 @@ import {
 } from "./DesktopCaptureScope.js";
 import { CheckpointRecorder } from "./DesktopCheckpointRecorder.js";
 import { retainSigningKeys } from "./DesktopSigningKeys.js";
+import { BRAND } from "../../generatedBrand.js";
 
 const POLL_INTERVAL_MS = 500;
 
@@ -130,7 +131,7 @@ const limitationsFor = (
   );
   add(
     !session.cleanup.verified,
-    `REA could not verify that every process it launched has exited: ${session.cleanup.reason ?? "unknown reason"}.`,
+    `${BRAND.shortName} could not verify that every process it launched has exited: ${session.cleanup.reason ?? "unknown reason"}.`,
   );
   add(
     checkpoints.some((checkpoint) => checkpoint.truncated),

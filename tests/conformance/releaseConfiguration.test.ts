@@ -11,6 +11,10 @@ import { SUPPORTED_NODE_VERSION_RANGE } from "../../src/domain/runtimeVersion.js
 import { MCP_STARTUP_POLICY } from "../../src/config/mcpStartupPolicy.js";
 import { syncCursorPluginSkill } from "../../scripts/lib/cursor-plugin-bundle.mjs";
 import { createTestTempDirectory } from "../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../src/generatedBrand.js";
+import { readBrand } from "../../scripts/lib/brand.mjs";
+
+const brand = readBrand();
 
 const readJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
@@ -66,8 +70,8 @@ describe("release configuration", () => {
     };
 
     expect(packageJson).toMatchObject({
-      name: "rea-agents",
-      mcpName: "io.github.morluto/rea",
+      name: BRAND.packageName,
+      mcpName: brand.mcpRegistryName,
     });
     expect(serverJson).toMatchObject({
       name: packageJson.mcpName,
@@ -114,7 +118,7 @@ describe("plugin manifests", () => {
           {
             source: {
               source: "npm",
-              package: "rea-agents",
+              package: BRAND.packageName,
               version: pkg.version,
             },
           },
@@ -146,13 +150,13 @@ describe("Cursor Marketplace release pin", () => {
     expect(await readJson(cursorPluginManifest)).toMatchObject({
       version: packageJson.version,
       skills: ".cursor-plugin/skills",
-      logo: "assets/rea-plugin.png",
+      logo: brand.pluginIcon,
     });
     expect(await readJson(cursorPluginServer)).toEqual({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
-          args: ["-y", `rea-agents@${packageJson.version}`, "mcp"],
+          args: ["-y", `${BRAND.packageName}@${packageJson.version}`, "mcp"],
         },
       },
     });
@@ -197,38 +201,39 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     updated.set(extraFile.path, updater.updateContent(content));
   }
 
-  const cursorSkill =
-    ".cursor-plugin/skills/reverse-engineer-anything/SKILL.md";
+  const cursorSkill = `.cursor-plugin/skills/${BRAND.skillName}/SKILL.md`;
   const cursorBefore = await readFile(cursorSkill, "utf8");
   const cursorAfter = updated.get(cursorSkill);
   expect(cursorAfter).toBeDefined();
   const pins = (text: string) =>
-    [...text.matchAll(/rea-agents@(\d+\.\d+\.\d+(?:-[\w.-]+)?)/gu)].map(
-      (match) => match[1],
-    );
+    [
+      ...text.matchAll(
+        new RegExp(
+          String.raw`${BRAND.packageName}@(\d+\.\d+\.\d+(?:-[\w.-]+)?)`,
+          "gu",
+        ),
+      ),
+    ].map((match) => match[1]);
   expect(pins(cursorBefore)).toEqual([
     packageJson.version,
     packageJson.version,
   ]);
   expect(pins(cursorAfter ?? "")).toEqual([nextVersion, nextVersion]);
-  expect(cursorAfter).toContain("rea-agents@latest setup");
+  expect(cursorAfter).toContain(`${BRAND.packageName}@latest setup`);
   const unrelated = "\nNode 24.22.1 is an independent prerequisite.\n";
   expect(new Generic({ version }).updateContent(cursorBefore + unrelated)).toBe(
     cursorAfter + unrelated,
   );
   const cursorRoot = await createTestTempDirectory("rea-cursor-release-pin-");
-  const cursorSource = join(
-    cursorRoot,
-    ".agents/skills/reverse-engineer-anything",
-  );
+  const cursorSource = join(cursorRoot, `.agents/skills/${BRAND.skillName}`);
   await mkdir(cursorSource, { recursive: true });
   await writeFile(
     join(cursorRoot, "package.json"),
-    JSON.stringify({ name: "rea-agents", version: nextVersion }),
+    JSON.stringify({ name: BRAND.packageName, version: nextVersion }),
   );
   await writeFile(
     join(cursorSource, "SKILL.md"),
-    await readFile(".agents/skills/reverse-engineer-anything/SKILL.md", "utf8"),
+    await readFile(`.agents/skills/${BRAND.skillName}/SKILL.md`, "utf8"),
   );
   await syncCursorPluginSkill({ root: cursorRoot, check: false });
   expect(await readFile(join(cursorRoot, cursorSkill), "utf8")).toBe(
@@ -239,8 +244,14 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   const installationBefore = await readFile(installation, "utf8");
   const installationAfter = updated.get(installation) ?? "";
   for (const example of [
-    /npx -y rea-agents@(\S+) doctor --provider ghidra --json/gu,
-    /"command":\s*"npx",\s*"args":\s*\["-y",\s*"rea-agents@([^"]+)",\s*"mcp"\]/gu,
+    new RegExp(
+      String.raw`npx -y ${BRAND.packageName}@(\S+) doctor --provider ghidra --json`,
+      "gu",
+    ),
+    new RegExp(
+      String.raw`"command":\s*"npx",\s*"args":\s*\["-y",\s*"${BRAND.packageName}@([^"]+)",\s*"mcp"\]`,
+      "gu",
+    ),
   ]) {
     expect(
       [...installationBefore.matchAll(example)].map((match) => match[1]),
@@ -256,9 +267,13 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     for (const [block] of content.matchAll(
       /<!-- x-release-please-start-version -->[\s\S]*?<!-- x-release-please-end -->/gu,
     ))
-      expect(new Set(block.match(/rea-agents@[^\s"`]+/gu))).toEqual(
-        new Set([`rea-agents@${pin}`]),
-      );
+      expect(
+        new Set(
+          block.match(
+            new RegExp(String.raw`${BRAND.packageName}@[^\s"\`]+`, "gu"),
+          ),
+        ),
+      ).toEqual(new Set([`${BRAND.packageName}@${pin}`]));
   }
   const actionsExample = updated.get(
     "examples/github-actions/rea-analysis.yml",
@@ -270,7 +285,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
           expect.objectContaining({
             name: "Install pinned REA",
             run: expect.stringContaining(
-              `--save-exact rea-agents@${nextVersion}`,
+              `--save-exact ${BRAND.packageName}@${nextVersion}`,
             ),
           }),
         ]),
@@ -285,12 +300,12 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     JSON.parse(updated.get(path) ?? "null") as unknown;
   expect(updatedJson("server.json")).toMatchObject({
     version: nextVersion,
-    packages: [{ identifier: "rea-agents", version: nextVersion }],
+    packages: [{ identifier: BRAND.packageName, version: nextVersion }],
   });
   expect(updatedJson(".claude-plugin/plugin.json")).toMatchObject({
     version: nextVersion,
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         args: [
           "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",
           nextVersion,
@@ -303,7 +318,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   });
   expect(updatedJson(pluginServerConfig)).toMatchObject({
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         args: ["./scripts/plugin-mcp-launcher.mjs", nextVersion],
       },
     },
@@ -314,9 +329,9 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   });
   expect(updatedJson(cursorPluginServer)).toMatchObject({
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "npx",
-        args: ["-y", `rea-agents@${nextVersion}`, "mcp"],
+        args: ["-y", `${BRAND.packageName}@${nextVersion}`, "mcp"],
       },
     },
   });
@@ -329,7 +344,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
         {
           source: {
             source: "npm",
-            package: "rea-agents",
+            package: BRAND.packageName,
             version: nextVersion,
           },
         },
@@ -345,7 +360,7 @@ describe("plugin release pins", () => {
 
     expect(await readJson(pluginServerConfig)).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "node",
           args: ["./scripts/plugin-mcp-launcher.mjs", packageJson.version],
           cwd: ".",
@@ -395,7 +410,7 @@ describe("plugin release pins", () => {
   it("carries the owned Codex startup timeout in the companion server entry", async () => {
     expect(await readJson(pluginServerConfig)).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           startup_timeout_sec: MCP_STARTUP_POLICY.clientStartupTimeoutMs / 1000,
         },
       },

@@ -11,6 +11,7 @@ import { localToolsMcpEnvironment } from "../../fixtures/localToolsMcp.js";
 import { objcRecordBudgetMacho } from "../../fixtures/objcRecordBudgetMacho.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 type Replacement = "missing" | "directory" | "loop" | "unreadable";
 
@@ -100,7 +101,9 @@ const inspectReplacements = async (replacements: readonly Replacement[]) => {
           }[replacement];
           expect(error.details?.reason).toContain(code);
         }
-        expect(error.remediation.action).not.toContain("rea doctor");
+        expect(error.remediation.action).not.toContain(
+          `${BRAND.cliCommand} doctor`,
+        );
       } finally {
         if (replacement === "unreadable") await chmod(path, 0o600);
       }

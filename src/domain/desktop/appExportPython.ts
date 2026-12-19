@@ -17,6 +17,7 @@ import {
   PYTHON_ECMASCRIPT_TRIM_CHARACTERS,
 } from "./desktopTextSyntax.js";
 import { PYTHON_X11_PROPERTIES } from "./x11Windows.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const PYTHON_READY_CHECK = `
     @ready_check
@@ -348,7 +349,7 @@ def _table(db, name: str, primary_key: list, encoding: str) -> dict:
 
 
 def _sqlite(path: Path) -> dict:
-    """The database's ordinary tables, in schema order, up to REA's table and row limits."""
+    """The database's ordinary tables, in schema order, up to ${BRAND.shortName}'s table and row limits."""
     with contextlib.closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=SQLITE_BUSY_S)) as db:
         # Match the independent native value/record boundary before SQL hex
         # expansion; the selected projected-view allowance is separate.
@@ -370,7 +371,7 @@ def _sqlite(path: Path) -> dict:
                 if getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_TOOBIG:
                     reason += (f". SQLite value/record exceeds the fixed {SQLITE_VALUE_BYTES}-byte native limit, including SQL hex expansion. "
                                "Increasing sqlite_view_bytes does not raise this boundary. Keep the complete database; "
-                               "use a narrower REA SQLite table/column projection only if it preserves the required facts, "
+                               "use a narrower ${BRAND.shortName} SQLite table/column projection only if it preserves the required facts, "
                                "or use a format-specific reader.")
                 tables[name] = {"error": reason}
     cut = len(names) > MAX_TABLES
@@ -386,7 +387,7 @@ def _text(text: str) -> dict:
 
 
 def _keyfile_line(raw: str) -> tuple:
-    """A key file line as REA reads it: skip (blank or comment), group, entry or other."""
+    """A key file line as ${BRAND.shortName} reads it: skip (blank or comment), group, entry or other."""
     control = KEYFILE_CONTROL_LINE.fullmatch(raw.strip(ECMASCRIPT_TRIM_CHARACTERS))
     if control is not None:
         name = control.group(1)
@@ -400,7 +401,7 @@ def _keyfile_line(raw: str) -> tuple:
 
 
 def _each_line(text: str):
-    """Each line of text as REA splits them, one at a time."""
+    """Each line of text as ${BRAND.shortName} splits them, one at a time."""
     start = 0
     for line_break in LINE_BREAK.finditer(text):
         yield text[start:line_break.start()]
@@ -409,7 +410,7 @@ def _each_line(text: str):
 
 
 def _is_keyfile(text: str) -> bool:
-    """REA's rule: at least one group, and nothing a key file view would drop. Lines are read one at a time, stopping
+    """${BRAND.shortName}'s rule: at least one group, and nothing a key file view would drop. Lines are read one at a time, stopping
     at the first it would drop."""
     group = False
     for line in _each_line(text):
@@ -436,7 +437,7 @@ ${PYTHON_XML_READER}
 ${PYTHON_JSON_READER}
 
 def _text_view(name: str, text: str, size: int) -> dict:
-    """The format REA's state view detects for decoded text of size bytes, and its view; a JSON or key file over the
+    """The format ${BRAND.shortName}'s state view detects for decoded text of size bytes, and its view; a JSON or key file over the
     parsed-view limit is refused before its value is built."""
     trimmed = text.lstrip(ECMASCRIPT_TRIM_CHARACTERS)
     if name.lower().endswith(".json") or trimmed[:1] in ("[", "{"):
@@ -477,7 +478,7 @@ def _is_zip(data: bytes) -> bool:
 
 
 def _view(path: Path) -> dict:
-    """A typed JSON view of one file in the shapes of REA's state view; truncated says the view is partial."""
+    """A typed JSON view of one file in the shapes of ${BRAND.shortName}'s state view; truncated says the view is partial."""
     too_large = {"format": None, "view": None, "error": VIEW_TOO_LARGE}
     if path.stat().st_size > MAX_VIEW_BYTES:
         return too_large

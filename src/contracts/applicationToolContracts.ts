@@ -56,6 +56,7 @@ import {
   HARMONY_APPLICATION_GRAPH_EXAMPLE,
   MACOS_APPLICATION_GRAPH_EXAMPLE,
 } from "./mobileApplicationGraphExamples.js";
+import { BRAND } from "../generatedBrand.js";
 
 const traceOutputSchema = evidenceResultOf(
   z.union([
@@ -120,8 +121,7 @@ export const APPLICATION_TOOL_CONTRACTS = [
   {
     name: "search_guidance",
     ...toolContractMetadata("search_guidance", toolEffects()),
-    description:
-      "Find installed REA workflow guidance by query words. Returns ranked sections, pages and locators for read_guidance_section; every non-generic word must match, with direct section matches ranked before matches spread across children. Reads documentation only, without accessing a target or provider.",
+    description: `Find installed ${BRAND.shortName} workflow guidance by query words. Returns ranked sections, pages and locators for read_guidance_section; every non-generic word must match, with direct section matches ranked before matches spread across children. Reads documentation only, without accessing a target or provider.`,
     kind: "application",
     inputSchema: searchGuidanceInputSchema,
     outputSchema: searchGuidanceOutputSchema,
@@ -136,8 +136,7 @@ export const APPLICATION_TOOL_CONTRACTS = [
   {
     name: "read_guidance_section",
     ...toolContractMetadata("read_guidance_section", toolEffects()),
-    description:
-      "Retrieve a section selected by search_guidance from the installed REA guidance bundle. Reports stale locators and unavailable bundles explicitly. Returns documentation, not target observations or Evidence.",
+    description: `Retrieve a section selected by search_guidance from the installed ${BRAND.shortName} guidance bundle. Reports stale locators and unavailable bundles explicitly. Returns documentation, not target observations or Evidence.`,
     kind: "application",
     inputSchema: readGuidanceSectionInputSchema,
     outputSchema: readGuidanceSectionOutputSchema,

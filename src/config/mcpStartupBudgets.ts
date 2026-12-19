@@ -4,6 +4,7 @@ import { positiveDecimalIntegerSchema } from "../domain/positiveDecimalInteger.j
 
 import { ConfigurationError } from "../domain/configurationErrors.js";
 import { err, ok, type Result } from "../domain/result.js";
+import { BRAND } from "../generatedBrand.js";
 
 export const MCP_PHASE_BUDGET_FLOOR_MS = 1;
 
@@ -147,5 +148,5 @@ export const resolveMcpStartupBudgets = (
 export const mcpPhaseBudgetRecovery = (budget: McpPhaseBudget): string =>
   [
     `The effective ${budget.setting} value for the ${budget.phase} is ${String(budget.milliseconds)} ms (source ${budget.source}; default ${String(budget.defaultMilliseconds)} ms, floor ${String(budget.floorMilliseconds)} ms, maximum ${String(budget.maximumMilliseconds)} ms).`,
-    `Set ${budget.setting} in the environment that starts REA to a positive decimal integer from ${String(budget.floorMilliseconds)} to ${String(budget.maximumMilliseconds)}, then restart REA.`,
+    `Set ${budget.setting} in the environment that starts ${BRAND.shortName} to a positive decimal integer from ${String(budget.floorMilliseconds)} to ${String(budget.maximumMilliseconds)}, then restart ${BRAND.shortName}.`,
   ].join(" ");

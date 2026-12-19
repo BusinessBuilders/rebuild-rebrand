@@ -149,6 +149,7 @@ import { UnsupportedBinaryPlistUidError } from "../domain/apple/plistScalars.js"
 import { NATIVE_COMMAND_OUTPUT_BUDGET_BYTES } from "../domain/native/nativeCommandOutput.js";
 import { errorMessage } from "../kernel/errorMessage.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 type SignatureRuntimeRootFactory = () => Promise<
   Pick<PrivateRuntimeRoot, "path" | "close">
@@ -1262,7 +1263,7 @@ class NativeMacOSClient implements AnalysisClient {
             : {
                 ...parsed.value,
                 limitations: [
-                  `REA's XML reader refused the source (${sourceRefusal}), but plutil read it, so the value comes from plutil's conversion rather than the original text.`,
+                  `${BRAND.shortName}'s XML reader refused the source (${sourceRefusal}), but plutil read it, so the value comes from plutil's conversion rather than the original text.`,
                   ...parsed.value.limitations,
                 ],
               },

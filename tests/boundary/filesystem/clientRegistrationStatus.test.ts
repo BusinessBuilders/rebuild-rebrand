@@ -36,7 +36,7 @@ describe("client registration status", () => {
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", PRODUCT_IDENTITY.registrationPackageSpecifier, "mcp"],
           },
@@ -78,13 +78,17 @@ describe("client registration status", () => {
     ]);
     await writeFile(
       join(home, ".codex/config.toml"),
-      `[mcp_servers.rea]\ncommand = ${JSON.stringify(currentCommand[0])}\nargs = ${JSON.stringify(currentCommand.slice(1))}\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n`,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = ${JSON.stringify(currentCommand[0])}\nargs = ${JSON.stringify(currentCommand.slice(1))}\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n`,
     );
     await writeFile(
       join(home, ".cursor/mcp.json"),
       JSON.stringify({
         mcpServers: {
-          rea: { command: foreignEntry, args: ["mcp"], env: { SECRET: "x" } },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: foreignEntry,
+            args: ["mcp"],
+            env: { SECRET: "x" },
+          },
         },
       }),
     );
@@ -117,7 +121,7 @@ describe("client registration status", () => {
           state: "missing",
           command: [],
           remediation: expect.stringContaining(
-            "rea setup to add the REA registration",
+            `${PRODUCT_IDENTITY.cliBinary} setup to add the ${PRODUCT_IDENTITY.displayName} registration`,
           ),
         }),
       ]),
@@ -154,7 +158,7 @@ describe("client registration environment validation", () => {
       join(home, ".lmstudio/mcp.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", PRODUCT_IDENTITY.registrationPackageSpecifier, "mcp"],
             env: { REA_MCP_INPUT_SCHEMA_PROFILE: "invalid" },
@@ -182,7 +186,7 @@ describe("client registration environment validation", () => {
       join(home, ".cursor/mcp.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", PRODUCT_IDENTITY.registrationPackageSpecifier, "mcp"],
             env: { REA_MCP_TOOL_FAMILIES: "session,typo" },
@@ -219,16 +223,20 @@ describe("client registration environment validation", () => {
     };
     await writeFile(
       join(home, ".cursor/mcp.json"),
-      JSON.stringify({ mcpServers: { rea: entry } }),
+      JSON.stringify({
+        mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: entry },
+      }),
     );
     for (const path of [".lmstudio/mcp.json", ".kimi-code/mcp.json"])
       await writeFile(
         join(home, path),
-        JSON.stringify({ mcpServers: { rea: entry } }),
+        JSON.stringify({
+          mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: entry },
+        }),
       );
     await writeFile(
       join(home, ".codex/config.toml"),
-      `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.registrationPackageSpecifier}", "mcp"]\n`,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.registrationPackageSpecifier}", "mcp"]\n`,
     );
     const resolveProviderRequestBudget = async () =>
       err(new ConfigurationError("budget unavailable"));
@@ -258,11 +266,11 @@ describe("client registration launcher identity", () => {
     await mkdir(join(home, ".codex"));
     await writeFile(
       join(home, ".codex", "config.toml"),
-      '[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents", "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n',
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}", "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n`,
     );
     await writeFile(
       join(home, ".claude.json"),
-      '{"mcpServers":{"rea":{"command":"bunx","args":["rea-agents","mcp"]}}}',
+      `{"mcpServers":{"${PRODUCT_IDENTITY.mcpServerKey}":{"command":"bunx","args":["${PRODUCT_IDENTITY.packageName}","mcp"]}}}`,
     );
 
     const statuses = await readClientRegistrationStatuses(home, undefined, {
@@ -271,19 +279,19 @@ describe("client registration launcher identity", () => {
     expect(statuses).toEqual([
       expect.objectContaining({
         client: "claude_code",
-        command: ["bunx", "rea-agents", "mcp"],
+        command: ["bunx", PRODUCT_IDENTITY.packageName, "mcp"],
         command_identity: "owned",
-        package_reference: "rea-agents",
+        package_reference: PRODUCT_IDENTITY.packageName,
         state: "stale",
         remediation: expect.stringContaining(
-          "rea setup to refresh this registration",
+          `${PRODUCT_IDENTITY.cliBinary} setup to refresh this registration`,
         ),
       }),
       expect.objectContaining({
         client: "codex",
-        command: ["npx", "-y", "rea-agents", "mcp"],
+        command: ["npx", "-y", PRODUCT_IDENTITY.packageName, "mcp"],
         command_identity: "owned",
-        package_reference: "rea-agents",
+        package_reference: PRODUCT_IDENTITY.packageName,
         state: "stale",
       }),
     ]);
@@ -292,10 +300,15 @@ describe("client registration launcher identity", () => {
   it("preserves direct command identity as unknown when the current entrypoint is absent", async () => {
     const home = await createTestTempDirectory("rea-registration-unknown-");
     await mkdir(join(home, ".cursor"));
-    const command = ["/opt/rea/bin/rea", "mcp"];
+    const command = [`/opt/rea/bin/${PRODUCT_IDENTITY.cliBinary}`, "mcp"];
     const config = join(home, ".cursor/mcp.json");
     const original = JSON.stringify({
-      mcpServers: { rea: { command: command[0], args: [command[1]] } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: command[0],
+          args: [command[1]],
+        },
+      },
     });
     await writeFile(config, original);
 
@@ -333,7 +346,10 @@ describe("client registration launcher identity", () => {
       executable = process.execPath,
     ) => ({
       mcpServers: {
-        rea: { command: executable, args: [scriptPath, "mcp"] },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: executable,
+          args: [scriptPath, "mcp"],
+        },
       },
     });
     await writeFile(configPath, JSON.stringify(registration("./rea.mjs")));
@@ -387,11 +403,11 @@ describe("client registration package version identity", () => {
         "rea-registration-version-drift-",
       );
       await mkdir(join(home, ".codex"));
-      const reference = `rea-agents@${version}`;
+      const reference = `${PRODUCT_IDENTITY.packageName}@${version}`;
       const command = ["npx", "-y", reference, "mcp"];
       await writeFile(
         join(home, ".codex/config.toml"),
-        `[mcp_servers.rea]\ncommand = "${command[0]}"\nargs = ["${command[1]}", "${command[2]}", "${command[3]}"]\n`,
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "${command[0]}"\nargs = ["${command[1]}", "${command[2]}", "${command[3]}"]\n`,
       );
 
       const [status] = await readClientRegistrationStatuses(home, undefined, {
@@ -409,19 +425,25 @@ describe("client registration package version identity", () => {
       });
       if (reportsDrift) {
         expect(status?.remediation).toContain(
-          `current REA CLI package is ${PRODUCT_IDENTITY.packageVersion}`,
+          `current ${PRODUCT_IDENTITY.displayName} CLI package is ${PRODUCT_IDENTITY.packageVersion}`,
         );
         expect(status?.remediation).toContain(
           "does not resolve package-runner",
         );
-        expect(status?.remediation).toContain("rea setup --client codex");
+        expect(status?.remediation).toContain(
+          `${PRODUCT_IDENTITY.cliBinary} setup --client codex`,
+        );
       } else {
-        expect(status?.remediation).not.toContain("current REA CLI package");
+        expect(status?.remediation).not.toContain(
+          `current ${PRODUCT_IDENTITY.displayName} CLI package`,
+        );
         expect(status?.remediation).not.toContain(
           "does not resolve package-runner",
         );
       }
-      expect(status?.remediation).toContain("rea setup");
+      expect(status?.remediation).toContain(
+        `${PRODUCT_IDENTITY.cliBinary} setup`,
+      );
     },
   );
 });
@@ -434,7 +456,9 @@ describe("commandcode registration status", () => {
     await mkdir(join(home, ".commandcode"));
     await writeFile(
       join(home, ".commandcode/mcp.json"),
-      JSON.stringify({ mcpServers: { rea: registration } }),
+      JSON.stringify({
+        mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: registration },
+      }),
     );
   };
 
@@ -534,13 +558,13 @@ it("reports activation using only the key each client honors", async () => {
     const disabled = expected === "disabled";
     await writeFile(
       codex,
-      `[mcp_servers.rea]\ncommand = ${JSON.stringify(launcher.command)}\nargs = ${JSON.stringify(launcher.args)}\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n${disabled ? "enabled = false" : "disabled = true"}\n`,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = ${JSON.stringify(launcher.command)}\nargs = ${JSON.stringify(launcher.args)}\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n${disabled ? "enabled = false" : "disabled = true"}\n`,
     );
     await writeFile(
       kimi,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             ...launcher,
             env: { REA_MCP_INPUT_SCHEMA_PROFILE: "compact" },
             startupTimeoutMs: 30_000,
@@ -554,7 +578,7 @@ it("reports activation using only the key each client honors", async () => {
       devin,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             ...launcher,
             ...(disabled ? { disabled: true } : { enabled: false }),
           },
@@ -623,7 +647,7 @@ describe("Ghidra multi-function deadline registration advice", () => {
       const entry = CURRENT_ENTRYPOINT_PATH;
       if (entry === undefined) throw new Error("missing current entrypoint");
       const configPath = join(home, ".codex/config.toml");
-      const original = `[mcp_servers.rea]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(entry)}, "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = ${timeout}\n[mcp_servers.rea.env]\nREA_ANALYSIS_PROVIDER = "${provider}"\nREA_GHIDRA_DECOMPILE_TIMEOUT_SECONDS = "600"\n`;
+      const original = `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(entry)}, "mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = ${timeout}\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}.env]\nREA_ANALYSIS_PROVIDER = "${provider}"\nREA_GHIDRA_DECOMPILE_TIMEOUT_SECONDS = "600"\n`;
       await writeFile(configPath, original);
       const [status] = await readClientRegistrationStatuses(home, entry, {
         platform: HOST_PLATFORM.platform,
@@ -635,7 +659,7 @@ describe("Ghidra multi-function deadline registration advice", () => {
       });
       if (raisedTo !== undefined)
         expect(status?.advisory).toContain(
-          `The configured tool_timeout_sec (${String(timeout)} seconds) is shorter than the ${String(raisedTo)} seconds REA recommends: its known provider allowance (930000 ms) plus 120 seconds of operation headroom. Setup writes tool_timeout_sec = ${String(raisedTo)}; it never lowers a longer value.`,
+          `The configured tool_timeout_sec (${String(timeout)} seconds) is shorter than the ${String(raisedTo)} seconds ${PRODUCT_IDENTITY.displayName} recommends: its known provider allowance (930000 ms) plus 120 seconds of operation headroom. Setup writes tool_timeout_sec = ${String(raisedTo)}; it never lowers a longer value.`,
         );
       if (hasBatchScope) {
         expect(status?.advisory).toContain("single-decompile estimate");
@@ -664,7 +688,7 @@ describe("Ghidra multi-function deadline registration advice", () => {
       expect(configured).toMatchObject({ status: "configured" });
       expect(parseToml(await readFile(configPath, "utf8")).mcp_servers).toEqual(
         {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: process.execPath,
             args: [entry, "mcp"],
             startup_timeout_sec: 30,
@@ -694,7 +718,7 @@ describe("launcher and timeout policy", () => {
     await mkdir(dirname(codex));
     await mkdir(dirname(grok));
     const command = `command = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(entry)}, "mcp"]\n`;
-    const prefix = "[mcp_servers.rea]\n";
+    const prefix = `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\n`;
     const timeouts = "startup_timeout_sec = 45\ntool_timeout_sec = 4500\n";
     const grokRegistration = `${prefix}${command}startup_timeout_sec = 90\n`;
     const read = () =>
@@ -722,7 +746,7 @@ describe("launcher and timeout policy", () => {
     );
     await writeFile(
       grok,
-      `disabled_mcp_servers = ["rea"]\n${grokRegistration}`,
+      `disabled_mcp_servers = ["${PRODUCT_IDENTITY.mcpServerKey}"]\n${grokRegistration}`,
     );
     expect(await read()).toMatchObject([
       {
@@ -732,7 +756,9 @@ describe("launcher and timeout policy", () => {
           command: [entry, "mcp"],
           command_identity: "owned",
           state: "stale",
-          remediation: expect.stringContaining("rea setup"),
+          remediation: expect.stringContaining(
+            `${PRODUCT_IDENTITY.cliBinary} setup`,
+          ),
         },
       },
       {
@@ -752,7 +778,7 @@ describe("launcher and timeout policy", () => {
         join(home, ".copilot/mcp-config.json"),
         JSON.stringify({
           mcpServers: {
-            rea: {
+            [PRODUCT_IDENTITY.mcpServerKey]: {
               type: "stdio",
               command: process.execPath,
               args: [entry, "mcp"],
@@ -817,7 +843,12 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     await writeFile(
       target,
       JSON.stringify({
-        mcpServers: { rea: { command: "rea", args: ["mcp"] } },
+        mcpServers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: PRODUCT_IDENTITY.cliBinary,
+            args: ["mcp"],
+          },
+        },
       }),
     );
     const path = join(home, ".claude.json");
@@ -916,7 +947,11 @@ it("reports an unresolved client location as unknown and still inspects other cl
   const home = await createTestTempDirectory("rea-registration-unknown-path-");
   await writeFile(
     join(home, ".claude.json"),
-    JSON.stringify({ mcpServers: { rea: { command: "/old/rea", args: [] } } }),
+    JSON.stringify({
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: { command: "/old/rea", args: [] },
+      },
+    }),
   );
   const statuses = await readClientRegistrationStatuses(home, "/current/rea", {
     platform: HOST_PLATFORM.platform,

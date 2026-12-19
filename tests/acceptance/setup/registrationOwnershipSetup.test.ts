@@ -6,13 +6,18 @@ import { ownedPackageCommand } from "../../fixtures/ownedPackageRegistration.js"
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { setupCliInHome } from "./setupCliInHome.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const setup = ["setup", "--client", "claude_code", "--skill=false", "--json"];
 
 const staleClaudePackageConfig = (command: string, script: string): string =>
   JSON.stringify({
     mcpServers: {
-      rea: { command, args: [script, "mcp"], env: { CUSTOM: "keep" } },
+      [BRAND.mcpServerKey]: {
+        command,
+        args: [script, "mcp"],
+        env: { CUSTOM: "keep" },
+      },
       peer: { command: "peer" },
     },
   });
@@ -26,8 +31,7 @@ cliTest(
     await writeFile(config, original);
     const run = setupCliInHome(cli, home, "claude");
     expect((await run([...setup, "--yes"])).exitCode).toBe(0);
-    const replacement =
-      '{"mcpServers":{"rea":{"command":"peer-owned-server","args":["mcp"]},"peer":{"command":"peer-edited"}},"theme":"edited"}\n';
+    const replacement = `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"peer-owned-server","args":["mcp"]},"peer":{"command":"peer-edited"}},"theme":"edited"}\n`;
     await writeFile(config, replacement);
     for (const mode of ["--dry-run", "--yes"]) {
       const result = await run([...setup, mode]);
@@ -64,7 +68,9 @@ for (const [identity, entry] of [
     async ({ cli }) => {
       const home = await createTestTempDirectory("rea-setup-ownership-");
       const config = join(home, ".claude.json");
-      const original = JSON.stringify({ mcpServers: { rea: entry } });
+      const original = JSON.stringify({
+        mcpServers: { [BRAND.mcpServerKey]: entry },
+      });
       await writeFile(config, original);
       const run = setupCliInHome(cli, home, "claude");
       const result = await run([
@@ -103,15 +109,7 @@ for (const [identity, entry] of [
       });
       expect(await readdir(home)).not.toContain(".claude.json.rea.backup");
       await expect(
-        readFile(
-          join(
-            home,
-            ".claude",
-            "skills",
-            "reverse-engineer-anything",
-            "SKILL.md",
-          ),
-        ),
+        readFile(join(home, ".claude", "skills", BRAND.skillName, "SKILL.md")),
       ).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
@@ -123,9 +121,9 @@ cliTest(
     const config = join(home, ".claude.json");
     const original = JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
-          args: ["-y", "rea-agents@6.6.0", "mcp"],
+          args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
           env: { CUSTOM: "keep" },
         },
         peer: { command: "peer" },
@@ -137,7 +135,10 @@ cliTest(
     expect(result.exitCode, result.stdout).toBe(0);
     expect(JSON.parse(await readFile(config, "utf8"))).toMatchObject({
       mcpServers: {
-        rea: { command: process.execPath, env: { CUSTOM: "keep" } },
+        [BRAND.mcpServerKey]: {
+          command: process.execPath,
+          env: { CUSTOM: "keep" },
+        },
         peer: { command: "peer" },
       },
     });
@@ -159,7 +160,10 @@ const installPackage = async (
   return script;
 };
 
-const reaManifest = { name: "rea-agents", bin: { rea: "scripts/rea.mjs" } };
+const reaManifest = {
+  name: BRAND.packageName,
+  bin: { [BRAND.cliCommand]: "scripts/rea.mjs" },
+};
 
 cliTest(
   "setup refreshes this installation's script under another runtime",
@@ -171,7 +175,10 @@ cliTest(
     await writeFile(runtime, "");
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: runtime, args: [resolve("scripts/rea.mjs"), "mcp"] },
+        [BRAND.mcpServerKey]: {
+          command: runtime,
+          args: [resolve("scripts/rea.mjs"), "mcp"],
+        },
       },
     });
     await writeFile(config, original);
@@ -179,19 +186,26 @@ cliTest(
     const result = await run([...setup, "--yes"]);
     expect(result.exitCode, result.stdout).toBe(0);
     expect(JSON.parse(await readFile(config, "utf8"))).toMatchObject({
-      mcpServers: { rea: { command: process.execPath } },
+      mcpServers: { [BRAND.mcpServerKey]: { command: process.execPath } },
     });
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
   },
 );
 
 cliTest(
-  "setup refreshes a verified REA package script when its Node path is gone",
+  `setup refreshes a verified ${BRAND.shortName} package script when its Node path is gone`,
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-setup-missing-runtime-");
     const config = join(home, ".claude.json");
     const script = await installPackage(
-      join(home, "npm-cache", "_npx", "af752b90", "node_modules", "rea-agents"),
+      join(
+        home,
+        "npm-cache",
+        "_npx",
+        "af752b90",
+        "node_modules",
+        BRAND.packageName,
+      ),
       reaManifest,
     );
     const runtime = join(home, "old-runtime", "node");
@@ -202,7 +216,10 @@ cliTest(
     expect(result.exitCode, result.stdout).toBe(0);
     expect(JSON.parse(await readFile(config, "utf8"))).toMatchObject({
       mcpServers: {
-        rea: { command: process.execPath, env: { CUSTOM: "keep" } },
+        [BRAND.mcpServerKey]: {
+          command: process.execPath,
+          env: { CUSTOM: "keep" },
+        },
         peer: { command: "peer" },
       },
     });
@@ -247,17 +264,20 @@ const expectOwnedLauncherRefresh = async (
   const refreshed = JSON.parse(await readFile(config, "utf8"));
   expect(refreshed).toMatchObject({
     mcpServers: {
-      rea: { command: process.execPath, env: { CUSTOM: "keep" } },
+      [BRAND.mcpServerKey]: {
+        command: process.execPath,
+        env: { CUSTOM: "keep" },
+      },
       peer: { command: "peer" },
     },
   });
-  expect(refreshed.mcpServers.rea.args).not.toContain(script);
+  expect(refreshed.mcpServers[BRAND.mcpServerKey].args).not.toContain(script);
   expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
 };
 
 for (const runtime of ["current", "other"] as const)
   cliTest(
-    `setup refreshes a launcher of another installed REA package (${runtime} runtime)`,
+    `setup refreshes a launcher of another installed ${BRAND.shortName} package (${runtime} runtime)`,
     async ({ cli }) => {
       const home = await createTestTempDirectory("rea-setup-other-install-");
       const script = await installPackage(
@@ -267,7 +287,7 @@ for (const runtime of ["current", "other"] as const)
           "_npx",
           "af752b90",
           "node_modules",
-          "rea-agents",
+          BRAND.packageName,
         ),
         reaManifest,
       );
@@ -280,7 +300,7 @@ for (const runtime of ["current", "other"] as const)
       await expectOwnedLauncherRefresh(cli, home, {
         command,
         script,
-        remediation: "another installed rea-agents package or runtime",
+        remediation: `another installed ${BRAND.packageName} package or runtime`,
       });
     },
   );
@@ -288,21 +308,26 @@ for (const runtime of ["current", "other"] as const)
 for (const [label, root, manifest, identity] of [
   [
     "another package name",
-    ["node_modules", "rea-agents"],
+    ["node_modules", BRAND.packageName],
     { ...reaManifest, name: "other-agents" },
     "foreign",
   ],
-  ["a source checkout", ["checkout", "rea-agents"], reaManifest, "foreign"],
   [
-    "a different CLI script",
-    ["node_modules", "rea-agents"],
-    { ...reaManifest, bin: { rea: "scripts/other.mjs" } },
+    "a source checkout",
+    ["checkout", BRAND.packageName],
+    reaManifest,
     "foreign",
   ],
   [
-    "an unparseable REA manifest",
-    ["node_modules", "rea-agents"],
-    '{"name":"rea-agents",',
+    "a different CLI script",
+    ["node_modules", BRAND.packageName],
+    { ...reaManifest, bin: { [BRAND.cliCommand]: "scripts/other.mjs" } },
+    "foreign",
+  ],
+  [
+    `an unparseable ${BRAND.shortName} manifest`,
+    ["node_modules", BRAND.packageName],
+    `{"name":"${BRAND.packageName}",`,
     "unknown",
   ],
 ] as const)
@@ -311,7 +336,12 @@ for (const [label, root, manifest, identity] of [
     const config = join(home, ".claude.json");
     const script = await installPackage(join(home, ...root), manifest);
     const original = JSON.stringify({
-      mcpServers: { rea: { command: process.execPath, args: [script, "mcp"] } },
+      mcpServers: {
+        [BRAND.mcpServerKey]: {
+          command: process.execPath,
+          args: [script, "mcp"],
+        },
+      },
     });
     await writeFile(config, original);
     const run = setupCliInHome(cli, home, "claude");
@@ -325,9 +355,9 @@ for (const [label, root, manifest, identity] of [
   });
 
 for (const [runtime, launcher] of [
-  ["removed", ["rea-agents", "scripts", "rea.mjs"]],
-  ["current", ["rea-agents", "scripts", "rea.mjs"]],
-  ["removed", [".bin", "rea"]],
+  ["removed", [BRAND.packageName, "scripts", "rea.mjs"]],
+  ["current", [BRAND.packageName, "scripts", "rea.mjs"]],
+  ["removed", [".bin", BRAND.cliCommand]],
 ] as const)
   cliTest(
     `setup refreshes a launcher from a removed npx cache entry (${runtime} runtime, ${launcher.join("/")})`,
@@ -348,8 +378,7 @@ for (const [runtime, launcher] of [
       await expectOwnedLauncherRefresh(cli, home, {
         command,
         script,
-        remediation:
-          "npx cache entry that npm has removed. Run npx rea-agents@latest setup",
+        remediation: `npx cache entry that npm has removed. Run npx ${BRAND.packageName}@latest setup`,
       });
     },
   );
@@ -357,9 +386,12 @@ for (const [runtime, launcher] of [
 for (const [label, segments] of [
   [
     "a removed global install",
-    ["lib", "node_modules", "rea-agents", "scripts", "rea.mjs"],
+    ["lib", "node_modules", BRAND.packageName, "scripts", "rea.mjs"],
   ],
-  ["a non-npx cache key", ["_npx", "af752b90", "node_modules", ".bin", "rea"]],
+  [
+    "a non-npx cache key",
+    ["_npx", "af752b90", "node_modules", ".bin", BRAND.cliCommand],
+  ],
   [
     "another package in npx",
     [
@@ -386,7 +418,9 @@ for (const [label, segments] of [
       await writeFile(runtime, "");
       const script = join(home, "npm-cache", ...segments);
       const original = JSON.stringify({
-        mcpServers: { rea: { command: runtime, args: [script, "mcp"] } },
+        mcpServers: {
+          [BRAND.mcpServerKey]: { command: runtime, args: [script, "mcp"] },
+        },
       });
       await writeFile(config, original);
       const run = setupCliInHome(cli, home, "claude");
@@ -405,7 +439,7 @@ cliTest.skipIf(process.platform === "win32")(
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-setup-divergent-install-");
     const config = join(home, ".claude.json");
-    const root = join(home, "pkg", "node_modules", "rea-agents");
+    const root = join(home, "pkg", "node_modules", BRAND.packageName);
     await installPackage(root, reaManifest);
     await mkdir(join(root, "lib"));
     await installPackage(join(home, "foreign"), { name: "foreign" });
@@ -415,7 +449,7 @@ cliTest.skipIf(process.platform === "win32")(
     await writeFile(runtime, "");
     const original = JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: runtime,
           args: [`${home}/foreign/link/../scripts/rea.mjs`, "mcp"],
         },
@@ -440,8 +474,8 @@ for (const repeated of [false, true])
       const home = await createTestTempDirectory("rea-setup-legacy-ownership-");
       const config = join(home, ".config", "opencode", "opencode.json");
       await mkdir(dirname(config), { recursive: true });
-      const foreign = '"rea":{"type":"local","command":["other"]}';
-      const owned = `"rea":${JSON.stringify({ type: "local", command: ownedPackageCommand })}`;
+      const foreign = `"${BRAND.mcpServerKey}":{"type":"local","command":["other"]}`;
+      const owned = `"${BRAND.mcpServerKey}":${JSON.stringify({ type: "local", command: ownedPackageCommand })}`;
       const original = `{"mcp":{${foreign},${repeated ? `${owned},` : ""}"servers":{${owned}}}}`;
       await writeFile(config, original);
       const run = setupCliInHome(cli, home, "xdg");
@@ -471,8 +505,7 @@ cliTest(
     const home = await createTestTempDirectory("rea-setup-zcode-ownership-");
     const fallback = join(home, ".agents", "mcp.json");
     await mkdir(dirname(fallback), { recursive: true });
-    const original =
-      '{"mcpServers":{"rea":{"command":"other"},"peer":{"command":"peer"}}}';
+    const original = `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"other"},"peer":{"command":"peer"}}}`;
     await writeFile(fallback, original);
     const run = setupCliInHome(cli, home);
     const result = await run([
@@ -507,8 +540,7 @@ cliTest(
     await mkdir(directory, { recursive: true });
     const lower = join(directory, "config.json");
     const upper = join(directory, "opencode.json");
-    const originalLower =
-      '{"mcp":{"rea":{"type":"local","command":["other"]}}}';
+    const originalLower = `{"mcp":{"${BRAND.mcpServerKey}":{"type":"local","command":["other"]}}}`;
     const originalUpper = "{}";
     await writeFile(lower, originalLower);
     await writeFile(upper, originalUpper);
@@ -544,10 +576,12 @@ cliTest(
     const lower = join(directory, "config.json");
     const upper = join(directory, "opencode.json");
     const originalLower = JSON.stringify({
-      mcp: { rea: { type: "local", command: ownedPackageCommand } },
+      mcp: {
+        [BRAND.mcpServerKey]: { type: "local", command: ownedPackageCommand },
+      },
     });
     const originalUpper = JSON.stringify({
-      mcp: { rea: { environment: { CUSTOM: "keep" } } },
+      mcp: { [BRAND.mcpServerKey]: { environment: { CUSTOM: "keep" } } },
     });
     await writeFile(lower, originalLower);
     await writeFile(upper, originalUpper);
@@ -564,10 +598,15 @@ cliTest(
     expect(await readFile(lower, "utf8")).toBe(originalLower);
     expect(await readFile(`${upper}.rea.backup`, "utf8")).toBe(originalUpper);
     expect(JSON.parse(await readFile(upper, "utf8"))).toMatchObject({
-      mcp: { rea: { type: "local", environment: { CUSTOM: "keep" } } },
+      mcp: {
+        [BRAND.mcpServerKey]: {
+          type: "local",
+          environment: { CUSTOM: "keep" },
+        },
+      },
     });
     const foreignFragment = JSON.stringify({
-      mcp: { rea: { command: ["other", "mcp"] } },
+      mcp: { [BRAND.mcpServerKey]: { command: ["other", "mcp"] } },
     });
     await writeFile(upper, foreignFragment);
     const blocked = await run([

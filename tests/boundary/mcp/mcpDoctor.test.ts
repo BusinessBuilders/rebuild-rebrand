@@ -54,6 +54,7 @@ import { MCP_STARTUP_POLICY } from "../../../src/config/mcpStartupPolicy.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import { waitFor } from "../../support/testWait.js";
 import { COMPACT_INPUT_SCHEMA_PRESENTATION } from "../../../src/contracts/mcpSchemaPresentation.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const schemaValidation = createMcpSchemaValidation();
 const cliSession = createCliCommandSession();
@@ -94,9 +95,13 @@ const expectDoctorDeadline = (
   expect(detail).toContain("REA_MCP_DOCTOR_DEADLINE_MS");
   expect(detail).toContain(`${String(milliseconds)} ms`);
   expect(detail).toContain("source setting");
-  expect(detail).toMatch(/restart REA/i);
+  expect(detail).toMatch(
+    new RegExp(String.raw`restart ${BRAND.shortName}`, "i"),
+  );
   expect(detail).toMatch(/Codex.*startup_timeout_sec.*client guidance/i);
-  expect(detail).toMatch(/REA does not enforce/i);
+  expect(detail).toMatch(
+    new RegExp(String.raw`${BRAND.shortName} does not enforce`, "i"),
+  );
 };
 
 const captureProductionCli = async (
@@ -294,7 +299,7 @@ describe("production MCP doctor", () => {
         checks: [{ name: "transport", ok: false }],
       },
       meta: {
-        command: "rea mcp doctor",
+        command: `${BRAND.cliCommand} mcp doctor`,
         duration: expect.stringMatching(/^\d+ms$/u),
       },
     });
@@ -528,7 +533,7 @@ describe("production MCP doctor output", () => {
           ? {
               ok: false,
               error: { healthy: false },
-              meta: { command: "rea mcp doctor" },
+              meta: { command: `${BRAND.cliCommand} mcp doctor` },
             }
           : { healthy: false },
       });

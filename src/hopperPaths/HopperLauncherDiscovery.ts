@@ -13,6 +13,7 @@ import {
   MAC_HOPPER_SYSTEM_LAUNCHER,
   macHopperCanonicalLauncherCandidates,
 } from "./MacHopperPaths.js";
+import { BRAND } from "../generatedBrand.js";
 
 export interface HopperLauncherDiscovery {
   readonly candidates: readonly string[];
@@ -28,7 +29,7 @@ export const unsupportedHopperHostAdvice = (host: HostPlatform) => ({
   reason: `Hopper does not run on ${host.platform === "win32" ? "Windows" : host.platform}, so setup cannot install it.`,
   alternative: windowsNativeHostSupported(host)
     ? "For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA"
-    : "For native analysis, use REA on a supported Linux, macOS, or Windows x64 computer",
+    : `For native analysis, use ${BRAND.shortName} on a supported Linux, macOS, or Windows x64 computer`,
 });
 
 export const hopperLauncherDiscovery = (

@@ -6,6 +6,7 @@ import { getHeapStatistics } from "node:v8";
 import { AnalysisResourceConstraintError } from "../domain/analysisErrorCore.js";
 import { fixedAllowanceOptions } from "../domain/fixedAllowanceRemediation.js";
 import { err, ok, type Result } from "../domain/result.js";
+import { BRAND } from "../generatedBrand.js";
 
 const AUTHENTICATION_COPIES = 2;
 const MAX_JSON_UTF16_EXPANSION = 6;
@@ -192,8 +193,7 @@ export const requireAuthenticationHeadroom = (
       },
       {
         measuredExhaustion: true,
-        remediationAction:
-          "Insufficient heap headroom in the REA process. Free memory in the REA process or restart REA and retry. For a Node.js launch, increase --max-old-space-size=<MiB> on the Node command. If the command does not set a heap flag, you can set it through NODE_OPTIONS.",
+        remediationAction: `Insufficient heap headroom in the ${BRAND.shortName} process. Free memory in the ${BRAND.shortName} process or restart ${BRAND.shortName} and retry. For a Node.js launch, increase --max-old-space-size=<MiB> on the Node command. If the command does not set a heap flag, you can set it through NODE_OPTIONS.`,
       },
     ),
   );

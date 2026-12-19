@@ -10,6 +10,7 @@ import {
   type DesktopApplication,
   type DesktopFile,
 } from "../../../src/domain/desktopApplication.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it("continues filtered desktop files after a large retained diagnostic through MCP", async () => {
   const rootPath = "/fixtures/app";
@@ -67,7 +68,7 @@ it("continues filtered desktop files after a large retained diagnostic through M
   const { session, client } = await connectRetainedFacts();
   const parent = createEvidence(
     unknownTarget("not-observed"),
-    { id: "rea-workflow", name: "REA workflow", version: "1" },
+    { id: "rea-workflow", name: `${BRAND.shortName} workflow`, version: "1" },
     {
       operation: "inspect_desktop_application",
       parameters: {},

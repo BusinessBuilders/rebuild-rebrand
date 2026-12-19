@@ -57,6 +57,7 @@ import {
 import { withRegularFile } from "../process/RegularFileRead.js";
 import { decodeStrictUtf8 } from "../domain/strictUtf8.js";
 import { sha256Hex } from "../kernel/sha256Hex.js";
+import { BRAND } from "../generatedBrand.js";
 
 const RELEASE_METADATA_BYTES = 1024 * 1024;
 const cacheRecordSchema = z.object({
@@ -525,7 +526,7 @@ export class LinuxHopperPublisher {
         return err(
           new HopperReleaseError(
             "unsupported_hopper_build",
-            `The selected Hopper launcher does not match an authenticated cached release or the current official Linux demo (${selected.value.version}). Unset or update HOPPER_LAUNCHER_PATH, then run rea setup --install-hopper to install and retain the current authenticated build.`,
+            `The selected Hopper launcher does not match an authenticated cached release or the current official Linux demo (${selected.value.version}). Unset or update HOPPER_LAUNCHER_PATH, then run ${BRAND.cliCommand} setup --install-hopper to install and retain the current authenticated build.`,
           ),
         );
       const verified = await this.#withTemporary(

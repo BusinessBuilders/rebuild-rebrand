@@ -16,6 +16,7 @@ import { err } from "../domain/result.js";
 import { HopperReleaseError } from "./HopperReleaseFeed.js";
 import { MAC_HOPPER_SYSTEM_LAUNCHER } from "../hopperPaths/MacHopperPaths.js";
 import { createTestTempDirectory } from "../../tests/fixtures/temporaryDirectory.js";
+import { BRAND } from "../generatedBrand.js";
 
 const configurationHost = (
   environment: Readonly<NodeJS.ProcessEnv>,
@@ -514,7 +515,7 @@ describe("doctor", () => {
       ),
     ).toEqual({
       node: `Install ${SUPPORTED_NODE_VERSION_PROSE}.`,
-      host: "REA supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires an x86_64 host running Ubuntu 24.04+, Fedora 41+, Nobara 44+, Arch Linux, CachyOS, or Omarchy.",
+      host: `${BRAND.shortName} supports macOS 12+, Linux distributions with a recognized apt, dnf, or pacman package family, and the experimental Windows x64 Ghidra P0 boundary; automated Hopper setup on Linux additionally requires an x86_64 host running Ubuntu 24.04+, Fedora 41+, Nobara 44+, Arch Linux, CachyOS, or Omarchy.`,
       hopper: "Upgrade to macOS 12 or newer.",
     });
   });
@@ -566,11 +567,11 @@ describe("doctor", () => {
   it.each([
     [
       undefined,
-      "Hopper does not run on Windows, so setup cannot install it. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run rea doctor again.",
+      `Hopper does not run on Windows, so setup cannot install it. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run ${BRAND.cliCommand} doctor again.`,
     ],
     [
       "C:\\tools\\Hopper.exe",
-      "Hopper does not run on Windows, so setup cannot install it. Remove HOPPER_LAUNCHER_PATH. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run rea doctor again.",
+      `Hopper does not run on Windows, so setup cannot install it. Remove HOPPER_LAUNCHER_PATH. For native analysis, set GHIDRA_INSTALL_DIR to your Ghidra folder or set up IDA, then run ${BRAND.cliCommand} doctor again.`,
     ],
   ])(
     "names the providers Windows can run instead of Hopper setup (launcher %s)",
@@ -722,10 +723,10 @@ describe("doctor installation identity", () => {
     );
     expect(result.identity?.skill).toMatchObject({ state: "stale" });
     expect(result.identity?.skill.remediation).toContain(
-      "rea setup --skill-client claude_code --skill",
+      `${BRAND.cliCommand} setup --skill-client claude_code --skill`,
     );
     expect(result.identity?.skill.remediation).toContain(
-      "rea setup --skill-client shared --skill",
+      `${BRAND.cliCommand} setup --skill-client shared --skill`,
     );
     expect(result.identity?.skill.remediation).toContain(
       "/home/.claude/skills/rea",
@@ -761,7 +762,9 @@ describe("doctor installation identity", () => {
       skill: {
         installed_version: "10",
         state: "stale",
-        remediation: expect.stringMatching(/rea setup.*update.*skill/i),
+        remediation: expect.stringMatching(
+          new RegExp(String.raw`${BRAND.cliCommand} setup.*update.*skill`, "i"),
+        ),
       },
     });
   });
@@ -774,7 +777,9 @@ describe("doctor installation identity", () => {
     expect(result.healthy).toBe(false);
     expect(result.identity?.skill).toMatchObject({
       state: "missing",
-      remediation: expect.stringMatching(/rea setup.*update.*skill/i),
+      remediation: expect.stringMatching(
+        new RegExp(String.raw`${BRAND.cliCommand} setup.*update.*skill`, "i"),
+      ),
     });
     expect(result.checks).toContainEqual({
       name: "skill:identity",
@@ -826,8 +831,7 @@ describe("doctor installation identity", () => {
               command_identity: "owned",
               command: ["/old/rea", "mcp"],
               state: "stale",
-              remediation:
-                "Run rea setup to refresh this registration, then restart the client.",
+              remediation: `Run ${BRAND.cliCommand} setup to refresh this registration, then restart the client.`,
             },
           ]),
       }),
@@ -900,7 +904,7 @@ describe("doctor scoped readiness", () => {
         command_identity: "unknown",
         command: ["/old/rea", "mcp"],
         state: "unknown",
-        remediation: "Run rea setup to refresh this registration.",
+        remediation: `Run ${BRAND.cliCommand} setup to refresh this registration.`,
       },
     ];
     const scoped = await runDoctor(
@@ -1046,7 +1050,7 @@ describe("Apple Events attribution advisory", () => {
         ok: true,
         classification: "healthy",
         detail: expect.stringContaining(
-          "npx rea-agents@latest setup --client claude_code",
+          `npx ${BRAND.packageName}@latest setup --client claude_code`,
         ),
       }),
     );
@@ -1107,7 +1111,7 @@ describe("Apple Events attribution advisory", () => {
     expect(appleEventsChecks(result.checks)).toHaveLength(1);
   });
 
-  it("advises for a launcher saved in REA's user configuration that is not runnable", async () => {
+  it(`advises for a launcher saved in ${BRAND.shortName}'s user configuration that is not runnable`, async () => {
     const providerHost = host({
       configuredHopperPath: "/saved/missing",
       executable: () => Promise.resolve(false),
@@ -1153,7 +1157,7 @@ describe("Apple Events attribution advisory", () => {
     expect(appleEventsChecks(result.checks)).toEqual([]);
   });
 
-  it("adds no advisory when the client has no REA registration", async () => {
+  it(`adds no advisory when the client has no ${BRAND.shortName} registration`, async () => {
     const result = await runDoctor(
       undefined,
       host({
@@ -1166,7 +1170,7 @@ describe("Apple Events attribution advisory", () => {
               command_identity: "unknown",
               command: [],
               state: "missing",
-              remediation: "Run rea setup.",
+              remediation: `Run ${BRAND.cliCommand} setup.`,
             },
           ]),
       }),
@@ -1244,7 +1248,7 @@ describe("doctor scoped readiness", () => {
               client: "codex",
               config_path: "/home/user/.codex/config.toml",
               command_identity: "owned",
-              command: ["rea", "mcp"],
+              command: [BRAND.cliCommand, "mcp"],
               state: "aligned",
               remediation: null,
             },
@@ -1293,7 +1297,9 @@ describe("doctor scoped readiness", () => {
       )?.remediation;
       expect(advice).toContain(`on ${architecture}`);
       expect(advice).not.toMatch(/Ghidra|IDA/);
-      expect(advice).not.toContain("Run rea setup to install Hopper");
+      expect(advice).not.toContain(
+        `Run ${BRAND.cliCommand} setup to install Hopper`,
+      );
     },
   );
 
@@ -1470,7 +1476,7 @@ describe("doctor Linux and Hopper discovery", () => {
     expect(hopper?.remediation).toContain("does not run on Windows");
     expect(hopper?.remediation).toContain("set up IDA");
     expect(hopper?.remediation).not.toContain(
-      "Run rea setup to install Hopper",
+      `Run ${BRAND.cliCommand} setup to install Hopper`,
     );
   });
   it("sends a supported macOS host to the Hopper installer", async () => {
@@ -1487,7 +1493,7 @@ describe("doctor Linux and Hopper discovery", () => {
     ).toBe(
       toolSetupRemediation(
         "hopper",
-        "Run rea setup to install Hopper, or set HOPPER_LAUNCHER_PATH.",
+        `Run ${BRAND.cliCommand} setup to install Hopper, or set HOPPER_LAUNCHER_PATH.`,
       ),
     );
   });
@@ -1831,73 +1837,73 @@ const PNPM_KEY_64 = "a".repeat(64);
 const PNPM_KEY_32 = "b".repeat(32);
 
 const POSIX_CACHE_SHIMS = [
-  `/__rea_doctor_fixture__/.npm/_npx/${NPX_KEY}/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_64}/pkg/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/pnpm-cache/dlx/${PNPM_KEY_64}/19a0bc1-1c/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/rea`,
-  "/private/tmp/xfs-904b1c07/dlx-74/node_modules/.bin/rea",
-  "/private/tmp/xfs-100000000/dlx-74/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/.npm/_npx/${NPX_KEY}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_64}/pkg/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/pnpm-cache/dlx/${PNPM_KEY_64}/19a0bc1-1c/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/${BRAND.cliCommand}`,
+  `/private/tmp/xfs-904b1c07/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
+  `/private/tmp/xfs-100000000/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
   "/private/tmp/xfs-0a1b2c3d/rea",
   "/private/tmp/xfs-100000000/rea",
-  "/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/rea@1.2.3/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/@scope/rea@1.2.3/node_modules/.bin/rea",
-  "/tmp/bunx-0-rea@1.2.3/node_modules/.bin/rea",
-  "/tmp/bunx-1000-@scope/rea@1.2.3/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.bun/install/cache/.bunx-1000/@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/tmp/bunx-0-rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
+  `/tmp/bunx-1000-@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}`,
 ] as const;
 
 const POSIX_INSTALLATIONS = [
-  "/__rea_doctor_fixture__/usr/local/bin/rea",
-  "/__rea_doctor_fixture__/opt/_npx/bin/rea",
-  "/__rea_doctor_fixture__/opt/pnpm/dlx/bin/rea",
-  "/__rea_doctor_fixture__/.bun/bin/rea",
-  "/__rea_doctor_fixture__/.yarn/bin/rea",
-  "/__rea_doctor_fixture__/src/rea/node_modules/.bin/rea",
-  `/__rea_doctor_fixture__/cache/_NPX/${NPX_KEY}/node_modules/.bin/rea`,
-  `/__rea_doctor_fixture__/cache/_npx/${NPX_KEY.toUpperCase()}/node_modules/.bin/rea`,
-  "/__rea_doctor_fixture__/cache/_npx/af752b9a0123456/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/cache/dlx/abcdef0123456789/pkg/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/opt/xfs-904b1c0/dlx-74/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/opt/tools/dlx-74/node_modules/.bin/rea",
+  `/__rea_doctor_fixture__/usr/local/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/_npx/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/pnpm/dlx/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.bun/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/.yarn/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/src/rea/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_NPX/${NPX_KEY}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_npx/${NPX_KEY.toUpperCase()}/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/_npx/af752b9a0123456/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache/dlx/abcdef0123456789/pkg/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/xfs-904b1c0/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/tools/dlx-74/node_modules/.bin/${BRAND.cliCommand}`,
   "/__rea_doctor_fixture__/opt/xfs-904b1c0/rea",
-  "/__rea_doctor_fixture__/opt/xfs-904b1c0/bin/rea",
-  "/__rea_doctor_fixture__/opt/xfs-deadbeef/bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/project/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/dlx-tools/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/work/xfs-deadbeef/node_modules/.bin/rea",
-  "/__rea_doctor_fixture__/cache\\_npx\\af752b9a01234567\\node_modules\\.bin\\rea",
+  `/__rea_doctor_fixture__/opt/xfs-904b1c0/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/opt/xfs-deadbeef/bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/project/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/dlx-tools/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/work/xfs-deadbeef/node_modules/.bin/${BRAND.cliCommand}`,
+  `/__rea_doctor_fixture__/cache\\_npx\\af752b9a01234567\\node_modules\\.bin\\${BRAND.cliCommand}`,
 ] as const;
 
 const WINDOWS_CACHE_SHIMS = [
-  `C:\\__rea_doctor_fixture__\\npm-cache\\_NPX\\${NPX_KEY.toUpperCase()}\\NODE_MODULES\\.BIN\\rea.cmd`,
-  `C:\\__rea_doctor_fixture__\\pnpm-cache\\DLX\\${PNPM_KEY_64.toUpperCase()}\\PKG\\NODE_MODULES\\.BIN\\rea.cmd`,
-  `C:\\__rea_doctor_fixture__\\custom\\DLX\\${PNPM_KEY_32.toUpperCase()}\\19A0BC1-1C\\NODE_MODULES\\.BIN\\rea.CMD`,
-  "C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\dlx-18596\\node_modules\\.bin\\rea.cmd",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\rea.cmd",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\BUNX-501-Rea@1.2.3\\NODE_MODULES\\.BIN\\rea.CMD",
-  "C:\\Users\\a\\AppData\\Local\\Temp\\bunx-501-@Scope\\rea@1.2.3\\node_modules\\.bin\\rea.exe",
-  "C:\\__rea_doctor_fixture__\\.bun\\install\\cache\\.BUNX-1000\\@scope\\rea@1.2.3\\node_modules\\.bin\\rea.exe",
+  `C:\\__rea_doctor_fixture__\\npm-cache\\_NPX\\${NPX_KEY.toUpperCase()}\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\pnpm-cache\\DLX\\${PNPM_KEY_64.toUpperCase()}\\PKG\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\custom\\DLX\\${PNPM_KEY_32.toUpperCase()}\\19A0BC1-1C\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.CMD`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\dlx-18596\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\xfs-904B1C07\\${BRAND.cliCommand}.cmd`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\BUNX-501-Rea@1.2.3\\NODE_MODULES\\.BIN\\${BRAND.cliCommand}.CMD`,
+  `C:\\Users\\a\\AppData\\Local\\Temp\\bunx-501-@Scope\\rea@1.2.3\\node_modules\\.bin\\${BRAND.cliCommand}.exe`,
+  `C:\\__rea_doctor_fixture__\\.bun\\install\\cache\\.BUNX-1000\\@scope\\rea@1.2.3\\node_modules\\.bin\\${BRAND.cliCommand}.exe`,
 ] as const;
 
 const WINDOWS_FORWARD_SLASH_SHIMS = [
-  `C:/__rea_doctor_fixture__/npm-cache/_NPX/${NPX_KEY.toUpperCase()}/NODE_MODULES/.BIN/rea.cmd`,
-  `C:/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/rea.cmd`,
-  "C:/Users/a/AppData/Local/Temp/xfs-904B1C07/dlx-18596/node_modules/.bin/rea.cmd",
-  "C:/Users/a/AppData/Local/Temp/xfs-904B1C07/rea.cmd",
-  "C:/Users/a/AppData/Local/Temp/bunx-501-Rea@1.2.3/node_modules/.bin/rea.exe",
-  "C:/__rea_doctor_fixture__/.bun/install/cache/.BUNX-1000/@scope/rea@1.2.3/node_modules/.bin/rea.exe",
+  `C:/__rea_doctor_fixture__/npm-cache/_NPX/${NPX_KEY.toUpperCase()}/NODE_MODULES/.BIN/${BRAND.cliCommand}.cmd`,
+  `C:/__rea_doctor_fixture__/custom-cache/dlx/${PNPM_KEY_32}/mip2flf3-5z/node_modules/.bin/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/xfs-904B1C07/dlx-18596/node_modules/.bin/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/xfs-904B1C07/${BRAND.cliCommand}.cmd`,
+  `C:/Users/a/AppData/Local/Temp/bunx-501-Rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}.exe`,
+  `C:/__rea_doctor_fixture__/.bun/install/cache/.BUNX-1000/@scope/rea@1.2.3/node_modules/.bin/${BRAND.cliCommand}.exe`,
 ] as const;
 
 const WINDOWS_INSTALLATIONS = [
-  "C:\\__rea_doctor_fixture__\\nodejs\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\_npx\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\pnpm\\dlx\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\.bun\\bin\\rea.exe",
-  "C:\\__rea_doctor_fixture__\\.yarn\\bin\\rea.cmd",
-  "D:\\__rea_doctor_fixture__\\src\\rea\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\tools\\xfs-DEADBEEF\\bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\project\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\dlx-tools\\node_modules\\.bin\\rea.cmd",
-  "C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\node_modules\\.bin\\rea.cmd",
+  `C:\\__rea_doctor_fixture__\\nodejs\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\_npx\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\pnpm\\dlx\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\.bun\\bin\\${BRAND.cliCommand}.exe`,
+  `C:\\__rea_doctor_fixture__\\.yarn\\bin\\${BRAND.cliCommand}.cmd`,
+  `D:\\__rea_doctor_fixture__\\src\\rea\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\tools\\xfs-DEADBEEF\\bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\project\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\dlx-tools\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
+  `C:\\__rea_doctor_fixture__\\work\\xfs-DEADBEEF\\node_modules\\.bin\\${BRAND.cliCommand}.cmd`,
 ] as const;
 
 const listedLaunchers = (
@@ -1931,8 +1937,9 @@ const installationsFrom = (
       execFileOutput: (command, arguments_) => {
         const listed =
           platform === "win32"
-            ? command === "where" && arguments_.join(" ") === "rea"
-            : command === "which" && arguments_.join(" ") === "-a rea";
+            ? command === "where" && arguments_.join(" ") === BRAND.cliCommand
+            : command === "which" &&
+              arguments_.join(" ") === `-a ${BRAND.cliCommand}`;
         return Promise.resolve(
           listed
             ? { ...silentCommand, stdout: lines.join("\n") }
@@ -1949,7 +1956,7 @@ describe("doctor installation count", () => {
       host({
         installationLaunchers: () =>
           Promise.resolve(
-            ["rea", "rea.cmd"].map((name) => ({
+            ["rea", `${BRAND.cliCommand}.cmd`].map((name) => ({
               path: `C:\\npm\\${name}`,
               installation: "c:\\npm",
             })),
@@ -1957,7 +1964,7 @@ describe("doctor installation count", () => {
       }),
     );
     expect(result.identity?.installations).toEqual({
-      paths: ["C:\\npm\\rea", "C:\\npm\\rea.cmd"],
+      paths: ["C:\\npm\\rea", `C:\\npm\\${BRAND.cliCommand}.cmd`],
       state: "single",
     });
   });

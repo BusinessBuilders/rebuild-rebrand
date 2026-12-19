@@ -15,6 +15,7 @@ import { scanEdk2VariableStores } from "./UefiEdk2Nvram.js";
 import { scanAmiNvramStores } from "./UefiNvram.js";
 import { UefiAnalysisProvider } from "./UefiAnalysisProvider.js";
 import { Budget } from "../domain/budget.js";
+import { BRAND } from "../generatedBrand.js";
 
 const NVAR_MAGIC = Buffer.from("NVAR", "ascii");
 
@@ -759,7 +760,7 @@ it("notes an EDK2 FTW working block whose write queue holds records", () => {
   expect(scan.stores).toHaveLength(1);
   expect(scan.coverage).toBe("complete");
   expect(scan.limitations).toEqual([
-    "EDK2 fault-tolerant-write working block at 0x1000 holds write records. REA does not replay them or reconstruct a store from the FTW spare area, so a store interrupted mid-reclaim may be reported from its stale copy.",
+    `EDK2 fault-tolerant-write working block at 0x1000 holds write records. ${BRAND.shortName} does not replay them or reconstruct a store from the FTW spare area, so a store interrupted mid-reclaim may be reported from its stale copy.`,
   ]);
 });
 

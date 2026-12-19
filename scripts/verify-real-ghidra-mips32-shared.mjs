@@ -30,6 +30,9 @@ import {
 import { openGhidraVerifierWorkspace } from "./lib/ghidra-verifier-workspace.mjs";
 import { requireLaneToolchain } from "../tests/conformance/ghidra/fixture-toolchain.mjs";
 import { completeEvidenceCliArguments } from "./lib/complete-evidence.mjs";
+import { readBrand } from "./lib/brand.mjs";
+
+const brand = readBrand();
 
 if (process.argv.length > 2)
   throw new Error("Usage: node scripts/verify-real-ghidra-mips32-shared.mjs");
@@ -98,7 +101,7 @@ async function verifyFixture(byteOrder, softFloat) {
   assert.deepEqual(
     declared,
     independent.mips,
-    "REA ELF/ABI interpretation disagrees with GNU readelf",
+    `${brand.shortName} ELF/ABI interpretation disagrees with GNU readelf`,
   );
   const { loadAddresses, ...relocationFacts } = sharedLoad;
   assert.deepEqual(relocationFacts, {
@@ -115,7 +118,7 @@ async function verifyFixture(byteOrder, softFloat) {
   assert.deepEqual(
     loadAddresses.map((load) => load.virtualAddress),
     independent.loads.map((load) => load.address),
-    "REA PT_LOAD facts disagree with GNU readelf",
+    `${brand.shortName} PT_LOAD facts disagree with GNU readelf`,
   );
   assert.ok(loadAddresses.every((load) => load.headerIndex < 20));
   assert.equal(resolved.value.sha256, fixture.sha256);

@@ -36,6 +36,7 @@ import { AnalysisCleanupLease } from "./resources/AnalysisCleanupLease.js";
 import { CURRENT_ENTRYPOINT_PATH } from "./process/CurrentEntrypointPath.js";
 import * as configurationFiles from "./application/ClientConfigurationFiles.js";
 import { RegularFileCleanupFailure } from "./filesystem/OwnedRegularFile.js";
+import { BRAND } from "./generatedBrand.js";
 
 const readyDisplay = {
   ok: true,
@@ -219,8 +220,8 @@ test.each(["unavailable", "unknown"] as const)(
       });
       expect(check?.remediation).toContain(
         state === "unavailable"
-          ? "rea setup --install-hopper"
-          : "Retry rea doctor",
+          ? `${BRAND.cliCommand} setup --install-hopper`
+          : `Retry ${BRAND.cliCommand} doctor`,
       );
     } finally {
       python.mockRestore();
@@ -613,7 +614,7 @@ const dshRegistrationHeader = [
   "      config:",
   "        serverName: rea",
   "        transport: stdio",
-  "        command: rea",
+  `        command: ${BRAND.cliCommand}`,
   "        args: [mcp]",
   "        env:",
 ] as const;
@@ -628,7 +629,7 @@ const opencodeRegistration = (
       join(directory, "opencode.json"),
       JSON.stringify({
         mcp: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             type: "local",
             command: [process.execPath, CURRENT_ENTRYPOINT_PATH, "mcp"],
             enabled: true,
@@ -673,16 +674,25 @@ test.each(["native", "legacy user alias"] as const)(
       REA_KUNA_COMMAND: join(project, "unavailable-provider"),
     };
     if (layout === "legacy user alias") {
-      await writeFile(direct, JSON.stringify({ mcp: { rea: launcher } }));
+      await writeFile(
+        direct,
+        JSON.stringify({ mcp: { [BRAND.mcpServerKey]: launcher } }),
+      );
       await writeFile(
         join(home, "opencode.json"),
-        JSON.stringify({ mcp: { rea: { ...launcher, environment: setting } } }),
+        JSON.stringify({
+          mcp: { [BRAND.mcpServerKey]: { ...launcher, environment: setting } },
+        }),
       );
     } else {
       await writeFile(
         direct,
         JSON.stringify({
-          mcp: { servers: { rea: { ...launcher, environment: setting } } },
+          mcp: {
+            servers: {
+              [BRAND.mcpServerKey]: { ...launcher, environment: setting },
+            },
+          },
         }),
       );
     }
@@ -864,8 +874,8 @@ test("keeps a Qwen registration's variable expression out of the probe", async (
     join(home, ".qwen/settings.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
-          command: "rea",
+        [BRAND.mcpServerKey]: {
+          command: BRAND.cliCommand,
           args: ["mcp"],
           env: { PATH: "${PATH}:/opt/jdk/bin" },
         },
@@ -1244,7 +1254,7 @@ test("keeps a Qwen PATH expression unresolved for provider readiness", async () 
     join(home, ".qwen/settings.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "node",
           args: ["rea"],
           env: { PATH: "${PATH}", REA_JADX_MCP_JAR: jar },

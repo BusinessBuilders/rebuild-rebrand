@@ -8,6 +8,7 @@ import type {
 } from "../artifactGraph.js";
 import type { ArtifactInventorySnapshot } from "../artifactInventorySnapshot.js";
 import type { JsonValue } from "../jsonValue.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const javaScriptFileOccurrenceSchema = z.strictObject({
   container_sha256: digestSchema,
@@ -34,7 +35,7 @@ export type JavaScriptArtifactFileKind =
   | "hermes-bytecode";
 
 export const hermesBytecodeLimitation = (path: string): string =>
-  `${path} is Hermes bytecode, not JavaScript source. REA does not decompile or disassemble Hermes bytecode, so the application logic it holds was not analyzed and remains unknown, not absent.`;
+  `${path} is Hermes bytecode, not JavaScript source. ${BRAND.shortName} does not decompile or disassemble Hermes bytecode, so the application logic it holds was not analyzed and remains unknown, not absent.`;
 
 export interface JavaScriptArtifactFile {
   readonly path: string;

@@ -14,6 +14,7 @@ import {
   renderScreenVerifier,
   type ScreenExamples,
 } from "./appTaskScreen.js";
+import { BRAND } from "../../generatedBrand.js";
 
 export const PYTHON_TASK_EVALUATOR = String.raw`
 MISSING = object()
@@ -24,7 +25,7 @@ WHITESPACE_RUN = re.compile(r"[ \t\r\n]+")
 
 
 def _trim(text: str) -> str:
-    """ECMAScript String.trim(), as REA uses for numeral and saved-time recognition."""
+    """ECMAScript String.trim(), as ${BRAND.shortName} uses for numeral and saved-time recognition."""
     return text.strip(${PYTHON_ECMASCRIPT_TRIM_CHARACTERS})
 
 
@@ -504,7 +505,7 @@ export const renderTaskVerifier = (
 };
 
 const renderFileVerifier = (task: DesktopTask, app: string): string =>
-  `"""Checks of the task ${task.name} against the ${app} app's state, exported by REA from a desktop application capture.
+  `"""Checks of the task ${task.name} against the ${app} app's state, exported by ${BRAND.shortName} from a desktop application capture.
 
 It reads the app's data/get through the computer, takes the typed views of its files and evaluates each check: no
 model, no code from the task. It grades once the app's files settle, since an app can save a few seconds after the

@@ -1,14 +1,14 @@
-$ rea setup --help
+$ rebuild-rebrand setup --help
 exit: 0
 --- stdout
-rea setup — Configure agent integrations and optional analysis providers
+rebuild-rebrand setup — Configure agent integrations and optional analysis providers
 
-Usage: rea setup [options]
+Usage: rebuild-rebrand setup [options]
 
 Options:
   --yes, -y                               Approve user-owned setup actions without prompting
   --install-hopper                        Also approve Hopper installation with --yes
-  --desktop-build                         Prepare this host for desktop builds: pack REA's build-computer runtime and record the build settings in the selected registrations
+  --desktop-build                         Prepare this host for desktop builds: pack R&R's build-computer runtime and record the build settings in the selected registrations
   --install-agentenv                      With --desktop-build, also install the agentenv-framework release bundles target with uv
   --client <array>                        Agent integration to configure; repeat for multiple agents
   --skill-client <array>                  Existing client skill destination to update; repeatable

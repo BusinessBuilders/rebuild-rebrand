@@ -3,6 +3,9 @@ import {
   captureVerifierFileSnapshot,
   assertVerifierFilesUnchanged,
 } from "./verifier-file-snapshots.mjs";
+import { readBrand } from "./brand.mjs";
+
+const brand = readBrand();
 
 export const terminalModesRestored = (termios) => {
   if (typeof termios !== "string") return false;
@@ -62,7 +65,10 @@ export async function verifyInteractiveSetup(options) {
     timeoutMs: 20_000,
     timeoutMessage: "packaged setup wizard timed out after output",
     onData(output, write) {
-      if (!cancelled && output.includes("Which agents should use REA?")) {
+      if (
+        !cancelled &&
+        output.includes(`Which agents should use ${brand.shortName}?`)
+      ) {
         cancelled = true;
         write("\u0003");
       }
@@ -77,7 +83,7 @@ export async function verifyInteractiveSetup(options) {
     !output.includes("No changes were made.")
   )
     throw new Error(
-      `packaged rea-agents setup did not cancel with a restored terminal and exit 0: ${output}`,
+      `packaged ${brand.npmName} setup did not cancel with a restored terminal and exit 0: ${output}`,
     );
   await assertVerifierFilesUnchanged(
     commands,
@@ -110,8 +116,10 @@ export async function verifyRedirectedStdoutSetup(options) {
     childResult?.stdinTTY !== true ||
     childResult?.stderrTTY !== true ||
     childResult?.stdoutRedirected !== true ||
-    childResult?.stdout?.includes("Which agents should use REA?") ||
-    allOutput.includes("Which agents should use REA?") ||
+    childResult?.stdout?.includes(
+      `Which agents should use ${brand.shortName}?`,
+    ) ||
+    allOutput.includes(`Which agents should use ${brand.shortName}?`) ||
     /\u001b\[[0-9;?]*[ -/]*[@-~]/u.test(allOutput)
   )
     throw new Error(
