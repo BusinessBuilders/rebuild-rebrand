@@ -13,11 +13,11 @@ when an operation is interrupted.
 If process-table inspection fails after analysis completes, the one-shot CLI returns
 `cleanup_incomplete` with completed Evidence in `details.partial_observation`.
 `details.diagnostics.inspection` identifies the inspector command, arguments,
-and observed system error (for example `EPERM`). REA selects `ps` from its fixed
+and observed system error (for example `EPERM`). R&R selects `ps` from its fixed
 system locations, then the caller's PATH only when none is executable. Use a host
 context that permits the reported inspector to execute and read the process table,
 and review the reported retained resources. Analysis completion does not establish
-cleanup. REA keeps inspection mandatory and ownership unresolved until the owning
+cleanup. R&R keeps inspection mandatory and ownership unresolved until the owning
 runtime confirms resource release.
 
 ## Public workflow
@@ -25,12 +25,12 @@ runtime confirms resource release.
 The tool reads the caller-selected local directory or ASAR path directly:
 
 ```bash
-rea analyze /absolute/path/to/apps/app.asar --json
-rea analyze-javascript-application /absolute/path/to/apps/app.asar \
+rebuild-rebrand analyze /absolute/path/to/apps/app.asar --json
+rebuild-rebrand analyze-javascript-application /absolute/path/to/apps/app.asar \
   --integrity-policy record-and-continue --json
 ```
 
-Generic `rea analyze` selects this static provider for directories and `.asar`
+Generic `rebuild-rebrand analyze` selects this static provider for directories and `.asar`
 paths when neither `--provider` nor `--snapshot` is supplied. With `--detail`
 omitted, both CLI routes use the agent result budget to choose whether to print
 complete Evidence or a summary. See [Read the analysis](#read-the-analysis).
@@ -45,10 +45,10 @@ the newest is printed within a second, so a stalled source is still named.
 Stdout remains the selected result document. Completion is reported after
 Evidence creation; a failed analysis retains its typed diagnostic result.
 
-Configure an MCP client with the ordinary REA setup command:
+Configure an MCP client with the ordinary R&R setup command:
 
 ```bash
-rea setup
+rebuild-rebrand setup
 ```
 
 The equivalent MCP input is:
@@ -108,7 +108,7 @@ For a question about known entry sources, supply exact artifact-relative file
 paths in `source_paths`, or repeat `--source-path` on either CLI route:
 
 ```bash
-rea analyze /absolute/path/to/app.asar \
+rebuild-rebrand analyze /absolute/path/to/app.asar \
   --source-path package.json --source-path main.js --json
 ```
 
@@ -120,7 +120,7 @@ rea analyze /absolute/path/to/app.asar \
 }
 ```
 
-REA inventories and verifies the complete artifact, including unselected bytes,
+R&R inventories and verifies the complete artifact, including unselected bytes,
 but allocates source text and performs static analysis only for selected files.
 Include supporting manifests, HTML or source maps explicitly when needed;
 imports do not expand the selection. Paths must match relevant inventoried
@@ -139,7 +139,7 @@ the `cmd.exe` shim that `npx` uses on Windows. Its entries follow any
 against the working directory:
 
 ```bash
-rea analyze-javascript-application /absolute/path/to/app.asar \
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app.asar \
   --source-paths-json /absolute/path/to/paths.json --json
 ```
 
@@ -162,7 +162,7 @@ remains an error. Explicit readers that require selected child bytes keep their
 access errors rather than treating denied paths as absent.
 Unavailable source files also retain their applicable per-file processing gap
 in the application graph. Their container inventory identity anchors that gap;
-REA does not invent a content digest for bytes it could not read.
+R&R does not invent a content digest for bytes it could not read.
 Incomplete traversal also qualifies negative path and package-metadata lookups:
 an unobserved earlier loader candidate cannot be skipped in favor of a later
 observed candidate. An explicit source selection whose discovery is unknown
@@ -173,10 +173,10 @@ identity; unknown traversal cannot establish a unique application root.
 ASAR header/index admission defaults to 16 MiB / 16777216 bytes. In MCP, use
 `update_analysis_settings` to set `asar.max_header_bytes` to an integer byte
 count from 1 to 268435456 (256 MiB), then retry the same full-archive request.
-The update applies to new operations without restarting REA; cached headers
+The update applies to new operations without restarting R&R; cached headers
 must also satisfy the new admission. For CLI or future MCP processes, set
 `REA_ASAR_MAX_HEADER_BYTES` in the launch environment. Changing that environment
-requires a new REA process. Invalid launch values are configuration errors,
+requires a new R&R process. Invalid launch values are configuration errors,
 never a silent fallback. See the
 [analysis settings and recovery](../../reference/limits-and-recovery.md#failure-and-retry) for recovery
 metadata, precedence, and reset behavior.
@@ -207,7 +207,7 @@ retained. Pass `--detail complete` when a downstream script expects
 and write the full Evidence to a bundle at a path you select, run:
 
 ```bash
-rea analyze-javascript-application /absolute/path/to/app \
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app \
   --detail summary --evidence_output analysis-evidence.json --json
 ```
 
@@ -286,7 +286,7 @@ graph coverage partial and include every contradicted path in the limitations.
 Mismatched nested ASARs stay opaque rather than being expanded.
 
 An unpacked entry whose companion bytes were not supplied remains
-`unavailable`. REA continues analyzing embedded JavaScript and records the
+`unavailable`. R&R continues analyzing embedded JavaScript and records the
 missing native/resource bytes as unknown. The occurrence keeps
 `hash_status: unavailable`; no content-addressed child artifact is created for
 those missing bytes. New ASAR file occurrences record `unpacked: true` for
@@ -383,7 +383,7 @@ parsed as inert text; analysis does not execute them.
 JavaScript application analysis recognizes Hermes bytecode, the compiled
 bundle React Native ships, by its eight-byte magic under any file name,
 including `main.jsbundle` and `index.android.bundle`. It reports `file_kind`
-`hermes-bytecode` and a limitation that names it. REA does not decompile or
+`hermes-bytecode` and a limitation that names it. R&R does not decompile or
 disassemble Hermes bytecode, so application coverage stays partial and the
 logic the bundle holds remains unknown, not absent.
 
@@ -732,13 +732,13 @@ When a local `.map` file starts with the anti-XSSI prefix `)]}'`, open the
 complete result with `--detail complete`. In
 `normalized_result.graph.nodes[].observations[]`, find the
 `parse-local-source-map` operation and read `properties.limitation`. If
-the file ends after those four bytes, REA reports that the framing prefix is
+the file ends after those four bytes, R&R reports that the framing prefix is
 truncated before its line terminator. If a newline follows the prefix
-and the remaining text is just `{`, REA reports invalid JSON instead.
+and the remaining text is just `{`, R&R reports invalid JSON instead.
 Retrieve the complete map before drawing conclusions about original
 sources. Both cases leave the map unavailable in the application graph.
 
-Only explicitly present BrowserWindow values are observations. REA does not
+Only explicitly present BrowserWindow values are observations. R&R does not
 substitute version-dependent Electron defaults for omitted `webPreferences`.
 Unresolved option objects, bridge keys, API objects, and IPC channel expressions
 remain unknown and make coverage partial.
@@ -938,11 +938,11 @@ Exact endpoint values, and the renderer path an Electron `loadURL` call
 reports, preserve useful local diagnostics, including query values and
 fragments, while removing URL username/password credentials when the value
 parses as a URL, including a scheme-relative `//user:password@host/path` that a
-page resolves against its own base URL. REA preserves the written authority and port. When it cannot remove userinfo without guessing the endpoint, it reports that reference as unresolved. When a recognized request target cannot
+page resolves against its own base URL. R&R preserves the written authority and port. When it cannot remove userinfo without guessing the endpoint, it reports that reference as unresolved. When a recognized request target cannot
 be resolved exactly, the endpoint's partial resolution retains the original
 source expression with its call-site provenance. This does not establish that
 the request executed. Artifact paths, digests, parse locations, and analysis
-metadata remain actionable because REA is local-only.
+metadata remain actionable because R&R is local-only.
 
 ## Safety boundary
 
@@ -1029,7 +1029,7 @@ limit and next-call recovery guidance. These results are partial and retain
 the findings already established. With `--full-output`, the CLI also names
 `--semantic-precision` in `meta.cli_controls`; selecting a low budget that was
 not reached does not add a limitation.
-An override applies to that next analysis without restarting REA, remains in
+An override applies to that next analysis without restarting R&R, remains in
 Evidence parameters and effective coverage, and cannot change already retained
 facts. Increasing these budgets does not raise graph retention, worker heap,
 transfer admission, or parent result memory. Cyclic or unsupported evaluations
@@ -1057,7 +1057,7 @@ parameters. The CLI accepts `--semantic-analysis structure-only`.
 Member-mutation analysis also has a work allowance of 524,288 alias states
 per source, selected by the `javascript.member_mutation_alias_states` setting
 (1 to 8,388,608). Change it with `update_analysis_settings` on MCP, or with
-`REA_JAVASCRIPT_MEMBER_MUTATION_ALIAS_STATES` for CLI or future REA processes;
+`REA_JAVASCRIPT_MEMBER_MUTATION_ALIAS_STATES` for CLI or future R&R processes;
 it applies to the next `analyze_javascript_application`, `analyze_web_bundle`
 or `import-reference-source` operation. It is not a `semantic_precision` field.
 A source whose alias histories exceed it is refused with a
@@ -1138,7 +1138,7 @@ For defaults across new MCP operations, use `update_analysis_settings` with
 `javascript.max_heap_mb` or `javascript.analysis_timeout_ms`. Explicit per-call
 arguments take precedence, and accepted work keeps its original settings. See
 the [analysis settings and recovery](../../reference/limits-and-recovery.md#precedence-and-lifetime).
-V8 old-space limits do not impose a process RSS limit. When REA runs on Bun,
+V8 old-space limits do not impose a process RSS limit. When R&R runs on Bun,
 the analyzer ignores the V8 heap flags; resource failures then report
 `worker_heap_limit_bytes` as null instead of a requested or V8-reported limit.
 On Windows, the analyzer's owned Job Object instead limits its committed
@@ -1207,7 +1207,7 @@ process. On Node, the failure names `max_heap_mb` (CLI `--max-heap-mb`), the
 effective mebibytes, the inclusive range 128 to 16384, and the 1024 MiB
 default. A changed value applies on the next analysis, which starts a new
 worker. It does not change a worker that is already running and does not
-require restarting the REA server. On Bun, the same heap-exhaustion diagnostic
+require restarting the R&R server. On Bun, the same heap-exhaustion diagnostic
 is not attributed to that V8 old-space limit, because Bun ignores the flag.
 Raising `max_heap_mb` does not raise the parent result budget,
 the transfer record ceiling, the 2 GiB transfer file maximum, the CLI/MCP
@@ -1328,7 +1328,7 @@ relative `require()` edges use the selected filename's directory and retain the
 source-relative `resolution_base_path` on the graph edge. This follows Node's
 `createRequire(filename)` contract; the path is a loader-resolution fact and
 does not change the source file or call-site Evidence identity. If the filename
-cannot be proven, REA keeps the require target unresolved rather than silently
+cannot be proven, R&R keeps the require target unresolved rather than silently
 resolving it from the caller's directory.
 
 Module-reference graph edges, including native-addon `loads` edges, retain

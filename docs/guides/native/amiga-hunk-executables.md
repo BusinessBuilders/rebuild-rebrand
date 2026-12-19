@@ -100,9 +100,9 @@ code hunk, then open that file as a raw big-endian m68k image. File offset 0
 of the extracted hunk is mapped at `entry_point`. Choose an even address.
 
 ```sh
-rea inspect-artifact ./program.hunk --json
-rea extract-artifact ./program.hunk --json
-rea function /absolute/path/to/hunk-0-code.bin 0x1000 --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
+rebuild-rebrand inspect-artifact ./program.hunk --json
+rebuild-rebrand extract-artifact ./program.hunk --json
+rebuild-rebrand function /absolute/path/to/hunk-0-code.bin 0x1000 --target-format raw-binary --architecture m68k --entry-point 0x1000 --provider ghidra --json
 ```
 
 `extract-artifact` writes `hunk-<n>-code.bin` into the directory it reports.

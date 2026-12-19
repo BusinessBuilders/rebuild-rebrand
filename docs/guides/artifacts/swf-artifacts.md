@@ -6,7 +6,7 @@ CWS (zlib), and ZWS (LZMA) by their signatures. It inventories FWS and CWS.
 If inspection fails, check `details.failure_kind` in the
 `inspect-artifact --json` error before choosing a replacement.
 
-- `truncated` means the reader ran out of bytes. REA checks the eight-byte
+- `truncated` means the reader ran out of bytes. R&R checks the eight-byte
   file header before refusing LZMA compression. Even a file containing only
   `FW`, `CW`, or `ZW` is recognized as a short SWF file, with
   `details.available_bytes` of 2 and `details.required_bytes` of 8.
@@ -19,7 +19,7 @@ inventory can return a summary without those IDs. Request complete output and
 use `jq` to select the inventory step and skip the movie itself.
 
 ```sh
-rea inspect-artifact ./movie.swf --detail complete --json | jq -er '
+rebuild-rebrand inspect-artifact ./movie.swf --detail complete --json | jq -er '
   .normalized_result.substeps[].evidence
   | select(.operation == "inventory_artifact")
   | .normalized_result.occurrences[]
@@ -33,7 +33,7 @@ column of the row you want, for example the row for `binary-data/7.swf`.
 Choose a new output directory under an existing parent.
 
 ```sh
-rea extract-artifact ./movie.swf --occurrence-id occ_EXAMPLE --output-root /absolute/selected-swf --json
+rebuild-rebrand extract-artifact ./movie.swf --occurrence-id occ_EXAMPLE --output-root /absolute/selected-swf --json
 ```
 
 Through MCP, use `open_binary` on the file, then `inspect_artifact`. Pass the
@@ -97,7 +97,7 @@ the total and omits `required_value`. If `can_increase` is true, raise the
 named limit within its range and retry the complete file. Paging the result
 does not raise the reader limit.
 
-REA reports malformed framing and capacity refusals through the artifact
+R&R reports malformed framing and capacity refusals through the artifact
 error contract. Reading and extracting use local bytes and do not execute
 ActionScript.
 

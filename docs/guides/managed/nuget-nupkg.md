@@ -6,7 +6,7 @@ inventory from the `.nuspec` and related package files. It does not restore the
 package, execute anything in it, or contact a NuGet feed.
 
 ```bash
-rea inspect-nuget-nupkg /absolute/path/to/Demo.Package.1.2.3.nupkg --json
+rebuild-rebrand inspect-nuget-nupkg /absolute/path/to/Demo.Package.1.2.3.nupkg --json
 ```
 
 With `--detail summary --evidence_output /absolute/path/nupkg.json`, the CLI
@@ -122,14 +122,14 @@ handle without buffering the entire archive in memory. At most
 fails without a partial inventory.
 
 For `unsupported_target`, check `details.failure_kind`. A file containing
-only the three bytes `50 4B 03` ends inside the ZIP signature. REA reports
+only the three bytes `50 4B 03` ends inside the ZIP signature. R&R reports
 `truncated` at offset 0 with `field: "header"`, `available_bytes: 3` and
 `required_bytes: 4`. Four bytes cover only the signature. Obtain the
 complete package before retrying. A file containing the text `PK example`
 instead yields `unrecognized`. Check that you selected the intended package.
 
 `max_nuspec_bytes` limits the uncompressed size of each metadata member
-REA reads, separately for the OPC relationships part (`_rels/.rels`) and the
+R&R reads, separately for the OPC relationships part (`_rels/.rels`) and the
 selected `.nuspec`. The default is 1 MiB per member (16 MiB maximum). An
 oversized relationships part stops inspection before manifest selection,
 even when the root `.nuspec` fits. If both members fit within the maximum, retry with

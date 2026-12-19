@@ -1,14 +1,14 @@
 # Codex MCP catalog observations, 2026-11-05
 
 The supported Codex host path showed no material input-token increase for an
-empty response with REA enabled. Completing a real package question still used
+empty response with R&R enabled. Completing a real package question still used
 hundreds of thousands of cumulative input tokens across discovery and
 continuations. Neither raw advertisement bytes nor an empty response measures
 that whole-task cost.
 
-REA source baseline: `ec3410998b70290847f930538e57d0af0ac1bffb`. Loading driver:
+R&R source baseline: `ec3410998b70290847f930538e57d0af0ac1bffb`. Loading driver:
 `5038280f9`; completed-task/default-smoke driver: `61a364210`. The
-[machine-readable receipts](https://github.com/morluto/rea/blob/main/docs/verification/mcp-catalog-codex-2026-11-05.json) retain exact usage,
+[machine-readable receipts](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/docs/verification/mcp-catalog-codex-2026-11-05.json) retain exact usage,
 source/runtime hashes, response counts, resource counters, answers, and invalid
 profiles. Full local transcripts remain under the recorded `raw_artifact_root`;
 they are not committed. See the [evaluation procedure](../mcp-catalog-evaluation.md)
@@ -64,7 +64,7 @@ profile; a separate three-cell default smoke run passed.
 Both arms answered the same question from the installed public `semver@7.8.5`
 package, analyzing only `package.json`: declared name `semver`, version `7.8.5`,
 and entry `index.js`. Those three fields were checked against the source JSON
-independently of REA. Answers cited Evidence references emitted by the actual
+independently of R&R. Answers cited Evidence references emitted by the actual
 tools and stated that dependency modules were unexamined and runtime behavior
 was not observed. Both runs retained the same analysis parent Evidence identity.
 
@@ -107,5 +107,5 @@ sibling JavaScript-facts harness already explicitly enables the required host.
 
 Dependency acquisition/build costs, complete dependency-tree byte identity,
 remote inference CPU/memory, exact submitted request bodies and independent
-billing reconciliation are unmeasured. No REA production contracts, Evidence
+billing reconciliation are unmeasured. No R&R production contracts, Evidence
 semantics, or catalog defaults changed in this work.

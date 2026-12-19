@@ -256,7 +256,7 @@ To select a page with `--view`, supply `--detail summary` and a new
 `--evidence_output` path:
 
 ```sh
-rea inspect-gpu-code-objects /artifacts/library.so --analysis kernels \
+rebuild-rebrand inspect-gpu-code-objects /artifacts/library.so --analysis kernels \
   --targets '["sm_100"]' --detail summary \
   --view '{"collection":"kernels","names":["kernel_name"]}' \
   --evidence_output /analysis/library-gpu.evidence.json --json

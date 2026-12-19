@@ -1,6 +1,6 @@
 # Desktop application state
 
-`rea inspect-desktop-application-state <capture-folder>` reads a folder written
+`rebuild-rebrand inspect-desktop-application-state <capture-folder>` reads a folder written
 by [desktop application capture](desktop-application-capture.md) and describes
 the application's state: which observed files are the application's, what each
 retained version contains as typed JSON, and how each file changed between
@@ -8,14 +8,14 @@ checkpoints. It reads only the capture folder; the application is not run
 again.
 
 ```sh
-rea inspect-desktop-application-state ./mousepad-capture --format json
+rebuild-rebrand inspect-desktop-application-state ./mousepad-capture --format json
 ```
 
 Views use bounded defaults. When a view reports truncation or a byte-budget
 refusal, retry the same capture with `--view-policy` JSON overrides:
 
 ```bash
-rea inspect-desktop-application-state ./mousepad-capture \
+rebuild-rebrand inspect-desktop-application-state ./mousepad-capture \
   --state-path /home/ada/Documents/notes.txt \
   --view-policy '{"text_lines":10000,"file_bytes":134217728}' --format json
 ```
@@ -213,10 +213,10 @@ attributes and declares no entities. A DOCTYPE with an internal subset
 a document that refers to any entity but XML's five (`&amp;`, `&lt;`, `&gt;`,
 `&apos;`, `&quot;`); such a file is text.
 
-Exported XML views use REA's same formatting-whitespace classification, so
+Exported XML views use R&R's same formatting-whitespace classification, so
 retained XML text and the task checks that address it stay aligned.
 
-SQLite databases are read through REA's SQLite worker from a private copy,
+SQLite databases are read through R&R's SQLite worker from a private copy,
 with any retained `-wal` or `-journal` file staged beside it; the worker
 accepts an inactive rollback journal and refuses a hot one. A version is not
 read when its `-wal` or `-journal` file existed but was not retained, or when
@@ -227,7 +227,7 @@ baseline walk listed every directory, read every path, entered no other
 device, did not stop early and recorded what it left out, and wherever they change; an excluded log, and any elsewhere, is
 unknown, since an unchanged file and a missing one look alike. After an
 incomplete checkpoint, a database or sidecar without an explicit
-later change remains unconfirmed even if a later walk completes. REA does not
+later change remains unconfirmed even if a later walk completes. R&R does not
 combine that older file with a newly recorded member of the SQLite set. The
 historical versions remain listed; the affected SQLite view has a `view_error`.
 A baseline non-file at a sidecar path, or a non-directory ancestor, cannot
@@ -289,10 +289,10 @@ deflated, larger than 16 MiB, more than 100 times its compressed size, past the
 database, or an archive, inside an archive keeps its format and `sha256` and
 has a `view_error` instead of a view: it is not read. The view lists at most
 1,000 entries; `entry_count` counts them all, and `truncated` is true when some
-are not listed. REA reads the central directory itself, a record at a time,
+are not listed. R&R reads the central directory itself, a record at a time,
 and follows a Zip64 locator to the complete end-record span, including any
 extension bytes. The fixed-record fallback supports prepended archives
-whose offsets omit the prefix. REA hands the zip reader only the records it lists,
+whose offsets omit the prefix. R&R hands the zip reader only the records it lists,
 so an archive of hundreds of thousands of entries costs no more to read
 than one of a thousand. An archive whose central directory cannot be read has a
 `view_error` of its own.

@@ -1,6 +1,6 @@
 # Unix ar archives
 
-Use `rea inspect-artifact libexample.a --json` or MCP `inspect_artifact` to
+Use `rebuild-rebrand inspect-artifact libexample.a --json` or MCP `inspect_artifact` to
 inventory a local Unix ar archive. Recognition uses the archive signature.
 Debian packages keep their dedicated inspection route.
 
@@ -31,11 +31,11 @@ and `format_metadata.member_bytes` for the recorded path and size. The
 occurrence's `declared_size` and `source_location` are both `null` because the
 archive holds no payload for that member.
 
-REA does not open referenced files. Flattened GNU thin archives also retain
+R&R does not open referenced files. Flattened GNU thin archives also retain
 the nested member offset in `nested_member_offset`, without opening the nested
 archive.
 
-Use `rea extract-artifact libexample.a --output-root /absolute/output --json`
+Use `rebuild-rebrand extract-artifact libexample.a --output-root /absolute/output --json`
 or MCP `extract_artifact` to materialize stored members from a regular archive.
 Use the occurrence IDs from inventory to select individual files. Symbol and
 name tables remain archive metadata. A thin archive can be inventoried, and
@@ -50,7 +50,7 @@ extraction refuses it because its members refer to files outside the archive.
 a summary when the summary fits. The summary leaves out occurrence IDs and
 the list of written files. Check `delivery.retained` to see whether the
 complete Evidence was saved. When `delivery.next` is present, use it to page
-the saved result with `rea inspect-analysis-view`. To save the complete
+the saved result with `rebuild-rebrand inspect-analysis-view`. To save the complete
 result in a bundle, pass `--detail summary --evidence_output PATH`. To
 return it all inline, pass `--detail complete`. Extraction writes the
 selected files before returning. If the CLI cannot save enough Evidence to
@@ -98,7 +98,7 @@ and required increase. Retry the same complete archive with the named
 `artifact_limits.ar` field raised; paging does not raise reader admission.
 
 ```sh
-rea inspect-artifact libexample.a --artifact-limits '{"ar":{"header_count":200000}}' --json
+rebuild-rebrand inspect-artifact libexample.a --artifact-limits '{"ar":{"header_count":200000}}' --json
 ```
 
 Microsoft long names follow the [PE/COFF archive format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#longnames-member).

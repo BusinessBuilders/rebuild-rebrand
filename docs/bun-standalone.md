@@ -6,8 +6,8 @@ module contents through the existing safe output tree. Neither operation execute
 the executable or decompiles bytecode.
 
 ```sh
-rea inspect-artifact ./hello --json
-rea extract-artifact ./hello --json
+rebuild-rebrand inspect-artifact ./hello --json
+rebuild-rebrand extract-artifact ./hello --json
 ```
 
 In MCP, open the executable with `open_binary`, then call `inspect_artifact`.
@@ -88,14 +88,14 @@ For a reported metadata-read refusal, keep the same carrier and retry with
 `--artifact-limits '{"bun":{"metadata_read_bytes":536870912}}'` or the equivalent
 MCP `artifact_limits` object. Omitted fields keep defaults. The response names
 the effective limit and exact repair; accepted overrides are reported separately
-from caller selections. Changes apply on the next call without restarting REA.
+from caller selections. Changes apply on the next call without restarting R&R.
 Summary and selected extraction do not change the producer's admission.
 
 Module-graph admission ceilings are in [Bun standalone module graphs](#bun-standalone-module-graphs). Shared artifact-reader admission stays in [limits and recovery](reference/limits-and-recovery.md#artifact-reader-admission).
 Synthetic tests cover the carriers and malformed declarations. Run
 `node scripts/verify-bun-standalone.mjs` after `npm run build:cached` for local Bun
 verification, and add `--docker` to compile a Linux fixture with `oven/bun:1.4.0`.
-Bun and Docker are fixture producers only and are not installed by REA.
+Bun and Docker are fixture producers only and are not installed by R&R.
 
 Layout references: [Bun 1.3.3 serializer](https://github.com/oven-sh/bun/blob/bun-v1.3.3/src/StandaloneModuleGraph.zig)
 and [Bun 1.3.9 serializer](https://github.com/oven-sh/bun/blob/bun-v1.3.9/src/StandaloneModuleGraph.zig).
@@ -119,7 +119,7 @@ prefix window.
 For example, keep the same complete carrier and retry a reported recognition
 limitation with `{"artifact_limits":{"bun":{"recognition_table_bytes":2097152}}}`.
 The CLI spelling is `--artifact-limits '{"bun":{"recognition_table_bytes":2097152}}'`.
-No REA restart is needed. A smaller later selection is re-admitted; previously
+No R&R restart is needed. A smaller later selection is re-admitted; previously
 parsed facts cannot bypass it. The 256 KiB / 1,024-entry exact-range cache
 avoids full-page amplification and remains an internal optimization, not an agent
 resource setting. Shared logical path prefixes count once before nodes are added.

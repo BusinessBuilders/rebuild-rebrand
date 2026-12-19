@@ -1,6 +1,6 @@
 # Flutter build identification
 
-REA identifies a Flutter app's build facts by **pure parsing** of its APK:
+R&R identifies a Flutter app's build facts by **pure parsing** of its APK:
 the Dart VM snapshot hash, per-ABI library digests, the engine's GNU
 build-id, and any labeled version strings. No engine, no tool installation,
 no execution, and no external lookups — this family answers "which Dart SDK
@@ -15,9 +15,9 @@ SDK-layout-specific snapshot parsers applicable.
 ## Answer an analyst question
 
 ```sh
-rea identify-flutter-build /targets/Example.apk
-rea inspect-dart-aot /targets/Example.apk
-rea inspect-dart-aot /targets/Example.apk --abi armeabi-v7a
+rebuild-rebrand identify-flutter-build /targets/Example.apk
+rebuild-rebrand inspect-dart-aot /targets/Example.apk
+rebuild-rebrand inspect-dart-aot /targets/Example.apk --abi armeabi-v7a
 ```
 
 The equivalent MCP methods are `identify_flutter_build` (with `path`) and
@@ -29,7 +29,7 @@ stays selectable and keeps that label in the result.
 
 ## Optional retained AOT delivery
 
-The one-shot CLI command `rea inspect-dart-aot` returns complete Evidence
+The one-shot CLI command `rebuild-rebrand inspect-dart-aot` returns complete Evidence
 inline and has no `--detail` option.
 
 On an MCP server that retains Evidence and offers `inspect_analysis_view`,
@@ -205,7 +205,7 @@ server; older servers keep the complete request after schema discovery.
   including [`DT_BIND_NOW`](https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section),
   do not change discovery; their stored bytes still contribute to the selected
   artifact's digest.
-- REA performs **no hash-to-SDK lookup**: mapping the snapshot hash to a
+- R&R performs **no hash-to-SDK lookup**: mapping the snapshot hash to a
   Dart SDK release requires an external dataset and is deliberately out of
   scope for this family.
 - The AOT string pool is a **byte-pattern projection, not deserialized
@@ -245,8 +245,8 @@ temporary parent so each CLI/MCP process can own and release its own snapshots.
 `inspect_dart_aot` accepts `pool_policy`; the CLI uses `--pool-policy` JSON:
 
 ```sh
-rea inspect-dart-aot app.apk --pool-policy '{"contains":"package:my_app/"}'
-rea inspect-dart-aot app.apk --pool-policy '{"uri_limit":2000,"token_limit":4000,"run_bytes":4096,"token_bytes":256}'
+rebuild-rebrand inspect-dart-aot app.apk --pool-policy '{"contains":"package:my_app/"}'
+rebuild-rebrand inspect-dart-aot app.apk --pool-policy '{"uri_limit":2000,"token_limit":4000,"run_bytes":4096,"token_bytes":256}'
 ```
 
 A literal, case-sensitive `contains` filter runs before distinct collection,
@@ -260,12 +260,12 @@ counts remain lower bounds when that capacity is reached. A run exceeding
 `run_bytes` is omitted whole, rather than reported as a fabricated prefix.
 The result names the budget reached, and `string_pool.policy` records the
 selected filter and effective values. A larger budget or a narrower selection
-applies to the next call without a REA restart; explicit choices stay in Evidence.
+applies to the next call without an R&R restart; explicit choices stay in Evidence.
 
 For a larger package-URI inventory, select the category and its relevant budget:
 
 ```sh
-rea inspect-dart-aot app.apk --pool-policy '{"contains":"package:","uri_limit":2048}'
+rebuild-rebrand inspect-dart-aot app.apk --pool-policy '{"contains":"package:","uri_limit":2048}'
 ```
 
 The equivalent MCP input is `pool_policy: {contains: "package:", uri_limit: 2048}`.

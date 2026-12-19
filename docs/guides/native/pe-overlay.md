@@ -4,7 +4,7 @@ Use `inspect_pe_overlay` to report bytes appended after an explicit local PE32 o
 PE32+ image. No disassembler, Windows host, or target execution is required.
 
 ```sh
-rea inspect-pe-overlay /absolute/path/to/application.exe --json
+rebuild-rebrand inspect-pe-overlay /absolute/path/to/application.exe --json
 ```
 
 MCP accepts `{ "path": "/absolute/path/to/application.exe" }`. CLI paths may be

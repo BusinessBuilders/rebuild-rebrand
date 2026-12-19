@@ -2,17 +2,17 @@
 
 A WPF assembly compiles each XAML page, window and resource dictionary to BAML
 and embeds it in its `<Assembly>.g.resources` set. Use
-`rea inspect-baml view.baml --json` or MCP `inspect_baml` to decode one such
+`rebuild-rebrand inspect-baml view.baml --json` or MCP `inspect_baml` to decode one such
 document without loading WPF, .NET or the document's own assemblies.
 
 `inspect_artifact` recognises a file that starts with the MSBAML header as
 `baml` and proposes `inspect_baml`. To reach the BAML of an application:
 
 ```sh
-rea inspect-artifact App.exe --json
-rea extract-artifact App.exe --output-root /absolute/assembly --json
-rea extract-artifact /absolute/assembly/App.g.resources --output-root /absolute/views --json
-rea inspect-baml /absolute/views/views/mainwindow.baml --json
+rebuild-rebrand inspect-artifact App.exe --json
+rebuild-rebrand extract-artifact App.exe --output-root /absolute/assembly --json
+rebuild-rebrand extract-artifact /absolute/assembly/App.g.resources --output-root /absolute/views --json
+rebuild-rebrand inspect-baml /absolute/views/views/mainwindow.baml --json
 ```
 
 With detail omitted, the CLI and a retaining MCP session that offers
@@ -44,7 +44,7 @@ report and returns the summary without attempting inline delivery. Delivery
 detail does not change decoding, coverage or the per-call limits below.
 
 ```sh
-rea inspect-baml /absolute/views/views/mainwindow.baml --detail complete --json
+rebuild-rebrand inspect-baml /absolute/views/views/mainwindow.baml --detail complete --json
 ```
 
 The complete report contains:

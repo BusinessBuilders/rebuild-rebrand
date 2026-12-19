@@ -1,6 +1,8 @@
 import { defineConfig } from "vitepress";
+import { readFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BRAND } from "../../src/generatedBrand.js";
 import {
   documentationRewrites,
   documentationSections,
@@ -12,10 +14,14 @@ const rewrites: Record<string, string> = {
   "README.md": "documentation.md",
 };
 
+const brandMark = (file: string): string =>
+  `data:image/svg+xml;base64,${readFileSync(
+    new URL(`../../brand/assets/${file}`, import.meta.url),
+  ).toString("base64")}`;
+
 export default defineConfig({
-  title: "REA",
-  description:
-    "Reverse engineer binaries, applications, and runtime behavior with one CLI and MCP server.",
+  title: BRAND.fullName,
+  description: BRAND.description,
   lang: "en-US",
   base: "/rea/",
   rewrites,
@@ -78,11 +84,16 @@ export default defineConfig({
   },
   srcExclude: ["readme/**"],
   themeConfig: {
+    logo: {
+      light: brandMark("monogram-ink.svg"),
+      dark: brandMark("monogram.svg"),
+      alt: BRAND.shortName,
+    },
     nav: [
       { text: "Get started", link: "/installation" },
       { text: "Documentation", link: "/documentation" },
       { text: "Reference", link: "/mcp-contracts" },
-      { text: "Issues", link: "https://github.com/morluto/rea/issues" },
+      { text: "Issues", link: BRAND.issuesUrl },
     ],
     sidebar: [
       {
@@ -99,15 +110,13 @@ export default defineConfig({
       })),
     ],
     search: { provider: "local" },
-    socialLinks: [
-      { icon: "github", link: "https://github.com/morluto/rea" },
-      { icon: "discord", link: "https://discord.gg/GkcryMnJDM" },
-    ],
+    socialLinks: [{ icon: "github", link: BRAND.repositoryUrl }],
     editLink: {
-      pattern: "https://github.com/morluto/rea/edit/main/docs/:path",
+      pattern: `${BRAND.repositoryUrl}/edit/main/docs/:path`,
     },
     footer: {
       message: "Released under the MIT License.",
+      copyright: `An independent distribution based on <a href="${BRAND.upstreamRepositoryUrl}">${BRAND.upstreamName}</a>.`,
     },
   },
 });

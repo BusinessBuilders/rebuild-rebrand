@@ -6,9 +6,9 @@ release tarballs (`.tar`, `.tar.gz`, `.tgz`) and Unity `.unitypackage` files,
 which are gzip-compressed tar archives of `<guid>/asset`, `<guid>/asset.meta`
 and `<guid>/pathname` members.
 
-REA checks file bytes regardless of the file name. A tar inventory starts
+R&R checks file bytes regardless of the file name. A tar inventory starts
 with a 512-byte ustar or GNU header with a valid checksum. For a gzip
-member (RFC 1952), REA checks the first decompressed block. A gzip stream
+member (RFC 1952), R&R checks the first decompressed block. A gzip stream
 that does not hold tar is not claimed.
 
 ## What inventory reports
@@ -21,7 +21,7 @@ value that is not UTF-8 is read as Latin-1 with a limitation giving its raw
 bytes, whether or not the header declares `hdrcharset=BINARY`; GNU tar
 writes such names without it. A named `SCHILY.xattr.*` record can contain
 arbitrary attribute bytes, as in archives written by bsdtar (libarchive).
-REA checks the record framing and skips the attribute without displaying or
+R&R checks the record framing and skips the attribute without displaying or
 restoring it. Other pax values must be UTF-8. Member contents are hashed and classified like ZIP members, so an ELF, Godot PCK or
 UnityFS member inside a tarball is named by its format.
 
@@ -52,7 +52,7 @@ and only zero bytes follow it.
 
 ## Partial, malformed and truncated archives
 
-If an uncompressed file ends inside the first 512-byte header, REA can
+If an uncompressed file ends inside the first 512-byte header, R&R can
 still identify tar once the complete dialect marker is present (263 bytes
 for ustar or 265 for GNU). Inspection reports a truncated header at offset
 0 with the available byte count and the 512 bytes required. Retrieve the
@@ -97,7 +97,7 @@ extraction never writes outside its fresh output root.
 Save the inventory to a new Evidence bundle in the current directory.
 
 ```sh
-rea inspect-artifact Pixelorama-Linux-64bit.tar.gz --detail summary \
+rebuild-rebrand inspect-artifact Pixelorama-Linux-64bit.tar.gz --detail summary \
   --evidence_output release.evidence.json --json
 ```
 
@@ -106,7 +106,7 @@ A new CLI process needs both the bundle and the record to read. Replace
 command above to page the archive and its members by logical path.
 
 ```sh
-rea inspect-analysis-view '{
+rebuild-rebrand inspect-analysis-view '{
   "source": {"kind":"evidence-file","path":"release.evidence.json","evidence_id":"PARENT_ID"},
   "view": {"kind":"inventory","collection":"occurrences","fields":["logical_path"],"offset":0,"limit":20}
 }' --json
@@ -118,7 +118,7 @@ For each subsequent page, set `offset` to the previous response's
 To extract a Unity package into a fresh output directory, run
 
 ```sh
-rea extract-artifact UniVRM-0.131.4_efd2.unitypackage --json
+rebuild-rebrand extract-artifact UniVRM-0.131.4_efd2.unitypackage --json
 ```
 
 ## Verification scope

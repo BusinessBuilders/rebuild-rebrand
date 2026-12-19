@@ -19,7 +19,7 @@ pyelftools 0.33 and Unicorn 2.1.2:
 
 ```sh
 REA_PWNTOOLS_PYTHON=/absolute/isolated-env/bin/python \
-  rea inspect-binary-layout ./selected.elf --json
+  rebuild-rebrand inspect-binary-layout ./selected.elf --json
 ```
 
 ```json
@@ -29,10 +29,10 @@ REA_PWNTOOLS_PYTHON=/absolute/isolated-env/bin/python \
 }
 ```
 
-REA never installs Python, packages or GDB, changes a user init file, launches
+R&R never installs Python, packages or GDB, changes a user init file, launches
 the selected object as a host process, or requests runtime library resolution. The Python process
 uses isolated mode and an owned cache. Exact upstream profiles are recorded in
-[upstream provenance](https://github.com/morluto/rea/blob/main/third_party/pwntools/README.md).
+[upstream provenance](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/third_party/pwntools/README.md).
 
 The adapter skips pwntools kernel configuration and version discovery: those
 memory-content scans supply none of this report's fields. Ordinary `IKCFG_ST`
@@ -98,7 +98,7 @@ compressed file bytes. Other compressed payload sections remain opaque.
   maps are derived convenience views and may collapse aliases. PLT inference
   can emulate selected instructions in Unicorn; its outputs are static candidates.
   Each PLT section (`.plt`, `.plt.got`, `.plt.sec`, `.MIPS.stubs`) uses its
-  own Unicorn instance with a 1 GiB virtual map. REA releases each instance
+  own Unicorn instance with a 1 GiB virtual map. R&R releases each instance
   before the next section. The tested CET x86-64 images used about 1.1 GiB of
   address space during PLT emulation and fit within the default limit. Under
   a tighter `address_space_bytes`, upstream skips the remaining PLT sections
@@ -153,7 +153,7 @@ a caller-configured `StdioClientTransport({ maxBufferSize: ... })` and a matchin
 server `REA_MCP_MAX_RESPONSE_BYTES`. See [MCP delivery budgets](../../reference/mcp-contracts.md#tool-results).
 These settings affect delivery, not decoder coverage or limits. The large
 extended-index verification uses 256 MiB and an explicit five-minute request
-timeout in its separate opt-in MCP lane. REA does not silently truncate the result. Python lowers resource soft limits to the selected policy: defaults are 3 GiB
+timeout in its separate opt-in MCP lane. R&R does not silently truncate the result. Python lowers resource soft limits to the selected policy: defaults are 3 GiB
 virtual address space, 30 CPU seconds and 64 MiB file output. Inherited tighter soft/hard limits are
 retained, and the effective values are returned in the result limitations. Virtual address space is not RSS;
 Unicorn needs a large virtual map. Limits fail with no partial success, except
@@ -175,7 +175,7 @@ Memory allocation failures use `resource_constraint`, with effective resource
 limits (or an explicit unknown) and memory-specific recovery guidance. A
 MemoryError alone does not establish the exact failed allocation or that a
 particular budget was exhausted. Invalid undersized symbol entries are rejected
-before REA reports source ranges for them.
+before R&R reports source ranges for them.
 The bridge reserves 1 MiB to report allocation failures. If even error reporting
 or serialization fails with MemoryError, its reserved exit status preserves the
 resource classification with unknown effective limits.
@@ -199,14 +199,14 @@ first NUL, with any padding still represented by the original segment range.
 ## Ghidra process failures
 
 When output from the failing Ghidra startup or operation reports
-`java.lang.OutOfMemoryError`, REA returns `resource_constraint`. Java heap or GC
+`java.lang.OutOfMemoryError`, R&R returns `resource_constraint`. Java heap or GC
 overhead exhaustion includes heap-specific recovery advice. Metaspace and array
 size failures do not recommend increasing the heap; native-thread exhaustion is
 reported as a capacity constraint with unknown limits.
 
-`configured_jvm_max_heap` records the explicit `-Xmx` value selected by REA's
+`configured_jvm_max_heap` records the explicit `-Xmx` value selected by R&R's
 launch builder, and `configured_jvm_max_heap_source` names the setting that
-selected it: `GHIDRA_HEADLESS_MAXMEM`, `GHIDRA_MAXMEM`, or `default` for REA's
+selected it: `GHIDRA_HEADLESS_MAXMEM`, `GHIDRA_MAXMEM`, or `default` for R&R's
 `2G`. It is a configuration fact, not measured memory use or proof of
 the effective JVM limit; JVM environment options may affect that limit.
 When a Windows script wrapper selects the JVM, both values remain unknown.
@@ -225,18 +225,18 @@ the session until release succeeds.
 
 A kernel or container OOM killer ends Ghidra with `SIGKILL` and prints no
 `OutOfMemoryError`. When a process or protocol failure records
-`exit_signal: "SIGKILL"` and no `stop_requested`, REA reports the signal
-instead of generic `rea doctor` advice. The process supervisor records
-`stop_requested: true` once REA begins stopping Ghidra, before it sends any
-signal, so REA's own SIGKILL is never reported as an outside kill.
+`exit_signal: "SIGKILL"` and no `stop_requested`, R&R reports the signal
+instead of generic `rebuild-rebrand doctor` advice. The process supervisor records
+`stop_requested: true` once R&R begins stopping Ghidra, before it sends any
+signal, so R&R's own SIGKILL is never reported as an outside kill.
 
-On Linux with cgroup v2, REA also reads its own cgroup's `memory.events` before
+On Linux with cgroup v2, R&R also reads its own cgroup's `memory.events` before
 launch and again after the kill, locating the group through the cgroup2 mount
 in `/proc/self/mountinfo`. `memory_cgroup` records the group path,
-`oom_kill_before`, `oom_kill_after` and `memory_max`. If the count rose, REA
+`oom_kill_before`, `oom_kill_after` and `memory_max`. If the count rose, R&R
 returns `resource_constraint` with `resource: "memory"` and `cgroup_memory_max`
-in `reported_limits`. The count covers every process in REA's cgroup and its
-child groups, which can include processes outside REA's process tree when the
+in `reported_limits`. The count covers every process in R&R's cgroup and its
+child groups, which can include processes outside R&R's process tree when the
 group is shared, so a rise shows that the kernel OOM killer ended a process in
 that cgroup or a child group, not which process it chose. `memory_max` is the
 limit in bytes, `"max"` when the group sets none, or `null` when it could not be
@@ -295,7 +295,7 @@ in the file. Import rows carry `iat_va` beside `iat_rva`. Export rows keep
 PE32+ file without an active target, native engine, Python, or Windows SDK:
 
 ```sh
-rea inspect-pe-resources ./selected.exe --json
+rebuild-rebrand inspect-pe-resources ./selected.exe --json
 ```
 
 ```json
@@ -323,7 +323,7 @@ numeric IDs are distinct from UTF-16 names, whose original bytes are also
 reported. Directory headers, entries, data entries and payloads retain original
 file offsets and lengths. Each opaque payload has its own SHA-256; code page and
 reserved data-entry fields are preserved. The complete inventory requires
-numeric IDs to appear in ascending order within each directory. REA inventories
+numeric IDs to appear in ascending order within each directory. R&R inventories
 named siblings in their stored order and identifies names by their exact UTF-16
 bytes. Named-entry ordering varies across producers.
 
@@ -375,8 +375,8 @@ normalization remains lexical and does not probe source-discovered paths.
 without an analysis engine, execution, extraction or network access.
 
 ```sh
-rea inspect-byte-entropy ./firmware.bin --block-size 4096 --json
-rea inspect-byte-entropy ./firmware.bin --offset 4096 --length 65536 --json
+rebuild-rebrand inspect-byte-entropy ./firmware.bin --block-size 4096 --json
+rebuild-rebrand inspect-byte-entropy ./firmware.bin --offset 4096 --length 65536 --json
 ```
 
 ```json
@@ -486,9 +486,9 @@ local regular file, including one no format route recognizes, without a
 provider session, an analysis engine, execution or network access.
 
 ```sh
-rea inspect-file-strings ./unknown.dat --json
-rea inspect-file-strings ./unknown.dat --encodings utf-16be --min-length 8 --json
-rea inspect-file-strings ./firmware.bin --offset 4096 --length 65536 --json
+rebuild-rebrand inspect-file-strings ./unknown.dat --json
+rebuild-rebrand inspect-file-strings ./unknown.dat --encodings utf-16be --min-length 8 --json
+rebuild-rebrand inspect-file-strings ./firmware.bin --offset 4096 --length 65536 --json
 ```
 
 ```json
@@ -580,7 +580,7 @@ explicit PE or ELF image on any supported host, without an active target,
 native engine, `objdump` or Windows SDK:
 
 ```sh
-rea inspect-native-exports ./runtimes/linux-x64/native/libexample.so --json
+rebuild-rebrand inspect-native-exports ./runtimes/linux-x64/native/libexample.so --json
 ```
 
 ```json
@@ -643,7 +643,7 @@ does not make a partial source complete. Retained views never reopen the file.
 The CLI uses the same projector and requires a durable bundle for an explicit summary:
 
 ```sh
-rea inspect-native-exports ./libexample.so --detail summary --evidence_output ./exports.bundle.json --json
+rebuild-rebrand inspect-native-exports ./libexample.so --detail summary --evidence_output ./exports.bundle.json --json
 # Pass the summary's parent ID and the same view as JSON to inspect-analysis-view,
 # together with --evidence-bundle ./exports.bundle.json.
 ```
@@ -743,7 +743,7 @@ image on any supported host, without executing it, invoking the dynamic
 loader, or opening a disassembler:
 
 ```sh
-rea inspect-elf-dependencies ./program --json
+rebuild-rebrand inspect-elf-dependencies ./program --json
 ```
 
 It reports needed libraries, search paths, symbol versions and versioned

@@ -7,7 +7,7 @@ contents inventory. It does not install the extension, execute anything in it,
 or contact a marketplace.
 
 ```bash
-rea inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --json
+rebuild-rebrand inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --json
 ```
 
 ## Delivery budget
@@ -37,7 +37,7 @@ summary directly. For explicit CLI summary delivery, combine `--detail summary`
 with `--evidence_output` to save the complete report as a bundle.
 
 ```sh
-rea inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --detail summary --evidence_output /absolute/path/vsix.json --json
+rebuild-rebrand inspect-vsix-package /absolute/path/to/demo.hello-1.2.3.vsix --detail summary --evidence_output /absolute/path/vsix.json --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -81,7 +81,7 @@ whitespace. For an exact `%key%` title, `default_title` records the matching
 default string from `extension/package.nls.json` when available within the
 manifest budget. A title such as `" %key% "` stays literal.
 
-If `default_title` is missing, check `limitations`. REA applies
+If `default_title` is missing, check `limitations`. R&R applies
 `max_manifest_bytes` separately to reading the default catalog and to the
 combined JSON string sizes of the titles it returns. Each use of a translation
 counts again. For example, suppose two commands share the only catalog

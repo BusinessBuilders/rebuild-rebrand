@@ -27,9 +27,9 @@ The CLI returns an Evidence record. Read
 starting analysis. For example, with `jq`:
 
 ```sh
-rea export-web-scripts /analysis/capture.json /analysis/exported-scripts --json > export.json &&
+rebuild-rebrand export-web-scripts /analysis/capture.json /analysis/exported-scripts --json > export.json &&
   input=$(jq -er '.normalized_result.analysis_input.input_path // empty' export.json) &&
-  rea analyze-javascript-application "$input" --json
+  rebuild-rebrand analyze-javascript-application "$input" --json
 ```
 
 If no scripts were exported, `normalized_result.analysis_input` is null
@@ -44,7 +44,7 @@ non-null `analysis_input` directly to `analyze_javascript_application`.
 
 The parent directory must exist. Use a new directory for each capture; an
 existing directory or symlink is rejected without overwriting its contents.
-REA creates private output, verifies every written file by digest and durable
+R&R creates private output, verifies every written file by digest and durable
 readback, and removes its own partial output on failure or cancellation.
 A failed rollback reports residual paths.
 
@@ -112,6 +112,6 @@ identities and authorities remain separate.
 `npm run verify:browser:scripts` exercises active capture, exact source export,
 manifest readback, query variants, and relative-module analysis through a real
 browser, CLI, and stdio MCP. Set `REA_BROWSER_EXECUTABLE` to an installed
-Chrome-family browser. The verifier accepts an optional installed REA entrypoint
+Chrome-family browser. The verifier accepts an optional installed R&R entrypoint
 argument for package verification. `npm run verify:browser` additionally covers
 passive `inspect_web_page` export through both public adapters.

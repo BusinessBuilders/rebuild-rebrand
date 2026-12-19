@@ -1,6 +1,6 @@
 # UF2 and DfuSe images
 
-REA inventories UF2 (Microsoft's USB Flashing Format) and DfuSe (ST's DFU
+R&R inventories UF2 (Microsoft's USB Flashing Format) and DfuSe (ST's DFU
 update container, `.dfu`) files through `inspect-artifact` /
 `inspect_artifact`, and materializes their decoded bytes through
 `extract-artifact` / `extract_artifact`. UF2 is the drag-and-drop format of the
@@ -8,9 +8,9 @@ RP2040 and RP2350 bootloaders, of TinyUF2 on ESP32-S2 and ESP32-S3, and of
 `esptool merge-bin --format uf2`. Decoding is static and needs no external tool.
 
 ```sh
-rea inspect-artifact ./firmware.uf2 --json
-rea inspect-artifact ./firmware.dfu --detail summary --evidence_output evidence.json --json
-rea extract-artifact ./firmware.uf2 --json
+rebuild-rebrand inspect-artifact ./firmware.uf2 --json
+rebuild-rebrand inspect-artifact ./firmware.dfu --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact ./firmware.uf2 --json
 ```
 
 For MCP, open the file with `open_binary`, then call `inspect_artifact`. Summary
@@ -56,7 +56,7 @@ inspection and extraction report `truncated` with `available_bytes` and
 - Below 27 bytes, the file ends immediately after `DfuSe` or has version 1
   after that signature. The minimum is 27 bytes.
 - At 27 bytes or more, the file starts with `DfuSe` and version 1, lacks a
-  valid suffix and ends before `DFUImageSize`. REA reports the declared size
+  valid suffix and ends before `DFUImageSize`. R&R reports the declared size
   as `required_bytes`.
 
 When a producer excludes the suffix from `DFUImageSize`, the complete file
@@ -81,7 +81,7 @@ Region `format_metadata` (`uf2-region`) records `family_id` (or `null`),
 `first_file_block`/`last_file_block`. These are the lowest and highest zero-based
 file positions of contributing blocks. Blocks in between can belong to another
 region or family. The UF2 block numbers can also differ from file order.
-`family_name` is REA's
+`family_name` is R&R's
 label, not file content. It comes from a small table copied from Microsoft's
 `uf2families.json` at commit
 [`cf3bd7f9`](https://github.com/microsoft/uf2/blob/cf3bd7f9c274b949528f8cd6a19eef2502a687d2/utils/uf2families.json),
@@ -113,14 +113,14 @@ Root `format_metadata` (`uf2`) records:
 Numbering is grouped by familyID because a bootloader ignores every field of
 another family's block, including its numbering. For example, esptool numbers
 each merged input file from 0, so inputs with equal block counts share a group.
-REA counts a number sent twice to the same address once for coverage. If some
+R&R counts a number sent twice to the same address once for coverage. If some
 numbers appear at more addresses than others, a copy may have lost a block.
 Coverage is then unknown and a limitation names the group.
 
 Complete coverage describes the captured blocks. Even when every number appears
 at the same count of addresses, the original grouping can be unknown. With
 blocks numbered `0, 0, 1, 1` at four consecutive locations, either block 0 can
-pair with either block 1. REA reports one contiguous region and warns about the
+pair with either block 1. R&R reports one contiguous region and warns about the
 reuse even though `ambiguous_numbering_group_count` is zero. Check the source
 layout before treating that region as a single program. A repeated number at
 different flash addresses can also appear in a partial sequence. In that case
@@ -128,7 +128,7 @@ the warning accompanies the missing-block report.
 
 Separate numbering sequences can also share one region. For example, a
 standalone block followed by a two-block sequence at adjacent addresses gives
-one extracted file. REA names the first pair with different block counts in an
+one extracted file. R&R names the first pair with different block counts in an
 address space or standalone blocks at distinct addresses. Only nonempty,
 validly numbered main-flash payloads count for these warnings. Recognized
 RP2350-E10 preamble blocks and identical resends at the same address do not
@@ -159,7 +159,7 @@ absolute block still needs its declared block numbers.
 | File-container blocks (`0x1000`)                              | Excluded from regions; their files are not reconstructed, so coverage is unknown               |
 | MD5 (`0x4000`) and extension-tag (`0x8000`) blocks            | Counted and reported as a limitation; neither is decoded or verified                           |
 
-After recognition, REA excludes and reports individual blocks with invalid
+After recognition, R&R excludes and reports individual blocks with invalid
 framing. Each block carries its own framing and address, so its neighbours
 stay readable.
 
@@ -204,8 +204,8 @@ Producers disagree on `DFUImageSize`. UM0391 calls it the file length, and
 dfu-util's `dfuse-pack.py` writes that value since commit `ee6b393d`
 (2020-10-08). Earlier `dfuse-pack.py` and MicroPython's `tools/dfu.py`
 (checked at `cb99ca98`) write the length before the suffix, and an ST community
-report describes ST's DfuFileMgr the same way; REA has not run DfuFileMgr.
-dfu-util's own parser ignores the field. REA accepts either value and keeps the
+report describes ST's DfuFileMgr the same way; R&R has not run DfuFileMgr.
+dfu-util's own parser ignores the field. R&R accepts either value and keeps the
 declared one in `image_size`.
 
 ## DfuSe facts, limitations and failures
@@ -284,4 +284,4 @@ Inspection and extraction must return every input at its address under
 esptool's own familyID. It passed with esptool v4.12.0 and v5.6.0 on macOS. Set
 `REA_ESPTOOL_PYTHON` to a Python that runs `-m esptool`. Pico SDK, picotool,
 `uf2conv.py`, TinyUF2 and real DfuSe producers remain unverified, and no device
-accepted these files in REA's tests.
+accepted these files in R&R's tests.

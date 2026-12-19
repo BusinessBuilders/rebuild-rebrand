@@ -7,7 +7,7 @@ returns the original position and embedded source inline. It acquires no browser
 fetches no URL and executes no application code.
 
 ```bash
-rea trace-web-source-location \
+rebuild-rebrand trace-web-source-location \
   /analysis/scripts/manifest.json 0 \
   /analysis/app.js.map 'https://example.test/maps/app.js.map?v=7#context' \
   1 25 --json
@@ -47,7 +47,7 @@ Lookup follows the greatest generated position less than or equal to the
 selected point, across lines, and returns **every** segment at that position.
 It includes generated-only mappings. This follows
 [ECMA-426 GetOriginalPositions](https://tc39.es/ecma426/#sec-getoriginalpositions),
-with one-based lines in REA's public contract. A point result does not establish
+with one-based lines in R&R's public contract. A point result does not establish
 coverage of a source range, execution or UI causality.
 
 Adjacent indexed sections may contribute mappings at the same generated
@@ -91,7 +91,7 @@ removed before success is returned. Only this child's inherited `NODE_OPTIONS`
 is removed; explicit V8 flags set a 192 MiB old-generation and 8 MiB semi-space
 budget, one V8 worker and `decode_timeout_ms` (default 20000). These are the defaults: select `source_map_limits.codec_heap_mib` for a different heap request. Reported actual V8 heap limits
 are checked. These are heap limits, not an aggregate process RSS limit. When
-REA runs on Bun, the subprocess is Bun, which ignores these V8 flags: `runtime`
+R&R runs on Bun, the subprocess is Bun, which ignores these V8 flags: `runtime`
 records `id: "bun"`, the Bun version, its Node.js compatibility version and a
 null `v8_heap_limit_bytes`. On Windows, the codec's owned Job Object then
 limits its committed memory to the selected codec heap request plus a 512 MiB
@@ -131,7 +131,7 @@ Complete delivery includes raw map text and embedded source content.
 On the CLI, an over-budget result includes `delivery` information and
 a summary when that also fits. Check `delivery.retained` to see whether
 the complete record was saved. When `delivery.next` is present, pass its
-arguments to `rea inspect-analysis-view` to page the saved record.
+arguments to `rebuild-rebrand inspect-analysis-view` to page the saved record.
 `--no-retain` skips the cache write. Use `--detail complete` for the full
 inline record, or the explicit summary and bundle options below.
 
@@ -213,7 +213,7 @@ response that exceeds transport admission retains its parent and supplies a
 Both `trace_web_source_location` and `analyze_web_bundle` accept an optional
 `source_map_limits` object. Omitted fields retain the defaults above and stay
 omitted in Evidence parameters. An update applies on the next call without a
-REA restart. Failure text names the exact field, effective value, supported
+R&R restart. Failure text names the exact field, effective value, supported
 range and next action; increasing a deadline does not change any of these
 budgets.
 

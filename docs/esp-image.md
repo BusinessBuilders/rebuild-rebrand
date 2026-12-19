@@ -1,6 +1,6 @@
 # ESP images
 
-REA reads ESP32-family firmware images through `inspect-artifact` /
+R&R reads ESP32-family firmware images through `inspect-artifact` /
 `inspect_artifact` and `extract-artifact` / `extract_artifact`. OTA downloads,
 app partitions and second-stage bootloaders are all ESP images. It reads an
 ESP8266 image when the caller names the chip; see
@@ -8,9 +8,9 @@ ESP8266 image when the caller names the chip; see
 flash access is needed, and no code is run or disassembled.
 
 ```sh
-rea inspect-artifact ./firmware.bin --json
-rea inspect-artifact ./ota.bin --detail summary --evidence_output evidence.json --json
-rea extract-artifact ./firmware.bin --json
+rebuild-rebrand inspect-artifact ./firmware.bin --json
+rebuild-rebrand inspect-artifact ./ota.bin --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact ./firmware.bin --json
 ```
 
 For MCP, open the file with `open_binary`, then call `inspect_artifact`. The
@@ -20,7 +20,7 @@ summary's `root_format_metadata` holds the image facts. Use its
 
 For agent sessions, advertise the `session,artifact,application` tool families
 and keep the default `compact` input profile and `off` output profile, which
-omits output schemas; REA still validates complete results against the
+omits output schemas; R&R still validates complete results against the
 canonical contracts. Pair
 this with retained summaries and selected inventory views to limit the context
 needed for one question. See [MCP contracts](reference/mcp-contracts.md) for the profiles
@@ -34,7 +34,7 @@ headers and `docs/en/security/secure-boot-v2.rst`) and esptool v5.6.0
 ## Recognition
 
 The container format is `esp-image`. For a complete 24-byte ESP32-family
-header, REA checks the following fields regardless of the file name:
+header, R&R checks the following fields regardless of the file name:
 
 - magic `0xE9` at offset 0 and 1 to 16 segments. A count of 0 is valid but
   loads nothing, and accepting it would admit x86 programs that begin
@@ -56,7 +56,7 @@ inventory with unknown coverage and unavailable integrity checks.
 
 | Input                                               | Outcome                                                           |
 | --------------------------------------------------- | ----------------------------------------------------------------- |
-| ESP8266 image (v1 or v3): same magic, 8-byte header | Refused: "REA reads an ESP8266 image only when the caller names…" |
+| ESP8266 image (v1 or v3): same magic, 8-byte header | Refused: "R&R reads an ESP8266 image only when the caller names…" |
 | Flash-encrypted image (ciphertext)                  | Not recognized: the bytes carry no magic. Unknown, not malformed  |
 | ESP8266 v2 image (magic `0xEA`)                     | Not recognized                                                    |
 
@@ -130,7 +130,7 @@ descriptor bytes the file holds. The segment's truncation is reported as usual.
 
 If you have the ELF from the build, inspect that file separately. On MCP,
 call `inspect_artifact` with the ELF's absolute `path`. This keeps the app
-open. On the CLI, run `rea inspect-artifact ./build/app.elf --json`.
+open. On the CLI, run `rebuild-rebrand inspect-artifact ./build/app.elf --json`.
 
 Compare the ELF result's `subject.identity.sha256` with the app descriptor's
 `app_elf_sha256`. This field covers the entire ELF. The appended SHA-256
@@ -172,7 +172,7 @@ range you need. Both files remain available for extraction.
 ESP-IDF's `verify_load_addresses` rejects the image when a loaded segment is
 not entirely in the chip's DRAM, IRAM, RTC memory or SPM, or overlaps the
 bootloader's own stack, data or loader code. For example, an ESP32-C6
-segment at `0x43000000` is `loaded` here and rejected there. REA models no
+segment at `0x43000000` is `loaded` here and rejected there. R&R models no
 RAM ranges.
 
 Padding segments are inventoried and extractable, but are never load regions.
@@ -215,7 +215,7 @@ with `esp-image-signature-block` metadata:
 | `public_key_sha256`                | SHA-256 of the block's public key, the value eFuse key digests hold       |
 | `signature_status`                 | Always `unverified`                                                       |
 
-Signatures are observed, not verified: REA checks no public key, signature or
+Signatures are observed, not verified: R&R checks no public key, signature or
 eFuse. `public_key_sha256` is the digest espsecure `signature-info-v2`
 prints, so it can be compared with `espefuse summary`. An unknown version or
 `sha_version` leaves the layout-dependent fields `null`. A slot with the magic
@@ -248,14 +248,14 @@ is not applied.
 
 Undescribed bytes include other flash contents such as an app partition's
 stale data, a Secure Boot v1 signature, and the flash segments that esptool
-`--ram-only-header` writes after the checksum without counting them. REA
+`--ram-only-header` writes after the checksum without counting them. R&R
 reports their ranges and does not guess their structure. In the padding, in a
 sector without a valid block, in the sector's slack and after the sector, the
 first byte that is not erased starts a range to the end of that region. A
 slot that is neither a block nor erased is reported whole. Adjacent ranges
 are merged.
 
-A whole-flash dump whose partition table REA finds is read as an
+A whole-flash dump whose partition table R&R finds is read as an
 [ESP flash image](esp-flash-image.md). Without one, a dump of a chip whose
 bootloader is at offset 0, such as ESP32-C3 or ESP32-S3, is recognized as that
 bootloader image, and the partition table, apps and data follow as
@@ -263,7 +263,7 @@ undescribed bytes.
 
 A dump read from a later flash address, such as an ESP32 dump read from
 `0x1000` with `read-flash 0x1000 …` or `merge-bin --target-offset 0x1000`,
-opens as its bootloader image. REA says so when the file shows it: the image
+opens as its bootloader image. R&R says so when the file shows it: the image
 at file offset 0 is not an app, its chip's ROM loads the bootloader from a
 later address (`0x1000` for ESP32 and S2, `0x2000` for C5, H4, P4 and S31),
 and a partition table sits where that origin puts `0x8000` (file offset
@@ -281,19 +281,19 @@ An ESP8266 image shares the `0xE9` magic, and its 8-byte header does not name
 the chip. esptool reads such a file as an ESP8266 image for `--chip esp8266`.
 Without `--chip`, esptool v5.6.0 `image-info` falls back to ESP8266 when byte
 23 is not 0 or 1 or byte 12 is not a known chip ID (`_parse_image_info_header`
-in `cmds.py`), a guess REA does not make.
+in `cmds.py`), a guess R&R does not make.
 Name the chip with the explicit format `esp8266-image`:
 
 ```sh
-rea inspect-artifact ./0x00000.bin --target-format esp8266-image --json
-rea extract-artifact ./0x00000.bin --target-format esp8266-image --json
+rebuild-rebrand inspect-artifact ./0x00000.bin --target-format esp8266-image --json
+rebuild-rebrand extract-artifact ./0x00000.bin --target-format esp8266-image --json
 ```
 
 For MCP, pass `format: "esp8266-image"` to `open_binary`, then call
 `inspect_artifact` or `extract_artifact`. Evidence records the format as its
 subject's `format`.
 
-REA then reads the file as esptool v5.6.0's `ESP8266ROMFirmwareImage` does,
+R&R then reads the file as esptool v5.6.0's `ESP8266ROMFirmwareImage` does,
 the layout esptool calls version 1: the 8-byte header, the header-declared
 segments and the checksum. Root `format_metadata` has
 `kind: "esp8266-image"`:
@@ -311,13 +311,13 @@ ESP8266 codes `spi_size` differently (esptool `ESP8266ROM.FLASH_SIZES`):
 `6` 4 MB-c1, `8` 8 MB and `9` 16 MB. `spi_mode` and `spi_speed` use the
 ESP32-family codes. The version 1 layout has no extended header, appended
 SHA-256, descriptor or signature sector, so the metadata has no fields for
-them. REA does not identify or verify an ESP8266 digest, such as the one
+them. R&R does not identify or verify an ESP8266 digest, such as the one
 esptool appends to a version 3 image.
 
 Segments are entries named as for ESP32-family images, with
 `esp-image-segment` metadata, and compare the same way. Their
 `classification` is always `unknown`: ESP-IDF's `should_map` and
-`should_load` describe ESP32-family bootloaders, and REA models neither the
+`should_load` describe ESP32-family bootloaders, and R&R models neither the
 ESP8266 ROM bootloader nor a second-stage loader. esptool describes version 1
 segments as loaded directly by the ROM bootloader, and it writes IROM code to
 a separate file, which is raw bytes, not an image.
@@ -331,12 +331,12 @@ a separate file, which is raw bytes, not an image.
 | Fewer than 8 bytes starting with `0xE9`                                              | Refused: truncated header                                |
 | Empty input, another magic or more than 16 segments in a complete header             | Refused: malformed                                       |
 
-REA keeps the caller's choice. An ESP32-family image opened as `esp8266-image`
+R&R keeps the caller's choice. An ESP32-family image opened as `esp8266-image`
 is read in this layout, as esptool `--chip esp8266` reads it, and its extended
 header becomes the first segment header; the segment warnings then show the
 mismatch. An image from esptool `elf2image --version 3` for ESP8266 has the
 same 8-byte header with its flash segments first, and esptool v5.6.0 appends
-a SHA-256 to it. REA reports those bytes as undescribed trailing bytes, from
+a SHA-256 to it. R&R reports those bytes as undescribed trailing bytes, from
 the first byte that is not `0xFF`, because version 1 has no digest. A whole flash dump opened this way is
 read as the image at offset 0, followed by undescribed bytes.
 
@@ -369,7 +369,7 @@ and advertised schemas, including the refusal without the chip and the read
 with it.
 
 The optional real lane builds ELF files from source, converts them with
-esptool and compares REA's facts with `esptool image-info`:
+esptool and compares R&R's facts with `esptool image-info`:
 
 ```sh
 REA_RISCV_CLANG=/path/to/clang REA_RISCV_LLD=/path/to/ld.lld \
@@ -422,7 +422,7 @@ and `xtensa-esp32-elf-gcc` 14.2.0 (crosstool-NG esp-14.2.0_20251107), once
 with esptool and espsecure v5.6.0 and once with 4.12.0. All checks passed for
 all 13 images in both runs, including the ESP8266 reads. With v5.6.0 the
 complete run, including every esptool call, took 31.4 s elapsed, 23.7 s user
-CPU and 8.7 s system CPU under `/usr/bin/time -l` with the REA build cached.
+CPU and 8.7 s system CPU under `/usr/bin/time -l` with the R&R build cached.
 The largest single process peaked at a 261 MiB resident set; the combined peak
 of all processes was not measured.
 

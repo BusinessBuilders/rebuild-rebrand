@@ -3,7 +3,7 @@
 `inspect-artifact` and `extract-artifact` read a Game Boy or Game Boy Color
 cartridge ROM (`.gb`, `.gbc`) offline. The file name does not matter.
 Recognition reads the boot logo at `0x104`: at least its first 24 bytes, the
-half every boot ROM compares, must match. REA compares SHA-256 digests and
+half every boot ROM compares, must match. R&R compares SHA-256 digests and
 does not carry the logo bytes. A file shorter than `0x11C` bytes cannot
 supply those 24 bytes, so the Game Boy reader cannot recognize it.
 
@@ -13,7 +13,7 @@ For a recognized image, distinguish two kinds of short capture:
   field. The counts start at file offset zero. For example, a file ending
   at `0x140` has 320 bytes available and needs 336 to finish the header.
   Obtain the complete image before retrying.
-- With a complete header but fewer bytes than the declared ROM size, REA
+- With a complete header but fewer bytes than the declared ROM size, R&R
   returns the inventory with `unknown` coverage. `program.bin` contains
   only the bytes present in the file.
 
@@ -53,7 +53,7 @@ Root `format_metadata` (`kind: "game-boy-rom"`) holds the header at
   declare.
 - `destination_code` and `destination` (`japan`, `overseas` or null).
 - `old_licensee_code` and `new_licensee_code` (two characters at `0x144`,
-  meaningful when the old code is `0x33`). REA does not map licensee codes to
+  meaningful when the old code is `0x33`). R&R does not map licensee codes to
   publisher names.
 - `version`.
 - `header_checksum`: declared byte at `0x14D` and the value computed over
@@ -93,13 +93,13 @@ still reads the stored members, including `program.bin`, to hash them.
 ## CLI
 
 ```sh
-rea inspect-artifact ./game.gb --detail summary --evidence_output gameboy-evidence.json --json
-rea extract-artifact ./game.gbc --json
+rebuild-rebrand inspect-artifact ./game.gb --detail summary --evidence_output gameboy-evidence.json --json
+rebuild-rebrand extract-artifact ./game.gbc --json
 ```
 
 ## Opening the program image
 
-REA does not disassemble SM83 code. `raw-binary` does not admit SM83, and
+R&R does not disassemble SM83 code. `raw-binary` does not admit SM83, and
 routing a console image through an installed Ghidra language is the open
 design in [#5657](https://github.com/morluto/rea/issues/5657). Bank 0 maps at
 `0x0000..0x3FFF` and the switchable bank at `0x4000..0x7FFF`; the mapper

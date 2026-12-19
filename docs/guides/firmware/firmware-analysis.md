@@ -1,6 +1,6 @@
 # Firmware analysis
 
-REA accepts **Binwalk 3.1.x** for region inspection and **Unblob 26.6.x** for
+R&R accepts **Binwalk 3.1.x** for region inspection and **Unblob 26.6.x** for
 explicit extraction. The report parsers are verified with Binwalk 3.1.0 and
 Unblob 26.6.4. Another build on those lines is accepted, the observed version
 is reported, and a limitation records that the parser was not verified against
@@ -23,7 +23,7 @@ that ARM, Xtensa, RISC-V, MIPS32, PowerPC, and ARM64 images access. Once a firmw
 extract privileged system-register, CSR, special-register, barrier, and x86 port
 I/O instructions from disassembled procedures.
 
-On Linux, Binwalk and Unblob run as REA-owned processes and require a
+On Linux, Binwalk and Unblob run as R&R-owned processes and require a
 procps-compatible system `ps`; see the shared
 [Linux process prerequisite](../../getting-started/installation.md#linux-owned-process-prerequisite).
 
@@ -49,12 +49,12 @@ AMI NVAR chains such as `StdDefaults`, plus TianoCore EDK2 / OVMF
 `gEfiAuthenticatedVariableGuid`). An EDK2 store whose header is formatted but
 not `HEALTHY` is still walked, with a limitation saying EDK2 treats it as
 invalid. A store signature without the formatted marker is listed as rejected
-rather than counted as absence. REA does not replay EDK2 fault-tolerant writes,
+rather than counted as absence. R&R does not replay EDK2 fault-tolerant writes,
 so when an FTW queue holds records, a store interrupted mid-reclaim may be
 reported from its stale copy. The UEFI tools run independently of Binwalk and
 Unblob. FFS file and section discovery applies to FFS2 and FFS3 volumes.
 Volumes with other file-system GUIDs retain their header and extent, with the
-body reported as unparsed. REA checks the volume header and block map against
+body reported as unparsed. R&R checks the volume header and block map against
 the declared volume extent. FFS traversal accounts for volume extensions and
 retains later files when the observed header or state establishes the next
 file boundary. Otherwise the remaining bytes stay unparsed. Malformed FV extension
@@ -67,9 +67,9 @@ says its body is not yet valid. Those bodies produce a gap while later files
 remain selectable.
 
 ```sh
-rea inspect-uefi-firmware /path/to/flash.bin --json
-rea inspect-uefi-nvram /path/to/flash.bin --json
-rea extract-uefi-firmware /path/to/flash.bin /path/to/new-output \
+rebuild-rebrand inspect-uefi-firmware /path/to/flash.bin --json
+rebuild-rebrand inspect-uefi-nvram /path/to/flash.bin --json
+rebuild-rebrand extract-uefi-firmware /path/to/flash.bin /path/to/new-output \
   --volume-offset 4096 --source-stream flash --json
 ```
 
@@ -256,7 +256,7 @@ export REA_BINWALK_COMMAND=/absolute/path/to/binwalk
 export REA_UNBLOB_COMMAND=/absolute/path/to/unblob
 ```
 
-REA does not install these tools, their dependencies or system packages. It
+R&R does not install these tools, their dependencies or system packages. It
 checks the tool's `--version` banner when executing a request. Binwalk must
 print `binwalk <version>` and Unblob must print the version alone. Inspection and
 extraction have independent prerequisites; one does not require the other.
@@ -264,12 +264,12 @@ Capability discovery recommends `REA_BINWALK_COMMAND` for missing inspection
 and `REA_UNBLOB_COMMAND` for missing extraction. Configuring the other engine
 does not enable the unavailable operation.
 Both require util-linux `prlimit`, normally `/usr/bin/prlimit`; override its
-absolute path with `REA_FIRMWARE_PRLIMIT_COMMAND` if needed. `rea doctor` does
+absolute path with `REA_FIRMWARE_PRLIMIT_COMMAND` if needed. `rebuild-rebrand doctor` does
 not currently inspect firmware readiness. Engine selection/version checks run
 when the firmware operation is requested; successful general doctor checks do
 not establish firmware tool or external-extractor availability.
 
-REA retains at most 8 MiB of combined stdout and stderr per command. Exceeding
+R&R retains at most 8 MiB of combined stdout and stderr per command. Exceeding
 that diagnostic budget stops analysis with an explicit truncated-output error;
 child process limits do not bound parent-side pipe retention. Completed commands
 drain their output streams before recording diagnostics. Failed worker cleanup
@@ -278,7 +278,7 @@ retains the worker and workspace for retry before another request or at shutdown
 Unblob needs the external extractor for the selected format on its inherited
 `PATH`: for example, `debugfs` for ext2/ext3/ext4. Its default Landlock sandbox
 and skip rules stay enabled. Sandbox startup failures remain actionable errors;
-REA does not retry with `--no-sandbox`. Missing extractors reported in a valid
+R&R does not retry with `--no-sandbox`. Missing extractors reported in a valid
 analysis report retain partial results and dependency names inline.
 
 Upstream sources are preserved unmodified as optional pinned submodules:
@@ -287,14 +287,14 @@ Upstream sources are preserved unmodified as optional pinned submodules:
 git submodule update --init third_party/binwalk third_party/unblob
 ```
 
-Normal REA builds and npm packages do not include or build these sources or
-engine binaries. See [upstream provenance](https://github.com/morluto/rea/blob/main/third_party/README.md).
+Normal R&R builds and npm packages do not include or build these sources or
+engine binaries. See [upstream provenance](https://github.com/BusinessBuilders/rebuild-rebrand/blob/main/third_party/README.md).
 
 ### Windows submodule checkout
 
 On Windows, the Unblob checkout stops with `error: invalid path`. Several
 upstream test fixture names under `tests/integration/` contain characters,
-trailing dots, or trailing spaces that NTFS does not allow; REA does not use
+trailing dots, or trailing spaces that NTFS does not allow; R&R does not use
 those fixtures. Keep the clone, exclude that directory, and retry from the
 repository root in PowerShell:
 
@@ -312,7 +312,7 @@ Unblob submodule. In Git Bash, prefix the `sparse-checkout` command with
 Windows path.
 
 The extraction destination must be absent with an existing writable parent.
-REA checks that selection before starting an engine and still acquires it
+R&R checks that selection before starting an engine and still acquires it
 exclusively during publication. Invalid sources and destinations identify the
 caller argument; failures inside an acquired workspace keep their own cause.
 Published file `relative_path` preserves producer spelling for lineage; `path`
@@ -322,15 +322,15 @@ name bytes in hexadecimal instead of silently omitting the entry.
 Unpublished symlinks retain the extracted tree's target bytes in lowercase
 `link_target_hex`; `link_target` is null when those bytes are not valid UTF-8.
 Older retained Evidence may omit the hexadecimal field. Unblob may have rewritten
-the target before REA observed it, so these bytes are not necessarily those stored
+the target before R&R observed it, so these bytes are not necessarily those stored
 in the firmware image.
 
 ## CLI and MCP
 
 ```sh
-rea inspect-firmware-regions /path/to/firmware.bin
-rea extract-firmware /path/to/firmware.bin /path/to/new-output
-rea extract-firmware /path/to/firmware.bin /path/to/selected-output \
+rebuild-rebrand inspect-firmware-regions /path/to/firmware.bin
+rebuild-rebrand extract-firmware /path/to/firmware.bin /path/to/new-output
+rebuild-rebrand extract-firmware /path/to/firmware.bin /path/to/selected-output \
   --offset 64 --length 4096 --max-depth 3
 ```
 
@@ -370,7 +370,7 @@ build's source revision, so that field remains unknown.
   a valid partition, encryption or runtime behavior.
 - Extraction returns regular file paths, independently verified SHA-256 values,
   producer hashes when available, chunks, diagnostics and task derivations.
-  Unblob's task report is unordered; REA resolves relationships by paths and
+  Unblob's task report is unordered; R&R resolves relationships by paths and
   blob IDs. Logical references use `$input`, `$output`, or `$output/<relative-path>`
   so a real file named `$input` stays distinct from the original input.
   Chunk offsets belong to the task's input file. Only chunks in the
@@ -407,7 +407,7 @@ build's source revision, so that field remains unknown.
   child rather than repeating the same extraction with unchanged handlers.
   Inspection requires separately configured Binwalk (`REA_BINWALK_COMMAND`);
   without it, the inspection step is unavailable and the region remains unexamined. A listed gap does not
-  mean the target is corrupt or that a retained region is empty; REA installs
+  mean the target is corrupt or that a retained region is empty; R&R installs
   nothing.
 - The destination must be absent, absolute, with an existing parent. Publication
   uses exclusive, symlink-resistant writes and durable digest readback. Existing
@@ -473,7 +473,7 @@ and hardware runtime capture are outside their scope.
   oversized reports fail without repairing or truncating producer data.
   Exit status 0 is not an empty result: a missing, empty, malformed or
   oversized report fails with `unreadable_output`, its `report_state`, the
-  command, exit status and captured output. REA does not retry automatically.
+  command, exit status and captured output. R&R does not retry automatically.
   Diagnostic output is bounded with exact captured byte counts.
 - Default staging budget: **256 MiB** and **10,000 entries**, configurable using
   `max_output_bytes` / `max_output_files` (CLI `--max-output-bytes` /
@@ -544,7 +544,7 @@ classified segments, checksum and SHA-256 results, descriptor and Secure Boot
 v2 signature blocks. `extract-artifact` / `extract_artifact` writes one file
 per segment and signature block. For an ESP8266 image, name the chip with
 `--target-format esp8266-image` or `open_binary` `format: "esp8266-image"`;
-REA reads its header, segments and checksum, and never detects one, because
+R&R reads its header, segments and checksum, and never detects one, because
 it shares the ESP32 magic. Reading is portable and needs no external tool.
 See [ESP images](../../esp-image.md).
 
@@ -561,7 +561,7 @@ does not start at flash address 0, select `esp-flash-image` with
 
 ## Inspect extracted devicetrees
 
-Use [`inspect_devicetree`](../../devicetree.md) / `rea inspect-devicetree` on an
+Use [`inspect_devicetree`](../../devicetree.md) / `rebuild-rebrand inspect-devicetree` on an
 extracted DTB for its node/property tree, reservations, hardware summary and
 selected phandle relationships. Inspection supports FDT v16, v17 and later
 versions backwards compatible with v17. It is portable and requires no external
@@ -608,14 +608,14 @@ for header facts, operation types, limits and verification scope.
 
 ## Inventory Android dynamic partitions
 
-Run `rea inspect-artifact super.img --json` or call `inspect_artifact` in
-an MCP session opened on the image. REA reads AOSP logical partition metadata
+Run `rebuild-rebrand inspect-artifact super.img --json` or call `inspect_artifact` in
+an MCP session opened on the image. R&R reads AOSP logical partition metadata
 versions 10.0–10.2 from raw super images and metadata-only templates such as
 `super_empty.img`. For a sparse super image, first use the Android sparse
 image reader's `extract-artifact` workflow and then inspect `image.raw`.
 
-REA reads the 52-byte geometry structure at offset 4096 in a raw image
-and tries the backup at 8192 if the primary fails. A metadata-only template
+R&R reads the 52-byte geometry structure at offset 4096 in a raw image
+and reads the backup at 8192 if the primary fails. A metadata-only template
 has one geometry structure at offset 0. If a raw capture ends just after
 the four-byte primary geometry magic, inspection fails before it can list
 partitions. The error describes both failed copies. Its `details` identify
@@ -635,7 +635,7 @@ slot. The runtime slot remains unknown.
 Each partition records its stored name, attributes, group, and ordered linear
 or zero extents. Group and device flags preserve the retrofit slot-suffix
 declarations alongside the stored names. Undecodable group or device names
-are preserved as hex bytes. REA checks extent lengths against the logical
+are preserved as hex bytes. R&R checks extent lengths against the logical
 block size and counts linear extent bytes toward each group's capacity.
 
 Linear extents report a device-relative physical offset and the availability
@@ -651,9 +651,9 @@ across inspected copies. The supported maxima are eight slots, 8 MiB, and
 slots of a raw image. If the record budget stops a later slot, the operation
 reports a retryable limit failure and partial Evidence with the verified slots
 and unknown coverage for the remainder. MCP can retain and page this Evidence.
-The limits bound metadata work. REA hashes the entire carrier before reader
+The limits bound metadata work. R&R hashes the entire carrier before reader
 admission and makes another full pass to validate its identity before releasing
-partial Evidence. If that pass fails, REA withholds the Evidence and reports
+partial Evidence. If that pass fails, R&R withholds the Evidence and reports
 the record limit as a secondary diagnostic.
 Partition extraction, EROFS and ext4 decoding, companion-device contents, and
 AVB verification are outside this inventory.

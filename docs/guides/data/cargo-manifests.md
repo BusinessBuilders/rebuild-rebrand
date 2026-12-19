@@ -18,14 +18,14 @@ This version deliberately stops at a single manifest:
   evaluated for the current host.
 
 If a dependency table specifies no version, `path`, `git` or `workspace` source,
-REA reports `invalid-dependency-declaration` and skips that dependency.
+R&R reports `invalid-dependency-declaration` and skips that dependency.
 
 ## Declaration shape
 
 The inventory includes defaults. For example, `serde = "1"` yields
 `default_features: true`, `optional: false` and `registry: null`. For
 `serde = { workspace = true }`, the `default_features` key is still present
-with a value of `null` because REA does not resolve workspace inheritance.
+with a value of `null` because R&R does not resolve workspace inheritance.
 
 | fact               | meaning                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,7 @@ with a value of `null` because REA does not resolve workspace inheritance.
 
 [Cargo](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-dependencies-table)
 allows a member to inherit a dependency with `workspace = true, optional = true`,
-but not to set `optional = true` in `[workspace.dependencies]` itself. REA keeps
+but not to set `optional = true` in `[workspace.dependencies]` itself. R&R keeps
 the declaration and reports `invalid-dependency-declaration` at its source pointer.
 
 For editions through 2021, the legacy `[project]` table also declares a package.
@@ -59,7 +59,7 @@ stays unknown while that diagnostic is present.
 
 For [edition 2024 or later](https://doc.rust-lang.org/edition-guide/rust-2024/cargo-table-key-names.html),
 Cargo rejects `dev_dependencies` and `build_dependencies`, including in
-target-specific tables. REA keeps the declarations and records an
+target-specific tables. R&R keeps the declarations and records an
 `invalid-dependency-table` diagnostic at the original table's pointer.
 Earlier editions can still use the underscore spellings; an inherited or
 unknown package edition does not establish that the spelling is invalid.
@@ -74,7 +74,7 @@ The report always spells the dependency field `default_features`. In
 edition. If both spellings appear, the hyphenated value takes precedence
 even when the legacy key triggers `invalid-dependency-declaration`.
 
-For `[workspace.dependencies]`, REA does not apply the root package's
+For `[workspace.dependencies]`, R&R does not apply the root package's
 edition to this spelling. The same legacy declaration returns `false`
 without an edition warning even when the root package uses edition 2024.
 
@@ -83,7 +83,7 @@ without an edition warning even when the root package uses edition 2024.
 diagnostic was recorded.
 
 Check `diagnostics` for `unsupported-manifest-form` at `/patch` or `/replace`.
-REA leaves those source overrides out of the inventory and marks coverage
+R&R leaves those source overrides out of the inventory and marks coverage
 partial. For example, if `[dependencies]` declares `helper = "1"` and
 `[patch.crates-io]` points `helper` at a Git repository, the dependency row
 still describes the registry declaration. Read the override in the supplied

@@ -6,7 +6,7 @@ reports the SysV ar container, parsed control identity and relationships, which
 maintainer scripts are present, and a bounded data.tar file inventory.
 
 ```bash
-rea inspect-deb-package /absolute/path/to/hello_2.03-1_all.deb --json
+rebuild-rebrand inspect-deb-package /absolute/path/to/hello_2.03-1_all.deb --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP

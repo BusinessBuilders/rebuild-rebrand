@@ -1,6 +1,6 @@
 # Desktop application export
 
-`rea export-desktop-application <capture-folder> <directory>` turns a folder
+`rebuild-rebrand export-desktop-application <capture-folder> <directory>` turns a folder
 written by [desktop application capture](desktop-application-capture.md) into an
 agentenv bundle holding one computer app environment: the real application,
 installed from the distribution archive, its vendor's apt repository or the
@@ -9,7 +9,7 @@ at boot, seeded with the user's state and serving that state through agentenv's
 data operations.
 
 ```sh
-rea export-desktop-application ./mousepad-capture ./mousepad-bundle
+rebuild-rebrand export-desktop-application ./mousepad-capture ./mousepad-bundle
 agent-env run ./mousepad-bundle --dry-run
 ```
 
@@ -20,7 +20,7 @@ part (`org.xfce.mousepad` gives `mousepad`), or else the whole id without a
 trailing version (`glabels-3.0` gives `glabels`), with an `app-` prefix when
 that name would not be a portable bundle name (for example all digits). The
 output directory must be new or empty. `--task` adds a task an agent wrote for
-the capture, once REA has validated it against the capture; repeat it for
+the capture, once R&R has validated it against the capture; repeat it for
 several tasks, each checked at its own end checkpoint, which
 `--task-end NAME=CHECKPOINT` names; see
 [desktop application tasks](desktop-application-tasks.md#several-tasks). `--package-url`
@@ -74,7 +74,7 @@ bundle remains usable.
 | `envs/<name>/apt-keys/`           | The signing key of each vendor apt repository the app installs from                                |
 | `envs/<name>/install-package.sh`  | With `--package-url`: the run script that installs the downloaded package with dpkg                |
 | `envs/<name>/install-download.sh` | With `--download-install`: the run script that unpacks the downloaded AppImage or tarball          |
-| `envs/<name>/applications/`       | With a tarball's `--download-install`: the desktop entry REA wrote for its program                 |
+| `envs/<name>/applications/`       | With a tarball's `--download-install`: the desktop entry R&R wrote for its program                 |
 | `tasks/smoke.json`                | A task that deploys the app                                                                        |
 | `tasks/<task>.json`               | With `--task`: each of the agent's tasks, its verifier in `artifacts/` and the eval in `evals/`    |
 | `README.md`                       | What was exported, from which capture, and what to keep in mind                                    |
@@ -272,7 +272,7 @@ can change how the app starts. A seeded LibreOffice profile's
 `registrymodifications.xcu` ships without its `RecoveryList` items, which
 LibreOffice writes for the documents it has open and which would start the
 bundle into document recovery instead of its window; a limitation and the
-README name the file. REA finds the items with its XML parser, as `item`
+README name the file. R&R finds the items with its XML parser, as `item`
 elements whose `oor:path` is `/org.openoffice.Office.Recovery/RecoveryList`
 however the tags are spelled, and cuts exactly those elements, so text in a
 comment or CDATA and every other byte stay as captured. A registry that is
@@ -346,7 +346,7 @@ A withheld file larger than 48 KiB is refused, since its base64 must fit one
 environment variable. `--withheld-copy <folder>` copies the withheld files,
 as captured, into a new or empty folder outside the bundle. The result lists
 them as `withheld_files`, each with its `setting`, `variable` and `handle`.
-REA resolves both destinations before writing either. A path that cannot be
+R&R resolves both destinations before writing either. A path that cannot be
 resolved, including a dangling link, is refused; the copy and bundle cannot
 contain one another, including through symbolic links.
 
@@ -453,8 +453,8 @@ use. Capture it with `--package-file` naming that file (see
 can download that same file from:
 
 ```sh
-rea capture-desktop-application --executable varicad --package-file ~/Downloads/varicad2026-en_2.03_amd64.deb --output ./varicad-capture
-rea export-desktop-application ./varicad-capture ./varicad-bundle --package-url https://files.example.com/varicad2026-en_2.03_amd64.deb
+rebuild-rebrand capture-desktop-application --executable varicad --package-file ~/Downloads/varicad2026-en_2.03_amd64.deb --output ./varicad-capture
+rebuild-rebrand export-desktop-application ./varicad-capture ./varicad-bundle --package-url https://files.example.com/varicad2026-en_2.03_amd64.deb
 ```
 
 The class then declares, beside `Packages`:
@@ -564,13 +564,13 @@ The views follow the [state view](desktop-application-state.md)'s formats and
 shapes: SQLite tables (at most 64 ordinary tables, `tables_truncated` past
 that, and per table `columns`, `primary_key`, at most 500 `rows` and
 `truncated`, with blobs, unsafe integers and text that is not UTF-8 tagged as
-REA tags them), JSON, XML as `{root, truncated}` with REA's node, depth and
+R&R tags them), JSON, XML as `{root, truncated}` with R&R's node, depth and
 whitespace rules and its `doctype` when the document declares one, key file
 groups, text as
 `{lines, line_count, truncated}` split on `\n` and `\r\n`, and zip archives
 as their entries, read with Python's `zipfile` from the file in place, with
-REA's entry, size, compression ratio and archive limits and its wording for an
-entry it does not read. The module reads the central directory itself, as REA
+R&R's entry, size, compression ratio and archive limits and its wording for an
+entry it does not read. The module reads the central directory itself, as R&R
 does, and shows `zipfile` only the records it lists, reading each entry in
 bounded chunks no further than a byte past its declared size. The reader
 follows a Zip64 locator to the complete end-record span and skips its
@@ -578,11 +578,11 @@ extension bytes before passing the bounded directory to `zipfile`.
 A gzip file is
 the view of the document inside it, with `"compression": "gzip"` beside its
 format, decompressed with Python's `zlib` within the same entry size and ratio
-limits, its members joined as REA joins them. A JSON file
+limits, its members joined as R&R joins them. A JSON file
 holding a number JavaScript cannot read exactly, such as an integer above 2^53,
 or whose retained value nests more than 500 levels deep, gets an `error` instead of a view, as in
-REA. Duplicate keys keep their last value before the depth check. Text that is not one JSON
-document, such as JSON Lines, stays text. Format detection follows REA's
+R&R. Duplicate keys keep their last value before the depth check. Text that is not one JSON
+document, such as JSON Lines, stays text. Format detection follows R&R's
 rules. Files larger than 64 MiB get an `error` instead of a view
 and are not read. The selected `file_bytes` also applies to scrubbed seed task
 views before admission, independently of how much seed data the export can
@@ -590,7 +590,7 @@ copy. SQLite table views have a shared `sqlite_view_bytes` allowance, default
 16 MiB of compact UTF-8 JSON per table, checked before retaining each row.
 An oversized table keeps its error while other tables remain readable. Raising
 this view allowance does not raise the independent 16 MiB native SQLite
-value/record limit or REA worker reply limit; worker facts include additional
+value/record limit or R&R worker reply limit; worker facts include additional
 schema and typed-cell metadata and may be refused earlier. The TypeScript
 and exported Python readers count their respective native compact JSON encodings;
 float and exponent spelling can make their exact byte thresholds differ even
@@ -599,21 +599,21 @@ strings in bounded chunks before retention.
 Exported SQLite readers require Python 3.11 or later for the native connection limits; the
 AgentEnv compatibility workflow uses Python 3.12.
 XML is read with Python's `expat` twice: with namespace
-processing, which refuses what REA's parser refuses, such as an undeclared
+processing, which refuses what R&R's parser refuses, such as an undeclared
 prefix, then without it, so element and attribute names keep the prefixes the
-document spells and namespace declarations stay attributes, as in REA's view;
-text splits into nodes where REA's splits it, at CDATA sections, comments and
-processing instructions. Both passes read a DOCTYPE as REA does: with
+document spells and namespace declarations stay attributes, as in R&R's view;
+text splits into nodes where R&R's splits it, at CDATA sections, comments and
+processing instructions. Both passes read a DOCTYPE as R&R does: with
 parameter entity parsing off, so the DTD it names is never read, and handlers
 that refuse an internal subset, an external entity and an entity expat would
 skip; the first pass also checks each start tag for a reference to an
 undeclared entity, which expat drops from an attribute value without a word
 when a DOCTYPE names a DTD. Known differences remain:
 
-- dconf databases are reported as binary, since REA reads them with `dconf`;
-  inside an archive, one is `dconf` with an error, as in REA.
+- dconf databases are reported as binary, since R&R reads them with `dconf`;
+  inside an archive, one is `dconf` with an error, as in R&R.
 - Zip entries whose local header names them differently from the central
-  directory are damaged rather than read. Entry names follow REA's Unicode
+  directory are damaged rather than read. Entry names follow R&R's Unicode
   Path selection: the final extra field replaces earlier claims, a bad version
   or CRC falls back to the stored name, and the UTF-8 flag takes precedence.
   Invalid UTF-8 in the selected name makes the archive view unreadable.

@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: REA
-  text: Reverse Engineer Anything
+  name: Rebuild & Rebrand
+  text: Understand. Reimagine. Rebuild.
   tagline: Understand binaries, applications, and runtime behavior with one CLI and MCP server.
   actions:
     - theme: brand
@@ -11,11 +11,11 @@ hero:
       link: /installation
     - theme: alt
       text: View on GitHub
-      link: https://github.com/morluto/rea
+      link: https://github.com/BusinessBuilders/rebuild-rebrand
 
 features:
   - title: Investigate with your agent
-    details: Connect REA to your coding agent, describe the app or feature you want to understand, and follow the evidence.
+    details: Connect R&R to your coding agent, describe the app or feature you want to understand, and follow the evidence.
     link: /mcp-prompts
   - title: Inspect across formats
     details: Explore native binaries, JavaScript and Electron apps, .NET assemblies, Android packages, firmware, and websites.
@@ -25,23 +25,33 @@ features:
     link: /mcp-contracts
 ---
 
-## Start with one command
+## Start from source
+
+The `rebuild-rebrand` npm package is not published yet, so build R&R from a
+checkout and link its command:
 
 ```bash
-npx rea-agents setup
+git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
+cd rebuild-rebrand
+npm ci --include=dev
+npm run build:cached
+npm link
 ```
 
-Choose your agent, review the planned changes, and approve setup. Native binary
-analysis can use an existing Hopper, Ghidra, or IDA installation; static
-JavaScript analysis needs no native analysis engine.
+Then run `rebuild-rebrand setup` from a trusted folder outside the project you
+plan to analyze. Choose your agent, review the planned changes, and approve
+setup. Native binary analysis can use an existing Hopper, Ghidra, or IDA
+installation; static JavaScript analysis needs no native analysis engine.
 
 For a first result from an extracted JavaScript application or ASAR:
 
 ```bash
-npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json
+rebuild-rebrand analyze-javascript-application /absolute/path/to/app --json
 ```
 
-See [installation and setup](getting-started/installation.md) for requirements and configuration.
+See [installation and setup](getting-started/installation.md#run-rr-from-a-checkout)
+for requirements and configuration. Once the package is published,
+`npx rebuild-rebrand setup` will be the one-command start.
 
 For runtime instrumentation, see the [Frida guide](guides/runtime/frida-instrumentation.md).
 
@@ -70,4 +80,4 @@ For runtime instrumentation, see the [Frida guide](guides/runtime/frida-instrume
 Browse the [documentation directory](README.md) for formats, provider
 prerequisites, and contributor references.
 
-![REA inspecting a native binary in Hopper](./assets/rea-hopper-analysis.png)
+![R&R inspecting a native binary in Hopper](./assets/rea-hopper-analysis.png)

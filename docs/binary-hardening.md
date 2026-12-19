@@ -5,9 +5,9 @@ an explicit local ELF, PE, or Mach-O file. No disassembler, pwntools install, or
 target execution is required. Universal Mach-O files return one image per slice.
 
 ```sh
-rea inspect-binary-hardening /absolute/path/to/program --json
-rea inspect-binary-hardening /absolute/path/to/program --max-file-bytes 1048576 --json
-rea inspect-binary-hardening /absolute/path/to/program --max-table-entries 131072 --json
+rebuild-rebrand inspect-binary-hardening /absolute/path/to/program --json
+rebuild-rebrand inspect-binary-hardening /absolute/path/to/program --max-file-bytes 1048576 --json
+rebuild-rebrand inspect-binary-hardening /absolute/path/to/program --max-table-entries 131072 --json
 ```
 
 MCP accepts `{ "path": "/absolute/path/to/program" }`. CLI paths may be relative
@@ -18,7 +18,7 @@ Each image has one row per property: `property`, `state`, `confidence`, `basis`,
 `partial`, `unknown`, and `not_applicable`. `confidence` is `observed` for a
 single header or import, and `derived` when the state combines several fields,
 such as ELF PIE or full RELRO. An image's `architecture` is its CPU family, or
-null when REA has no family for it. `machine` and `slice.architecture` keep the
+null when R&R has no family for it. `machine` and `slice.architecture` keep the
 exact identity, such as `arm64e`.
 
 ELF rows cover PIE (`ET_DYN` with `PT_INTERP` or `DF_1_PIE`), NX (`PT_GNU_STACK`;
@@ -64,7 +64,7 @@ header rows. A GNU property note over its budget, or a compressed note section
 that may hold one, leaves the CET and BTI/PAC rows `unknown` and keeps the header
 rows.
 
-REA rejects duplicate or descending property types within one GNU property
+R&R rejects duplicate or descending property types within one GNU property
 note as malformed. Separate notes can describe the same feature. For
 example, when two x86 CET notes report feature words `0x1` and `0x2`,
 `inspect-binary-hardening --json` keeps the report. The `cet_ibt_shstk` row

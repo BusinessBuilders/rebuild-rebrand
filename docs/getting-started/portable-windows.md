@@ -1,6 +1,6 @@
 # Windows portable directory
 
-This experimental Windows x64 distribution includes REA, its production Node
+This experimental Windows x64 distribution includes R&R, its production Node
 dependencies, the Windows native authority module, and Node.js. It does not
 include npm. Copy the complete directory to its final location; no package
 manager or download is required to start the included CLI or MCP server.
@@ -19,17 +19,17 @@ Run from PowerShell:
 ```
 
 Review the setup plan before applying it with `setup --client codex --yes`.
-Setup changes the selected client's configuration and installs REA's skill.
+Setup changes the selected client's configuration and installs R&R's skill.
 After setup, run `.\rea.ps1 doctor --client codex --skill --json` to check
 the bundled runtime, client registration, and installed skill offline.
-Registrations use the absolute paths of this directory's Node and REA entry
+Registrations use the absolute paths of this directory's Node and R&R entry
 point.
 
 To move an installed directory, remove the old registration first. Setup from
 the new location cannot replace a registration that names the previous bundle:
 the saved command points at the old directory's Node, which the new bundle
 treats as foreign and refuses to overwrite. While the old directory still
-exists, run `.\rea.ps1 uninstall` there to remove REA-owned client registrations
+exists, run `.\rea.ps1 uninstall` there to remove R&R-owned client registrations
 and the installed skill, move the directory, then run setup from the new
 location and restart the client. Moving a running server is not supported.
 
@@ -45,10 +45,10 @@ If local policy disables PowerShell scripts, call the bundled bootstrap directly
 External tools such as Ghidra, Java, Hopper, browsers, and optional analysis
 toolchains are not included. Prepare the tools needed for your task separately
 before taking the machine offline. The portable directory does not make online
-analysis, provider downloads, or `rea update` work without a network. Replace
+analysis, provider downloads, or `rebuild-rebrand update` work without a network. Replace
 it with a separately prepared directory to update offline.
 
-The `runtime/LICENSE` file contains Node.js's license notices. REA and dependency
+The `runtime/LICENSE` file contains Node.js's license notices. R&R and dependency
 notices remain with their files under `app`. `portable.json` records the runtime,
 dependency versions, and SHA-256 of every other output file. It is an inventory,
 not a signature or a claim that every optional provider has been verified.
@@ -56,7 +56,7 @@ not a signature or a claim that every optional provider has been verified.
 ## Prepare a directory on a build machine
 
 Use Windows x64, the pinned development toolchain, and a clean locked dependency
-installation. Build REA following CONTRIBUTING.md. Prepare the Windows native
+installation. Build R&R following CONTRIBUTING.md. Prepare the Windows native
 artifact using the existing Windows native build lane. Obtain and verify the
 official Node.js Windows x64 archive for the version in `.nvmrc`, then extract it.
 The builder consumes that local distribution and does not download Node.
@@ -97,7 +97,7 @@ removal of the client registration and installed skill, and matching CLI/MCP sta
 JavaScript analysis. Doctor must report the selected client and skill as healthy
 and identify the bundled Node version; external provider readiness is outside
 this selected scope. The registered MCP command must point to the included Node
-and REA entry point. Children use an
+and R&R entry point. Children use an
 isolated user directory, with no npm or system Node on PATH. A Node preload
 rejects direct child socket connections; production analysis workers strip that
 preload. This checks the selected static workflows without installing or fetching

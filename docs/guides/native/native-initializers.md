@@ -6,8 +6,8 @@ at exit. It reads the file without executing it and does not need a
 disassembler provider.
 
 ```bash
-rea inspect-native-initializers /absolute/path/to/program --json
-rea inspect-native-initializers ./Universal.app/Contents/MacOS/App --architecture arm64 --json
+rebuild-rebrand inspect-native-initializers /absolute/path/to/program --json
+rebuild-rebrand inspect-native-initializers ./Universal.app/Contents/MacOS/App --architecture arm64 --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -28,7 +28,7 @@ as the `arm64` and `arm64e` slices of stock macOS tools or the `arm64e` and
 `arm64e.x1` slices of `/bin/ls` on macOS 27, the value must name the slice's
 subtype: `arm64` reads the `arm64` (or `arm64v8`) slice, `arm64e` the `arm64e`
 slice, `arm64e.x1` the `arm64e.x1` slice, and `x86_64` the canonical `x86_64`
-slice. REA does not choose a slice by preference. When no slice or several
+slice. R&R does not choose a slice by preference. When no slice or several
 slices carry the named subtype (capability bits are ignored when comparing), the
 request fails on `architecture`. `slice` reports the selected
 subtype, and `limitations` lists the same-family slices that were not read and

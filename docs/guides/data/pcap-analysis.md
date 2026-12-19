@@ -1,6 +1,6 @@
 # Packet capture summaries
 
-REA summarizes already saved pcap/pcapng files through caller-selected Wireshark
+R&R summarizes already saved pcap/pcapng files through caller-selected Wireshark
 4.x or 5.x `tshark` and `capinfos`. Use `inspect_packet_capture` for selected fields,
 filters and decode-as rules; use this family for address, DNS, SNI, protocol-stack
 and URI inventories. It does not acquire traffic or fetch recorded targets.
@@ -12,15 +12,15 @@ export REA_TSHARK_COMMAND=/absolute/path/tshark
 export REA_CAPINFOS_COMMAND=/absolute/path/capinfos
 # Linux only; default /usr/bin/prlimit
 export REA_TSHARK_PRLIMIT_COMMAND=/absolute/path/prlimit
-rea inspect-pcap-client
-rea inspect-pcap-capture /captures/session.pcapng --json
+rebuild-rebrand inspect-pcap-client
+rebuild-rebrand inspect-pcap-capture /captures/session.pcapng --json
 ```
 
 Without explicit tool commands, this family resolves them through PATH and
 records that selection source. On Linux and macOS it runs the tool found in the
 first absolute PATH entry holding an executable file, the same selection the
 [packet capture tools](packet-captures.md) make; relative PATH entries are
-skipped. On Windows, REA uses `PATH` and `PATHEXT` to find the first
+skipped. On Windows, R&R uses `PATH` and `PATHEXT` to find the first
 `.exe` or `.com` match in an absolute `PATH` entry and passes that path to the
 launcher. When no matching tool is found, the call returns a capability
 refusal naming the missing tool and its `REA_TSHARK_COMMAND` or
@@ -41,7 +41,7 @@ personal Wireshark configuration is used; this is not an OS sandbox.
 
 ## Inspect only the needed facts
 
-The one-shot CLI command `rea inspect-pcap-capture` returns complete Evidence
+The one-shot CLI command `rebuild-rebrand inspect-pcap-capture` returns complete Evidence
 inline and has no `--detail` option.
 
 On an MCP server that retains Evidence and offers `inspect_analysis_view`,
@@ -175,7 +175,7 @@ retains owned resources for retry on close.
 ## Verification scope
 
 The recorded follow-up verification used Linux, Node 24.18.0 and Wireshark 4.0.17;
-that Node release is below REA's current 24.x floor (24.22.1).
+that Node release is below R&R's current 24.x floor (24.22.1).
 Private real recorded corpora are checked against independent raw-frame/IP
 parsing and Python aggregation, public CLI/stdio MCP parity, SDK schemas, source
 hashes and retained views. Synthetic native tools separately test malformed

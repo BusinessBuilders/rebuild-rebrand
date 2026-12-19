@@ -62,9 +62,9 @@ chunks, bounding repeated tiny-member reads independently of output bytes.
 ## CLI
 
 ```sh
-rea inspect-artifact app.wxapkg --detail summary \
+rebuild-rebrand inspect-artifact app.wxapkg --detail summary \
   --evidence_output evidence/package.json --json
-rea extract-artifact app.wxapkg --json
+rebuild-rebrand extract-artifact app.wxapkg --json
 ```
 
 Detection is byte-based on the `0xBE`/`0xED` marks or the `V1MMWX` magic, so

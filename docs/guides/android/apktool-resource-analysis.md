@@ -1,9 +1,9 @@
 # Apktool resource decoding
 
-REA decodes Android resource tables and the binary manifest through the
+R&R decodes Android resource tables and the binary manifest through the
 caller's Apktool launcher. This completes the static triad for Android
 targets: Java/Kotlin sources through the JADX family, engine-grade
-decompilation through JEB, and resources through this family. REA never
+decompilation through JEB, and resources through this family. R&R never
 installs Apktool or a Java runtime.
 
 ## Supply tools
@@ -17,7 +17,7 @@ launcher can find. Select the launcher through the environment:
 export REA_APKTOOL_COMMAND=/absolute/path/apktool
 ```
 
-Readiness is `rea inspect-apktool-client`: it runs `apktool --version` and
+Readiness is `rebuild-rebrand inspect-apktool-client`: it runs `apktool --version` and
 reports the resolved launcher, its selection source, and its version. A
 missing launcher reports `capability_unavailable` with the
 `REA_APKTOOL_COMMAND` remediation rather than attempting an installation.
@@ -46,7 +46,7 @@ downstream backports, or overall safety. Windows applicability uses the selected
 local host; an opaque wrapper may run another engine. A missing warning means
 only that none of these version/host windows matched. Verify the selected
 decoder's patches before decoding untrusted APKs; the compatibility floor above
-is not a security recommendation. REA does not fetch advisories at runtime.
+is not a security recommendation. R&R does not fetch advisories at runtime.
 
 On Windows, a `.bat` or `.cmd` launcher (such as Chocolatey's `apktool.bat`)
 runs through an explicit `cmd.exe /d /s /c` call. That call has no AutoRun,
@@ -55,22 +55,22 @@ contains a quote, a line break, or a percent expansion is not passed to
 `cmd.exe`. Inspection reports `not_configured`. Decoding reports
 `configuration_invalid`. A percent span that appears only after the quoted
 tokens are joined is refused the same way. Quoted `&`, `^`, and `!` are
-passed through. If REA's temporary decode paths contain a quote, a line
+passed through. If R&R's temporary decode paths contain a quote, a line
 break, or a percent expansion, decoding through a batch launcher reports
 `configuration_invalid`.
 
 ## Answer an analyst question
 
 ```sh
-rea inspect-apktool-client
-rea decode-android-resources /targets/Example.apk
-rea decode-android-resources /targets/Example.apk --locale de
-rea decode-android-resources /targets/Example.apk --locales de --locales pt-BR
-rea decode-android-resources /targets/Example.apk --locales de --locales pt-BR --string-tables-only
-rea decode-android-resources /targets/Example.apk --no-strings
-rea decode-android-resources /targets/Example.apk --decode-timeout-ms 900000
-rea decode-android-resources /targets/Example.apk --string-offset 2000 --string-limit 100 --string-tables-only
-rea decode-android-resources /targets/Example.apk --max-string-table-bytes 16777216 --max-total-string-table-bytes 67108864
+rebuild-rebrand inspect-apktool-client
+rebuild-rebrand decode-android-resources /targets/Example.apk
+rebuild-rebrand decode-android-resources /targets/Example.apk --locale de
+rebuild-rebrand decode-android-resources /targets/Example.apk --locales de --locales pt-BR
+rebuild-rebrand decode-android-resources /targets/Example.apk --locales de --locales pt-BR --string-tables-only
+rebuild-rebrand decode-android-resources /targets/Example.apk --no-strings
+rebuild-rebrand decode-android-resources /targets/Example.apk --decode-timeout-ms 900000
+rebuild-rebrand decode-android-resources /targets/Example.apk --string-offset 2000 --string-limit 100 --string-tables-only
+rebuild-rebrand decode-android-resources /targets/Example.apk --max-string-table-bytes 16777216 --max-total-string-table-bytes 67108864
 ```
 
 Equivalent MCP methods are `inspect_apktool_client` and
@@ -114,7 +114,7 @@ multi-table shape charges both copies of primary strings. `max_string_table_byte
 share the physical read and parsed page. Raise the relevant read budget to
 retry an oversized table; a larger string limit or timeout does not raise it.
 These controls take nonnegative safe-integer offsets and positive safe-integer
-budgets, apply on the next decode, and require no REA restart. Process memory
+budgets, apply on the next decode, and require no R&R restart. Process memory
 and response transport capacity still apply.
 
 ### Delivery and views
@@ -170,7 +170,7 @@ On the CLI, `--detail summary` and `--view` require `--evidence_output`.
   keep their own spelling (`'7'` versus `7`). The `package_name` field
   follows the [decoded manifest rules](android-analysis.md#manifest-component-projection)
   and preserves the decoded attribute value. If a complete decoded manifest has
-  no package attribute, REA uses the name recorded in tagged Apktool 2 metadata
+  no package attribute, R&R uses the name recorded in tagged Apktool 2 metadata
   (current name, then original name) or Apktool 3 resource metadata when present.
   An explicitly empty package attribute or a missing or truncated manifest
   leaves the package name unknown.
@@ -204,7 +204,7 @@ On the CLI, `--detail summary` and `--view` require `--evidence_output`.
   Other table directories, including combined qualifiers such as
   `values-en-rUS-v21` and `values-mcc310-fr`, are named in limitations with
   their source spelling. They are not advertised as selectable locales;
-  REA does not infer Android's runtime resource matching. Non-regular
+  R&R does not infer Android's runtime resource matching. Non-regular
   strings-table paths are disclosed with partial coverage. Discovery uses
   the same bounded traversal as the file count; filesystem failures remain
   failures rather than being interpreted as missing tables.
@@ -253,8 +253,8 @@ On the CLI, `--detail summary` and `--view` require `--evidence_output`.
 - When Apktool's JVM reports `java.lang.OutOfMemoryError`, the decode surfaces
   as `resource_constraint` for memory, or for capacity when it could not
   create a native thread. This holds even if the stack trace overflows the
-  capture budget, because REA watches for the report while output streams.
-  REA does not set Apktool's heap; raise the launcher JVM's `-Xmx` or decode a
+  capture budget, because R&R watches for the report while output streams.
+  R&R does not set Apktool's heap; raise the launcher JVM's `-Xmx` or decode a
   smaller APK.
 
 ## Real verification
@@ -271,7 +271,7 @@ Multi-locale and table-only projection were also verified through real CLI and
 stdio MCP workflows on Linux with Apktool 3.0.3/JDK 21 against NewPipe 0.29.1,
 ApiDemos 6.0.18 and Appium Settings 8.2.1. Independent XML projection checks,
 exact facts/Evidence parity and bounded task costs are recorded in the
-[shared-decode and table-only checkpoint](https://github.com/morluto/rea/blob/42e1a17d6e6c0487f17be0bae248553c4caba7f7/experiments/analysis-efficiency/apktool-string-tables.md).
+[shared-decode and table-only checkpoint](https://github.com/BusinessBuilders/rebuild-rebrand/blob/42e1a17d6e6c0487f17be0bae248553c4caba7f7/experiments/analysis-efficiency/apktool-string-tables.md).
 This qualifies selected resource facts, not application execution or independent
 binary resource-decoder completeness.
 

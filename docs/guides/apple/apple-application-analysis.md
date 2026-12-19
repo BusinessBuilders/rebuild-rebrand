@@ -1,6 +1,6 @@
 # Apple Application Inventory Projection
 
-REA can project one or more authenticated inventory records from
+R&R can project one or more authenticated inventory records from
 `inspect_artifact` for the same IPA, macOS `.app` directory, ZIP, or DMG into
 an Apple application inventory. The projection reports exact paths, content
 hashes, detected formats, bundle anatomy, runtime-family hints, and path-based
@@ -21,9 +21,9 @@ For example, use the CLI and `jq` to place the complete inspection Evidence
 object in the `inventory_evidence` array:
 
 ```sh
-rea inspect-artifact Example.ipa --detail complete --json > inspection.json
+rebuild-rebrand inspect-artifact Example.ipa --detail complete --json > inspection.json
 jq -s '{inventory_evidence: .}' inspection.json > projection-input.json
-rea project-apple-application-graph projection-input.json --json
+rebuild-rebrand project-apple-application-graph projection-input.json --json
 ```
 
 If you saved the inventory with `--detail summary`, use the parent Evidence
@@ -32,9 +32,9 @@ summary's own `summary.evidence_id` instead gives `invalid_request`.
 The projection can run after the IPA has moved:
 
 ```sh
-rea inspect-artifact Example.ipa --detail summary --evidence_output inventory.json --json > summary.json
+rebuild-rebrand inspect-artifact Example.ipa --detail summary --evidence_output inventory.json --json > summary.json
 jq '{inventory_evidence: [{kind: "retained-evidence", evidence_id: .summary.normalized_result.parent_evidence_id}]}' summary.json > projection-input.json
-rea project-apple-application-graph projection-input.json --evidence-bundle inventory.json --json
+rebuild-rebrand project-apple-application-graph projection-input.json --evidence-bundle inventory.json --json
 ```
 
 For MCP, call `inspect_artifact` with the package's absolute `path` and
@@ -115,7 +115,7 @@ macOS mounting adapter. When a DMG has only its root identity, the projection is
 as APK or ASAR, are rejected as input errors.
 
 A raw disk image can fail before child inventory starts. If
-`rea inspect-artifact ./capture.dmg --json` reports `target_unavailable`
+`rebuild-rebrand inspect-artifact ./capture.dmg --json` reports `target_unavailable`
 with `details.constraint` set to `file_format_rejected`, check
 `details.reason`. The byte counts describe the incomplete field. Check
 where the capture ends to identify which structure was cut short.
@@ -206,7 +206,7 @@ The projection does not read plists. Use `inspect_plist` on a bundle's
 and any CarPlay scene declaration (see [CarPlay detection](#carplay-detection)).
 MCP calls require an existing `open_binary` or `open_bundle_resources` session,
 including when `inspect_plist.path` is explicit. For a bundle without a resolved
-executable, open its resource session first. The CLI `rea inspect-plist <path>`
+executable, open its resource session first. The CLI `rebuild-rebrand inspect-plist <path>`
 opens the selected artifact for its one invocation.
 Use `inspect_signature` on an executable candidate for code-signing claims.
 Its identity, hashes, designated requirement, entitlements and runtime state
@@ -219,7 +219,7 @@ read, and `slices.unsigned` those reported unsigned. Any other slice in
 
 ## CarPlay detection
 
-An app declares CarPlay support in two places, and REA reads both without
+An app declares CarPlay support in two places, and R&R reads both without
 launching anything. Neither declaration establishes a runtime CarPlay session,
 the templates the app presents, or support in a particular vehicle.
 
@@ -259,7 +259,7 @@ the templates the app presents, or support in a particular vehicle.
 | `com.apple.developer.playable-content` (deprecated)    | audio                    |
 
 `video_supported: true` means the signed binary declares Apple's CarPlay
-video app category. That is detection of the declaration only: REA does not
+video app category. That is detection of the declaration only: R&R does not
 decode or play a CarPlay video stream, and media asset payloads in artifacts
 are [not decoded](../../media-asset-headers.md).
 
@@ -286,8 +286,8 @@ privileged helpers, and helper tools) is a separate process root with its own
 `@executable_path`.
 
 ```sh
-rea trace-dylib-resolution MyApp.app --json
-rea trace-dylib-resolution MyApp.app --root Contents/MacOS/MyApp --architecture arm64 --json
+rebuild-rebrand trace-dylib-resolution MyApp.app --json
+rebuild-rebrand trace-dylib-resolution MyApp.app --root Contents/MacOS/MyApp --architecture arm64 --json
 ```
 
 ```json
@@ -385,7 +385,7 @@ Absolute install names that name a path beneath the analyzed root are checked
 within that root, with symlinks and `..` resolved by the same bounded tree
 resolver. Absolute paths outside the root, such as
 `/usr/lib/libSystem.B.dylib`, are `outside-target`; on macOS 11 and later most
-system libraries live in the dyld shared cache rather than on disk, so REA does
+system libraries live in the dyld shared cache rather than on disk, so R&R does
 not check them against the host. Mach-O path strings are not converted from
 `file:` URLs or looked up through unrelated host paths.
 
@@ -409,7 +409,7 @@ not check them against the host. Mach-O path strings are not converted from
 
 Empty dyld settings have different consumers. Modern dyld appends a slash and
 image name to ordinary and fallback directory entries, so an empty entry can
-search `/child.dylib` or `/Foo.framework/Foo`. REA retains uncertainty for those
+search `/child.dylib` or `/Foo.framework/Foo`. R&R retains uncertainty for those
 unchecked paths; an empty fallback does not preempt an ordinary-search hit.
 Empty versioned-directory lists do not scan a directory, and empty suffixes
 only repeat the original candidate, so they do not add search uncertainty.

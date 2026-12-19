@@ -1,6 +1,6 @@
-# Reverse-engineering tool integrations
+# Analysis tool integrations
 
-REA can call caller-supplied GNU objdump, GDB, and Rizin installations. REA does not install or update these tools. Static objdump/Rizin workflows use the same services from CLI and MCP. GDB's persistent MCP sessions and ephemeral CLI command are available only on Linux. Persistent debugger sessions exist only for the lifetime of the REA MCP server process.
+R&R can call caller-supplied GNU objdump, GDB, and Rizin installations. R&R does not install or update these tools. Static objdump/Rizin workflows use the same services from CLI and MCP. GDB's persistent MCP sessions and ephemeral CLI command are available only on Linux. Persistent debugger sessions exist only for the lifetime of the R&R MCP server process.
 
 In a shared MCP server, unrestricted Rizin and Cutter commands, GDB console
 commands, Rizin debugger start/close, and GDB debugger close retire any active
@@ -14,13 +14,13 @@ can run.
 
 ## GNU objdump
 
-REA sends GNU-style arguments to the selected command but does not verify its
+R&R sends GNU-style arguments to the selected command but does not verify its
 implementation or version. Evidence identifies the command profile as
 `objdump.command` and retains the selected executable; it does not claim that
 the executable is GNU objdump. Other implementations may accept some commands
 while differing in supported options and output.
 
-`inspect_with_objdump` and `rea inspect-with-objdump` capture stdout and stderr as Evidence.
+`inspect_with_objdump` and `rebuild-rebrand inspect-with-objdump` capture stdout and stderr as Evidence.
 
 With `detail` omitted, the CLI and a retaining MCP session that offers `inspect_analysis_view` return complete Evidence inline when it fits the [agent result budget](reference/limits-and-recovery.md#agent-result-budget); an over-budget result returns a retained summary when it fits. If the summary also exceeds the budget or cannot be retained, a retaining MCP session returns `resource_constraint` and keeps the complete Evidence; follow `details.reported_limits.agent_budget.next` to page it. The CLI returns delivery facts when the complete result exceeds the budget.
 It includes a summary when that summary fits. Follow `delivery.next` when a
@@ -30,7 +30,7 @@ request inline Evidence or `delivery.rerun.retained` with a new
 
 Other MCP sessions return complete Evidence within the transport limit, and `detail: "complete"` requests full inline Evidence within that limit. `detail: "summary"` retains the complete output and returns one command observation summary, whose `normalized_result.parent_evidence_id` names the retained record for later `inspect_analysis_view` or export; on the CLI it requires `--evidence_output PATH`. The summary keeps the completion facts and reports `available_counts` of stdout and stderr UTF-16 code units instead of the text.
 
-Artifact inspection Evidence records SHA-256 digests before and after the provider call and whether those observed digests differ; this cannot prove the exact bytes consumed if the artifact changes during execution. Choose one artifact operation: `file_headers`, `section_headers`, `symbols`, `relocations`, `dwarf`, `disassemble`, or `disassemble_all`. `disassemble` maps to `-d`; `disassemble_all` maps to `-D` and has different symbol-boundary semantics. The pathless `inspect_with_objdump {"operation":"architectures"}` MCP call or `rea list-objdump-architectures` CLI command maps to `-i` and produces subjectless Evidence containing the selected command’s output, not a guarantee that any target is supported. GNU objdump uses this option to list its compiled-in BFD targets.
+Artifact inspection Evidence records SHA-256 digests before and after the provider call and whether those observed digests differ; this cannot prove the exact bytes consumed if the artifact changes during execution. Choose one artifact operation: `file_headers`, `section_headers`, `symbols`, `relocations`, `dwarf`, `disassemble`, or `disassemble_all`. `disassemble` maps to `-d`; `disassemble_all` maps to `-D` and has different symbol-boundary semantics. The pathless `inspect_with_objdump {"operation":"architectures"}` MCP call or `rebuild-rebrand list-objdump-architectures` CLI command maps to `-i` and produces subjectless Evidence containing the selected command’s output, not a guarantee that any target is supported. GNU objdump uses this option to list its compiled-in BFD targets.
 
 Failure to launch the selected executable reports provider unavailability, the
 configured command and the host error under `boundary: "provider-launch"`.
@@ -42,24 +42,24 @@ succeeds. Artifact admission keeps separate input
 and filesystem-read diagnostics. Invalid operation/selector combinations retain
 their rejected fields in input issues before artifact reads or provider launch.
 
-For DWARF, REA does not follow local debug links by default. Set `follow_debug_links` to `true` to pass `-WK`; external debug-file identities are not bound to Evidence when following links is enabled. The CLI flag is `--follow-debug-links`; `--no-follow-debug-links` or `--follow-debug-links=false` keeps the default. A separate `true` or `false` word after the flag is not its value. REA clears `DEBUGINFOD_URLS` in the objdump child environment to disable debuginfod network access on GNU binutils versions that do not support `-WE`. The complete raw output is authoritative; REA does not normalize it into a version-independent disassembly schema.
+For DWARF, R&R does not follow local debug links by default. Set `follow_debug_links` to `true` to pass `-WK`; external debug-file identities are not bound to Evidence when following links is enabled. The CLI flag is `--follow-debug-links`; `--no-follow-debug-links` or `--follow-debug-links=false` keeps the default. A separate `true` or `false` word after the flag is not its value. R&R clears `DEBUGINFOD_URLS` in the objdump child environment to disable debuginfod network access on GNU binutils versions that do not support `-WE`. The complete raw output is authoritative; R&R does not normalize it into a version-independent disassembly schema.
 
-For a known native symbol, use `operation: "disassemble", symbol: "my_function"` in MCP or `--symbol my_function` in CLI. REA passes `--disassemble=my_function` to objdump before collecting output, rather than producing the whole disassembly and filtering it afterward. Omit `symbol` to keep full code-section disassembly. Other operations reject this selector. Use a nonempty, NUL-free name with well-formed Unicode; unsupported values are rejected before reading the artifact or starting objdump. Symbol names are passed unchanged; matching, versioned symbols, aliases and the end of the disassembly follow the selected executable's semantics. Evidence records the selector and actual arguments. An empty match does not establish artifact-wide absence, and the selected observation does not contain the omitted disassembly; request the complete operation when needed.
+For a known native symbol, use `operation: "disassemble", symbol: "my_function"` in MCP or `--symbol my_function` in CLI. R&R passes `--disassemble=my_function` to objdump before collecting output, rather than producing the whole disassembly and filtering it afterward. Omit `symbol` to keep full code-section disassembly. Other operations reject this selector. Use a nonempty, NUL-free name with well-formed Unicode; unsupported values are rejected before reading the artifact or starting objdump. Symbol names are passed unchanged; matching, versioned symbols, aliases and the end of the disassembly follow the selected executable's semantics. Evidence records the selector and actual arguments. An empty match does not establish artifact-wide absence, and the selected observation does not contain the omitted disassembly; request the complete operation when needed.
 
 ```sh
-rea inspect-with-objdump ./program disassemble
-rea inspect-with-objdump ./program disassemble --symbol my_function
-rea inspect-with-objdump ./program dwarf
-rea inspect-with-objdump ./program dwarf --follow-debug-links
+rebuild-rebrand inspect-with-objdump ./program disassemble
+rebuild-rebrand inspect-with-objdump ./program disassemble --symbol my_function
+rebuild-rebrand inspect-with-objdump ./program dwarf
+rebuild-rebrand inspect-with-objdump ./program dwarf --follow-debug-links
 ```
 
-Captured stdout and stderr share `max_output_bytes` (CLI: `--max-output-bytes`), default 16777216 bytes (16 MiB). Select an integer from 1 to 44651859 bytes. The maximum leaves room for worst-case JSON escaping of both Evidence output mirrors under Node's single-string ceiling. The selected budget applies on the next call without a restart; `output_budget_bytes` reports it and `output_budget_source` distinguishes a default from an explicit request. On exhaustion REA retains a prefix, requests provider termination, marks `output_truncated` with unknown completion, and records the budget as `output_limit`, a `max_output_bytes` parameter control (the CLI `--full-output` envelope names its option in `meta.cli_controls`). Narrow or page the native command, or raise the selected budget. Verify command effects and outstanding cleanup before deciding whether repeating it is safe. Client deadlines and receive buffers remain separate. Concurrent one-shot captures reserve their selected budgets within a 128 MiB aggregate admission and eight-operation capacity; wait for active work or select a smaller output budget when that capacity is occupied.
+Captured stdout and stderr share `max_output_bytes` (CLI: `--max-output-bytes`), default 16777216 bytes (16 MiB). Select an integer from 1 to 44651859 bytes. The maximum leaves room for worst-case JSON escaping of both Evidence output mirrors under Node's single-string ceiling. The selected budget applies on the next call without a restart; `output_budget_bytes` reports it and `output_budget_source` distinguishes a default from an explicit request. On exhaustion R&R retains a prefix, requests provider termination, marks `output_truncated` with unknown completion, and records the budget as `output_limit`, a `max_output_bytes` parameter control (the CLI `--full-output` envelope names its option in `meta.cli_controls`). Narrow or page the native command, or raise the selected budget. Verify command effects and outstanding cleanup before deciding whether repeating it is safe. Client deadlines and receive buffers remain separate. Concurrent one-shot captures reserve their selected budgets within a 128 MiB aggregate admission and eight-operation capacity; wait for active work or select a smaller output budget when that capacity is occupied.
 
-`inspect_with_objdump`, `rea list-objdump-architectures`, and one-shot `execute_rizin_command` accept `command_timeout_ms` (CLI: `--command-timeout-ms`). Omitted means 120000. The integer range is 1 to 2147483647. Target preflight shares one budget across stat and digest. The one-shot command receives that budget again. It applies on the next call; no restart is required. It does not raise the separately selected `max_output_bytes`, a Ghidra or Hopper startup deadline, or a debugger session deadline.
+`inspect_with_objdump`, `rebuild-rebrand list-objdump-architectures`, and one-shot `execute_rizin_command` accept `command_timeout_ms` (CLI: `--command-timeout-ms`). Omitted means 120000. The integer range is 1 to 2147483647. Target preflight shares one budget across stat and digest. The one-shot command receives that budget again. It applies on the next call; no restart is required. It does not raise the separately selected `max_output_bytes`, a Ghidra or Hopper startup deadline, or a debugger session deadline.
 
 ## GDB
 
-Persistent GDB sessions, including the MCP workflow and one-shot `rea debug-with-gdb` CLI, are available only on Linux. REA verifies a live inferior's output descriptors through `/proc` before detaching it; it does not claim equivalent descriptor verification on macOS. Windows is also unsupported because owned Job Object cleanup can terminate debugger inferiors. On supported Linux hosts, `start_gdb_session`, `gdb_console`, `gdb_session_status`, and `close_gdb_session` manage a persistent GDB/MI session in MCP. The one-shot CLI requires a caller-selected durable TTY: `rea debug-with-gdb --inferior-tty /dev/pts/7 --executable ./program 'info files'`. The TTY must remain available after GDB exits so a detached inferior can continue writing. MCP starts GDB with `--nx --quiet --interpreter=mi3`, retries protocol initialization with MI2 when applicable and cleanup succeeds, waits for its prompt, and disables auto-loading. Optional `executable` hashes and loads an initial local file without running it; readiness requires a confirmed load. A refused load is not repeated with MI2. Pass optional `inferior_tty` to select the terminal that future inferior runs use; REA configures it before the session becomes ready and checks the exact value with GDB/MI. `gdb_session_status` reports the selected path, whether REA still considers the configuration verified, and whether invalid UTF-8 has been observed in MI bytes (`mi_invalid_utf8`) or stderr (`stderr_invalid_utf8`). Commands that can change the inferior TTY or redirect a run revoke that verification permanently for the session, so close retains GDB ownership if a live inferior remains. The complete built-in inspections `show inferior-tty` and `help inferior-tty` preserve verification; compound commands still use the conservative mutation checks. Closing a session with one live inferior and a verified TTY automatically detaches the target, which can resume execution; MCP clients receive destructive-operation annotations for this behavior. The console remains unrestricted and can run shell commands, change target state, access files, and use network in the REA process user's security context. Raw MI records and console/target/log streams are returned with Evidence. Its subject names the session and its initial file selection: `{ "kind": "session", "session_kind": "gdb", "id": <session_id>, "target": <file identity or unknown> }`. Selecting `executable` binds the initial stable file hash; omission or a physical hash failure leaves the target unknown, with the failure reason retained. `parameters.launch_provenance` preserves the original and absolute startup paths. Later console loads or attaches do not rebind this initial selection or establish the current inferior's identity; command output is retained up to the configured budget (16 MiB by default) and explicitly marked when truncated. A single console, target or log record over the 16 MiB MI line limit is dropped and the command is marked truncated, while an oversized result or async record still stops the session. GDB startup waits 10000 ms with no runtime override. Each MI command defaults to 120000 ms; its deadline, command-output budget, session capacity and pending-command queue use the [shared debugger launch settings](#debugger-launch-settings). `command_timeout_ms` does not change a persistent debugger session.
+Persistent GDB sessions, including the MCP workflow and one-shot `rebuild-rebrand debug-with-gdb` CLI, are available only on Linux. R&R verifies a live inferior's output descriptors through `/proc` before detaching it; it does not claim equivalent descriptor verification on macOS. Windows is also unsupported because owned Job Object cleanup can terminate debugger inferiors. On supported Linux hosts, `start_gdb_session`, `gdb_console`, `gdb_session_status`, and `close_gdb_session` manage a persistent GDB/MI session in MCP. The one-shot CLI requires a caller-selected durable TTY: `rebuild-rebrand debug-with-gdb --inferior-tty /dev/pts/7 --executable ./program 'info files'`. The TTY must remain available after GDB exits so a detached inferior can continue writing. MCP starts GDB with `--nx --quiet --interpreter=mi3`, retries protocol initialization with MI2 when applicable and cleanup succeeds, waits for its prompt, and disables auto-loading. Optional `executable` hashes and loads an initial local file without running it; readiness requires a confirmed load. A refused load is not repeated with MI2. Pass optional `inferior_tty` to select the terminal that future inferior runs use; R&R configures it before the session becomes ready and checks the exact value with GDB/MI. `gdb_session_status` reports the selected path, whether R&R still considers the configuration verified, and whether invalid UTF-8 has been observed in MI bytes (`mi_invalid_utf8`) or stderr (`stderr_invalid_utf8`). Commands that can change the inferior TTY or redirect a run revoke that verification permanently for the session, so close retains GDB ownership if a live inferior remains. The complete built-in inspections `show inferior-tty` and `help inferior-tty` preserve verification; compound commands still use the conservative mutation checks. Closing a session with one live inferior and a verified TTY automatically detaches the target, which can resume execution; MCP clients receive destructive-operation annotations for this behavior. The console remains unrestricted and can run shell commands, change target state, access files, and use network in the R&R process user's security context. Raw MI records and console/target/log streams are returned with Evidence. Its subject names the session and its initial file selection: `{ "kind": "session", "session_kind": "gdb", "id": <session_id>, "target": <file identity or unknown> }`. Selecting `executable` binds the initial stable file hash; omission or a physical hash failure leaves the target unknown, with the failure reason retained. `parameters.launch_provenance` preserves the original and absolute startup paths. Later console loads or attaches do not rebind this initial selection or establish the current inferior's identity; command output is retained up to the configured budget (16 MiB by default) and explicitly marked when truncated. A single console, target or log record over the 16 MiB MI line limit is dropped and the command is marked truncated, while an oversized result or async record still stops the session. GDB startup waits 10000 ms with no runtime override. Each MI command defaults to 120000 ms; its deadline, command-output budget, session capacity and pending-command queue use the [shared debugger launch settings](#debugger-launch-settings). `command_timeout_ms` does not change a persistent debugger session.
 
 A truncated GDB command capture includes `output_limits` with the exact causes
 and effective maxima: `command_bytes`, `command_records`, or `mi_line_bytes`.
@@ -76,11 +76,11 @@ inferior, then retry `close_gdb_session`. After owned cleanup has started,
 console commands remain unavailable while that cleanup can be retried.
 
 `completion_status` describes completion of the selected console command, not
-termination of its inferior. After a `^running` result, REA queues a read-only
+termination of its inferior. After a `^running` result, R&R queues a read-only
 `-gdb-show mi-async` query and waits for its tokenized reply before releasing the
 command's output collector. The ordered `records` include that query reply;
 `mi` retains the console command's result. If raw shell stdout joins that
-result without a newline, REA preserves the combined bytes as one raw record
+result without a newline, R&R preserves the combined bytes as one raw record
 and uses a fresh read-only query after GDB's prompt to establish completion.
 It does not guess a result token inside caller output: `mi` is empty and the
 original result class remains unknown. An inferior `*stopped` event or an
@@ -88,7 +88,7 @@ early compatibility prompt does not establish that an outer command file has
 finished. See GDB's [MI output syntax](https://sourceware.org/gdb/current/onlinedocs/gdb.html/GDB_002fMI-Output-Syntax.html)
 and [command-file semantics](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Command-Files.html).
 
-Before a normal close, REA checks for live GDB thread groups. If one remains and a durable `inferior_tty` is verified, REA asks GDB to detach it and confirms the detach before stopping the debugger. Without that sink, select and apply a disposition to each inferior through `gdb_console` (for example, detach or kill as appropriate), then retry close. REA never infers target ownership from a PID or path. When the MCP server shuts down, REA terminates only its directly owned GDB process after confirming no inferior or a sink-backed detach; otherwise it retains the process and its output streams for retry.
+Before a normal close, R&R checks for live GDB thread groups. If one remains and a durable `inferior_tty` is verified, R&R asks GDB to detach it and confirms the detach before stopping the debugger. Without that sink, select and apply a disposition to each inferior through `gdb_console` (for example, detach or kill as appropriate), then retry close. R&R never infers target ownership from a PID or path. When the MCP server shuts down, R&R terminates only its directly owned GDB process after confirming no inferior or a sink-backed detach; otherwise it retains the process and its output streams for retry.
 
 ```text
 start_gdb_session {"inferior_tty":"/dev/pts/7"}
@@ -138,21 +138,21 @@ the debug session paused or running in its current state.
 
 ## Rizin
 
-`start_rizin_debug_session` and `rea debug-with-rizin` require an explicit `inferior_tty` on Linux. REA asks Rizin to launch the target with stdin, stdout and stderr routed to that caller-selected TTY and `dbg.exitkills=false`; the target can therefore continue running, reading input from the TTY and writing to it after REA closes the debugger. This is a visible target input and output effect, and the caller is responsible for selecting a suitable terminal that remains available. REA sends Rizin its commands on Rizin's own stdin, so a target left on that stream would read them. Before closing, REA serializes after the active command, parses the structured `olj` descriptor list, detaches only a unique `ptrace://` descriptor, confirms its absence, reads back `dbg.exitkills=false`, verifies `/proc/<pid>/fd/1` and `/proc/<pid>/fd/2` still identify the selected TTY by device and inode, and refuses to detach while `/proc/<pid>/fd/0` is Rizin's command stream. A target may close or replace its own stdin. If a previously identified inferior exits after Rizin confirms detach, REA verifies that the original process has ended instead of requiring output descriptors from an exited process. Unresolved identity or ambiguous readback keeps the Rizin session owned for retry. After output limits or a failed command interval, cleanup first waits up to 500 ms for a fresh private NUL-delimited marker, discarding earlier frames before obtaining that new inferior readback. Synchronization never reopens user command admission. When that marker is observed, the following inferior readback still decides detach; an unknown inferior identity or a refused detach retains the cleanup owner for retry. When it is not observed — the debugger is blocked in a running command or its command transport is unavailable — REA terminates the directly owned Rizin process and reports the target's state and output route as unknown; the target may continue running. Caller cancellation keeps its exact reason and typed cancellation outcome even when cleanup remains incomplete; a successful retry resolves that retained cleanup state. Cancellation during final cleanup retains the captured observation and cleanup owner. An already observed startup or protocol failure remains primary and retains a later cancellation as a secondary failure; recovering the transport does not erase that original diagnosis. Persistent Rizin debugger sessions are unavailable outside Linux because this verification depends on `/proc`.
+`start_rizin_debug_session` and `rebuild-rebrand debug-with-rizin` require an explicit `inferior_tty` on Linux. R&R asks Rizin to launch the target with stdin, stdout and stderr routed to that caller-selected TTY and `dbg.exitkills=false`; the target can therefore continue running, reading input from the TTY and writing to it after R&R closes the debugger. This is a visible target input and output effect, and the caller is responsible for selecting a suitable terminal that remains available. R&R sends Rizin its commands on Rizin's own stdin, so a target left on that stream would read them. Before closing, R&R serializes after the active command, parses the structured `olj` descriptor list, detaches only a unique `ptrace://` descriptor, confirms its absence, reads back `dbg.exitkills=false`, verifies `/proc/<pid>/fd/1` and `/proc/<pid>/fd/2` still identify the selected TTY by device and inode, and refuses to detach while `/proc/<pid>/fd/0` is Rizin's command stream. A target may close or replace its own stdin. If a previously identified inferior exits after Rizin confirms detach, R&R verifies that the original process has ended instead of requiring output descriptors from an exited process. Unresolved identity or ambiguous readback keeps the Rizin session owned for retry. After output limits or a failed command interval, cleanup first waits up to 500 ms for a fresh private NUL-delimited marker, discarding earlier frames before obtaining that new inferior readback. Synchronization never reopens user command admission. When that marker is observed, the following inferior readback still decides detach; an unknown inferior identity or a refused detach retains the cleanup owner for retry. When it is not observed — the debugger is blocked in a running command or its command transport is unavailable — R&R terminates the directly owned Rizin process and reports the target's state and output route as unknown; the target may continue running. Caller cancellation keeps its exact reason and typed cancellation outcome even when cleanup remains incomplete; a successful retry resolves that retained cleanup state. Cancellation during final cleanup retains the captured observation and cleanup owner. An already observed startup or protocol failure remains primary and retains a later cancellation as a secondary failure; recovering the transport does not erase that original diagnosis. Persistent Rizin debugger sessions are unavailable outside Linux because this verification depends on `/proc`.
 
-Persistent command Evidence retains the caller-selected and resolved startup paths in `parameters.launch_provenance`. These paths describe launch provenance, not the current target after unrestricted commands. Command Evidence names the session as its subject, `{ "kind": "session", "session_kind": "rizin", "id": <session_id>, "target": … }`, where `target` is the launch file REA hashed before Rizin started (`{ "kind": "file", "sha256", "format": "file", "architecture": null, "selection": null }`). Later debugger commands do not rebind it. If the launch file cannot be hashed (for example it does not exist or is not a regular file), the session still starts, `target` is `{ "kind": "unknown", "reason": "not-observed" }`, and a limitation records the reason; cancellation or a descriptor that cannot be closed during the hash fails the start. `rizin_debug_session_status.output_invalid_utf8` reports whether lossy frame decoding has been observed during the session. Command Evidence sets `output_invalid_utf8` only when loss was observed in frames collected for that command, including retained partial output; earlier startup or command frames do not mark later valid output as lossy.
+Persistent command Evidence retains the caller-selected and resolved startup paths in `parameters.launch_provenance`. These paths describe launch provenance, not the current target after unrestricted commands. Command Evidence names the session as its subject, `{ "kind": "session", "session_kind": "rizin", "id": <session_id>, "target": … }`, where `target` is the launch file R&R hashed before Rizin started (`{ "kind": "file", "sha256", "format": "file", "architecture": null, "selection": null }`). Later debugger commands do not rebind it. If the launch file cannot be hashed (for example it does not exist or is not a regular file), the session still starts, `target` is `{ "kind": "unknown", "reason": "not-observed" }`, and a limitation records the reason; cancellation or a descriptor that cannot be closed during the hash fails the start. `rizin_debug_session_status.output_invalid_utf8` reports whether lossy frame decoding has been observed during the session. Command Evidence sets `output_invalid_utf8` only when loss was observed in frames collected for that command, including retained partial output; earlier startup or command frames do not mark later valid output as lossy.
 
 Session status retains up to 64 recent protocol frames. Each history entry keeps a complete-character UTF-8 prefix of at most 16 KiB, plus a truncation marker when needed; `recent_output_truncated` reports omitted history. This history budget also accounts for replacement characters from invalid UTF-8. It does not shorten command Evidence, whose output budget defaults to 16 MiB. Rizin debug startup waits 30000 ms with no runtime override. Each command frame defaults to 120000 ms; its deadline, command-output budget, session capacity and pending-command queue use the [shared debugger launch settings](#debugger-launch-settings). The 16777216-byte frame cap and 4096-frame command cap remain fixed. Evidence names the cap that stopped the command. The one-shot `command_timeout_ms` setting does not change a debug session.
 
 ### Stopped debugger sessions
 
-A Rizin or GDB session stops accepting commands when REA stops it, for example after an output or frame limit, a command deadline, cancellation or a protocol failure, or when the debugger process exits. REA keeps the stopped session and the first reason it observed until `close_rizin_debug_session` or `close_gdb_session` releases it, including after a retried cleanup succeeds. `rizin_debug_session_status` and `gdb_session_status` then report `state: "closed"` with that reason in `closed_reason` and its code in `closed_reason_code`: `input-stream-failure`, `output-correlation-failure`, `command-deadline`, `command-cancelled`, `server-shutdown`, `close-requested`, `process-exited` or `stopped`. A later `rizin_debug_command` or `gdb_console` on the session fails with `capability_unavailable`; `details.reason` carries the same reason and `details.diagnostics.session_stop` the same code (when that failure also left cleanup incomplete and REA reports `cleanup_incomplete`, the stopping failure and its code are under `details.diagnostics.primary_error`), and the remediation is to close the session and start a new one. A `session_id` that this server never returned, or that close already released, fails with `invalid_request` instead.
+A Rizin or GDB session stops accepting commands when R&R stops it, for example after an output or frame limit, a command deadline, cancellation or a protocol failure, or when the debugger process exits. R&R keeps the stopped session and the first reason it observed until `close_rizin_debug_session` or `close_gdb_session` releases it, including after a retried cleanup succeeds. `rizin_debug_session_status` and `gdb_session_status` then report `state: "closed"` with that reason in `closed_reason` and its code in `closed_reason_code`: `input-stream-failure`, `output-correlation-failure`, `command-deadline`, `command-cancelled`, `server-shutdown`, `close-requested`, `process-exited` or `stopped`. A later `rizin_debug_command` or `gdb_console` on the session fails with `capability_unavailable`; `details.reason` carries the same reason and `details.diagnostics.session_stop` the same code (when that failure also left cleanup incomplete and R&R reports `cleanup_incomplete`, the stopping failure and its code are under `details.diagnostics.primary_error`), and the remediation is to close the session and start a new one. A `session_id` that this server never returned, or that close already released, fails with `invalid_request` instead.
 
-When REA cannot confirm that an owned Rizin or GDB process stopped, it keeps the session for cleanup retry and the failure carries `details.diagnostics.debugger_cleanup`: `output-unsettled`, `detach-pending`, `inferior-disposition-unverified`, `inferior-identity-unverified`, `windows-stop-unsafe`, `detach-unsupported`, `detach-timeout`, `detach-unconfirmed`, `inferior-state-unknown`, `multiple-inferiors`, `no-durable-output-sink`, `inferior-tty-changed`, `detach-failed`, `process-did-not-exit` or `stop-failed`. For example, closing a GDB session whose debugger exited before its inferior was detached or confirmed absent reports `inferior-disposition-unverified`, and a GDB session with several live inferiors reports `multiple-inferiors` when REA closes every session. The code is on the returned failure itself, including startup failures, cancellations and composed `cleanup_incomplete` results. When `rea debug-with-gdb` or `rea debug-with-rizin` cannot confirm its final cleanup, `details.diagnostics.debugger_cleanup_codes` lists the codes beside `retained_debugger_pids`.
+When R&R cannot confirm that an owned Rizin or GDB process stopped, it keeps the session for cleanup retry and the failure carries `details.diagnostics.debugger_cleanup`: `output-unsettled`, `detach-pending`, `inferior-disposition-unverified`, `inferior-identity-unverified`, `windows-stop-unsafe`, `detach-unsupported`, `detach-timeout`, `detach-unconfirmed`, `inferior-state-unknown`, `multiple-inferiors`, `no-durable-output-sink`, `inferior-tty-changed`, `detach-failed`, `process-did-not-exit` or `stop-failed`. For example, closing a GDB session whose debugger exited before its inferior was detached or confirmed absent reports `inferior-disposition-unverified`, and a GDB session with several live inferiors reports `multiple-inferiors` when R&R closes every session. The code is on the returned failure itself, including startup failures, cancellations and composed `cleanup_incomplete` results. When `rebuild-rebrand debug-with-gdb` or `rebuild-rebrand debug-with-rizin` cannot confirm its final cleanup, `details.diagnostics.debugger_cleanup_codes` lists the codes beside `retained_debugger_pids`.
 
 ### Debugger launch settings
 
-GDB and Rizin share these settings in the environment that launches REA:
+GDB and Rizin share these settings in the environment that launches R&R:
 
 | Setting                                 | Default        | Accepted decimal integer |
 | --------------------------------------- | -------------- | ------------------------ |
@@ -166,11 +166,11 @@ is used instead of falling back. Change the command deadline and output budget
 for subsequent operations with `update_analysis_settings` using
 `debugger.command_deadline_ms` and `debugger.max_command_output_bytes`. Session
 and pending-command capacities require a restart. To change the launch values,
-update REA's environment and restart; for MCP, edit the client registration and
+update R&R's environment and restart; for MCP, edit the client registration and
 restart that server.
 
-These settings also apply to one-shot `rea debug-with-gdb` and
-`rea debug-with-rizin` commands. They do not change the fixed initial-prompt
+These settings also apply to one-shot `rebuild-rebrand debug-with-gdb` and
+`rebuild-rebrand debug-with-rizin` commands. They do not change the fixed initial-prompt
 or owned-cleanup waits, Rizin's fixed frame and frame-count limits, or the
 limits of `inspect_with_objdump` and `execute_rizin_command`. GDB
 initialization and normal-close detach MI requests use the configured command
@@ -181,16 +181,16 @@ debugger can detach or that cleanup will succeed; retain and inspect any
 `cleanup_incomplete` result before retrying.
 
 ```sh
-rea debug-with-rizin --inferior-tty /dev/pts/7 ./program dr
+rebuild-rebrand debug-with-rizin --inferior-tty /dev/pts/7 ./program dr
 ```
 
-`execute_rizin_command` and `rea execute-rizin-command` run one selected command against a local artifact. The one-shot profile uses `-N -q -e scr.color=0 -c`, suppressing user settings and scripts while leaving plugins available. Native terminal presentation defaults to plain text; the caller can explicitly enable colour with `e scr.color=1` in the selected command. REA preserves raw output, including literal ANSI bytes, and does not claim that command-specific JSON has one universal schema. Commands and plugins run with the REA process user's security context and may access files, the network, or perform other actions.
+`execute_rizin_command` and `rebuild-rebrand execute-rizin-command` run one selected command against a local artifact. The one-shot profile uses `-N -q -e scr.color=0 -c`, suppressing user settings and scripts while leaving plugins available. Native terminal presentation defaults to plain text; the caller can explicitly enable colour with `e scr.color=1` in the selected command. R&R preserves raw output, including literal ANSI bytes, and does not claim that command-specific JSON has one universal schema. Commands and plugins run with the R&R process user's security context and may access files, the network, or perform other actions.
 
 ```sh
-rea execute-rizin-command ./program iI
+rebuild-rebrand execute-rizin-command ./program iI
 ```
 
-Before a one-shot command, REA resolves the selected executable through `PATH`,
+Before a one-shot command, R&R resolves the selected executable through `PATH`,
 hashes it, runs it with `-v` and reads the tool and version from its banner,
 the first line of that output, in the form Rizin and radare2 print:
 `<tool> <version>`, any build tokens, then `@ <os>-<arch>-<bits>` (for example
@@ -202,7 +202,7 @@ marked by `provider_version_banner_truncated`; a cut banner identifies no tool,
 since the cut could fall inside its version. The budget and the recorded banner
 cover the line as printed, surrounding whitespace included; only identification
 ignores that whitespace. These describe the file at that path when
-REA checked it; they cannot prove the exact bytes or version executed if the
+R&R checked it; they cannot prove the exact bytes or version executed if the
 file changes before the launch, and Evidence that records them says so in a
 limitation.
 A different tool that accepts the same arguments, such as
@@ -225,7 +225,7 @@ and cancellation; a lookup or hash that reaches the deadline ends the call
 without running the command. A hash that fails for another reason, for example
 on an executable that can be run but not read, leaves the version unknown
 without a probe; the command still runs the path the lookup found, which
-Evidence records without a SHA-256. REA probes before every command and reuses
+Evidence records without a SHA-256. R&R probes before every command and reuses
 no reading: a launcher, such as a version-manager shim, keeps its path and SHA-256
 while the tool it runs changes, so only the call's own probe describes the tool
 that answers. Each call therefore launches the executable twice, the probe and
@@ -241,7 +241,7 @@ that is cancelled or reaches the deadline keeps the path it was checking, as
 also keeps the selected `provider_executable` and, for a call with a target, its
 `artifact_path` and `artifact_sha256`.
 
-REA reports a version only for the file it runs. The lookup moves past what every native
+R&R reports a version only for the file it runs. The lookup moves past what every native
 `PATH` search moves past: a missing file, a non-directory, a denied directory
 and a file without execute permission. When it finds no executable after
 moving past a denied directory or file, a launch by name fails with `EACCES`:
@@ -282,20 +282,20 @@ the call. The artifact's post-run hash instead keeps the command's Evidence:
 (`ETIMEDOUT`) and how to raise `command_timeout_ms`. The call then returns and gives back
 its place among the eight concurrent objdump and rizin operations. The work it
 stopped waiting for keeps running, and holds a thread of Node's file pool,
-until the mount answers. REA does not track or bound that work, and a later
+until the mount answers. R&R does not track or bound that work, and a later
 call on the same path starts its own. Closing the service does not wait for
 it. The process cannot exit until that work returns, even through
 `process.exit()`, because Node joins its pool threads at exit. A CLI command
 therefore prints its result and then stays alive until the mount answers.
 
-Rizin exits with status 0 even when its shell refuses a statement, so the exit code does not show whether the command ran. Rizin 0.6 through 0.9.1 log one of four stderr lines for such a refusal: `ERROR: Command '…' does not exist.`, ``ERROR: Wrong number of arguments passed to `…`…``, `ERROR: core: Error while executing command: …` (an invalid statement), or `ERROR: core: Error while parsing command: …`. Rizin then skips the refused statement and every later one in the command. When the completed process's stderr contains one of these lines, REA reports `completion_status: "rejected"`, a `refusal` record (`reason`: `unknown_command`, `wrong_argument_count`, `invalid_statement` or `parse_failure`; `command`: the command the line names, or null; `line`: the exact stderr line), and a limitation naming the refusal. stdout then holds only the output of earlier statements, so empty stdout is not an empty result. Other `ERROR:` lines, such as `ERROR: Cannot find function at …`, come from commands that ran; REA keeps them in stderr and reports `complete`. A command that lowers `log.level` or redirects stderr hides refusals from REA.
+Rizin exits with status 0 even when its shell refuses a statement, so the exit code does not show whether the command ran. Rizin 0.6 through 0.9.1 log one of four stderr lines for such a refusal: `ERROR: Command '…' does not exist.`, ``ERROR: Wrong number of arguments passed to `…`…``, `ERROR: core: Error while executing command: …` (an invalid statement), or `ERROR: core: Error while parsing command: …`. Rizin then skips the refused statement and every later one in the command. When the completed process's stderr contains one of these lines, R&R reports `completion_status: "rejected"`, a `refusal` record (`reason`: `unknown_command`, `wrong_argument_count`, `invalid_statement` or `parse_failure`; `command`: the command the line names, or null; `line`: the exact stderr line), and a limitation naming the refusal. stdout then holds only the output of earlier statements, so empty stdout is not an empty result. Other `ERROR:` lines, such as `ERROR: Cannot find function at …`, come from commands that ran; R&R keeps them in stderr and reports `complete`. A command that lowers `log.level` or redirects stderr hides refusals from R&R.
 
 Captured stdout and stderr use the same `max_output_bytes` (CLI: `--max-output-bytes`) admission and recovery described above, default 16 MiB. One-shot commands independently use `command_timeout_ms`. Raising output admission cannot recover an earlier capture; command effects and cleanup must be checked before another invocation. A typed failure's `captured_output` marks a stream that held invalid UTF-8 with `stdout_invalid_utf8` or `stderr_invalid_utf8`.
 
 ### Decoder and map inputs
 
 Four optional inputs select how Rizin decodes the artifact and where it maps
-it. REA passes each one to Rizin before the artifact path:
+it. R&R passes each one to Rizin before the artifact path:
 
 | Input          | CLI option       | Rizin argument | Example              |
 | -------------- | ---------------- | -------------- | -------------------- |
@@ -305,11 +305,11 @@ it. REA passes each one to Rizin before the artifact path:
 | `base_address` | `--base-address` | `-n -m`        | `0x08000000`         |
 
 Rizin 0.9.1 refuses `-e asm.arch=` and `-e asm.bits=` at startup, and Rizin
-0.7.4 accepts them, so REA uses `-a` and `-b`, which both accept. Rizin applies
+0.7.4 accepts them, so R&R uses `-a` and `-b`, which both accept. Rizin applies
 `-e` settings after `-a` and `-b`, so `asm_cpu` applies to the selected arch.
 
-`base_address` is the address of file offset 0, as in REA's raw-binary inputs.
-REA passes it as `-m` together with `-n`, so Rizin maps the whole file there as
+`base_address` is the address of file offset 0, as in R&R's raw-binary inputs.
+R&R passes it as `-m` together with `-n`, so Rizin maps the whole file there as
 a raw image and loads no format information, such as sections, symbols or an
 entry point, even from an ELF file. Without `-n`, a Rizin format loader can
 claim a raw image and give wrong reads with no error. In Rizin 0.9.1 the AVR
@@ -325,7 +325,7 @@ its defaults unless the call selects them. A Thumb image opened with only
 and `asm_bits` with `base_address`, and for a big-endian image start the command
 with `e cfg.bigendian=true`.
 
-REA checks the spelling of names and addresses, and the set of widths. Arch and
+R&R checks the spelling of names and addresses, and the set of widths. Arch and
 CPU names contain letters, digits, `_`, `.`, `+` and `-`, and start with a
 letter or a digit. `asm_bits` is 4, 8, 16, 32 or 64. `base_address` is `0x`
 followed by 1 to 16 hexadecimal digits. Rizin owns the names, and its builds
@@ -342,7 +342,7 @@ declared width. On ARM, Rizin 0.9.1 accepts 17 or 48, `e asm.bits` echoes the
 value, and Thumb code decodes as ARM32, with no message and exit status 0. The
 70 arch plugins of the official static Linux build of Rizin 0.7.4 also declare
 only these widths, and its source has the same check, but the 17 and 48 case
-was not run on 0.7.4. REA therefore accepts only the five widths.
+was not run on 0.7.4. R&R therefore accepts only the five widths.
 
 When Rizin cannot apply an arch or bits value, it uses another value and exits
 with status 0. For an arch plugin that it does not have, Rizin 0.9.1 keeps its
@@ -353,7 +353,7 @@ its default width and reports the value on stderr. In an earlier check, Rizin
 of 8 without a message. Both accept any `asm.cpu` value, and `e asm.cpu` then
 echoes it, so compare it with `e asm.cpu=?`, which lists the CPUs of the
 selected arch. The `e asm.*`
-commands show Rizin's settings, not how it decodes, so Evidence states that REA
+commands show Rizin's settings, not how it decodes, so Evidence states that R&R
 does not confirm the decoder that Rizin used. To check the settings and the
 map, start the command with
 `e asm.arch; e asm.bits; e asm.cpu; e cfg.bigendian; oml`, and to check the
@@ -362,7 +362,7 @@ decoder, disassemble bytes whose decoding you know.
 This call reads a Cortex-M flash dump at its address, in Thumb state:
 
 ```sh
-rea execute-rizin-command ./flash.bin "e asm.arch; e asm.bits; oml; pxw 8 @ 0x08000000" --asm-arch arm --asm-bits 16 --asm-cpu cortexm --base-address 0x08000000
+rebuild-rebrand execute-rizin-command ./flash.bin "e asm.arch; e asm.bits; oml; pxw 8 @ 0x08000000" --asm-arch arm --asm-bits 16 --asm-cpu cortexm --base-address 0x08000000
 ```
 
 Through MCP, the same call is:
@@ -416,7 +416,7 @@ For example, for an image with an IRAM segment of 8 bytes at `0x40080000` and
 a DRAM segment of 16 bytes at `0x3ffb0000`:
 
 ```sh
-rea execute-rizin-command ./app.bin "e io.va=true; om-*; om 3 0x40080000 0x8 0x20 r-x iram0; om 3 0x3ffb0000 0x10 0x30 r-- dram0; oml; pd 4 @ 0x40080000" --asm-arch xtensa --asm-bits 32
+rebuild-rebrand execute-rizin-command ./app.bin "e io.va=true; om-*; om 3 0x40080000 0x8 0x20 r-x iram0; om 3 0x3ffb0000 0x10 0x30 r-- dram0; oml; pd 4 @ 0x40080000" --asm-arch xtensa --asm-bits 32
 ```
 
 `om-*` removes the maps that Rizin made when it opened the file, such as the
@@ -425,25 +425,25 @@ little-endian value at file offset 4.
 
 ## Cutter bridge
 
-Cutter commands use the local REA Python bridge and authenticated loopback messages.
+Cutter commands use the local R&R Python bridge and authenticated loopback messages.
 Discovery reads the session descriptors that the plugin publishes in the bridge
-directory. Set `REA_CUTTER_BRIDGE_DIR` in both REA's environment and the environment
+directory. Set `REA_CUTTER_BRIDGE_DIR` in both R&R's environment and the environment
 that starts Cutter to select a custom directory. Both expand `~` and `~/` paths
 against the current user's home, including `~\` paths on Windows. By default,
 they use `%LOCALAPPDATA%\REA\CutterBridge` on Windows when `LOCALAPPDATA` is set,
 and `~/.cache/rea/cutter-bridge` otherwise. The two processes must resolve the
 same directory for discovery to find the published sessions.
 
-REA's npm package includes the plugin as `bridge/cutter/rea_bridge.py`. Use the
-copy from the REA version you run (`rea --version`, or the version in an
-`npx rea-agents@<version>` registration). An `npx` installation keeps that
+R&R's npm package includes the plugin as `bridge/cutter/rea_bridge.py`. Use the
+copy from the R&R version you run (`rebuild-rebrand --version`, or the version in an
+`npx rebuild-rebrand@<version>` registration). An `npx` installation keeps that
 package in npm's cache rather than a stable folder, so take the file from the
 published package of the same version instead (in Windows PowerShell, use
 `npm.cmd`):
 
 ```sh
-npm pack rea-agents@<version>
-tar -xzf rea-agents-<version>.tgz package/bridge/cutter/rea_bridge.py
+npm pack rebuild-rebrand@<version>
+tar -xzf rebuild-rebrand-<version>.tgz package/bridge/cutter/rea_bridge.py
 ```
 
 Copy the extracted `package/bridge/cutter/rea_bridge.py` into the `python`
@@ -463,14 +463,14 @@ minimal independent plugin on macOS arm64
 ([rizinorg/cutter#3659](https://github.com/rizinorg/cutter/issues/3659)). The
 log then shows `Plugin's create_cutter_plugin() function did not return an
 instance of CutterPlugin` and `Loaded 0 plugin(s)`, and no session is
-published. Because a minimal plugin fails the same way, a change to REA's
+published. Because a minimal plugin fails the same way, a change to R&R's
 bridge is not expected to help; the cause is unconfirmed upstream. Cutter 2.4.1
 loaded the bridge on the same macOS arm64 host, where discovery and an `ij`
 command worked. Other hosts and Cutter builds have not been checked.
 
 The plugin publishes the SHA-256 of its own file on its session descriptor.
 Discovery reports each session's `bridge_source`: `packaged` when it matches
-REA's packaged `bridge/cutter/rea_bridge.py`, `modified` when it differs, and
+R&R's packaged `bridge/cutter/rea_bridge.py`, `modified` when it differs, and
 `unknown` when the plugin predates this field. `cutter_command` refuses a
 `modified` session before sending anything and names the packaged plugin to
 copy into Cutter's `plugins/python` directory. An `unknown` session still runs.
@@ -503,7 +503,7 @@ bounding the read. An incomplete frame is still `Incomplete bridge request
 frame`. An oversized command does not retain a cleanup owner. Hopper uses the
 same request payload budget. A Hopper request is serialized when it reaches
 the bridge, so one waiting behind Hopper's serial bridge does not retain
-another copy of the encoded frame. REA injects a caller-selected value into the
+another copy of the encoded frame. R&R injects a caller-selected value into the
 Hopper bootstrap and the bridge also reads the process environment; an injected
 value wins. Cutter reads the environment that starts Cutter and publishes
 `max_request_bytes` on its session descriptor. A Hopper or Cutter process
@@ -517,7 +517,7 @@ also exclude the terminating LF. A command response the client discards because 
 `REA_BRIDGE_MAX_REPLY_BYTES` (`bridge.max_reply_bytes`): default 268435456 bytes
 (256 MiB), from 1048576 to 536870888. The client admits the value with each
 request. A reply line, or an unterminated tail, above it is refused as a typed
-`transport` resource constraint naming the setting; REA discards the bytes and
+`transport` resource constraint naming the setting; R&R discards the bytes and
 closes that bridge connection rather than retaining them.
 `cutter_command` reports `output_truncated` and `document_generation` as `null`
 when the plugin did not declare them, for example when no reply was read, the
@@ -557,6 +557,6 @@ generation error.
 
 ## Configuration and coverage
 
-The optional `REA_OBJDUMP_COMMAND`, `REA_GDB_COMMAND`, and `REA_RIZIN_COMMAND` values select executable names or paths; otherwise REA searches `PATH`. On Windows, REA searches `PATH` and `PATHEXT` for a bare objdump or Rizin name itself and refuses with `capability_unavailable` (`boundary: "provider-lookup"`) when it is not found, rather than letting Windows also search the current directory. Values are passed directly to process spawning, not expanded as shell command lines. A host executable launch refusal preserves the selected command and host error code, with recovery through the corresponding command setting, PATH, or execute/search permissions. GDB does not retry that refusal with MI2; its MI2 fallback applies to protocol initialization failures. Provider versions and capabilities remain unknown until observed from the installed tool and verified in the corresponding real-provider lane. The Rizin version that Evidence records is the installed tool's `-v` banner, described above; it is an observation, not lane verification.
+The optional `REA_OBJDUMP_COMMAND`, `REA_GDB_COMMAND`, and `REA_RIZIN_COMMAND` values select executable names or paths; otherwise R&R searches `PATH`. On Windows, R&R searches `PATH` and `PATHEXT` for a bare objdump or Rizin name itself and refuses with `capability_unavailable` (`boundary: "provider-lookup"`) when it is not found, rather than letting Windows also search the current directory. Values are passed directly to process spawning, not expanded as shell command lines. A host executable launch refusal preserves the selected command and host error code, with recovery through the corresponding command setting, PATH, or execute/search permissions. GDB does not retry that refusal with MI2; its MI2 fallback applies to protocol initialization failures. Provider versions and capabilities remain unknown until observed from the installed tool and verified in the corresponding real-provider lane. The Rizin version that Evidence records is the installed tool's `-v` banner, described above; it is an observation, not lane verification.
 
 Provider capture limits are separate from the MCP response budget. A result that fits the provider limit may still exceed the default 10 MiB MCP response budget and return a transport `resource_constraint`. Configure `REA_MCP_MAX_RESPONSE_BYTES` to match a larger client receive buffer when that client supports one; otherwise use retained Evidence/export or complete CLI JSON output. See [MCP response limits](reference/mcp-contracts.md#tool-results).

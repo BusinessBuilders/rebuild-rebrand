@@ -1,6 +1,6 @@
 # ESP-IDF Non-Volatile Storage (NVS) partitions
 
-`inspect_esp_nvs` (`rea inspect-esp-nvs`) decodes ESP-IDF v1 and v2 Non-Volatile
+`inspect_esp_nvs` (`rebuild-rebrand inspect-esp-nvs`) decodes ESP-IDF v1 and v2 Non-Volatile
 Storage (NVS) flash partitions directly from either a carved `nvs.bin` file or a
 4096-byte aligned slice of a raw ESP32/ESP8266 SPI flash dump without executing
 target code.
@@ -44,13 +44,13 @@ the damaged page and slot.
 
 ```bash
 # Standalone carved NVS partition
-rea inspect-esp-nvs partitions/nvs.bin
+rebuild-rebrand inspect-esp-nvs partitions/nvs.bin
 
 # Directly inside a full ESP32 flash dump (offset 0x9000 = 36864, size 0x6000 = 24576)
-rea inspect-esp-nvs esp32_flash.bin --partition-offset 36864 --partition-bytes 24576
+rebuild-rebrand inspect-esp-nvs esp32_flash.bin --partition-offset 36864 --partition-bytes 24576
 
 # Summarize inline while retaining the complete decoded NVS Evidence bundle
-rea inspect-esp-nvs partitions/nvs.bin --detail summary --evidence_output nvs.evidence.json
+rebuild-rebrand inspect-esp-nvs partitions/nvs.bin --detail summary --evidence_output nvs.evidence.json
 ```
 
 ## Delivery and retained entries
@@ -112,5 +112,5 @@ The layout follows ESP-IDF's own implementation in `components/nvs_flash`:
 `FLOAT` 0x24 and `DOUBLE` 0x28), and the
 [NVS encryption documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/storage/nvs_encryption.html).
 ESP-IDF's offline `nvs_partition_tool/nvs_parser.py` labels page state 0 as
-"Corrupted" and does not name 0xfffffff0; REA follows the firmware constants,
+"Corrupted" and does not name 0xfffffff0; R&R follows the firmware constants,
 where 0 is `INVALID` and 0xfffffff0 is `CORRUPT`.

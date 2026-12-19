@@ -1,6 +1,6 @@
 # ESP flash images
 
-REA reads a dump of an ESP32-family SPI flash, such as the output of
+R&R reads a dump of an ESP32-family SPI flash, such as the output of
 `esptool read-flash 0 ALL dump.bin` or `esptool merge-bin`, through
 `inspect_artifact` and `extract_artifact`. The reader is static: no device,
 esptool or ESP-IDF is needed, and no code is run.
@@ -22,11 +22,11 @@ Check integrity separately. A later signature sector may be missing.
 
 ## Recognition
 
-A file is a flash image when REA finds a partition table in the entry
+A file is a flash image when R&R finds a partition table in the entry
 structure ESP-IDF's bootloader verifies (`esp_partition_table_verify`):
 32-byte `0x50AA` entries, at most one `0xEBEB` MD5 entry over the entries
 before it, and a terminating entry within `0xC00` bytes. ESP-IDF accepts a
-table with no partition entries, but REA requires one, so that neither
+table with no partition entries, but R&R requires one, so that neither
 erased flash nor a lone MD5 entry is read as a table. A table whose MD5 does not match, or that has a second MD5 entry, is
 still read, with `md5.status` `invalid` and a limitation, because the
 bootloader would refuse it. Partition entries after the MD5 record are
@@ -47,12 +47,12 @@ segment, so neither ordinary files nor single images are scanned. A C3 or
 S3 dump begins with its bootloader, so flash layouts are detected before a
 file is read as one ESP image.
 
-Unless the caller names the table with `partition_table_offset`, REA
+Unless the caller names the table with `partition_table_offset`, R&R
 refuses two kinds of dump before looking for a table:
 
 - an image of a known chip at another chip's ROM offset, such as an ESP32
   bootloader at the start of a dump read from `0x1000`. The dump's origin
-  is not the flash address REA assumed, given or default, and a table found
+  is not the flash address R&R assumed, given or default, and a table found
   there would place every partition at the wrong file offset; pass the
   `flash_offset` where the dump starts. When a partition table sits where
   the image's own ROM offset puts `0x8000`, after the image's segments, the
@@ -158,7 +158,7 @@ such byte, and `written_bytes`, how many bytes are not `0xFF`. A partition
 erased throughout has null offsets and `written_bytes` `0`; a partition the
 file holds none of has all three null. The range bounds the written
 bytes and does not say whether erased flash lies between them; extract the
-partition to read them. REA reads the bytes the partitions cover once, so
+partition to read them. R&R reads the bytes the partitions cover once, so
 overlapping partitions share that read however many the table declares.
 
 ESP-IDF 5.3 and later may declare primary `bootloader` and `partition_table`
@@ -222,8 +222,8 @@ prints the retention and paging details. MCP returns `resource_constraint`
 with the paging call at `details.reported_limits.agent_budget.next`.
 
 ```sh
-rea inspect-artifact /absolute/path/to/flash.bin --json
-rea inspect-artifact /absolute/path/to/flash.bin --detail summary \
+rebuild-rebrand inspect-artifact /absolute/path/to/flash.bin --json
+rebuild-rebrand inspect-artifact /absolute/path/to/flash.bin --detail summary \
   --evidence_output /absolute/path/to/flash.bundle.json --json
 ```
 
@@ -231,14 +231,14 @@ rea inspect-artifact /absolute/path/to/flash.bin --detail summary \
 slot, it finds no app there. An erased slot can still hold data further in,
 even a complete app image. When it does, its entry's `written_offset` and
 `written_end` say where, and a limitation says that the slot holds bytes the
-bootloader does not read; REA does not look for images in them.
+bootloader does not read; R&R does not look for images in them.
 
 ### OTA data
 
 The otadata partition holds two `esp_ota_select_entry_t` records, one at the
-start of each 4 KiB sector. Like the bootloader, REA reads the last otadata
+start of each 4 KiB sector. Like the bootloader, R&R reads the last otadata
 partition the table declares, and the last factory app and OTA app of each
-subtype; a limitation names any repeated declaration. REA reports each
+subtype; a limitation names any repeated declaration. R&R reports each
 record the partition and the dump hold: its `ota_seq`, `seq_label`,
 `ota_state` and its name, `crc`, whether the CRC matches (CRC-32 of
 `ota_seq` seeded with `0xFFFFFFFF`) and whether the bootloader would treat
@@ -267,7 +267,7 @@ or anti-rollback, and `basis` names its branch:
 - `unknown`: the dump lacks an otadata record the bootloader reads.
 
 Without an OTA app the records do not matter, so a dump that lacks them
-still selects a fallback. REA does not compare the partitions with the
+still selects a fallback. R&R does not compare the partitions with the
 flash size in the bootloader header, which the bootloader also checks.
 
 `active_record` and `slot` are set for `otadata` and `slot` for
@@ -303,7 +303,7 @@ file did not hold the bytes.
 `extract_artifact` writes every entry as an ordinary file, `nvs_keys`
 partitions included. On a device without flash encryption an `nvs_keys`
 partition holds the NVS encryption keys in plain text, and a dump of it
-contains them. REA decrypts nothing, recovers no keys and does not interpret
+contains them. R&R decrypts nothing, recovers no keys and does not interpret
 NVS.
 
 ## Comparison
@@ -362,7 +362,7 @@ parttool's esptool calls with reads and writes of the dump file, so
 otatool's own OTA logic runs unchanged. The lane then checks:
 
 - the bootloader and app facts against `esptool image-info`;
-- every partition against `gen_esp32part.py`'s decoding of the table REA
+- every partition against `gen_esp32part.py`'s decoding of the table R&R
   extracted;
 - both OTA records against `otatool read_otadata` after switching to slot 0,
   then to slot 1, then erasing the otadata, and the derived selection after

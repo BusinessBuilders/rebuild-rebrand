@@ -1,6 +1,6 @@
 # Offline API contract inventory
 
-`inspect_api_contract` / `rea inspect-api-contract` supports local OpenAPI JSON
+`inspect_api_contract` / `rebuild-rebrand inspect-api-contract` supports local OpenAPI JSON
 (`format: "openapi-json"`, the default), OpenAPI YAML (`format: "openapi-yaml"`)
 and GraphQL SDL (`format: "graphql-sdl"`). No profile contacts endpoints.
 
@@ -10,7 +10,7 @@ the parser. The CLI's `--format` option controls output, so you can read a
 YAML specification and return JSON:
 
 ```sh
-rea inspect-api-contract ./openapi.yaml --contract-format openapi-yaml --detail complete --json
+rebuild-rebrand inspect-api-contract ./openapi.yaml --contract-format openapi-yaml --detail complete --json
 ```
 
 ## OpenAPI JSON
@@ -79,12 +79,12 @@ Larger results can return a summary with `delivery` metadata. Pass
 directly. To select a page and save the full inventory, use a new bundle path:
 
 ```sh
-rea inspect-api-contract ./openapi.json --detail summary \
+rebuild-rebrand inspect-api-contract ./openapi.json --detail summary \
   --view '{"kind":"api-contract","collection":"operations","methods":["GET"],"limit":20}' \
   --evidence_output ./contract.evidence.json --json
 ```
 
-Later `rea inspect-analysis-view` can read that bundle through an exact
+Later `rebuild-rebrand inspect-analysis-view` can read that bundle through an exact
 `evidence-file` source selection, even after the original specification is
 unavailable. Publication never overwrites an existing file. CLI preserves its
 original path spelling in `caller_input_path`; analysis locations and MCP inputs
@@ -158,7 +158,7 @@ against the shared representation-expansion estimate before decoding. The
 shared JSON nesting limit is 1,000, including uninterpreted schema regions.
 Capacity refusals are typed; reply paging does not increase parser allowances.
 
-The committed [Petstore fixture](https://github.com/morluto/rea/blob/b7c8caedd4166e6032c49024cdc6fb1154f1a2df/tests/fixtures/openapi/README.md) is an
+The committed [Petstore fixture](https://github.com/BusinessBuilders/rebuild-rebrand/blob/b7c8caedd4166e6032c49024cdc6fb1154f1a2df/tests/fixtures/openapi/README.md) is an
 original document from the published application, replayed offline through
 public CLI/MCP tests. These check advertised schemas, complete/selected parity,
 retained paging, partial references, zero requests to a loopback reference
@@ -172,7 +172,7 @@ one local document containing operations and fragments. Both MCP paths are
 absolute; CLI accepts relative spellings:
 
 ```sh
-rea inspect-api-contract ./schema.graphql --contract-format graphql-sdl \
+rebuild-rebrand inspect-api-contract ./schema.graphql --contract-format graphql-sdl \
   --operations-path ./queries.graphql --detail summary \
   --view '{"kind":"graphql-contract","collection":"references","limit":20}' \
   --evidence_output ./graphql.evidence.json --json
@@ -225,7 +225,7 @@ Each file has the same configurable maximum of 32 MiB. Conservatively charged
 facts share a 32 MiB allowance; text/AST allocation is admitted against available
 heap. The parser admits at most 262,144 lexical tokens and 65,536 comments per
 document; subsequent iterative AST admission limits traversal depth to 128.
-These are REA resource policies, not GraphQL language limits. Very deep input can
+These are R&R resource policies, not GraphQL language limits. Very deep input can
 be refused by the parser before AST admission. Selected replies reduce transport
 and retained queries reuse immutable facts; they do not avoid the initial parse.
 

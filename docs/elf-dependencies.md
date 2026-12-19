@@ -8,7 +8,7 @@ that join is known. It reads the file without executing it and does not invoke
 the dynamic loader, `ldd`, or a disassembler.
 
 ```bash
-rea inspect-elf-dependencies /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-dependencies /absolute/path/to/program --json
 ```
 
 The CLI resolves relative paths against the caller's working directory. MCP
@@ -135,8 +135,8 @@ the agent result budget. The MCP transport limit still applies.
 `--evidence_output` to save the complete Evidence bundle.
 
 ```sh
-rea inspect-elf-dependencies /absolute/path/to/program --json
-rea inspect-elf-dependencies /absolute/path/to/program --detail summary \
+rebuild-rebrand inspect-elf-dependencies /absolute/path/to/program --json
+rebuild-rebrand inspect-elf-dependencies /absolute/path/to/program --detail summary \
   --evidence_output /absolute/path/to/dependencies.bundle.json --json
 ```
 

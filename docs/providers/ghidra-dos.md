@@ -1,6 +1,6 @@
 # DOS MZ and COM analysis with Ghidra
 
-REA can analyze DOS MZ executables and explicitly selected COM images through the bring-your-own Ghidra adapter.
+R&R can analyze DOS MZ executables and explicitly selected COM images through the bring-your-own Ghidra adapter.
 The Linux x64 and macOS arm64 verification lanes exercise actual 16-bit disassembly and
 decompilation through the CLI and stdio MCP. Provider admission accepts Ghidra
 12.x (>=12.2) and that installation's declared JDK range. The verification lane uses
@@ -9,13 +9,13 @@ Ghidra 12.2 and JDK 25; no DOS emulator or cross-compiler is required.
 ## Open and inspect
 
 ```bash
-rea inspect /absolute/path/to/legacy.exe --provider ghidra --json
-rea search /absolute/path/to/legacy.exe entry --kind procedures --provider ghidra --json
-rea instructions /absolute/path/to/legacy.exe entry --provider ghidra --json
-rea function /absolute/path/to/legacy.exe entry --provider ghidra --json
-rea inspect-native-load-image /absolute/path/to/legacy.exe --provider ghidra --json
-rea read-bytes /absolute/path/to/legacy.exe 0x10000 --length 16 --provider ghidra --json
-rea address-to-file-offset /absolute/path/to/legacy.exe 0x10000 --provider ghidra --json
+rebuild-rebrand inspect /absolute/path/to/legacy.exe --provider ghidra --json
+rebuild-rebrand search /absolute/path/to/legacy.exe entry --kind procedures --provider ghidra --json
+rebuild-rebrand instructions /absolute/path/to/legacy.exe entry --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/legacy.exe entry --provider ghidra --json
+rebuild-rebrand inspect-native-load-image /absolute/path/to/legacy.exe --provider ghidra --json
+rebuild-rebrand read-bytes /absolute/path/to/legacy.exe 0x10000 --length 16 --provider ghidra --json
+rebuild-rebrand address-to-file-offset /absolute/path/to/legacy.exe 0x10000 --provider ghidra --json
 ```
 
 Use an observed procedure name or address from discovery when the target does
@@ -24,8 +24,8 @@ not name its entry function `entry`. MCP uses `open_binary`, `list_procedures`,
 same admitted target and provider semantics.
 
 If the file begins with `MZ` but is shorter than the 28-byte fixed header,
-REA rejects it before Ghidra import. Check the file with
-`rea inspect-artifact /absolute/path/to/legacy.exe --json`. For a 27-byte
+R&R rejects it before Ghidra import. Check the file with
+`rebuild-rebrand inspect-artifact /absolute/path/to/legacy.exe --json`. For a 27-byte
 file, the CLI returns `target_unavailable` with `details.constraint` set to
 `file_format_rejected` and `details.reason` set to
 `truncated DOS MZ header: 27 bytes available, at least 28 required`.
@@ -57,7 +57,7 @@ the fixed Ghidra load segment `0x1000`, and the linear address convention are
 committed in the analysis profile. The handshake rejects language or compiler
 drift. Closing the session deletes the temporary project and snapshot.
 
-The profile also commits the REA release and a digest of the bridge scripts
+The profile also commits the R&R release and a digest of the bridge scripts
 (`producer`), so snapshots from older Ghidra results, such as length-only
 function bodies, do not satisfy the current profile.
 
@@ -67,10 +67,10 @@ COM has no identifying header. Select its interpretation explicitly; neither the
 `.com` suffix nor arbitrary unrecognized bytes are enough to admit it.
 
 ```bash
-rea inspect /absolute/path/to/legacy.com --target-format dos-com --provider ghidra --json
-rea inspect-native-load-image /absolute/path/to/legacy.com --target-format dos-com --provider ghidra --json
-rea function /absolute/path/to/recognized.com 0x100 --target-format dos-com --provider ghidra --json
-rea function /absolute/path/to/rejected.com 0x10100 --target-format dos-com --provider ghidra --json
+rebuild-rebrand inspect /absolute/path/to/legacy.com --target-format dos-com --provider ghidra --json
+rebuild-rebrand inspect-native-load-image /absolute/path/to/legacy.com --target-format dos-com --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/recognized.com 0x100 --target-format dos-com --provider ghidra --json
+rebuild-rebrand function /absolute/path/to/rejected.com 0x10100 --target-format dos-com --provider ghidra --json
 ```
 
 Use `entry.linear_address` from the load image for later lookups. A ComLoader
@@ -90,10 +90,10 @@ on that image.
 
 The caller's interpretation applies to the complete file, even if its filename
 suggests another format. Files must contain 1..65280 bytes: the 64 KiB COM segment
-minus the 256-byte PSP prefix. REA does not ask the caller for a loader or a base
+minus the 256-byte PSP prefix. R&R does not ask the caller for a loader or a base
 address.
 
-When Ghidra 12.2 ComLoader accepts the image, REA imports it with `-loader
+When Ghidra 12.2 ComLoader accepts the image, R&R imports it with `-loader
 ComLoader` and no base address. ComLoader requires a provider name ending in
 `.com`, rejects an `MZ` prefix, and requires its recognition score of DOS `INT`
 opcodes and `$`-terminated strings to reach 12. It maps a 256-byte zero-filled
@@ -123,7 +123,7 @@ image has no PSP mapping: reads at the old `0x10000` placeholder stay unmapped.
 
 Returned default-space addresses are linear byte coordinates. A Ghidra
 segment:offset address has linear value `segment * 16 + offset`; multiple
-segment aliases can identify the same byte. REA accepts the returned linear
+segment aliases can identify the same byte. R&R accepts the returned linear
 address for subsequent lookups and leaves instruction decoding context with
 Ghidra. These coordinates are analysis load addresses, not file offsets or
 observations of a running DOS system.
@@ -165,7 +165,7 @@ FileBytes digests, every source mapping and its memory digest, relocation record
 module partitions, relocation fixups and linear coordinates rather than relying
 on the imported executable SHA alone.
 
-REA derives each Ghidra MZ relocation value from its original file word.
+R&R derives each Ghidra MZ relocation value from its original file word.
 Exact duplicate writes and equivalent segment:offset locations retain separate
 records and produce the same final word. When adjacent relocation words propose
 different values for their shared byte, verification returns `unsupported` with
@@ -210,9 +210,9 @@ diagnostics are retained for analyst review.
 For a packed executable, importing the original can analyze its unpacking
 stub. Analyze a separately prepared unpacked copy to inspect the original
 program's recovered code. Retain both artifact digests and the transformation
-evidence; REA never silently replaces the admitted target. Appended overlays
+evidence; R&R never silently replaces the admitted target. Appended overlays
 are separate from the initialized MZ module. Headerless COM requires the
-[explicit COM interpretation](#headerless-com-images); REA does not guess it
+[explicit COM interpretation](#headerless-com-images); R&R does not guess it
 from the filename or unrecognized bytes. DOS extenders without an admitted
 MZ real-mode entry remain outside this import boundary.
 
@@ -223,7 +223,7 @@ Calls into it end at the resident overlay stubs. Programs distributed only on
 disk images, such as PC-98 D88 or HDM images, are not admitted. An external
 exporter, such as [retrore](https://github.com/jjanow/retrore), can place the
 root and overlay units at distinct segments in a Ghidra project and record
-their file offsets. Its output is not an REA target.
+their file offsets. Its output is not an R&R target.
 
 DOS MZ is available through Ghidra, with no Hopper support claim. Windows Ghidra
 P0 admits DOS MZ read-only: function annotations and naming edits are refused
@@ -252,14 +252,14 @@ fixtures, platform coverage, and provider checks.
 ```
 
 ```bash
-rea annotate-native-function /local/recognized.com 0x100 --target-format dos-com --provider ghidra --name entry --comment 'Recovered startup role' --json
-rea annotate-native-function /local/rejected.com 0x10100 --target-format dos-com --provider ghidra --name entry --comment 'Recovered startup role' --json
+rebuild-rebrand annotate-native-function /local/recognized.com 0x100 --target-format dos-com --provider ghidra --name entry --comment 'Recovered startup role' --json
+rebuild-rebrand annotate-native-function /local/rejected.com 0x10100 --target-format dos-com --provider ghidra --name entry --comment 'Recovered startup role' --json
 ```
 
 `0x100` is the ComLoader entry. A fallback image is annotated at `0x10100`.
 
 The CLI returns the updated analysis before closing its isolated session.
-In MCP, reopening the target keeps your edits when REA
+In MCP, reopening the target keeps your edits when R&R
 [reuses the same live analysis](../reference/mcp-contracts.md#identity-and-discovery). Closing with `close_binary`
 or switching to another target or provider discards these DOS edits. A
 switch can release the old session even if opening the next target fails.

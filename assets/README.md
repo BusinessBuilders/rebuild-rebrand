@@ -1,10 +1,14 @@
 # Plugin icon
 
-`rea-plugin.png` is a square adaptation of the left panel of REA's GitHub
-social preview, retrieved on 2026-10-28:
+`rebuild-rebrand-plugin.png` is the Rebuild & Rebrand plugin icon: the R&R
+monogram, two light Rs and a blue ampersand, on the dark brand background,
+1254 × 1254 pixels. The Claude Code, Codex and Cursor plugin manifests
+reference it, and it is the only image included in the npm package.
 
-https://repository-images.githubusercontent.com/1209966933/1a3fef9a-be4b-41f4-8830-a94c0e8288cc
+The file name comes from `package.pluginIcon` in
+[`brand/brand.json`](../brand/brand.json); `npm run metadata:generate` writes it
+into the manifests. The monogram's vector sources and the rules for using it
+are in the [brand guidelines](../brand/GUIDELINES.md).
 
-The image was adapted with imagegen, preserving the cyan REA lettering,
-pixel typography, orange rule, and taglines. Both plugin manifests reference
-this shared asset; only the PNG is included in the npm package.
+`rea-plugin.png`, while it is still in this folder, is the upstream REA
+project's former icon. No manifest references it.

@@ -12,7 +12,7 @@ Godot 3 export has not been exercised.
 Format 1 uses an 84-byte header, no pack or member flags, and absolute member
 offsets in the complete source file, including an embedded executable carrier.
 Its reported flags and file base are zero because those fields are absent.
-Zero-offset removal records remain unsupported; REA does not apply patches.
+Zero-offset removal records remain unsupported; R&R does not apply patches.
 A `GDPC` file cut short inside its fixed header (84 bytes for format 1, 96 for
 format 2 and 104 for formats 3 and 4) is reported as a truncated target failure
 with `details.field: "header"`, `details.offset`, `details.available_bytes` and
@@ -48,19 +48,19 @@ and [removes it before keying](https://github.com/godotengine/godot/blob/49a5bc7
 Each version finds `res://scenes/main.gd` in its own export, but comparing the
 stored `source_path` would mark every member changed between such exports.
 `logical_path` names the member Godot's lookup finds, except in two cases.
-REA normalizes Unicode to NFC, so a member renamed only between Unicode forms
+R&R normalizes Unicode to NFC, so a member renamed only between Unicode forms
 compares unchanged, although Godot treats it as another path. Godot reads `\`
-as `/` and REA keeps it literal, so a member spelled with backslashes compares
+as `/` and R&R keeps it literal, so a member spelled with backslashes compares
 as removed and added. Directory order and offsets are layout. For stored
 members, the encryption flag is the occurrence's `encrypted` field. A
 member whose encryption changes compares `unknown` in `metadata` and
-`availability`: the change is known, but REA does not read encrypted bytes,
+`availability`: the change is known, but R&R does not read encrypted bytes,
 so whether the script changed is unknown. Godot's exporter
 [stores the MD5 of a member's original bytes](https://github.com/godotengine/godot/blob/a13da4feb8d8aefc283c3763d33a2f170a18d541/editor/export/editor_export_platform.cpp#L465-L468),
 as the 4.3 and 4.4.1 exporters do, so the declared MD5 does not depend on the
 encryption IV. Encrypted members whose declared MD5s differ therefore also
 compare `unknown` in `metadata` and `availability`: the MD5s declare
-different scripts, but REA cannot verify them, and equal MD5s add nothing for
+different scripts, but R&R cannot verify them, and equal MD5s add nothing for
 the same reason. An encrypted member with an MD5 on only one side, including
 an all-zero MD5 that records no claim, stays `unknown` in `metadata` and
 `availability`: the claim's presence differs, and one claim does not prove
@@ -71,9 +71,9 @@ the script changed.
 Start with a compact summary and keep the complete Evidence bundle:
 
 ```sh
-rea inspect-artifact /artifacts/game.pck --detail summary \
+rebuild-rebrand inspect-artifact /artifacts/game.pck --detail summary \
   --evidence_output /evidence/game.json --json
-rea extract-artifact /artifacts/game.pck --json
+rebuild-rebrand extract-artifact /artifacts/game.pck --json
 ```
 
 Summary delivery requires `--evidence_output` and never overwrites that file.
@@ -168,7 +168,7 @@ they do not reopen the source. These are historical observations, including
 after the source changes or disappears. Close the target with `close_binary`
 when finished. To read an exported bundle through the CLI, select its complete
 inspection record as `source: {kind: "inline", evidence: ...}` in a JSON request
-file for `rea inspect-analysis-view request.json --json`.
+file for `rebuild-rebrand inspect-analysis-view request.json --json`.
 
 ## Coverage and limits
 
@@ -181,7 +181,7 @@ are not evidence of absence.
 
 Encrypted directories retain their header and declared file count with unknown
 entry coverage. Individually encrypted members retain directory metadata with
-unknown content identity; REA does not decrypt them. Sparse bundles likewise
+unknown content identity; R&R does not decrypt them. Sparse bundles likewise
 retain header facts with unknown member coverage. For formats 2–4,
 flagged patch removal records are omitted from the stored-file inventory.
 The reader reports their count and unknown coverage, and keeps the ordinary
@@ -210,13 +210,13 @@ apply to inspection and extraction, before any member is yielded.
 For example:
 
 ```sh
-rea inspect-artifact ./game.pck --artifact-limits '{"godot":{"directory_bytes":134217728},"expanded_bytes":1073741824}' --json
+rebuild-rebrand inspect-artifact ./game.pck --artifact-limits '{"godot":{"directory_bytes":134217728},"expanded_bytes":1073741824}' --json
 ```
 
 MCP uses the same object under `artifact_limits` on `inspect_artifact` or
 `extract_artifact`. A refusal reports the exact `reader_limit` parameter,
 effective value, unit, supported range and required value when known. Raise the
-named admission and retry the same complete PCK on the next call; no REA restart
+named admission and retry the same complete PCK on the next call; no R&R restart
 is needed. Summary or page size does not change producer admission. Omitted
 policy selections stay omitted in Evidence parameters; a selected object records
 the accepted selection and `effective_limits`, conditional on which readers are

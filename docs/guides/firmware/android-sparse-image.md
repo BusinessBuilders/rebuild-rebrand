@@ -12,8 +12,8 @@ archive with unknown executable architecture. Major version 1 is supported; a
 readable major version other than 1 is refused.
 
 ```sh
-rea inspect-artifact ./system.img --json
-rea extract-artifact ./system.img --json
+rebuild-rebrand inspect-artifact ./system.img --json
+rebuild-rebrand extract-artifact ./system.img --json
 ```
 
 With MCP, `open_binary` then `inspect_artifact`, and `extract_artifact` to
@@ -55,7 +55,7 @@ and ext4 or EROFS partitions stay `file`.
 
 ## Failures and bounded work
 
-If the entire file is the three bytes `3a ff 26`, REA recognizes a sparse
+If the entire file is the three bytes `3a ff 26`, R&R recognizes a sparse
 image even though the final magic byte (`ed`) is missing. A three-byte
 sample from a longer file is insufficient. For the short file,
 `inspect-artifact --json` reports `unsupported_target` with
@@ -85,7 +85,7 @@ fields are independent, so raising `expanded_bytes` does not admit a larger
 chunk table:
 
 ```sh
-rea inspect-artifact ./system.img --json \
+rebuild-rebrand inspect-artifact ./system.img --json \
   --artifact-limits '{"android_sparse_image":{"chunk_count":2097152},"expanded_bytes":68719476736}'
 ```
 

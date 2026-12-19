@@ -15,9 +15,9 @@ not match, or whose version is not 1, is refused rather than read as a
 container.
 
 ```sh
-rea inspect-artifact ./nand.ubi --detail summary \
+rebuild-rebrand inspect-artifact ./nand.ubi --detail summary \
   --evidence_output nand.evidence.json --json
-rea extract-artifact ./nand.ubi --json
+rebuild-rebrand extract-artifact ./nand.ubi --json
 ```
 
 With MCP, `open_binary` then `inspect_artifact` with `detail: "summary"`
@@ -101,7 +101,7 @@ stops at its stored size. A dynamic volume holds full usable LEBs
 unmapped LEBs are not part of the output.
 
 A missing LEB inside that range refuses the volume with a named limitation
-and `hash_status: unavailable`; REA does not fill the gap with `0xFF` or
+and `hash_status: unavailable`; R&R does not fill the gap with `0xFF` or
 zero bytes. A static volume whose LEBs disagree on `used_ebs`, declare a
 `used_ebs` of 0 while mapped, declare more
 data than a LEB holds, or hold less than a full usable LEB before the last
@@ -116,13 +116,13 @@ a volume table record, and LEB numbers outside their volume, are counted in
 
 For example, if `volumes/rootfs` is missing LEB 1 between LEBs 0 and 2,
 a full extraction reports `details.reason: "unavailable"`. To recover an
-intact `volumes/config`, run `rea inspect-artifact ./nand.ubi --detail complete --json`.
+intact `volumes/config`, run `rebuild-rebrand inspect-artifact ./nand.ubi --detail complete --json`.
 In the `inventory_artifact` substep, find the occurrence with that logical
 path and `hash_status: "verified"`. Substitute its `occurrence_id` below
 and choose a fresh output directory.
 
 ```sh
-rea extract-artifact ./nand.ubi --occurrence-id occ_EXAMPLE --output-root /absolute/config-only --json
+rebuild-rebrand extract-artifact ./nand.ubi --occurrence-id occ_EXAMPLE --output-root /absolute/config-only --json
 ```
 
 Other VID `data_crc` values are not verified (`data_crc_verified: false`).

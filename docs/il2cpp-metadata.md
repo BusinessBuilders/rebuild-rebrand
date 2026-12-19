@@ -16,7 +16,7 @@ starts with Unity 6000.6.0b1 in [Cpp2IL's version mapping](https://github.com/Sa
 For version 108, a short header and an unsupported layout produce different
 [failures](#failures). When the assumed header and section extents validate,
 the `unsupported-version` failure includes partial header facts and a bounded
-metadata string sample. REA does not decode type, method, literal or binary
+metadata string sample. R&R does not decode type, method, literal or binary
 layouts, and the assumed layout has not been verified against a real producer file. Other
 versions are rejected as unsupported. Version 24 decoding covers the 264-byte header layout
 used by the cited Unity 2019.4 build; earlier 24.x layouts are not inferred from
@@ -138,7 +138,7 @@ budget.
 ## CLI
 
 ```bash
-rea inspect-il2cpp-metadata /absolute/path/global-metadata.dat --json
+rebuild-rebrand inspect-il2cpp-metadata /absolute/path/global-metadata.dat --json
 ```
 
 The CLI returns complete Evidence inline when it fits the
@@ -150,9 +150,9 @@ preserves every decoded row. Query it offline using the returned
 `summary.normalized_result.parent_evidence_id`, without the original file:
 
 ```bash
-rea inspect-il2cpp-metadata /absolute/path/global-metadata.dat \
+rebuild-rebrand inspect-il2cpp-metadata /absolute/path/global-metadata.dat \
   --detail summary --evidence_output metadata-evidence.json --json
-rea inspect-analysis-view --evidence-bundle metadata-evidence.json \
+rebuild-rebrand inspect-analysis-view --evidence-bundle metadata-evidence.json \
   '{"source":{"kind":"retained-evidence","evidence_id":"<parent_evidence_id>"},"view":{"kind":"il2cpp-metadata","collection":"methods","indices":[9785],"fields":["name","declaring_type"]}}' \
   --json
 ```
@@ -464,7 +464,7 @@ from 2022.3.62f3; and the Windows x64 build from 2023.2.13f1 named above
 (`GameAssembly.dll` SHA-256
 `a3ae7f6ecd1f671297b7d98d12713ef024062d93cd7a4205298102656c93b67a`). On every
 build each linked instance matches an Il2CppDumper entry by address and name,
-and Il2CppDumper lists no address-name pair that REA leaves out (Windows: 63,750
+and Il2CppDumper lists no address-name pair that R&R leaves out (Windows: 63,750
 linked rows, 142 without code; Android: 5,152 and 44). This does not establish
 names for versions 24 or 39, for type arguments that are open generic type
 definitions, or anything about instances created at runtime. The Linux build
@@ -522,7 +522,7 @@ Scans yield cooperatively in bounded batches. Name-address retention, reverse-tr
 
 ELF RELATIVE writes use a virtual-pointer overlay for both file-backed and zero-fill locations. Distinct virtual addresses that share source file bytes retain independent values; an untouched alias keeps its stored bytes. Unresolved supported-width symbol relocations, including RELA PLT entries, remain unknown only for the bytes their ELF ABI relocation type covers; an adjacent 32-bit relocation does not make a separate 64-bit method slot unknown. Stored zeros never establish no-body. COPY, TLS descriptor, REL, packed APS2 and other unsupported relocation encodings fail closed. Input bytes are unchanged.
 
-ELF relocation tables and file-backed destinations may span adjacent load ranges when every range agrees on the file translation. Any overlapping zero-fill declaration makes those bytes ambiguous; REA refuses the table or relocation destination instead of choosing the stored file bytes. Missing file bytes remain distinct from conflicting owners: supported unresolved relocations outside file-backed memory retain their unknown overlay, while ambiguous destinations refuse linking. Registration coverage uses the same file/zero-fill ownership checks as pointer reads.
+ELF relocation tables and file-backed destinations may span adjacent load ranges when every range agrees on the file translation. Any overlapping zero-fill declaration makes those bytes ambiguous; R&R refuses the table or relocation destination instead of choosing the stored file bytes. Missing file bytes remain distinct from conflicting owners: supported unresolved relocations outside file-backed memory retain their unknown overlay, while ambiguous destinations refuse linking. Registration coverage uses the same file/zero-fill ownership checks as pointer reads.
 
 Native address queries batch exact 64-bit hexadecimal `addresses` and `states` (`code`, `no-body`, `unknown`), intersecting indices and pagination; `generic_method_instances` accepts the same filters plus `method_indices` (generic definition indices). Numerically equal address spellings match; original row indices and every shared-body alternative survive:
 
@@ -551,7 +551,7 @@ The CLI can turn a linked report into a
 before auto-analysis:
 
 ```bash
-rea inspect-il2cpp-metadata global-metadata.dat --binary libil2cpp.so \
+rebuild-rebrand inspect-il2cpp-metadata global-metadata.dat --binary libil2cpp.so \
   --ghidra-seeds il2cpp-seeds.tsv --json > /dev/null
 export REA_GHIDRA_SEED_FILE="$PWD/il2cpp-seeds.tsv"
 ```
@@ -577,8 +577,8 @@ A file of one to three bytes that match the start of the magic reports
 `truncated-header` instead, with the available and required byte counts.
 For version 108, check the file size before interpreting the failure. If the
 magic and version are present but the file ends before the assumed 500-byte
-header is complete, REA reports `truncated-header`. Retrieve the complete
-file and retry. At 500 bytes or more, REA reports `unsupported-version` and
+header is complete, R&R reports `truncated-header`. Retrieve the complete
+file and retry. At 500 bytes or more, R&R reports `unsupported-version` and
 includes partial observations only when the assumed header and sections
 validate. Other unsupported versions return `unsupported-version` without
 partial observations.

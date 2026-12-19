@@ -1,14 +1,14 @@
 # Intel HEX and S-record images
 
-REA inventories Intel HEX (I8HEX, I16HEX, I32HEX) and Motorola S-record (S19,
+R&R inventories Intel HEX (I8HEX, I16HEX, I32HEX) and Motorola S-record (S19,
 S28, S37) programming files through `inspect-artifact` / `inspect_artifact`, and
 materializes their decoded bytes through `extract-artifact` /
 `extract_artifact`. Decoding is static and needs no external tool.
 
 ```sh
-rea inspect-artifact ./firmware.hex --json
-rea inspect-artifact ./firmware.s37 --detail summary --evidence_output evidence.json --json
-rea extract-artifact ./firmware.hex --json
+rebuild-rebrand inspect-artifact ./firmware.hex --json
+rebuild-rebrand inspect-artifact ./firmware.s37 --detail summary --evidence_output evidence.json --json
+rebuild-rebrand extract-artifact ./firmware.hex --json
 ```
 
 For MCP, open the file with `open_binary`, then call `inspect_artifact`.
@@ -46,7 +46,7 @@ A file is recognized only when its first line, starting at byte 0, is a fully
 valid record: correct start character, hex digits, byte count, checksum, known
 record type and fixed length. The file name does not matter. A byte-order mark,
 a leading blank line or an invalid first record prevents recognition as
-`intel-hex` or `srec`. REA never searches later lines for a valid first record.
+`intel-hex` or `srec`. R&R never searches later lines for a valid first record.
 
 If no other format matches, the CLI and MCP reject the file with
 `file_format_rejected`. On MCP, `open_binary` can select a file with a
