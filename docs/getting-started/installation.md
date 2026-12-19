@@ -545,7 +545,7 @@ their own status. `open_binary` keeps the refusal described above.
 
 ## Diagnose, update, and remove
 
-`rebuild-rebrand doctor --json` is strictly read-only. `rebuild-rebrand update` updates only the npm or Bun global installation that owns the running CLI. Source checkouts and package-runner copies must be updated through the mechanism that owns them; a fresh package-runner invocation can use `npx rebuild-rebrand@latest` or `bunx rebuild-rebrand@latest`.
+`rebuild-rebrand doctor --json` is strictly read-only. `rebuild-rebrand update` updates only the npm or Bun global installation that owns the running CLI. Source checkouts and package-runner copies must be updated through the mechanism that owns them; a fresh package-runner invocation can use `npx rebuild-rebrand@latest` or `bunx rebuild-rebrand@latest`. A checkout linked with `npm link` looks like an npm global installation to `rebuild-rebrand update`, which would replace the link with the package from npm, so update a linked checkout with `git pull` and a rebuild instead.
 
 Choose the removal scope before running a command.
 

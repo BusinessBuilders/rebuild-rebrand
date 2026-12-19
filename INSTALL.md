@@ -129,9 +129,12 @@ npm ci --include=dev
 npm run build:cached
 ```
 
-Then restart your agents so they start the new build. `rebuild-rebrand update`
-does not update a source checkout; it only updates an npm or Bun global
-installation.
+Then restart your agents so they start the new build. Do not run
+`rebuild-rebrand update` on a checkout: it treats a checkout linked with
+`npm link` as a global npm installation and would replace that link with the
+`rebuild-rebrand` package from npm. Until that package is published, the
+command stops with npm's "not found" error. `rebuild-rebrand update` is for npm
+or Bun global installations of the published package.
 
 If the bundled skill changed, refresh each installed copy too. Preview the
 change for one agent, for example Claude Code:
