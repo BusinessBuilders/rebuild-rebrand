@@ -115,7 +115,7 @@ export async function readReleaseHistory(run, base, target) {
 }
 
 const AGENT_ACCOUNTS = new Set(["claude", "cursoragent", "codex", "copilot"]);
-const MAINTAINER_ACCOUNTS = new Set(["morluto"]);
+const MAINTAINER_ACCOUNTS = new Set([brand.repositoryOwner.toLowerCase()]);
 const human = (value) =>
   value?.__typename === "User" &&
   !value.login.endsWith("[bot]") &&

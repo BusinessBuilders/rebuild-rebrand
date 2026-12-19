@@ -37,7 +37,10 @@ describe("onboarding documentation product facts", () => {
         mcpServers: expect.objectContaining({
           [BRAND.mcpServerKey]: expect.objectContaining({
             command: "/absolute/path/to/node",
-            args: ["/absolute/path/to/rea/scripts/rea.mjs", "mcp"],
+            args: [
+              `/absolute/path/to/${BRAND.technicalName}/scripts/rea.mjs`,
+              "mcp",
+            ],
           }),
         }),
       }),

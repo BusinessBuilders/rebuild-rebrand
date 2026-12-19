@@ -895,6 +895,23 @@
       "path": "tests/evaluation/model-evals/AgentEvaluationScenarios.ts",
       "text": "Reverse engineer my desktop app",
       "reason": "A simulated user's request in a model evaluation; it stands for what people type, not for product wording."
+    },
+    {
+      "rule": "phrase",
+      "path": "DISCLAIMER.md",
+      "text": "engineering may be restricted in your jurisdiction",
+      "reason": "The DISCLAIMER legal sentence: licenses and laws use this exact term, and readers must recognise it in their own agreements."
+    },
+    {
+      "rule": "phrase",
+      "path": "**",
+      "text": "reverse-engineering-tools",
+      "reason": "File name and route of docs/reverse-engineering-tools.md, kept because code and links refer to it."
+    },
+    {
+      "rule": "new-name",
+      "path": ".github/ISSUE_TEMPLATE/",
+      "reason": "GitHub issue forms are rendered by GitHub from YAML; they cannot read brand/brand.json and their links must name the repository."
     }
   ]
 }

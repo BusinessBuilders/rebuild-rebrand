@@ -20,6 +20,9 @@ import {
   workflowGit as git,
 } from "../../support/workflowGit.js";
 import { BRAND } from "../../../src/generatedBrand.js";
+import { readBrand } from "../../../scripts/lib/brand.mjs";
+
+const MAINTAINER = readBrand().repositoryOwner;
 
 const cli = fileURLToPath(
   new URL("../../../scripts/release-notes.mjs", import.meta.url),
@@ -201,7 +204,7 @@ beforeAll(async () => {
           author("cursoragent"),
           author("codex"),
           author("Copilot"),
-          author("morluto"),
+          author(MAINTAINER),
         ]),
         associatedPullRequests: page([]),
       },
@@ -350,7 +353,10 @@ it("inventories side branches and paginated credits, then checks and renders syn
   );
   expect(f.record).toContain("Thanks @dana.");
   expect(f.record).not.toMatch(
-    /@(?:merger|automation|platformbot|claude|cursoragent|codex|Copilot|morluto)/u,
+    new RegExp(
+      `@(?:merger|automation|platformbot|claude|cursoragent|codex|Copilot|${MAINTAINER})`,
+      "u",
+    ),
   );
   const body = join(f.directory, "body.md");
   await writeFile(body, releaseBody(f.notes));

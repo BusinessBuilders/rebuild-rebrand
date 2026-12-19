@@ -41,13 +41,11 @@ const readmeLinkTargets = (root, from, content, language = "en") =>
     .map((target) => {
       if (language === "en" || !URL.canParse(target)) return target;
       const url = new URL(target);
-      const prefix = `/${language}/`;
-      if (
-        url.origin !== "https://rea.tools" ||
-        !url.pathname.startsWith(prefix)
-      )
+      const site = new URL(`${brand.websiteUrl}/`);
+      const prefix = `${site.pathname}${language}/`;
+      if (url.origin !== site.origin || !url.pathname.startsWith(prefix))
         return target;
-      url.pathname = url.pathname.slice(prefix.length - 1);
+      url.pathname = `${site.pathname}${url.pathname.slice(prefix.length)}`;
       return url.href;
     })
     .sort();
