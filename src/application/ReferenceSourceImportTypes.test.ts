@@ -8,6 +8,7 @@ import { analysisErrorProjectionSchema } from "../domain/analysisErrorProjection
 import type { ReferenceSourceRead } from "../reference/ReferenceSourceReaderTypes.js";
 import { projectAnalysisError } from "../domain/analysisErrorProjection.js";
 import { redactExplicitFailure } from "../domain/explicitSensitiveFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("reference-source import error projection", () => {
   it("preserves primary evidence with category-specific recovery guidance", () => {
@@ -34,7 +35,10 @@ describe("reference-source import error projection", () => {
         "EIO while reading /selected/source/src/main.ts",
       );
       expect(projected.message).toMatch(
-        /try again|when ready|Check that|REA on Linux/u,
+        new RegExp(
+          String.raw`try again|when ready|Check that|${BRAND.shortName} on Linux`,
+          "u",
+        ),
       );
     }
   });

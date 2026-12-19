@@ -48,6 +48,7 @@ import {
 } from "../../fixtures/yara/yaraXRecordings.js";
 import { yaraImplementationOf } from "../../../src/yara/YaraProviderIdentity.js";
 import { expectProviderLaunchCleanup } from "../../support/process/expectProviderLaunchCleanup.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const it = test.skipIf(process.platform === "win32");
 
@@ -100,7 +101,7 @@ describe("inspect_yara_matches with a yara stand-in", () => {
     const snapshotRuleArg = recorded.args[5]!;
     const snapshotTarget = recorded.args[6]!;
     expect(snapshotRuleArg).toMatch(/^rea:.+rule-0\.yar$/u);
-    expect(snapshotRuleArg).not.toBe(`rea:${rule}`);
+    expect(snapshotRuleArg).not.toBe(`${BRAND.mcpServerKey}:${rule}`);
     expect(snapshotTarget).not.toBe(sample);
     expect(recorded.cwd).toBe(parse(snapshotTarget).root);
     await expect(stat(dirname(snapshotTarget))).rejects.toMatchObject({

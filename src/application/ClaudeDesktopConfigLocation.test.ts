@@ -823,7 +823,7 @@ describe(`package-private ${BRAND.shortName} launchers`, () => {
     env.APPDATA,
     "npm",
     "node_modules",
-    `${BRAND.packageName}`,
+    BRAND.packageName,
     "scripts",
     "rea.mjs",
   );
@@ -834,7 +834,7 @@ describe(`package-private ${BRAND.shortName} launchers`, () => {
     "Roaming",
     "npm",
     "node_modules",
-    `${BRAND.packageName}`,
+    BRAND.packageName,
     "scripts",
     "rea.mjs",
   );
@@ -940,7 +940,7 @@ describe("writes from a redirected AppData view", () => {
 
   it("compares aliases through the existing parent of a new destination", () => {
     const alias = join(home, "skill-alias");
-    const target = join(alias, "skills", `${BRAND.skillName}`);
+    const target = join(alias, "skills", BRAND.skillName);
     const blocker = redirectedWriteBlocker(
       view,
       [target],

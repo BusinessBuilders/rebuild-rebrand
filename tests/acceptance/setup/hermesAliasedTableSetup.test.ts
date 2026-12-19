@@ -49,7 +49,7 @@ const configuration = (
     "# Personal settings\nmodel: custom\nmask: 0x1F\n" +
     "server_defaults: &servers\n" +
     (existing
-      ? `  rea: &server\n    command: npx\n    args: [ '-y', '${BRAND.packageName}@6.1.0', 'mcp' ]\n    env:\n      FLAG: 'on'\n  other: *server\n`
+      ? `  ${BRAND.mcpServerKey}: &server\n    command: npx\n    args: [ '-y', '${BRAND.packageName}@6.1.0', 'mcp' ]\n    env:\n      FLAG: 'on'\n  other: *server\n`
       : "  other: &server\n    command: other-server\n    args: [ 'on', '0600' ]\n");
   return {
     defaults,
@@ -84,9 +84,11 @@ for (const [version, existing] of [
       expect(parsed.server_defaults).toEqual(before.server_defaults);
       expect(parsed.observer).toEqual(before.observer);
       expect(parsed.mcp_servers.other).toEqual(before.mcp_servers.other);
-      expect(parsed.mcp_servers.rea).toMatchObject({ enabled: true });
+      expect(parsed.mcp_servers[BRAND.mcpServerKey]).toMatchObject({
+        enabled: true,
+      });
       if (existing)
-        expect(parsed.mcp_servers.rea.env).toEqual({
+        expect(parsed.mcp_servers[BRAND.mcpServerKey].env).toEqual({
           FLAG: "on",
           HOPPER_LAUNCHER_PATH: process.execPath,
           GHIDRA_INSTALL_DIR: ghidra,
@@ -154,7 +156,9 @@ cliTest("Hermes still registers into an explicit table", async ({ cli }) => {
   expect(parsed.mcp_servers.other).toEqual(
     parse(original.text).mcp_servers.other,
   );
-  expect(parsed.mcp_servers.rea).toMatchObject({ enabled: true });
+  expect(parsed.mcp_servers[BRAND.mcpServerKey]).toMatchObject({
+    enabled: true,
+  });
   expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original.text);
 });
 

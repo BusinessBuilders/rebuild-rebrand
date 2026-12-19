@@ -42,7 +42,10 @@ vi.mock(
 
 const configurationSchema = z.object({
   mcpServers: z.object({
-    rea: z.object({ command: z.string(), args: z.array(z.string()) }),
+    [PRODUCT_IDENTITY.mcpServerKey]: z.object({
+      command: z.string(),
+      args: z.array(z.string()),
+    }),
   }),
 });
 
@@ -109,7 +112,7 @@ it.each([
       theme: "dark",
       mcpServers: {
         other: { command: "another-server" },
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: previousCommand[0],
           args: previousCommand.slice(1),
         },
@@ -161,8 +164,7 @@ it("keeps the Windows direct launcher aligned through Codex TOML setup and remov
   const home = await createTestTempDirectory("rea-windows-codex-");
   await mkdir(join(home, ".codex"));
   const configPath = join(home, ".codex", "config.toml");
-  const original =
-    '\uFEFF# Keep this explanation.\nnotify = ["a", "b"]\nliteral = \'C:\\demo\\path\'\ndisabled_mcp_servers = ["rea"]\n\n[mcp_servers.other]\ncommand = "another-server"\n';
+  const original = `\uFEFF# Keep this explanation.\nnotify = ["a", "b"]\nliteral = 'C:\\demo\\path'\ndisabled_mcp_servers = ["${PRODUCT_IDENTITY.mcpServerKey}"]\n\n[mcp_servers.other]\ncommand = "another-server"\n`;
   await writeFile(configPath, original);
   const client = {
     name: "codex",
@@ -251,7 +253,12 @@ it("retains rea-named custom shell registrations without writing a backup", asyn
     ],
   ]) {
     const original = JSON.stringify({
-      mcpServers: { rea: { command: command[0], args: command.slice(1) } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: command[0],
+          args: command.slice(1),
+        },
+      },
     });
     await writeFile(configPath, original);
     expect(await systemUninstallHost(home).removeClient(client)).toMatchObject({
@@ -283,7 +290,7 @@ it.skipIf(process.platform !== "win32")(
     });
     const registration = configurationSchema.parse(
       JSON.parse(await readFile(configPath, "utf8")),
-    ).mcpServers.rea;
+    ).mcpServers[PRODUCT_IDENTITY.mcpServerKey];
     expect([registration.command, ...registration.args]).toEqual(command);
     expect(isAbsolute(registration.command)).toBe(true);
     const marker = join(home, "runner-called.txt");
@@ -380,7 +387,10 @@ processTest.skipIf(process.platform !== "win32")(
     expect(allowed.exitCode, allowed.stderr).toBe(0);
     expect(JSON.parse(await readFile(isolatedConfig, "utf8"))).toMatchObject({
       mcpServers: {
-        rea: { command: process.execPath, args: [installed, "mcp"] },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: process.execPath,
+          args: [installed, "mcp"],
+        },
         other: { command: "unchanged" },
       },
     });
@@ -394,7 +404,12 @@ processTest.skipIf(process.platform !== "win32")(
     ]);
     expect(explicit.exitCode, explicit.stderr).toBe(0);
     expect(JSON.parse(await readFile(isolatedConfig, "utf8"))).toMatchObject({
-      mcpServers: { rea: { command: "custom executable", args: ["mcp"] } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: "custom executable",
+          args: ["mcp"],
+        },
+      },
     });
   },
 );

@@ -6409,7 +6409,10 @@ describe("Ghidra missing project program", () => {
     expect(projected.message).toContain("Win32 error 5");
     expect(projected.message).not.toMatch(/antivirus|DACL/iu);
     expect(projected.remediation.action).toMatch(
-      /TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart REA/iu,
+      new RegExp(
+        String.raw`TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart ${BRAND.shortName}`,
+        "iu",
+      ),
     );
     expect(projected.remediation.action).toMatch(
       /java_home\.save.*creating that file in advance does not help/iu,
@@ -9025,7 +9028,10 @@ describe("Windows Ghidra readiness repair", () => {
           /existing Ghidra project.*cannot be opened.*Windows/iu,
         ),
         remediation: expect.stringMatching(
-          /unset REA_GHIDRA_PROJECT_PATH.*ephemeral project.*Linux or macOS.*restart REA/iu,
+          new RegExp(
+            String.raw`unset REA_GHIDRA_PROJECT_PATH.*ephemeral project.*Linux or macOS.*restart ${BRAND.shortName}`,
+            "iu",
+          ),
         ),
       });
   });

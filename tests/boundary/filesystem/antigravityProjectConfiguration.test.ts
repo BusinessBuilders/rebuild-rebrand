@@ -50,12 +50,15 @@ it("treats workspace .agents/mcp_config.json rea over the global file without le
   const project = join(projectDirectory, ".agents", "mcp_config.json");
   await writeConfiguration(client.configPath, {
     mcpServers: {
-      rea: { ...server("/user/node"), env: { CALLER_SETTING: "user" } },
+      [BRAND.mcpServerKey]: {
+        ...server("/user/node"),
+        env: { CALLER_SETTING: "user" },
+      },
       peer: server("/user/peer"),
     },
   });
   await writeConfiguration(project, {
-    mcpServers: { rea: server("/project/node") },
+    mcpServers: { [BRAND.mcpServerKey]: server("/project/node") },
   });
 
   const result = await read();
@@ -79,13 +82,13 @@ it("loads .agents/mcp_config.json from the working directory up to the repositor
   const rootConfig = join(repository, ".agents", "mcp_config.json");
   const childConfig = join(projectDirectory, ".agents", "mcp_config.json");
   await writeConfiguration(aboveRoot, {
-    mcpServers: { rea: server("above-root") },
+    mcpServers: { [BRAND.mcpServerKey]: server("above-root") },
   });
   await writeConfiguration(rootConfig, {
-    mcpServers: { rea: server("root") },
+    mcpServers: { [BRAND.mcpServerKey]: server("root") },
   });
   await writeConfiguration(childConfig, {
-    mcpServers: { rea: server("child") },
+    mcpServers: { [BRAND.mcpServerKey]: server("child") },
   });
 
   const closest = await read();
@@ -109,7 +112,7 @@ it("loads .agents/mcp_config.json from the working directory up to the repositor
 it("reads only the working directory outside a Git repository", async () => {
   const { repository, projectDirectory, read } = await fixture(false);
   await writeConfiguration(join(repository, ".agents", "mcp_config.json"), {
-    mcpServers: { rea: server("ancestor") },
+    mcpServers: { [BRAND.mcpServerKey]: server("ancestor") },
   });
 
   const stopped = await read();
@@ -118,7 +121,9 @@ it("reads only the working directory outside a Git repository", async () => {
   expect(readReaServer(stopped.value.document)).toBeUndefined();
 
   const local = join(projectDirectory, ".agents", "mcp_config.json");
-  await writeConfiguration(local, { mcpServers: { rea: server("local") } });
+  await writeConfiguration(local, {
+    mcpServers: { [BRAND.mcpServerKey]: server("local") },
+  });
   const loaded = await read();
   if (!loaded.ok) throw Error(loaded.error.detail);
   expect(loaded.value.configPath).toBe(local);
@@ -128,7 +133,7 @@ it("reads only the working directory outside a Git repository", async () => {
 it("falls back to global config when workspace .agents/mcp_config.json defines only other servers", async () => {
   const { client, projectDirectory, read } = await fixture();
   await writeConfiguration(client.configPath, {
-    mcpServers: { rea: server("/user/node") },
+    mcpServers: { [BRAND.mcpServerKey]: server("/user/node") },
   });
   await writeConfiguration(
     join(projectDirectory, ".agents", "mcp_config.json"),
@@ -153,7 +158,7 @@ it("reports workspace .agents/mcp_config.json in client status even without glob
   const project = join(projectDirectory, ".agents", "mcp_config.json");
   await writeConfiguration(project, {
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "npx",
         args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
       },
@@ -291,7 +296,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   async () => {
     const { client, home, projectDirectory } = await fixture();
     await writeConfiguration(client.configPath, {
-      mcpServers: { rea: server(process.execPath) },
+      mcpServers: { [BRAND.mcpServerKey]: server(process.execPath) },
     });
     const getStatus = async () =>
       (

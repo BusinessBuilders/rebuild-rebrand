@@ -116,7 +116,7 @@ cliTest.for([
     const home = join(root, "home");
     const cwd = join(root, "workspace");
     const config = join(root, dshRoot, "cordis.patch.yml");
-    const skillRoot = join(root, agentsRoot, "skills", `${BRAND.skillName}`);
+    const skillRoot = join(root, agentsRoot, "skills", BRAND.skillName);
     const skill = join(skillRoot, "SKILL.md");
     await mkdir(home);
     await mkdir(cwd);

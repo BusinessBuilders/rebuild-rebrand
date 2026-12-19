@@ -232,7 +232,7 @@ it.skipIf(process.platform === "win32")(
     const command = [executable, script, "mcp"];
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: executable, args: [script, "mcp"] },
+        [BRAND.mcpServerKey]: { command: executable, args: [script, "mcp"] },
       },
     });
     await writeFile(config, original);

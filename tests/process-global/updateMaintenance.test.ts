@@ -88,7 +88,7 @@ const writeSkill = async (content: string): Promise<string> => {
   return path;
 };
 
-const staleCodex = `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@0.1.0", "mcp"]\n`;
+const staleCodex = `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@0.1.0", "mcp"]\n`;
 const action = {
   id: "configure_client:codex",
   kind: "configure_client",
@@ -118,7 +118,10 @@ describe("caller-selected maintenance platform", () => {
       path,
       JSON.stringify({
         mcpServers: {
-          rea: { command: process.execPath, args: [entryPoint, "mcp"] },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: process.execPath,
+            args: [entryPoint, "mcp"],
+          },
         },
       }),
     );
@@ -141,7 +144,11 @@ describe("OMP integration maintenance", () => {
     const entry = { type: "stdio", command: entryPoint, args: ["mcp"] };
     await writeClient(
       "omp",
-      JSON.stringify({ mcpServers: { rea: { ...entry, enabled: false } } }),
+      JSON.stringify({
+        mcpServers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: { ...entry, enabled: false },
+        },
+      }),
     );
     await expect(
       existingMaintenanceScope(home, entryPoint, process.env, isolated()),
@@ -149,8 +156,10 @@ describe("OMP integration maintenance", () => {
     await writeClient(
       "omp",
       JSON.stringify({
-        mcpServers: { rea: { ...entry, enabled: false } },
-        enabledServers: ["rea"],
+        mcpServers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: { ...entry, enabled: false },
+        },
+        enabledServers: [PRODUCT_IDENTITY.mcpServerKey],
       }),
     );
     await expect(
@@ -159,16 +168,16 @@ describe("OMP integration maintenance", () => {
   });
 
   it("preserves Grok Build disabled_mcp_servers during maintenance planning", async () => {
-    const registration = `[mcp_servers.rea]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(entryPoint)}, "mcp"]\nstartup_timeout_sec = 30\n`;
+    const registration = `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(entryPoint)}, "mcp"]\nstartup_timeout_sec = 30\n`;
     const configPath = await writeClient(
       "grok_build",
-      `disabled_mcp_servers = ["rea", "other"]\n${registration}`,
+      `disabled_mcp_servers = ["${PRODUCT_IDENTITY.mcpServerKey}", "other"]\n${registration}`,
     );
     await expect(
       existingMaintenanceScope(home, entryPoint, process.env, isolated()),
     ).resolves.toMatchObject({ clients: [] });
     expect(await readFile(configPath, "utf8")).toContain(
-      'disabled_mcp_servers = ["rea", "other"]',
+      `disabled_mcp_servers = ["${PRODUCT_IDENTITY.mcpServerKey}", "other"]`,
     );
     await writeFile(
       configPath,
@@ -187,7 +196,10 @@ describe("maintenance activation and layered configuration", () => {
       "cursor",
       JSON.stringify({
         mcpServers: {
-          rea: { command: join(home, "removed-release", "rea"), args: ["mcp"] },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: join(home, "removed-release", "rea"),
+            args: ["mcp"],
+          },
         },
       }),
     );
@@ -232,7 +244,11 @@ describe("maintenance activation and layered configuration", () => {
     const originalLower = JSON.stringify({
       mcp: {
         servers: {
-          rea: { type: "local", command: [entryPoint, "mcp"], disabled: true },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            type: "local",
+            command: [entryPoint, "mcp"],
+            disabled: true,
+          },
         },
       },
     });
@@ -251,7 +267,11 @@ describe("maintenance activation and layered configuration", () => {
       JSON.stringify({
         mcp: {
           servers: {
-            rea: { command: entryPoint, args: ["mcp"], enable: false },
+            [PRODUCT_IDENTITY.mcpServerKey]: {
+              command: entryPoint,
+              args: ["mcp"],
+              enable: false,
+            },
           },
         },
       }),
@@ -270,7 +290,12 @@ describe("maintenance activation and layered configuration", () => {
     await writeFile(
       fallbackPath,
       JSON.stringify({
-        mcpServers: { rea: { command: entryPoint, args: ["mcp"] } },
+        mcpServers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: entryPoint,
+            args: ["mcp"],
+          },
+        },
       }),
     );
 
@@ -285,7 +310,12 @@ describe("maintenance activation and layered configuration", () => {
     await writeFile(
       join(directory, "opencode.json"),
       JSON.stringify({
-        mcp: { rea: { type: "local", command: [entryPoint, "mcp"] } },
+        mcp: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            type: "local",
+            command: [entryPoint, "mcp"],
+          },
+        },
       }),
     );
     await writeClient("opencode", JSON.stringify({ theme: "user-selected" }));
@@ -303,7 +333,7 @@ it("selects user registrations for maintenance even when project files override 
     "pi",
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],
         },
@@ -315,7 +345,7 @@ it("selects user registrations for maintenance even when project files override 
     JSON.stringify({
       mcp: {
         servers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             type: "local",
             command: [
               "npx",
@@ -334,11 +364,15 @@ it("selects user registrations for maintenance even when project files override 
   await mkdir(projectPiDir, { recursive: true });
   await writeFile(
     join(projectPiDir, "mcp.json"),
-    JSON.stringify({ mcpServers: { rea: { enabled: true } } }),
+    JSON.stringify({
+      mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: { enabled: true } },
+    }),
   );
   await writeFile(
     join(projectDir, "opencode.json"),
-    JSON.stringify({ mcp: { servers: { rea: { disabled: true } } } }),
+    JSON.stringify({
+      mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: { disabled: true } } },
+    }),
   );
 
   const scope = await existingMaintenanceScope(
@@ -388,7 +422,10 @@ describe("unknown client locations in maintenance", () => {
     expect(failed).toMatchObject({
       status: "unavailable",
       remediation: expect.stringMatching(
-        /^EACCES codex backup REA did not maintain one client .*MCPORTER_CONFIG is relative/u,
+        new RegExp(
+          String.raw`^EACCES codex backup ${PRODUCT_IDENTITY.displayName} did not maintain one client .*MCPORTER_CONFIG is relative`,
+          "u",
+        ),
       ),
       scope: { unresolved: [{ client: "mcporter", state: "unknown" }] },
     });
@@ -401,16 +438,22 @@ describe("registration ownership in maintenance", () => {
     await writeClient("claude_code", '{"mcpServers":{}}');
     await writeClient(
       "cursor",
-      '{"mcpServers":{"rea":{"command":"foreign-server","args":[]}}}',
+      `{"mcpServers":{"${PRODUCT_IDENTITY.mcpServerKey}":{"command":"foreign-server","args":[]}}}`,
     );
     await writeClient(
       "opencode",
-      `{"mcp":{"rea":{"type":"local","command":["npx","-y","${PRODUCT_IDENTITY.packageName}@0.1.0","mcp"],"enabled":false}}}`,
+      `{"mcp":{"${PRODUCT_IDENTITY.mcpServerKey}":{"type":"local","command":["npx","-y","${PRODUCT_IDENTITY.packageName}@0.1.0","mcp"],"enabled":false}}}`,
     );
     await writeClient(
       "vscode",
       JSON.stringify({
-        servers: { rea: { type: "stdio", command: entryPoint, args: ["mcp"] } },
+        servers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            type: "stdio",
+            command: entryPoint,
+            args: ["mcp"],
+          },
+        },
       }),
     );
     expect(
@@ -579,7 +622,10 @@ describe("shared registration maintenance", () => {
       JSON.stringify({
         mcpServers: {
           other: { command: "other-server" },
-          rea: { command: entryPoint, args: ["mcp"] },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: entryPoint,
+            args: ["mcp"],
+          },
         },
       }),
     );
@@ -601,7 +647,7 @@ describe("shared registration maintenance", () => {
       "freebuff",
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],
           },
@@ -618,7 +664,12 @@ describe("shared registration maintenance", () => {
     await writeClient(
       "freebuff",
       JSON.stringify({
-        mcpServers: { rea: { command: "foreign-server", args: [] } },
+        mcpServers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: "foreign-server",
+            args: [],
+          },
+        },
       }),
     );
     await expect(
@@ -635,7 +686,11 @@ describe("shared registration maintenance", () => {
       "freebuff",
       JSON.stringify({
         mcpServers: {
-          rea: { command: entryPoint, args: ["mcp"], enable: false },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: entryPoint,
+            args: ["mcp"],
+            enable: false,
+          },
         },
       }),
     );
@@ -655,7 +710,7 @@ describe("updated executable maintenance planning", () => {
   it("accepts an older updater's VS Code client ID without migrating its registration", async () => {
     const original = JSON.stringify({
       servers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           type: "stdio",
           command: "npx",
           args: ["-y", `${PRODUCT_IDENTITY.packageName}@0.1.0`, "mcp"],

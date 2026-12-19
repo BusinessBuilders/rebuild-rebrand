@@ -37,7 +37,7 @@ cliTest(
     expect(JSON.parse(configured)).toEqual({
       mcpServers: {
         peer: { command: "peer" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: launcherCommand,
           args: launcherArgs,
           env: {
@@ -73,7 +73,7 @@ cliTest(
     expect(result.exitCode, result.stdout).toBe(0);
     expect(JSON.parse(await readFile(override, "utf8"))).toEqual({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: launcherCommand,
           args: launcherArgs,
           env: {
@@ -117,7 +117,7 @@ cliTest(
     );
     expect(skill).toHaveLength(1);
     expect(skill[0]!.target).toBe(
-      join(home, ".agents", "skills", `${BRAND.skillName}`),
+      join(home, ".agents", "skills", BRAND.skillName),
     );
   },
 );
@@ -185,7 +185,9 @@ cliTest(
     const directory = join(home, ".cline", "data", "settings");
     const config = join(directory, "cline_mcp_settings.json");
     const foreign = JSON.stringify({
-      mcpServers: { rea: { command: "custom", args: ["keep"] } },
+      mcpServers: {
+        [BRAND.mcpServerKey]: { command: "custom", args: ["keep"] },
+      },
     });
     await mkdir(directory, { recursive: true });
     await writeFile(config, foreign);
@@ -255,7 +257,7 @@ cliTest(
     );
     expect((await setupCline(cli, home)).exitCode).toBe(0);
     const configured = JSON.parse(await readFile(config, "utf8"));
-    const original = configured.mcpServers.rea;
+    const original = configured.mcpServers[BRAND.mcpServerKey];
     const transport = {
       type: "stdio",
       command: original.command,
@@ -269,7 +271,7 @@ cliTest(
       mcpServers: {
         ...configured.mcpServers,
         peer: { command: "recorded-peer" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           transport,
           env: { SHADOWED_OUTER_VALUE: "retained but not selected" },
           metadata: { selected: "outer registration" },
@@ -284,7 +286,10 @@ cliTest(
       ...nested,
       mcpServers: {
         ...nested.mcpServers,
-        rea: { ...nested.mcpServers.rea, timeout: 450 },
+        [BRAND.mcpServerKey]: {
+          ...nested.mcpServers[BRAND.mcpServerKey],
+          timeout: 450,
+        },
       },
     });
     const doctor = await cli.run({

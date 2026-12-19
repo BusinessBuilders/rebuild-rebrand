@@ -27,8 +27,9 @@ import {
 import { BinaryTargetError } from "../../../src/domain/configurationErrors.js";
 import { silentLogger } from "../../../src/logger.js";
 import { createCommandCli } from "../../support/cli/commandCli.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
-const CLI_ISSUE_REPORT_URL = "https://github.com/morluto/rea/issues";
+const CLI_ISSUE_REPORT_URL = `${BRAND.repositoryUrl}/issues`;
 
 const unsupportedTargetProjection = (): AnalysisErrorProjection =>
   projectAnalysisError(

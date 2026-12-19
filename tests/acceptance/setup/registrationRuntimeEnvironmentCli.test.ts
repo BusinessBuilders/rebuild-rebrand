@@ -145,7 +145,7 @@ cliTest(
     expect(
       effectiveClientServer(
         expectResultValue(parseClientConfiguration(configured, "json")),
-        "rea",
+        BRAND.mcpServerKey,
       ),
     ).toHaveProperty("env", selected);
 
@@ -172,10 +172,13 @@ cliTest(
     expect(saved).not.toContain("do not copy");
     const parsed = expectResultValue(parseClientConfiguration(saved, "json"));
     expect(effectiveClientServer(parsed, "foreign")).toEqual(foreign);
-    expect(effectiveClientServer(parsed, "rea")).toHaveProperty("env", {
-      ...changed,
-      REA_MCP_TOOL_FAMILIES: scope,
-    });
+    expect(effectiveClientServer(parsed, BRAND.mcpServerKey)).toHaveProperty(
+      "env",
+      {
+        ...changed,
+        REA_MCP_TOOL_FAMILIES: scope,
+      },
+    );
     const backup = `${config}.rea.backup`;
     expect(await readFile(backup, "utf8")).toBe(original);
 
@@ -204,7 +207,7 @@ cliTest.skipIf(process.platform !== "win32")(
     await mkdir(dirname(config), { recursive: true });
     const original = JSON.stringify({
       mcpServers: {
-        rea: clientRegistrationEntry(
+        [BRAND.mcpServerKey]: clientRegistrationEntry(
           "json",
           [process.execPath, resolve("scripts/rea.mjs"), "mcp"],
           { rea_analysis_provider: "invalid provider" },
@@ -354,7 +357,7 @@ cliTest.for([
               ],
             },
           ])
-        : JSON.stringify({ mcpServers: { rea: entry } });
+        : JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: entry } });
     };
     const original = registration(
       scenario.position === "value"
@@ -466,7 +469,7 @@ for (const scenario of scenarios)
                     id: "rea-mcp",
                     name: "@deepseek-ai/dsh-mcp-client",
                     config: {
-                      serverName: "rea",
+                      serverName: BRAND.mcpServerKey,
                       transport: "stdio",
                       ...server,
                     },
@@ -474,7 +477,7 @@ for (const scenario of scenarios)
                 ],
               },
             ])
-          : JSON.stringify({ mcpServers: { rea: server } });
+          : JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: server } });
       };
       const original = registration(scenario.invalid);
       await writeFile(config, original);
@@ -534,7 +537,7 @@ for (const scenario of scenarios)
       const parsed = expectResultValue(
         parseClientConfiguration(text, scenario.format),
       );
-      expect(effectiveClientServer(parsed, "rea")).toMatchObject({
+      expect(effectiveClientServer(parsed, BRAND.mcpServerKey)).toMatchObject({
         env: {
           CALLER_SETTING: "keep exactly",
           ["__proto__"]: "retain caller key",
@@ -570,7 +573,7 @@ cliTest(
     const content = (env: Record<string, string>) =>
       JSON.stringify({
         mcp: {
-          rea: clientRegistrationEntry(
+          [BRAND.mcpServerKey]: clientRegistrationEntry(
             "opencode",
             [process.execPath, resolve("scripts/rea.mjs"), "mcp"],
             env,
@@ -731,7 +734,7 @@ cliTest(
       expect(text).not.toContain("REA_UNRELATED_MARKER");
       const registration = effectiveClientServer(
         expectResultValue(parseClientConfiguration(text, format)),
-        "rea",
+        BRAND.mcpServerKey,
       );
       expect(registration).toMatchObject(timeout);
       expect(registration).toHaveProperty("env", selected);
@@ -771,7 +774,7 @@ cliTest(
       config:
         serverName: rea
         transport: stdio
-        command: rea
+        command: ${BRAND.cliCommand}
         args: [mcp]
         env:
           REA_ANALYSIS_PROVIDER: ida
@@ -892,11 +895,11 @@ cliTest(
     await mkdir(dirname(codex), { recursive: true });
     await writeFile(
       codex,
-      `[mcp_servers.rea]
+      `[mcp_servers.${BRAND.mcpServerKey}]
 command = "npx"
 args = ["-y", "${BRAND.packageName}@1.0.0", "mcp"]
 
-[mcp_servers.rea.env]
+[mcp_servers.${BRAND.mcpServerKey}.env]
 REA_ANALYSIS_PROVIDER = "ida"
 XDG_CONFIG_HOME = ${JSON.stringify(clientRoot)}
 `,
@@ -930,7 +933,7 @@ XDG_CONFIG_HOME = ${JSON.stringify(clientRoot)}
       expectResultValue(
         parseClientConfiguration(await readFile(codex, "utf8"), "toml"),
       ),
-      "rea",
+      BRAND.mcpServerKey,
     );
     expect(registration).toMatchObject({
       tool_timeout_sec: 1920n,
@@ -1001,7 +1004,7 @@ cliTest(
           "toml",
         ),
       ),
-      "rea",
+      BRAND.mcpServerKey,
     );
     expect.soft(registration).toMatchObject({
       tool_timeout_sec: 1020n,
@@ -1133,7 +1136,7 @@ for (const [client, provider] of [
               client === "codex" ? "toml" : "kimi",
             ),
           ),
-          "rea",
+          BRAND.mcpServerKey,
         ),
       ).toMatchObject({
         ...(client === "codex"
@@ -1181,7 +1184,7 @@ for (const [client, provider] of [
               client === "codex" ? "toml" : "kimi",
             ),
           ),
-          "rea",
+          BRAND.mcpServerKey,
         ),
       ).toMatchObject(
         client === "codex"
@@ -1315,7 +1318,7 @@ cliTest(
     expect(JSON.parse(await readFile(config, "utf8"))).toMatchObject({
       servers: {
         foreign: { command: "keep" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: process.execPath,
           args: [resolve("scripts/rea.mjs"), "mcp"],
         },

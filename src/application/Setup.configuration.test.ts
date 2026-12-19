@@ -467,12 +467,7 @@ it("offers shared skill intent when the detected personal copy is current", asyn
   expect(result.plannedActions).toEqual([
     expect.objectContaining({
       id: "install_skill",
-      target: join(
-        host.homeDirectory,
-        ".agents",
-        "skills",
-        `${BRAND.skillName}`,
-      ),
+      target: join(host.homeDirectory, ".agents", "skills", BRAND.skillName),
     }),
   ]);
   expect(host.configurations).toBe(0);

@@ -235,10 +235,10 @@ async function preparePublication(fixture: Fixture, published = "false") {
         status:
           published === "unknown" ? 503 : published === "false" ? 404 : 200,
         body: {
-          name: `${BRAND.packageName}`,
+          name: BRAND.packageName,
           versions: {
             [fixture.version]: {
-              name: `${BRAND.packageName}`,
+              name: BRAND.packageName,
               version: fixture.version,
               dist: { integrity: fixture.integrity },
             },

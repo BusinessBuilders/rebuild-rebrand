@@ -61,7 +61,13 @@ it.each<{
       await writeFile(
         configPath,
         JSON.stringify({
-          mcpServers: { rea: { command: "rea", args: ["mcp"], env: stored } },
+          mcpServers: {
+            [BRAND.mcpServerKey]: {
+              command: BRAND.cliCommand,
+              args: ["mcp"],
+              env: stored,
+            },
+          },
         }),
       );
     const result = await readClientConfigurationFiles(

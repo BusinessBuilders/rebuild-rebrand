@@ -23,6 +23,7 @@ import {
 } from "../../fixtures/environmentServe.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "returns a tagged JSON error when a read input descriptor cannot be closed",
@@ -200,7 +201,7 @@ cliTest(
     expect(lines.indexOf("USER node")).toBeGreaterThan(lines.indexOf(install));
     expect(dockerfile).not.toContain("rea-agents.tgz");
     expect(lines.at(-1)).toBe(
-      'CMD ["rea","environment-serve","/env/manifest.json","--evidence","/env/evidence.json"]',
+      `CMD ["${BRAND.mcpServerKey}","environment-serve","/env/manifest.json","--evidence","/env/evidence.json"]`,
     );
     const verifier = await readFile(
       join(directory, "artifacts/check_grafana-example/verify.py"),

@@ -99,7 +99,7 @@ describe("serializeCodexConfiguration", () => {
       mcp_servers: {
         [KEY]: {
           command: "npx",
-          args: [`${PRODUCT_IDENTITY.packageName}`, "mcp"],
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
         },
       },
     };
@@ -127,7 +127,7 @@ describe("serializeGrokConfiguration", () => {
         custom: { command: "custom-mcp" },
         [KEY]: {
           command: "npx",
-          args: [`${PRODUCT_IDENTITY.packageName}`, "mcp"],
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
         },
       },
     };
@@ -142,7 +142,7 @@ describe("serializeGrokConfiguration", () => {
       mcp_servers: {
         [KEY]: {
           command: "npx",
-          args: [`${PRODUCT_IDENTITY.packageName}`, "mcp"],
+          args: [PRODUCT_IDENTITY.packageName, "mcp"],
         },
       },
     };

@@ -6,13 +6,14 @@ import {
   MISSING_TARGET_SCENARIO,
   nativeProviderScenario,
 } from "./AgentEvaluationScenarios.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const call = (id: string, tool: string, errorCode?: string) => ({
   type: "item.completed",
   item: {
     id,
     type: "mcp_tool_call",
-    server: "rea",
+    server: BRAND.mcpServerKey,
     tool,
     arguments: tool === "open_binary" ? { path: "/bin/true" } : {},
     status: "completed",

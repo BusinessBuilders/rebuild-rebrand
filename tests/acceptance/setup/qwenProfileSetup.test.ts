@@ -14,13 +14,7 @@ cliTest(
     const home = join(root, "account");
     const profile = join(root, "selected profile");
     const settings = join(profile, "settings.json");
-    const skill = join(
-      home,
-      ".agents",
-      "skills",
-      `${BRAND.skillName}`,
-      "SKILL.md",
-    );
+    const skill = join(home, ".agents", "skills", BRAND.skillName, "SKILL.md");
     const environment = { USERPROFILE: home, QWEN_HOME: profile };
     const original =
       '{\n  // Keep my configuration.\n  "model": {"name": "existing"},\n  "mcpServers": {"other": {"command": "other-server"}}\n}\n';
@@ -37,7 +31,7 @@ cliTest(
         { kind: "configure_client", target: settings },
         {
           kind: "install_skill",
-          target: join(home, ".agents", "skills", `${BRAND.skillName}`),
+          target: join(home, ".agents", "skills", BRAND.skillName),
         },
       ],
     });
@@ -54,7 +48,7 @@ cliTest(
       model: { name: "existing" },
       mcpServers: {
         other: { command: "other-server" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: process.execPath,
           args: [resolve("scripts/rea.mjs"), "mcp"],
         },

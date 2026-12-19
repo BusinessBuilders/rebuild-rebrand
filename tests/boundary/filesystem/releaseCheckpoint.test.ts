@@ -29,7 +29,7 @@ const pluginManifestPaths = [
 const pluginManifest = (version: string, launch = version) => ({
   version,
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command: "node",
       args: ["${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs", launch],
     },
@@ -38,7 +38,7 @@ const pluginManifest = (version: string, launch = version) => ({
 
 const codexServerConfig = (version: string, launch = version) => ({
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command: "node",
       args: ["./scripts/plugin-mcp-launcher.mjs", launch],
       cwd: ".",
@@ -66,14 +66,14 @@ async function metadata(
     ".cursor-plugin/plugin.json": { version },
     "mcp.json": {
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${BRAND.packageName}@${version}`, "mcp"],
         },
       },
     },
     "package.json": {
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version,
       repository: {
         type: "git",
@@ -85,7 +85,7 @@ async function metadata(
     "server.json": {
       version,
       packages: [
-        { registryType: "npm", identifier: `${BRAND.packageName}`, version },
+        { registryType: "npm", identifier: BRAND.packageName, version },
       ],
     },
     "release-please-config.json": {
@@ -586,7 +586,7 @@ it.each([
         ? {}
         : {
             "package.json": JSON.stringify({
-              name: `${BRAND.packageName}`,
+              name: BRAND.packageName,
               version: "6.0.0",
               repository: { url: candidateRepository },
             }),
@@ -986,7 +986,7 @@ it.each(["6.01.0", "6.0", "not-a-version", "6.0.0+build"])(
 it.each([
   {
     path: "package.json",
-    content: JSON.stringify({ name: `${BRAND.packageName}`, version: "5.1.0" }),
+    content: JSON.stringify({ name: BRAND.packageName, version: "5.1.0" }),
     location: "package.json",
   },
   {
@@ -1004,7 +1004,7 @@ it.each([
       packages: [
         {
           registryType: "npm",
-          identifier: `${BRAND.packageName}`,
+          identifier: BRAND.packageName,
           version: "5.1.0",
         },
       ],
@@ -1036,7 +1036,7 @@ it.each([
     packages: [
       {
         registryType: "oci",
-        identifier: `${BRAND.packageName}`,
+        identifier: BRAND.packageName,
         version: "6.0.0",
       },
     ],
@@ -1046,12 +1046,12 @@ it.each([
     packages: [
       {
         registryType: "npm",
-        identifier: `${BRAND.packageName}`,
+        identifier: BRAND.packageName,
         version: "6.0.0",
       },
       {
         registryType: "npm",
-        identifier: `${BRAND.packageName}`,
+        identifier: BRAND.packageName,
         version: "5.1.0",
       },
     ],
@@ -1105,7 +1105,7 @@ it.each([
     path: "mcp.json",
     manifest: {
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${BRAND.packageName}@5.1.0`, "mcp"],
         },

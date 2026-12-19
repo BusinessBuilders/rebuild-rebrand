@@ -501,7 +501,7 @@ const defaultConfiguration = {
   "include-v-in-tag": false,
   packages: {
     ".": {
-      "package-name": `${BRAND.packageName}`,
+      "package-name": BRAND.packageName,
       "extra-files": [{ type: "generic", path: "version.txt" }],
     },
   },
@@ -515,11 +515,11 @@ function releaseFileEntries(
     "release-please-config.json": configuration,
     ".release-please-manifest.json": releasedVersions,
     "package.json": {
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version: releasedVersions["."] ?? "0.0.0",
     },
     "pkg/package.json": {
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version: releasedVersions.pkg ?? "0.0.0",
     },
   };
@@ -1003,7 +1003,7 @@ it.each([
     config: {
       packages: {
         ".": {
-          "package-name": `${BRAND.packageName}`,
+          "package-name": BRAND.packageName,
           "exclude-paths": ["docs"],
         },
       },
@@ -1027,7 +1027,7 @@ it.each([
   },
   {
     name: "subpackage",
-    config: { packages: { pkg: { "package-name": `${BRAND.packageName}` } } },
+    config: { packages: { pkg: { "package-name": BRAND.packageName } } },
     excluded: true,
   },
 ])("retains file-backed semantics for $name", async ({ config, excluded }) => {
@@ -1363,7 +1363,7 @@ it("preserves complete mixed bootstrap history with all known release boundaries
     releasedVersions: { ".": "6.7.0", pkg: "0.0.0" },
     config: {
       packages: {
-        ".": { "package-name": `${BRAND.packageName}` },
+        ".": { "package-name": BRAND.packageName },
         pkg: { "package-name": "unreleased" },
       },
     },

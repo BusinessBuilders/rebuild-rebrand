@@ -29,7 +29,7 @@ const fixture = async ({ repository = true } = {}) => {
   if (client === undefined)
     throw new Error("Amp is missing from the client table");
   await writeSettings(client.configPath, {
-    rea: server("user"),
+    [BRAND.mcpServerKey]: server("user"),
     other: server("user-other"),
   });
   return {
@@ -42,10 +42,12 @@ const fixture = async ({ repository = true } = {}) => {
   };
 };
 
-it("selects a workspace amp.mcpServers.rea over the user entry and keeps other user servers", async () => {
+it(`selects a workspace amp.mcpServers.${BRAND.mcpServerKey} over the user entry and keeps other user servers`, async () => {
   const { workspace, read } = await fixture();
   const workspaceSettings = join(workspace, ".amp", "settings.json");
-  await writeSettings(workspaceSettings, { rea: server("workspace") });
+  await writeSettings(workspaceSettings, {
+    [BRAND.mcpServerKey]: server("workspace"),
+  });
 
   const result = await read();
   if (!result.ok) throw Error(result.error.detail);
@@ -54,7 +56,7 @@ it("selects a workspace amp.mcpServers.rea over the user entry and keeps other u
     configPath: workspaceSettings,
     launcherConfigPath: workspaceSettings,
   });
-  expect(serverNamed(result.value.document, "rea")).toEqual(
+  expect(serverNamed(result.value.document, BRAND.mcpServerKey)).toEqual(
     server("workspace"),
   );
   expect(serverNamed(result.value.document, "other")).toEqual(
@@ -65,7 +67,7 @@ it("selects a workspace amp.mcpServers.rea over the user entry and keeps other u
 it("reads only the nearest workspace settings between the working directory and the repository root", async () => {
   const { workspace, projectDirectory, userSettings, read } = await fixture();
   await writeSettings(join(workspace, ".amp", "settings.json"), {
-    rea: server("repository-root"),
+    [BRAND.mcpServerKey]: server("repository-root"),
   });
   const nearest = join(projectDirectory, "..", ".amp", "settings.jsonc");
   await writeSettings(nearest, { other: server("nearest-other") });
@@ -73,7 +75,9 @@ it("reads only the nearest workspace settings between the working directory and 
   const result = await read();
   if (!result.ok) throw Error(result.error.detail);
   expect(result.value.configPath).toBe(userSettings);
-  expect(serverNamed(result.value.document, "rea")).toEqual(server("user"));
+  expect(serverNamed(result.value.document, BRAND.mcpServerKey)).toEqual(
+    server("user"),
+  );
   expect(serverNamed(result.value.document, "other")).toEqual(
     server("nearest-other"),
   );
@@ -84,22 +88,24 @@ it("does not walk past the working directory outside a Git repository", async ()
     repository: false,
   });
   await writeSettings(join(workspace, ".amp", "settings.json"), {
-    rea: server("ancestor"),
+    [BRAND.mcpServerKey]: server("ancestor"),
   });
 
   const result = await read();
   if (!result.ok) throw Error(result.error.detail);
   expect(result.value.configPath).toBe(userSettings);
-  expect(serverNamed(result.value.document, "rea")).toEqual(server("user"));
+  expect(serverNamed(result.value.document, BRAND.mcpServerKey)).toEqual(
+    server("user"),
+  );
 });
 
 it("prefers settings.json when one workspace has both settings.json and settings.jsonc", async () => {
   const { projectDirectory, read } = await fixture();
   await writeSettings(join(projectDirectory, ".amp", "settings.json"), {
-    rea: server("json"),
+    [BRAND.mcpServerKey]: server("json"),
   });
   await writeSettings(join(projectDirectory, ".amp", "settings.jsonc"), {
-    rea: server("jsonc"),
+    [BRAND.mcpServerKey]: server("jsonc"),
   });
 
   const result = await read();
@@ -114,7 +120,10 @@ it("reports an ancestor Amp workspace registration through a regular .amp file a
   await writeFile(join(projectDirectory, "..", ".amp"), "regular file");
   const workspace = join(repository, ".amp", "settings.json");
   await writeSettings(workspace, {
-    rea: { command: "npx", args: ["-y", `${BRAND.packageName}@0.0.1`, "mcp"] },
+    [BRAND.mcpServerKey]: {
+      command: "npx",
+      args: ["-y", `${BRAND.packageName}@0.0.1`, "mcp"],
+    },
   });
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(projectDirectory);
   try {

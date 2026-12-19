@@ -73,7 +73,9 @@ describe("additional client configuration dialects", () => {
     };
     await writeFile(
       cursor.configPath,
-      JSON.stringify({ mcpServers: { rea: registration } }),
+      JSON.stringify({
+        mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: registration },
+      }),
     );
 
     expect(
@@ -91,7 +93,9 @@ describe("additional client configuration dialects", () => {
     const after = parseJsonc(await readFile(cursor.configPath, "utf8")) as {
       readonly mcpServers: Readonly<Record<string, unknown>>;
     };
-    expect(after.mcpServers.rea).toEqual(registration);
+    expect(after.mcpServers[PRODUCT_IDENTITY.mcpServerKey]).toEqual(
+      registration,
+    );
   });
 
   it("treats an empty XDG config home as unset for OpenCode setup", async () => {
@@ -236,7 +240,9 @@ describe("OpenCode JSONC registration edits", () => {
     expect(removedErrors).toEqual([]);
     expect(removedText).toContain("// Client-wide preferences stay intact.");
     expect(removedText).toContain("// An independently managed server.");
-    expect((removed.mcp as Record<string, unknown>).rea).toBeUndefined();
+    expect(
+      (removed.mcp as Record<string, unknown>)[PRODUCT_IDENTITY.mcpServerKey],
+    ).toBeUndefined();
     expect((removed.mcp as Record<string, unknown>).other).toBeDefined();
   });
 
@@ -245,7 +251,7 @@ describe("OpenCode JSONC registration edits", () => {
     const client = getClients(home).find(({ name }) => name === "opencode");
     if (client === undefined) throw new Error("missing OpenCode client");
     await mkdir(client.markerPath ?? home, { recursive: true });
-    const invalid = '{ "mcp": { /* broken */ "rea": [ }';
+    const invalid = `{ "mcp": { /* broken */ "${PRODUCT_IDENTITY.mcpServerKey}": [ }`;
     await writeFile(client.configPath, invalid);
 
     expect(await configureClientConfiguration(client, {}, command)).toEqual({
@@ -259,7 +265,7 @@ describe("OpenCode JSONC registration edits", () => {
   });
 });
 
-const ownedCursorRow = `"rea": { "command": ${JSON.stringify(command[0])}, "args": ${JSON.stringify(command.slice(1))} }`;
+const ownedCursorRow = `"${PRODUCT_IDENTITY.mcpServerKey}": { "command": ${JSON.stringify(command[0])}, "args": ${JSON.stringify(command.slice(1))} }`;
 const cursorPeer = '"peer": { "command": "peer" }';
 const cursorFollowing = '"following": { "command": "following" }';
 const peer = { peer: { command: "peer" } };
@@ -386,7 +392,7 @@ describe("OpenCode V2 native server table", () => {
       // An independently managed server.
       "other": { "type": "local", "command": ["node", "other.js"] },
     },
-    "rea": ${legacyEntry},
+    "${PRODUCT_IDENTITY.mcpServerKey}": ${legacyEntry},
   },
 }\n`,
     );
@@ -404,7 +410,11 @@ describe("OpenCode V2 native server table", () => {
       timeout: { catalog: 30000 },
       servers: {
         other: { type: "local", command: ["node", "other.js"] },
-        rea: { type: "local", command: [...command], disabled: false },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: [...command],
+          disabled: false,
+        },
       },
     });
     expect(await hostRegistrationStatuses(home)).toEqual(
@@ -433,7 +443,7 @@ describe("OpenCode V2 native server table", () => {
     const stale = ["npx", "-y", `${PRODUCT_IDENTITY.packageName}@3.2.0`, "mcp"];
     await writeFile(
       client.configPath,
-      `${JSON.stringify({ mcp: { servers: { rea: { type: "local", command: stale } } } })}\n`,
+      `${JSON.stringify({ mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: { type: "local", command: stale } } } })}\n`,
     );
 
     expect(await hostRegistrationStatuses(home)).toEqual(
@@ -448,7 +458,11 @@ describe("OpenCode V2 native server table", () => {
       parseOpenCode(await readFile(client.configPath, "utf8")).mcp,
     ).toEqual({
       servers: {
-        rea: { type: "local", command: [...command], disabled: false },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: [...command],
+          disabled: false,
+        },
       },
     });
     expect((await systemUninstallHost(home).removeClient(client)).status).toBe(
@@ -465,7 +479,7 @@ describe("OpenCode V2 native server table", () => {
     const { home, client } = await openCodeClient("rea-opencode-mixed-");
     await writeFile(
       client.configPath,
-      `{ "mcp": { "servers": {}, "rea": ${legacyEntry} } }\n`,
+      `{ "mcp": { "servers": {}, "${PRODUCT_IDENTITY.mcpServerKey}": ${legacyEntry} } }\n`,
     );
 
     expect(await hostRegistrationStatuses(home)).toEqual(
@@ -502,7 +516,11 @@ describe("OpenCode V2 native server table", () => {
       parseOpenCode(await readFile(client.configPath, "utf8")).mcp,
     ).toEqual({
       servers,
-      rea: { type: "local", command: [...command], enabled: true },
+      [PRODUCT_IDENTITY.mcpServerKey]: {
+        type: "local",
+        command: [...command],
+        enabled: true,
+      },
     });
   });
 });
@@ -514,7 +532,7 @@ it("removes an owned V2 array launcher despite obsolete args beside a server nam
     mcp: {
       servers: {
         type: typeServer,
-        rea: { type: "local", command, args: [1] },
+        [PRODUCT_IDENTITY.mcpServerKey]: { type: "local", command, args: [1] },
       },
     },
   });
@@ -549,7 +567,13 @@ describe("OpenCode project-scoped registration", () => {
 
     const configuration = (argv: readonly string[]) => ({
       mcp: {
-        servers: { rea: { type: "local", command: argv, disabled: false } },
+        servers: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            type: "local",
+            command: argv,
+            disabled: false,
+          },
+        },
       },
     });
     const projectPath = join(projectDir, "opencode.json");
@@ -576,7 +600,13 @@ describe("OpenCode project-scoped registration", () => {
     await writeFile(
       userClient.configPath,
       JSON.stringify({
-        mcp: { rea: { type: "local", command: stale, enabled: true } },
+        mcp: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            type: "local",
+            command: stale,
+            enabled: true,
+          },
+        },
       }),
     );
 
@@ -619,7 +649,7 @@ describe("OpenCode project-scoped registration", () => {
       JSON.stringify({
         mcp: {
           servers: {
-            rea: {
+            [PRODUCT_IDENTITY.mcpServerKey]: {
               type: "local",
               command: staleCommand,
               enabled: true,
@@ -652,7 +682,7 @@ describe("OpenCode project-scoped registration", () => {
       JSON.stringify({
         mcp: {
           servers: {
-            rea: {
+            [PRODUCT_IDENTITY.mcpServerKey]: {
               type: "local",
               command: alignedCommand,
               disabled: true,
@@ -803,8 +833,8 @@ describe("platform-aware client config paths", () => {
 
 describe("client registration command ownership", () => {
   it.skipIf(process.platform === "win32").each([
-    ["rea", `${PRODUCT_IDENTITY.packageName}`],
-    [`${PRODUCT_IDENTITY.packageName}`, "rea"],
+    ["rea", PRODUCT_IDENTITY.packageName],
+    [PRODUCT_IDENTITY.packageName, "rea"],
   ])(
     "recognizes %s through its %s launcher alias",
     async (registered, current) => {
@@ -833,9 +863,9 @@ describe("client registration command ownership", () => {
       await writeFile(owned, "// owned\n");
       await writeFile(foreign, "// foreign\n");
       await symlink(owned, join(root, "rea"));
-      await symlink(foreign, join(root, `${PRODUCT_IDENTITY.packageName}`));
+      await symlink(foreign, join(root, PRODUCT_IDENTITY.packageName));
       await symlink(join(root, "missing.mjs"), join(root, "missing"));
-      for (const candidate of [`${PRODUCT_IDENTITY.packageName}`, "missing"]) {
+      for (const candidate of [PRODUCT_IDENTITY.packageName, "missing"]) {
         const command = [join(root, candidate), "mcp"];
         expect(
           classifyClientRegistrationCommand(command, join(root, "rea")),
@@ -935,15 +965,15 @@ describe("client launcher traversal semantics", () => {
       const packageRoot = join(
         root,
         "node_modules",
-        `${PRODUCT_IDENTITY.packageName}`,
+        PRODUCT_IDENTITY.packageName,
       );
       const packageScript = join(packageRoot, "scripts", "rea.mjs");
       await mkdir(join(packageRoot, "scripts"), { recursive: true });
       await writeFile(
         join(packageRoot, "package.json"),
         JSON.stringify({
-          name: `${PRODUCT_IDENTITY.packageName}`,
-          bin: { rea: "scripts/rea.mjs" },
+          name: PRODUCT_IDENTITY.packageName,
+          bin: { [PRODUCT_IDENTITY.cliBinary]: "scripts/rea.mjs" },
         }),
       );
       await writeFile(packageScript, "// package dispatcher\n");
@@ -1012,14 +1042,22 @@ describe("client launcher traversal semantics", () => {
 
       const ownedPath = `${bin}${delimiter}${process.env.PATH ?? ""}`;
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], undefined, {
-          environment: { ...process.env, PATH: ownedPath },
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          undefined,
+          {
+            environment: { ...process.env, PATH: ownedPath },
+          },
+        ),
       ).toBe("owned");
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], script, {
-          environment: { ...process.env, PATH: ownedPath },
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          script,
+          {
+            environment: { ...process.env, PATH: ownedPath },
+          },
+        ),
       ).toBe("owned");
 
       const foreignRoot = await createTestTempDirectory("rea-bare-foreign-");
@@ -1030,23 +1068,35 @@ describe("client launcher traversal semantics", () => {
       await chmod(foreign, 0o755);
       const foreignPath = `${foreignBin}${delimiter}${process.env.PATH ?? ""}`;
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], undefined, {
-          environment: { ...process.env, PATH: foreignPath },
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          undefined,
+          {
+            environment: { ...process.env, PATH: foreignPath },
+          },
+        ),
       ).toBe("unknown");
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], script, {
-          environment: { ...process.env, PATH: foreignPath },
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          script,
+          {
+            environment: { ...process.env, PATH: foreignPath },
+          },
+        ),
       ).toBe("foreign");
 
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], script, {
-          environment: {
-            ...process.env,
-            PATH: `.${delimiter}${bin}`,
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          script,
+          {
+            environment: {
+              ...process.env,
+              PATH: `.${delimiter}${bin}`,
+            },
           },
-        }),
+        ),
       ).toBe("unknown");
 
       const cwdSpy = vi.spyOn(process, "cwd").mockImplementation(() => {
@@ -1054,21 +1104,29 @@ describe("client launcher traversal semantics", () => {
       });
       try {
         expect(
-          classifyClientRegistrationCommand(["rea", "mcp"], script, {
-            environment: {
-              ...process.env,
-              PATH: `..${delimiter}${bin}`,
+          classifyClientRegistrationCommand(
+            [PRODUCT_IDENTITY.cliBinary, "mcp"],
+            script,
+            {
+              environment: {
+                ...process.env,
+                PATH: `..${delimiter}${bin}`,
+              },
             },
-          }),
+          ),
         ).toBe("unknown");
       } finally {
         cwdSpy.mockRestore();
       }
 
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], script, {
-          unresolvedPath: true,
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          script,
+          {
+            unresolvedPath: true,
+          },
+        ),
       ).toBe("unknown");
     },
   );
@@ -1080,9 +1138,13 @@ describe("client launcher traversal semantics", () => {
         await createOwnedPackageBin("rea-bare-env-path-");
 
       expect(
-        classifyClientRegistrationCommand(["rea", "mcp"], script, {
-          environment: { PATH: bin },
-        }),
+        classifyClientRegistrationCommand(
+          [PRODUCT_IDENTITY.cliBinary, "mcp"],
+          script,
+          {
+            environment: { PATH: bin },
+          },
+        ),
       ).toBe("owned");
 
       const fxClient = {
@@ -1095,7 +1157,7 @@ describe("client launcher traversal semantics", () => {
         clientRegistrationOwnership(
           {
             type: "local",
-            command: ["rea", "mcp"],
+            command: [PRODUCT_IDENTITY.cliBinary, "mcp"],
             environment: { PATH: bin },
           },
           fxClient,

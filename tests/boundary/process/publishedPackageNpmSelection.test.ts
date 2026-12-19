@@ -155,7 +155,7 @@ processTest.skipIf(process.platform === "win32").for([
       workspace,
     ]);
     expect(calls.map(({ arguments: args }) => args)).toEqual([
-      ["view", `${BRAND.packageName}`, "versions", "--json"],
+      ["view", BRAND.packageName, "versions", "--json"],
       [
         "install",
         "--global",

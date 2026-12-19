@@ -9,6 +9,7 @@ import {
   mcpProviderDeadlineAllowanceMs,
   recommendedMcpToolTimeoutMs,
 } from "./mcpStartupPolicy.js";
+import { BRAND } from "../generatedBrand.js";
 
 const inputs = {
   ghidraStartupTimeoutMs: 330_000,
@@ -45,8 +46,8 @@ describe("MCP tool deadline allowance for a Ghidra decompile limit", () => {
         parseClientConfiguration(
           JSON.stringify({
             mcpServers: {
-              rea: {
-                command: "rea",
+              [BRAND.mcpServerKey]: {
+                command: BRAND.cliCommand,
                 args: ["mcp"],
                 env: {
                   REA_ANALYSIS_PROVIDER: "ghidra",

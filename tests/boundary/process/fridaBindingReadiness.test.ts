@@ -15,7 +15,7 @@ const readinessFixture = async (source?: string) => {
   await mkdir(packageRoot, { recursive: true });
   await writeFile(
     join(packageRoot, "package.json"),
-    JSON.stringify({ name: `${BRAND.packageName}`, version: "6.8.0" }),
+    JSON.stringify({ name: BRAND.packageName, version: "6.8.0" }),
   );
   if (source !== undefined) {
     await mkdir(fridaRoot, { recursive: true });

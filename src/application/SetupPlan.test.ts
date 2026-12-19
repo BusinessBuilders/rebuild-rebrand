@@ -56,7 +56,10 @@ it.skipIf(process.platform === "win32")(
       configPath,
       JSON.stringify({
         mcpServers: {
-          rea: { command: process.execPath, args: [alias, "mcp"] },
+          [BRAND.mcpServerKey]: {
+            command: process.execPath,
+            args: [alias, "mcp"],
+          },
         },
       }),
     );
@@ -132,7 +135,9 @@ it.each([
     await mkdir(pathInside(workspace.root, ".cursor"));
     await writeFile(
       configPath,
-      JSON.stringify({ mcpServers: { rea: { ...launcher, ...settings } } }),
+      JSON.stringify({
+        mcpServers: { [BRAND.mcpServerKey]: { ...launcher, ...settings } },
+      }),
     );
     const registrations = await readClientRegistrationStatuses(
       home,

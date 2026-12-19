@@ -67,7 +67,7 @@ describe("release configuration", () => {
     };
 
     expect(packageJson).toMatchObject({
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       mcpName: "io.github.morluto/rea",
     });
     expect(serverJson).toMatchObject({
@@ -115,7 +115,7 @@ describe("plugin manifests", () => {
           {
             source: {
               source: "npm",
-              package: `${BRAND.packageName}`,
+              package: BRAND.packageName,
               version: pkg.version,
             },
           },
@@ -151,7 +151,7 @@ describe("Cursor Marketplace release pin", () => {
     });
     expect(await readJson(cursorPluginServer)).toEqual({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${BRAND.packageName}@${packageJson.version}`, "mcp"],
         },
@@ -203,9 +203,14 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   const cursorAfter = updated.get(cursorSkill);
   expect(cursorAfter).toBeDefined();
   const pins = (text: string) =>
-    [...text.matchAll(/rea-agents@(\d+\.\d+\.\d+(?:-[\w.-]+)?)/gu)].map(
-      (match) => match[1],
-    );
+    [
+      ...text.matchAll(
+        new RegExp(
+          String.raw`${BRAND.packageName}@(\d+\.\d+\.\d+(?:-[\w.-]+)?)`,
+          "gu",
+        ),
+      ),
+    ].map((match) => match[1]);
   expect(pins(cursorBefore)).toEqual([
     packageJson.version,
     packageJson.version,
@@ -221,7 +226,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   await mkdir(cursorSource, { recursive: true });
   await writeFile(
     join(cursorRoot, "package.json"),
-    JSON.stringify({ name: `${BRAND.packageName}`, version: nextVersion }),
+    JSON.stringify({ name: BRAND.packageName, version: nextVersion }),
   );
   await writeFile(
     join(cursorSource, "SKILL.md"),
@@ -236,8 +241,14 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   const installationBefore = await readFile(installation, "utf8");
   const installationAfter = updated.get(installation) ?? "";
   for (const example of [
-    /npx -y rea-agents@(\S+) doctor --provider ghidra --json/gu,
-    /"command":\s*"npx",\s*"args":\s*\["-y",\s*"rea-agents@([^"]+)",\s*"mcp"\]/gu,
+    new RegExp(
+      String.raw`npx -y ${BRAND.packageName}@(\S+) doctor --provider ghidra --json`,
+      "gu",
+    ),
+    new RegExp(
+      String.raw`"command":\s*"npx",\s*"args":\s*\["-y",\s*"${BRAND.packageName}@([^"]+)",\s*"mcp"\]`,
+      "gu",
+    ),
   ]) {
     expect(
       [...installationBefore.matchAll(example)].map((match) => match[1]),
@@ -253,9 +264,13 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     for (const [block] of content.matchAll(
       /<!-- x-release-please-start-version -->[\s\S]*?<!-- x-release-please-end -->/gu,
     ))
-      expect(new Set(block.match(/rea-agents@[^\s"`]+/gu))).toEqual(
-        new Set([`${BRAND.packageName}@${pin}`]),
-      );
+      expect(
+        new Set(
+          block.match(
+            new RegExp(String.raw`${BRAND.packageName}@[^\s"\`]+`, "gu"),
+          ),
+        ),
+      ).toEqual(new Set([`${BRAND.packageName}@${pin}`]));
   }
   const actionsExample = updated.get(
     "examples/github-actions/rea-analysis.yml",
@@ -282,12 +297,12 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     JSON.parse(updated.get(path) ?? "null") as unknown;
   expect(updatedJson("server.json")).toMatchObject({
     version: nextVersion,
-    packages: [{ identifier: `${BRAND.packageName}`, version: nextVersion }],
+    packages: [{ identifier: BRAND.packageName, version: nextVersion }],
   });
   expect(updatedJson(".claude-plugin/plugin.json")).toMatchObject({
     version: nextVersion,
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         args: [
           "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",
           nextVersion,
@@ -300,7 +315,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   });
   expect(updatedJson(pluginServerConfig)).toMatchObject({
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         args: ["./scripts/plugin-mcp-launcher.mjs", nextVersion],
       },
     },
@@ -311,7 +326,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
   });
   expect(updatedJson(cursorPluginServer)).toMatchObject({
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "npx",
         args: ["-y", `${BRAND.packageName}@${nextVersion}`, "mcp"],
       },
@@ -326,7 +341,7 @@ it("advances the version exposed in metadata, installation examples, and plugin 
         {
           source: {
             source: "npm",
-            package: `${BRAND.packageName}`,
+            package: BRAND.packageName,
             version: nextVersion,
           },
         },
@@ -342,7 +357,7 @@ describe("plugin release pins", () => {
 
     expect(await readJson(pluginServerConfig)).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "node",
           args: ["./scripts/plugin-mcp-launcher.mjs", packageJson.version],
           cwd: ".",
@@ -392,7 +407,7 @@ describe("plugin release pins", () => {
   it("carries the owned Codex startup timeout in the companion server entry", async () => {
     expect(await readJson(pluginServerConfig)).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           startup_timeout_sec: MCP_STARTUP_POLICY.clientStartupTimeoutMs / 1000,
         },
       },

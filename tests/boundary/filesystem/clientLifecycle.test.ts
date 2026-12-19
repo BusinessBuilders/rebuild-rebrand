@@ -58,7 +58,7 @@ const createGrokFixture = async (prefix: string) => {
   await mkdir(dirname(configPath), { recursive: true });
   const configure = (environment?: SetupProviderEnvironment) =>
     configureClientConfiguration(grokConfigAt(configPath), environment, [
-      "rea",
+      PRODUCT_IDENTITY.cliBinary,
       "mcp",
     ]);
   return { home, configPath, configure };
@@ -216,15 +216,15 @@ describe("client configuration filesystem lifecycle", () => {
           GHIDRA_INSTALL_DIR: "/opt/ghidra",
           JAVA_HOME: "/opt/jdk-21",
         },
-        ["rea", "mcp"],
+        [PRODUCT_IDENTITY.cliBinary, "mcp"],
       ),
     ).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toEqual({
       model: "gpt-5",
       mcp_servers: {
         other: { command: "other" },
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           tool_timeout_sec: 450,
@@ -244,7 +244,7 @@ describe("client configuration filesystem lifecycle", () => {
           GHIDRA_INSTALL_DIR: "/opt/ghidra",
           JAVA_HOME: "/opt/jdk-21",
         },
-        ["rea", "mcp"],
+        [PRODUCT_IDENTITY.cliBinary, "mcp"],
       ),
     ).toEqual({ status: "unchanged" });
   });
@@ -255,7 +255,7 @@ describe("client configuration filesystem lifecycle", () => {
     await mkdir(dirname(configPath), { recursive: true });
     await writeFile(
       configPath,
-      `[mcp_servers.rea]\ncommand = "rea"\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n\n[mcp_servers.rea.env]\nJAVA_HOME = "/opt/jdk-21"\nHOPPER_LAUNCHER_PATH = "/Hopper Path"\nGHIDRA_INSTALL_DIR = "/opt/ghidra"\n`,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "${PRODUCT_IDENTITY.cliBinary}"\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 450\n\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}.env]\nJAVA_HOME = "/opt/jdk-21"\nHOPPER_LAUNCHER_PATH = "/Hopper Path"\nGHIDRA_INSTALL_DIR = "/opt/ghidra"\n`,
     );
 
     const original = await readFile(configPath, "utf8");
@@ -267,7 +267,7 @@ describe("client configuration filesystem lifecycle", () => {
           GHIDRA_INSTALL_DIR: "/opt/ghidra",
           JAVA_HOME: "/opt/jdk-21",
         },
-        ["rea", "mcp"],
+        [PRODUCT_IDENTITY.cliBinary, "mcp"],
       ),
     ).toEqual({ status: "unchanged" });
     expect(await readFile(configPath, "utf8")).toBe(original);
@@ -286,13 +286,13 @@ describe("Codex MCP tool deadlines", () => {
       await configureClientConfiguration(
         codexConfigAt(configPath),
         { REA_GHIDRA_STARTUP_TIMEOUT_MS: "2700001" },
-        ["rea", "mcp"],
+        [PRODUCT_IDENTITY.cliBinary, "mcp"],
       ),
     ).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toEqual({
       mcp_servers: {
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           tool_timeout_sec: 2821,
@@ -308,16 +308,19 @@ describe("Codex MCP tool deadlines", () => {
     await mkdir(dirname(configPath), { recursive: true });
     await writeFile(
       configPath,
-      `[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]\nstartup_timeout_sec = 5\ntool_timeout_sec = 4500\n`,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "npx"\nargs = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]\nstartup_timeout_sec = 5\ntool_timeout_sec = 4500\n`,
     );
     const codex = codexConfigAt(configPath);
     expect(
-      await configureClientConfiguration(codex, {}, ["rea", "mcp"]),
+      await configureClientConfiguration(codex, {}, [
+        PRODUCT_IDENTITY.cliBinary,
+        "mcp",
+      ]),
     ).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toEqual({
       mcp_servers: {
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           tool_timeout_sec: 4500,
@@ -325,7 +328,10 @@ describe("Codex MCP tool deadlines", () => {
       },
     });
     expect(
-      await configureClientConfiguration(codex, {}, ["rea", "mcp"]),
+      await configureClientConfiguration(codex, {}, [
+        PRODUCT_IDENTITY.cliBinary,
+        "mcp",
+      ]),
     ).toEqual({ status: "unchanged" });
   });
 });
@@ -342,13 +348,15 @@ describe("client configuration filesystem lifecycle", () => {
 
     expect(
       await configureClientConfiguration(codexConfigAt(configPath), undefined, [
-        "rea",
+        PRODUCT_IDENTITY.cliBinary,
         "mcp",
       ]),
     ).toMatchObject({ status: "configured" });
     expect((await lstat(configPath)).isSymbolicLink()).toBe(true);
     expect(await readFile(`${configPath}.rea.backup`, "utf8")).toBe(original);
-    expect(await readFile(targetPath, "utf8")).toContain("[mcp_servers.rea]");
+    expect(await readFile(targetPath, "utf8")).toContain(
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+    );
   });
 
   it("fails before mutation when a TOML config symlink is dangling", async () => {
@@ -383,12 +391,12 @@ describe("Grok Build server table edits", () => {
       'args = ["--mcp"]',
       "",
       "# about rea",
-      "[mcp_servers.rea]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       'command = "npx"',
       `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
       "",
       "# rea environment",
-      "[mcp_servers.rea.env]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}.env]`,
       'OLD = "1"',
       "",
       "[[marketplace.sources]]",
@@ -429,15 +437,17 @@ describe("Grok Build server table edits", () => {
     expect(configured).toContain('url = "https://example.test/market"');
     expect(configured).toContain("[privacy]");
     expect(configured).toContain("share = false");
-    expect(configured).toContain("[mcp_servers.rea]");
+    expect(configured).toContain(
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+    );
     expect(configured).toContain("startup_timeout_sec = 30");
     expect(configured).toContain('OLD = "1"');
     expect(configured).not.toContain(`${PRODUCT_IDENTITY.packageName}@6.1.0`);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         blender: { command: "blender", args: ["--mcp"] },
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           env: {
@@ -469,7 +479,9 @@ describe("Grok Build server table edits", () => {
     expect(removed).toContain("[[marketplace.sources]]");
     expect(removed).toContain('url = "https://example.test/market"');
     expect(removed).toContain("[privacy]");
-    expect(removed).not.toContain("[mcp_servers.rea]");
+    expect(removed).not.toContain(
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+    );
     expect(removed).not.toContain("startup_timeout_sec");
     expect(removed).not.toContain("JAVA_HOME");
   });
@@ -479,17 +491,19 @@ it("reenables Grok Build REA without changing other disable-list entries", async
   const { configPath } = await createGrokFixture("rea-grok-disabled-");
   const client = grokConfigAt(configPath);
   const configure = () =>
-    configureClientConfiguration(client, undefined, ["rea", "mcp"]);
-  const scopedList =
-    '[profile]\ndisabled_mcp_servers = ["rea"] # unrelated setting';
+    configureClientConfiguration(client, undefined, [
+      PRODUCT_IDENTITY.cliBinary,
+      "mcp",
+    ]);
+  const scopedList = `[profile]\ndisabled_mcp_servers = ["${PRODUCT_IDENTITY.mcpServerKey}"] # unrelated setting`;
   await writeFile(
     configPath,
     [
       "disabled_mcp_servers = [",
       '  "other",',
       '  "r\\u0065a",',
-      '  "rea", # was off',
-      '  """rea""",',
+      `  "${PRODUCT_IDENTITY.mcpServerKey}", # was off`,
+      `  """${PRODUCT_IDENTITY.mcpServerKey}""",`,
       "  '''rea''',",
       '  """',
       'rea""",',
@@ -498,9 +512,9 @@ it("reenables Grok Build REA without changing other disable-list entries", async
       '  "github",',
       "]",
       scopedList,
-      "[mcp_servers.rea]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       "enabled = false",
-      'command = "rea"',
+      `command = "${PRODUCT_IDENTITY.cliBinary}"`,
       'args = ["mcp"]',
       "startup_timeout_sec = 30",
     ].join("\n"),
@@ -513,20 +527,34 @@ it("reenables Grok Build REA without changing other disable-list entries", async
   expect(active).toMatchObject({
     disabled_mcp_servers: ["other", "rea\n", "github"],
     mcp_servers: {
-      rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+      [PRODUCT_IDENTITY.mcpServerKey]: {
+        command: PRODUCT_IDENTITY.cliBinary,
+        args: ["mcp"],
+        startup_timeout_sec: 30,
+      },
     },
   });
-  expect(active).not.toHaveProperty("mcp_servers.rea.enabled");
+  expect(active).not.toHaveProperty(
+    `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}.enabled`,
+  );
   expect(await configure()).toEqual({ status: "unchanged" });
   expect(await readFile(configPath, "utf8")).toBe(configured);
 
-  await writeFile(configPath, 'disabled_mcp_servers = ["""rea"""] # note\n');
+  await writeFile(
+    configPath,
+    `disabled_mcp_servers = ["""${PRODUCT_IDENTITY.mcpServerKey}"""] # note\n`,
+  );
   expect(await configure()).toMatchObject({ status: "configured" });
   const created = await readFile(configPath, "utf8");
   expect(created).toContain("# note");
   expect(parseToml(created)).not.toHaveProperty("disabled_mcp_servers");
   expect(parseToml(created)).toMatchObject({
-    mcp_servers: { rea: { command: "rea", args: ["mcp"] } },
+    mcp_servers: {
+      [PRODUCT_IDENTITY.mcpServerKey]: {
+        command: PRODUCT_IDENTITY.cliBinary,
+        args: ["mcp"],
+      },
+    },
   });
 });
 
@@ -537,12 +565,12 @@ describe("Grok Build text that resembles a server table", () => {
     const original = [
       "banner = '''",
       "welcome",
-      "[mcp_servers.rea]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       "keep this text",
       "[privacy]",
       "'''",
       "",
-      "[mcp_servers.rea]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       'command = "npx"',
       `args = ["-y", "${PRODUCT_IDENTITY.packageName}@6.1.0", "mcp"]`,
       "",
@@ -571,11 +599,15 @@ describe("Grok Build text that resembles a server table", () => {
     expect(configured).toContain('[[marketplace."sources[prod]"]]');
     expect(configured).not.toContain(`${PRODUCT_IDENTITY.packageName}@6.1.0`);
     expect(parseToml(configured)).toMatchObject({
-      banner: "welcome\n[mcp_servers.rea]\nkeep this text\n[privacy]\n",
+      banner: `welcome\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\nkeep this text\n[privacy]\n`,
       mcp_servers: {
         "rea.env": { command: "other", args: ["serve"] },
         "other[prod]": { command: "other", args: ["serve"] },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
       marketplace: { "sources[prod]": [{ name: "official" }] },
     });
@@ -596,7 +628,9 @@ describe("Grok Build text that resembles a server table", () => {
         "other[prod]": { command: "other" },
       },
     });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 
   it("replaces spaced and escaped Grok REA headers without duplicating them", async () => {
@@ -622,12 +656,15 @@ describe("Grok Build text that resembles a server table", () => {
     expect(
       configured
         .split("\n")
-        .filter((line) => line.trim() === "[mcp_servers.rea]"),
+        .filter(
+          (line) =>
+            line.trim() === `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+        ),
     ).toHaveLength(1);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           env: { OLD: "1" },
@@ -648,7 +685,7 @@ describe("Grok Build multiline and escaped headers", () => {
         'banner = ["""',
         "first",
         '""", """',
-        "[mcp_servers.rea]",
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
         'command = "keep this text"',
         "[privacy]",
         "keep this too",
@@ -657,7 +694,7 @@ describe("Grok Build multiline and escaped headers", () => {
         "marker = ['''",
         "first",
         "''', '''",
-        "[mcp_servers.rea]",
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
         'command = "keep literal"',
         "''']",
         "",
@@ -671,11 +708,18 @@ describe("Grok Build multiline and escaped headers", () => {
     expect(parseToml(configured)).toMatchObject({
       banner: [
         "first\n",
-        '[mcp_servers.rea]\ncommand = "keep this text"\n[privacy]\nkeep this too\n',
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "keep this text"\n[privacy]\nkeep this too\n`,
       ],
-      marker: ["first\n", '[mcp_servers.rea]\ncommand = "keep literal"\n'],
+      marker: [
+        "first\n",
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "keep literal"\n`,
+      ],
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
     expect(await configure()).toEqual({ status: "unchanged" });
@@ -686,7 +730,7 @@ describe("Grok Build multiline and escaped headers", () => {
       await createGrokFixture("rea-grok-hex-");
     const original = [
       '[mcp_servers."\\x72ea"]',
-      'command = "rea"',
+      `command = "${PRODUCT_IDENTITY.cliBinary}"`,
       'args = ["mcp"]',
       "",
       '[mcp_servers."rea\\x2Eenv"]',
@@ -704,7 +748,9 @@ describe("Grok Build multiline and escaped headers", () => {
     expect(parseToml(removed)).toMatchObject({
       mcp_servers: { "rea.env": { command: "other", args: ["serve"] } },
     });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
 
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
@@ -714,12 +760,19 @@ describe("Grok Build multiline and escaped headers", () => {
     expect(
       configured
         .split("\n")
-        .filter((line) => line.trim() === "[mcp_servers.rea]"),
+        .filter(
+          (line) =>
+            line.trim() === `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+        ),
     ).toHaveLength(1);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         "rea.env": { command: "other", args: ["serve"] },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
   });
@@ -732,7 +785,7 @@ describe("Grok Build inline and dotted assignments", () => {
     const inline = [
       "[mcp_servers]",
       'rea = """',
-      "[mcp_servers.rea]",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
       'command = "keep? no, this is the old value"',
       '"""',
       'other = { command = "other" }',
@@ -775,7 +828,11 @@ describe("Grok Build inline and dotted assignments", () => {
     expect(parseToml(configuredInline)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
       privacy: { share: false },
     });
@@ -787,10 +844,12 @@ describe("Grok Build inline and dotted assignments", () => {
     const removedInline = await readFile(configPath, "utf8");
     expect(removedInline).toContain('other = { command = "other" }');
     expect(removedInline).toContain("# next table");
-    expect(parseToml(removedInline)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removedInline)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
 
     const dotted = [
-      'mcp_servers.rea = { command = "rea", args = ["mcp"] }',
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey} = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] }`,
       'mcp_servers.other.command = "other"',
       "",
       "# next table",
@@ -809,7 +868,9 @@ describe("Grok Build inline and dotted assignments", () => {
       mcp_servers: { other: { command: "other" } },
       privacy: { share: false },
     });
-    expect(parseToml(removedDotted)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removedDotted)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
 
     await writeFile(
       configPath,
@@ -830,7 +891,11 @@ describe("Grok Build inline and dotted assignments", () => {
     expect(parseToml(configuredDotted)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
   });
@@ -862,7 +927,11 @@ describe("Grok Build closed inline tables", () => {
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
       privacy: { share: false },
     });
@@ -871,7 +940,7 @@ describe("Grok Build closed inline tables", () => {
     await writeFile(
       configPath,
       [
-        'mcp_servers = { other = { command = "other" }, rea = { command = "rea", args = ["mcp"] } }',
+        `mcp_servers = { other = { command = "other" }, rea = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } }`,
         "",
       ].join("\n"),
     );
@@ -884,7 +953,9 @@ describe("Grok Build closed inline tables", () => {
     expect(parseToml(removed)).toMatchObject({
       mcp_servers: { other: { command: "other" } },
     });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
 
     await writeFile(configPath, "mcp_servers = { }\n");
     expect(await configure()).toMatchObject({ status: "configured" });
@@ -893,7 +964,11 @@ describe("Grok Build closed inline tables", () => {
     expect(created).not.toMatch(/^\[mcp_servers\.rea\]$/mu);
     expect(parseToml(created)).toMatchObject({
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
   });
@@ -906,8 +981,8 @@ describe("Grok Build closed inline tables", () => {
       [
         'banner = ["""keep""""]',
         "marker = ['''keep'''']",
-        "[mcp_servers.rea]",
-        'command = "rea"',
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+        `command = "${PRODUCT_IDENTITY.cliBinary}"`,
         'args = ["mcp"]',
         "",
       ].join("\n"),
@@ -918,13 +993,20 @@ describe("Grok Build closed inline tables", () => {
       banner: ['keep"'],
       marker: ["keep'"],
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
     expect(
       configured
         .split("\n")
-        .filter((line) => line.trim() === "[mcp_servers.rea]"),
+        .filter(
+          (line) =>
+            line.trim() === `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+        ),
     ).toHaveLength(1);
   });
 });
@@ -937,8 +1019,8 @@ describe("Grok Build scalar and nested values", () => {
       configPath,
       [
         'banner = "\\e[31m"',
-        "[mcp_servers.rea]",
-        'command = "rea"',
+        `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+        `command = "${PRODUCT_IDENTITY.cliBinary}"`,
         'args = ["mcp"]',
         "",
       ].join("\n"),
@@ -949,7 +1031,11 @@ describe("Grok Build scalar and nested values", () => {
     expect(parseToml(configured)).toMatchObject({
       banner: "\u001b[31m",
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
   });
@@ -966,7 +1052,11 @@ describe("Grok Build scalar and nested values", () => {
     expect(configured).not.toMatch(/^\[mcp_servers\.rea\]$/mu);
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 45 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 45,
+        },
       },
     });
   });
@@ -976,8 +1066,8 @@ describe("Grok Build scalar and nested values", () => {
       "rea-grok-nested-array-",
     );
     const original = [
-      "[mcp_servers.rea]",
-      'command = "rea"',
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+      `command = "${PRODUCT_IDENTITY.cliBinary}"`,
       'args = ["mcp"]',
       "extra = [",
       "  [1, 2],",
@@ -994,7 +1084,9 @@ describe("Grok Build scalar and nested values", () => {
     const removed = await readFile(configPath, "utf8");
     expect(removed).toContain("[privacy]");
     expect(parseToml(removed)).toMatchObject({ privacy: { share: false } });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
 
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
@@ -1003,8 +1095,8 @@ describe("Grok Build scalar and nested values", () => {
     expect(parseToml(configured)).toMatchObject({
       privacy: { share: false },
       mcp_servers: {
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           extra: [[1, 2]],
           startup_timeout_sec: 30,
@@ -1020,43 +1112,56 @@ describe("Grok Build newlines and leading marks", () => {
       await createGrokFixture("rea-grok-bom-");
     await writeFile(
       configPath,
-      '\uFEFF[profile]\nmcp_servers.rea = "keep this setting"\n',
+      `\uFEFF[profile]\nmcp_servers.${PRODUCT_IDENTITY.mcpServerKey} = "keep this setting"\n`,
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
     expect(configured.startsWith("\uFEFF")).toBe(true);
-    expect(configured).toContain('mcp_servers.rea = "keep this setting"');
+    expect(configured).toContain(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey} = "keep this setting"`,
+    );
     expect(parseToml(configured)).toMatchObject({
-      profile: { mcp_servers: { rea: "keep this setting" } },
+      profile: {
+        mcp_servers: { [PRODUCT_IDENTITY.mcpServerKey]: "keep this setting" },
+      },
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
 
     await writeFile(
       configPath,
-      '\uFEFF[mcp_servers.rea]\ncommand = "rea"\nargs = ["mcp"]\n',
+      `\uFEFF[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "${PRODUCT_IDENTITY.cliBinary}"\nargs = ["mcp"]\n`,
     );
     expect((await runUninstall(false, systemUninstallHost(home))).status).toBe(
       "complete",
     );
     const removed = await readFile(configPath, "utf8");
     expect(removed.startsWith("\uFEFF")).toBe(true);
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 
   it("keeps CRLF string values in a Grok file that also uses LF", async () => {
     const { home, configPath, configure } = await createGrokFixture(
       "rea-grok-crlf-string-",
     );
-    const original =
-      'banner = """a\r\nb"""\n[mcp_servers.rea]\ncommand = "rea"\nargs = ["mcp"]\n';
+    const original = `banner = """a\r\nb"""\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "${PRODUCT_IDENTITY.cliBinary}"\nargs = ["mcp"]\n`;
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toMatchObject({
       banner: "a\r\nb",
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
 
@@ -1066,7 +1171,9 @@ describe("Grok Build newlines and leading marks", () => {
     );
     const removed = await readFile(configPath, "utf8");
     expect(parseToml(removed)).toMatchObject({ banner: "a\r\nb" });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 
   it("keeps LF string values in a Grok file that also uses CRLF", async () => {
@@ -1075,13 +1182,17 @@ describe("Grok Build newlines and leading marks", () => {
     );
     await writeFile(
       configPath,
-      'banner = """keep\nthis LF"""\n[mcp_servers.rea]\r\ncommand = "rea"\r\nargs = ["mcp"]\r\n',
+      `banner = """keep\nthis LF"""\n[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\r\ncommand = "${PRODUCT_IDENTITY.cliBinary}"\r\nargs = ["mcp"]\r\n`,
     );
     expect(await configure()).toMatchObject({ status: "configured" });
     expect(parseToml(await readFile(configPath, "utf8"))).toMatchObject({
       banner: "keep\nthis LF",
       mcp_servers: {
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
   });
@@ -1094,7 +1205,7 @@ describe("Grok Build inline comments", () => {
     );
     const original = [
       'mcp_servers = { other = {command="other"}, # keep other note',
-      '  rea.command = "rea", # command note',
+      `  rea.command = "${PRODUCT_IDENTITY.cliBinary}", # command note`,
       '  rea.args = ["mcp"] }',
       "",
     ].join("\n");
@@ -1106,7 +1217,11 @@ describe("Grok Build inline comments", () => {
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
 
@@ -1120,15 +1235,16 @@ describe("Grok Build inline comments", () => {
     expect(parseToml(removed)).toMatchObject({
       mcp_servers: { other: { command: "other" } },
     });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 
   it("keeps an inline comment that sits before the Grok REA pair", async () => {
     const { home, configPath, configure } = await createGrokFixture(
       "rea-grok-inline-before-",
     );
-    const original =
-      'mcp_servers = { other = {command="other"}, # important other-server note\n  rea = {command="rea",args=["mcp"]} }\n';
+    const original = `mcp_servers = { other = {command="other"}, # important other-server note\n  rea = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]} }\n`;
     await writeFile(configPath, original);
     expect(await configure()).toMatchObject({ status: "configured" });
     const configured = await readFile(configPath, "utf8");
@@ -1136,7 +1252,11 @@ describe("Grok Build inline comments", () => {
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: { command: "rea", args: ["mcp"], startup_timeout_sec: 30 },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+          startup_timeout_sec: 30,
+        },
       },
     });
 
@@ -1149,7 +1269,9 @@ describe("Grok Build inline comments", () => {
     expect(parseToml(removed)).toMatchObject({
       mcp_servers: { other: { command: "other" } },
     });
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 
   it("keeps inline-table comments and encodes a DEL in an inline value", async () => {
@@ -1158,7 +1280,7 @@ describe("Grok Build inline comments", () => {
     );
     await writeFile(
       configPath,
-      'mcp_servers = { rea = {command="rea",args=["mcp"]}, # other: one, two\n  other = {command="other"} }\n',
+      `mcp_servers = { rea = {command="${PRODUCT_IDENTITY.cliBinary}",args=["mcp"]}, # other: one, two\n  other = {command="other"} }\n`,
     );
     expect(
       await configure({ HOPPER_LAUNCHER_PATH: "/tmp/path\u007fwith-del" }),
@@ -1168,8 +1290,8 @@ describe("Grok Build inline comments", () => {
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
         other: { command: "other" },
-        rea: {
-          command: "rea",
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
           args: ["mcp"],
           startup_timeout_sec: 30,
           env: { HOPPER_LAUNCHER_PATH: "/tmp/path\u007fwith-del" },
@@ -1184,7 +1306,7 @@ describe("Grok Build inline comments", () => {
     );
     await writeFile(
       configPath,
-      'mcp_servers = { # policy\n  rea = { command = "rea", args = ["mcp"] } # owned\n}\n',
+      `mcp_servers = { # policy\n  rea = { command = "${PRODUCT_IDENTITY.cliBinary}", args = ["mcp"] } # owned\n}\n`,
     );
     expect((await runUninstall(false, systemUninstallHost(home))).status).toBe(
       "complete",
@@ -1192,7 +1314,9 @@ describe("Grok Build inline comments", () => {
     const removed = await readFile(configPath, "utf8");
     expect(removed).toContain("# policy");
     expect(removed).toContain("# owned");
-    expect(parseToml(removed)).not.toHaveProperty("mcp_servers.rea");
+    expect(parseToml(removed)).not.toHaveProperty(
+      `mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}`,
+    );
   });
 });
 
@@ -1202,8 +1326,7 @@ describe("Grok Bot registration", () => {
     const directory = join(home, ".grokbot");
     const configPath = join(directory, "mcp.json");
     await mkdir(directory, { recursive: true });
-    const original =
-      '{"mcpServers":{"other":{"command":"other"},"rea":{"command":"rea","args":["mcp"]}}}\n';
+    const original = `{"mcpServers":{"other":{"command":"other"},"${PRODUCT_IDENTITY.mcpServerKey}":{"command":"${PRODUCT_IDENTITY.cliBinary}","args":["mcp"]}}}\n`;
     await writeFile(configPath, original);
     const client = supportedClients(home, HOST_PLATFORM.platform).find(
       ({ name }) => name === "grok_bot",
@@ -1212,7 +1335,10 @@ describe("Grok Bot registration", () => {
     expect(client.format).toBe("unsupported");
     expect(client.configPath).toBe(directory);
     expect(
-      await systemSetupHost().configureClient(client, {}, ["rea", "mcp"]),
+      await systemSetupHost().configureClient(client, {}, [
+        PRODUCT_IDENTITY.cliBinary,
+        "mcp",
+      ]),
     ).toEqual({ status: "skipped" });
     expect(await readFile(configPath, "utf8")).toBe(original);
     expect(
@@ -1387,7 +1513,10 @@ describe("client configuration filesystem removal", () => {
       cursor,
       JSON.stringify({
         mcpServers: {
-          rea: { command: PRODUCT_IDENTITY.cliBinary, args: ["mcp"] },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            command: PRODUCT_IDENTITY.cliBinary,
+            args: ["mcp"],
+          },
           other: { command: "other" },
         },
       }),
@@ -1454,7 +1583,7 @@ describe("client configuration filesystem removal", () => {
     async () => {
       const home = await createTestTempDirectory("rea-uninstall-skill-perm-");
       const parent = join(home, ".agents/skills");
-      const root = join(parent, `${PRODUCT_IDENTITY.skillName}`);
+      const root = join(parent, PRODUCT_IDENTITY.skillName);
       await mkdir(join(root, "references"), { recursive: true });
       await writeFile(join(root, "SKILL.md"), ownedSkillManifest);
       await chmod(parent, 0o555);
@@ -1487,7 +1616,10 @@ describe("uninstall configuration symlink ownership", () => {
     const targetPath = join(home, "managed-mcp.json");
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: "rea", args: ["mcp"] },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+        },
         other: { command: "other" },
       },
     });
@@ -1544,9 +1676,9 @@ describe("uninstall registration ownership preflight", () => {
       args: ["mcp"],
     };
     const original =
-      `{"mcpServers":{"rea":${JSON.stringify(owned)},` +
+      `{"mcpServers":{"${PRODUCT_IDENTITY.mcpServerKey}":${JSON.stringify(owned)},` +
       `"peer":{"command":"peer"},` +
-      `"rea":${JSON.stringify(owned)}}}\n`;
+      `"${PRODUCT_IDENTITY.mcpServerKey}":${JSON.stringify(owned)}}}\n`;
     await writeFile(config, original);
 
     const result = await runUninstall(false, systemUninstallHost(home));
@@ -1573,8 +1705,10 @@ describe("uninstall registration ownership preflight", () => {
       command: PRODUCT_IDENTITY.cliBinary,
       args: ["mcp"],
     };
-    const claudeOriginal = JSON.stringify({ mcpServers: { rea: owned } });
-    const cursorOriginal = `{"mcpServers":{"rea":null,"rea":${JSON.stringify(owned)}}}`;
+    const claudeOriginal = JSON.stringify({
+      mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: owned },
+    });
+    const cursorOriginal = `{"mcpServers":{"${PRODUCT_IDENTITY.mcpServerKey}":null,"${PRODUCT_IDENTITY.mcpServerKey}":${JSON.stringify(owned)}}}`;
     await writeFile(claude, claudeOriginal);
     await writeFile(cursor, cursorOriginal);
 
@@ -1606,13 +1740,16 @@ describe("uninstall registration ownership preflight", () => {
     const original = JSON.stringify({
       mcp: {
         servers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             type: "local",
             command: [PRODUCT_IDENTITY.cliBinary, "mcp"],
             enabled: true,
           },
         },
-        rea: { type: "local", command: ["/usr/bin/false"] },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: ["/usr/bin/false"],
+        },
       },
     });
     await writeFile(config, original);
@@ -1646,10 +1783,10 @@ describe("layered uninstall outcomes", () => {
       enabled: true,
     };
     const jsonOriginal = JSON.stringify({
-      mcp: { servers: { rea: registration } },
+      mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: registration } },
     });
     const jsoncOriginal = `// OpenCode's later JSONC layer\n${JSON.stringify({
-      mcp: { servers: { rea: registration } },
+      mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: registration } },
     })}\n`;
     await writeFile(json, jsonOriginal);
     await writeFile(jsonc, jsoncOriginal);
@@ -1675,7 +1812,9 @@ describe("layered uninstall outcomes", () => {
     });
 
     expect(blocked.status).toBe("failed");
-    expect(await readFile(json, "utf8")).not.toContain('"rea"');
+    expect(await readFile(json, "utf8")).not.toContain(
+      `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+    );
     expect(await readFile(jsonc, "utf8")).toBe(jsoncOriginal);
     const client = blocked.items.find(({ name }) => name === "opencode");
     expect(client?.status).toBe("failed");
@@ -1735,7 +1874,7 @@ describe("uninstall configuration preflight", () => {
     ];
     const cursorConfig = JSON.stringify({
       mcpServers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${PRODUCT_IDENTITY.packageName}@6.1.0`, "mcp"],
         },
@@ -1744,7 +1883,10 @@ describe("uninstall configuration preflight", () => {
     });
     for (const path of [codex, cursor, ...managed])
       await mkdir(dirname(path), { recursive: true });
-    await writeFile(codex, "[mcp_servers.rea]\ncommand = [broken\n");
+    await writeFile(
+      codex,
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = [broken\n`,
+    );
     await writeFile(cursor, cursorConfig);
     for (const path of managed) await writeFile(path, "marker");
     const manifest = join(dirname(skillMarker), "SKILL.md");
@@ -1759,7 +1901,7 @@ describe("uninstall configuration preflight", () => {
       ["analysis_engine", "retained"],
     ]);
     expect(await readFile(codex, "utf8")).toBe(
-      "[mcp_servers.rea]\ncommand = [broken\n",
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = [broken\n`,
     );
     expect(await readFile(cursor, "utf8")).toBe(cursorConfig);
     for (const path of managed)
@@ -1792,8 +1934,10 @@ describe("client configuration changed during uninstall", () => {
       command: PRODUCT_IDENTITY.cliBinary,
       args: ["mcp"],
     };
-    const original = JSON.stringify({ mcpServers: { rea: owned } });
-    const changed = `{"mcpServers":{"rea":null,"rea":${JSON.stringify(owned)}}}`;
+    const original = JSON.stringify({
+      mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: owned },
+    });
+    const changed = `{"mcpServers":{"${PRODUCT_IDENTITY.mcpServerKey}":null,"${PRODUCT_IDENTITY.mcpServerKey}":${JSON.stringify(owned)}}}`;
     await writeFile(cursor, original);
     let reads = 0;
     const fileSystem: UninstallFileSystem = {
@@ -1831,13 +1975,18 @@ describe("client configuration changed during uninstall", () => {
       `.agents/skills/${PRODUCT_IDENTITY.skillName}/SKILL.md`,
     );
     const cursorConfig = JSON.stringify({
-      mcpServers: { rea: { command: "rea", args: ["mcp"] } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+        },
+      },
     });
     for (const path of [codex, cursor, skill])
       await mkdir(dirname(path), { recursive: true });
     await writeFile(
       codex,
-      '[mcp_servers.rea]\ncommand = "rea"\nargs = ["mcp"]\n',
+      `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = "${PRODUCT_IDENTITY.cliBinary}"\nargs = ["mcp"]\n`,
     );
     await writeFile(cursor, cursorConfig);
     await writeFile(skill, "managed");
@@ -1849,7 +1998,9 @@ describe("client configuration changed during uninstall", () => {
         codexReads += 1;
         return codexReads === 1
           ? readFile(path, "utf8")
-          : Promise.resolve("[mcp_servers.rea]\ncommand = [broken\n");
+          : Promise.resolve(
+              `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ncommand = [broken\n`,
+            );
       },
     };
 
@@ -2040,7 +2191,14 @@ const uninstallFixture = async (): Promise<{
   await mkdir(dirname(config), { recursive: true });
   await writeFile(
     config,
-    JSON.stringify({ mcpServers: { rea: { command: "rea", args: ["mcp"] } } }),
+    JSON.stringify({
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          command: PRODUCT_IDENTITY.cliBinary,
+          args: ["mcp"],
+        },
+      },
+    }),
   );
   return { home, config };
 };
@@ -2051,7 +2209,11 @@ it.each(["empty", "peer", "owned"] as const)(
     const home = await createTestTempDirectory("rea-muse-uninstall-");
     const path = join(home, ".config", "muse", "settings.json");
     await mkdir(dirname(path), { recursive: true });
-    const owned = { command: "rea", args: ["mcp"], type: "invalid" };
+    const owned = {
+      command: PRODUCT_IDENTITY.cliBinary,
+      args: ["mcp"],
+      type: "invalid",
+    };
     const peer = { command: "peer-a" };
     const legacyPeer = { command: "peer-b" };
     const original =
@@ -2061,9 +2223,9 @@ it.each(["empty", "peer", "owned"] as const)(
           canonical === "empty"
             ? {}
             : canonical === "owned"
-              ? { canonicalPeer: peer, rea: owned }
+              ? { canonicalPeer: peer, [PRODUCT_IDENTITY.mcpServerKey]: owned }
               : { canonicalPeer: peer },
-        mcp_servers: { rea: owned, legacyPeer },
+        mcp_servers: { [PRODUCT_IDENTITY.mcpServerKey]: owned, legacyPeer },
         callerSetting: true,
       }) + "\n";
     await writeFile(path, original);
@@ -2091,8 +2253,7 @@ it("retains a shadowed foreign row in a Muse legacy table", async () => {
   const home = await createTestTempDirectory("rea-muse-shadowed-row-");
   const path = join(home, ".config", "muse", "settings.json");
   await mkdir(dirname(path), { recursive: true });
-  const original =
-    '{"schema_version":1,"mcpServers":{},"mcp_servers":{"rea":{"command":"foreign"},"rea":{"command":"rea","args":["mcp"]}}}';
+  const original = `{"schema_version":1,"mcpServers":{},"mcp_servers":{"${PRODUCT_IDENTITY.mcpServerKey}":{"command":"foreign"},"${PRODUCT_IDENTITY.mcpServerKey}":{"command":"${PRODUCT_IDENTITY.cliBinary}","args":["mcp"]}}}`;
   await writeFile(path, original);
   const result = await runUninstall(false, systemUninstallHost(home));
   expect(result.items).toContainEqual(
@@ -2122,16 +2283,23 @@ it.each(["mcpServers", "mcp_servers"] as const)(
         schema_version: 1,
         mcpServers: {
           canonicalPeer,
-          rea: ownedTable === "mcpServers" ? owned : foreign,
+          [PRODUCT_IDENTITY.mcpServerKey]:
+            ownedTable === "mcpServers" ? owned : foreign,
         },
         mcp_servers: {
           legacyPeer,
-          rea: ownedTable === "mcp_servers" ? owned : foreign,
+          [PRODUCT_IDENTITY.mcpServerKey]:
+            ownedTable === "mcp_servers" ? owned : foreign,
         },
         callerSetting: true,
       }) + "\n";
     await writeFile(path, original);
-    await writeFile(cursorPath, JSON.stringify({ mcpServers: { rea: owned } }));
+    await writeFile(
+      cursorPath,
+      JSON.stringify({
+        mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: owned },
+      }),
+    );
 
     const result = await runUninstall(false, systemUninstallHost(home));
     expect(result.status).toBe("complete");
@@ -2144,11 +2312,15 @@ it.each(["mcpServers", "mcp_servers"] as const)(
       schema_version: 1,
       mcpServers: {
         canonicalPeer,
-        ...(ownedTable === "mcpServers" ? {} : { rea: foreign }),
+        ...(ownedTable === "mcpServers"
+          ? {}
+          : { [PRODUCT_IDENTITY.mcpServerKey]: foreign }),
       },
       mcp_servers: {
         legacyPeer,
-        ...(ownedTable === "mcp_servers" ? {} : { rea: foreign }),
+        ...(ownedTable === "mcp_servers"
+          ? {}
+          : { [PRODUCT_IDENTITY.mcpServerKey]: foreign }),
       },
       callerSetting: true,
     });

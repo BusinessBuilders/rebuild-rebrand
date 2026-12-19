@@ -134,7 +134,11 @@ cliTest.skipIf(process.platform === "win32").for([
     const legacy = serialize({
       [rootKey]: {
         ...installed,
-        rea: { ...installed.rea, command: interpreter, args: [script, "mcp"] },
+        [BRAND.mcpServerKey]: {
+          ...installed.rea,
+          command: interpreter,
+          args: [script, "mcp"],
+        },
       },
     });
     await writeFile(config, legacy);
@@ -149,7 +153,7 @@ cliTest.skipIf(process.platform === "win32").for([
     });
     const preview = await run([...setup, "--dry-run"]);
     expect(preview.exitCode, preview.stdout).toBe(0);
-    expect((await read()).rea?.command).toBe(interpreter);
+    expect((await read())[BRAND.mcpServerKey]?.command).toBe(interpreter);
     const refresh = await run([...setup, "--yes"]);
     expect(refresh.exitCode, refresh.stdout).toBe(0);
     const repaired = await read();
@@ -221,7 +225,7 @@ cliTest.skipIf(process.platform === "win32")(
     const unrelated = { command: "other-server", args: ["keep"] };
     const original = JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: entrypoint,
           args: ["mcp"],
           env: retainedEnvironment,
@@ -275,7 +279,7 @@ cliTest.skipIf(process.platform === "win32")(
     const document = z
       .object({
         mcpServers: z.object({
-          rea: z.object({
+          [BRAND.mcpServerKey]: z.object({
             command: z.string(),
             args: z.array(z.string()),
             env: z.record(z.string(), z.string()),
@@ -284,7 +288,7 @@ cliTest.skipIf(process.platform === "win32")(
         }),
       })
       .parse(JSON.parse(configured));
-    const registration = document.mcpServers.rea;
+    const registration = document.mcpServers[BRAND.mcpServerKey];
     expect(registration).toMatchObject({
       command: process.execPath,
       args: [entrypoint, "mcp"],
@@ -334,8 +338,8 @@ cliTest.skipIf(process.platform === "win32")(
 );
 
 cliTest.skipIf(process.platform === "win32").for([
-  ["rea", `${BRAND.packageName}`],
-  [`${BRAND.packageName}`, "rea"],
+  ["rea", BRAND.packageName],
+  [BRAND.packageName, "rea"],
 ] as const)(
   "recognizes setup through %s when doctor and uninstall use %s",
   async ([registered, alternate], { processes }) => {
@@ -416,7 +420,7 @@ cliTest.skipIf(process.platform === "win32").for([
         : [process.execPath, launcher, "mcp"];
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: command[0], args: command.slice(1) },
+        [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) },
         unrelated: { command: "other-server" },
       },
     });
@@ -477,7 +481,7 @@ cliTest.skipIf(process.platform === "win32")(
     expect(await readFile(candidate, "utf8")).toContain("printf foreign");
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: candidate, args: ["mcp"] },
+        [BRAND.mcpServerKey]: { command: candidate, args: ["mcp"] },
         unrelated: { command: "other-server" },
       },
     });

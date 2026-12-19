@@ -49,7 +49,11 @@ it.skipIf(process.platform === "win32")(
     const configPath = join(home, ".cursor", "mcp.json");
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: alias, args: ["mcp"], future_policy: { retain: true } },
+        [BRAND.mcpServerKey]: {
+          command: alias,
+          args: ["mcp"],
+          future_policy: { retain: true },
+        },
       },
     });
     await writeFile(configPath, original);
@@ -73,7 +77,12 @@ it.skipIf(process.platform === "win32")(
       await configureClientConfiguration(client, {}, [other, "mcp"]),
     ).toMatchObject({ status: "configured" });
     expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
-      mcpServers: { rea: { command: other, future_policy: { retain: true } } },
+      mcpServers: {
+        [BRAND.mcpServerKey]: {
+          command: other,
+          future_policy: { retain: true },
+        },
+      },
     });
     expect(await readFile(`${configPath}.rea.backup`, "utf8")).toBe(original);
   },
@@ -92,14 +101,14 @@ it.skipIf(process.platform === "win32")(
     await mkdir(join(home, ".codex"));
     const configPath = join(home, ".codex", "config.toml");
     const original = [
-      "[mcp_servers.rea]",
+      `[mcp_servers.${BRAND.mcpServerKey}]`,
       `command = ${JSON.stringify(alias)}`,
       'args = ["mcp"]',
       "startup_timeout_sec = 0",
       "tool_timeout_sec = 450",
       "future_policy = { retain = true }",
       "",
-      "[mcp_servers.rea.env]",
+      `[mcp_servers.${BRAND.mcpServerKey}.env]`,
       'CALLER_SETTING = "keep exactly"',
       "",
     ].join("\n");
@@ -116,7 +125,7 @@ it.skipIf(process.platform === "win32")(
     const configured = await readFile(configPath, "utf8");
     expect(parseToml(configured)).toMatchObject({
       mcp_servers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: alias,
           args: ["mcp"],
           startup_timeout_sec: 30,
@@ -153,7 +162,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       await configureClientConfiguration(cursorJsonClient(requested)),
     ).toMatchObject({ status: "configured" });
     expect(JSON.parse(await readFile(selected, "utf8"))).toMatchObject({
-      mcpServers: { rea: { command: registrationCommand[0] } },
+      mcpServers: { [BRAND.mcpServerKey]: { command: registrationCommand[0] } },
     });
     expect(await readFile(unrelated, "utf8")).toBe(original);
     await expect(lstat(`${unrelated}.rea.backup`)).rejects.toMatchObject({
@@ -351,7 +360,7 @@ describe("JSON client configuration transaction: writing configuration through s
       theme: "dark",
       mcpServers: {
         other: { command: "other" },
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: registrationCommand[0],
           args: registrationCommand.slice(1),
         },
@@ -375,7 +384,7 @@ describe("JSON client configuration transaction: writing configuration through s
     expect(JSON.parse(await readFile(targetPath, "utf8"))).toMatchObject({
       theme: "dark",
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: registrationCommand[0],
           args: registrationCommand.slice(1),
         },
@@ -412,7 +421,7 @@ describe("JSON client configuration transaction: keeping matching configuration 
     const configPath = join(directory, "mcp.json");
     await writeFile(
       configPath,
-      `${JSON.stringify({ mcpServers: { rea: { command: registrationCommand[0], args: registrationCommand.slice(1) } } })}\n`,
+      `${JSON.stringify({ mcpServers: { [BRAND.mcpServerKey]: { command: registrationCommand[0], args: registrationCommand.slice(1) } } })}\n`,
     );
     expect(
       await configureClientConfiguration(cursorJsonClient(configPath)),
@@ -431,7 +440,7 @@ describe("JSON client configuration transaction: keeping matching configuration 
       configPath,
       `${JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             env: {
               JAVA_HOME: "/usr/lib/jvm/jdk-21",
               GHIDRA_INSTALL_DIR: "/opt/ghidra",
@@ -459,7 +468,7 @@ describe("JSON client configuration migration and provider paths", () => {
   it("migrates an unversioned npx registration and preserves sibling configuration", async () => {
     const directory = await createTestTempDirectory("rea-setup-");
     const configPath = join(directory, "mcp.json");
-    const original = `{"theme":"dark","mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}","mcp"]},"other":{"command":"other"}}}\n`;
+    const original = `{"theme":"dark","mcpServers":{"${BRAND.mcpServerKey}":{"command":"npx","args":["-y","${BRAND.packageName}","mcp"]},"other":{"command":"other"}}}\n`;
     await writeFile(configPath, original);
 
     expect(
@@ -469,7 +478,7 @@ describe("JSON client configuration migration and provider paths", () => {
     expect(JSON.parse(await readFile(configPath, "utf8"))).toEqual({
       theme: "dark",
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: registrationCommand[0],
           args: registrationCommand.slice(1),
         },
@@ -495,7 +504,7 @@ describe("JSON client configuration migration and provider paths", () => {
     });
     expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: registrationCommand[0],
           args: registrationCommand.slice(1),
           env: { HOPPER_LAUNCHER_PATH: hopperPath },
@@ -533,7 +542,7 @@ describe("JSON client configuration migration and provider paths", () => {
     });
     expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           env: {
             GHIDRA_INSTALL_DIR: environment.GHIDRA_INSTALL_DIR,
             JAVA_HOME: environment.JAVA_HOME,
@@ -601,12 +610,12 @@ describe("JSON client configuration shape diagnostics", () => {
   it.each([
     {
       format: "json" as const,
-      original: `{"__proto__":{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}}`,
+      original: `{"__proto__":{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}}`,
       serversKey: "mcpServers",
     },
     {
       format: "opencode" as const,
-      original: `{"mcp":{"__proto__":{"servers":{"rea":{"type":"local","command":["npx","-y","${BRAND.packageName}@6.6.0","mcp"]}}}}}`,
+      original: `{"mcp":{"__proto__":{"servers":{"${BRAND.mcpServerKey}":{"type":"local","command":["npx","-y","${BRAND.packageName}@6.6.0","mcp"]}}}}}`,
       serversKey: "mcp",
     },
   ])(
@@ -642,7 +651,7 @@ describe("JSON client configuration shape diagnostics", () => {
       const document = JSON.parse(await readFile(configPath, "utf8"));
       expect(Object.hasOwn(document, serversKey)).toBe(true);
       expect(Object.hasOwn(document[serversKey], "rea")).toBe(true);
-      expect(document[serversKey].rea.command).toEqual(
+      expect(document[serversKey][BRAND.mcpServerKey].command).toEqual(
         format === "json"
           ? "npx"
           : ["npx", "-y", `${BRAND.packageName}@6.6.0`, "mcp"],
@@ -799,7 +808,7 @@ it("keeps setup and registration diagnostics blocked for a Store Claude package 
     "claude_desktop_config.json",
   );
   await mkdir(join(environment.APPDATA, "Claude"), { recursive: true });
-  const original = `{"mcpServers":{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}\n`;
+  const original = `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]}}}\n`;
   await writeFile(config, original);
   const client = supportedClients(home, "win32", environment).find(
     (client) => client.name === "claude_desktop",

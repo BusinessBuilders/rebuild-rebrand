@@ -70,7 +70,7 @@ const pluginMarketplaces = [
 ] as const;
 const pluginMarketplace = (
   version: string,
-  packageName = `${BRAND.packageName}`,
+  packageName: string = BRAND.packageName,
 ) => ({
   plugins: [
     { name: "rea", source: { source: "npm", package: packageName, version } },
@@ -79,7 +79,7 @@ const pluginMarketplace = (
 
 const pluginServer = (version: string, command = "node") => ({
   mcpServers: {
-    rea: {
+    [BRAND.mcpServerKey]: {
       command,
       args: ["./scripts/plugin-mcp-launcher.mjs", version],
       startup_timeout_sec: 30,
@@ -101,7 +101,7 @@ const pluginManifestFor = (
     path === ".codex-plugin/plugin.json"
       ? "./.codex-plugin/mcp.json"
       : {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command,
             args: [
               "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",

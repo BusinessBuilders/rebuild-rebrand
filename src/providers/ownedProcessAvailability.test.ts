@@ -27,6 +27,7 @@ import {
 import { ProviderCleanupError } from "../domain/providerCleanupError.js";
 import { releaseOwnedCleanup } from "../../tests/support/cleanupRelease.js";
 import { spawnFailure } from "../../tests/support/process/spawnFailure.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("Linux process table prerequisite discovery", () => {
   it.each(["ENOENT", "EACCES", "EIO"])(
@@ -47,7 +48,12 @@ describe("Linux process table prerequisite discovery", () => {
       expect(failure).toBeInstanceOf(LinuxOwnedProcessPrerequisiteError);
       expect(failure).toMatchObject({
         cause,
-        message: expect.stringMatching(/\(ran ps (?:at \/|from REA's PATH)/u),
+        message: expect.stringMatching(
+          new RegExp(
+            String.raw`\(ran ps (?:at \/|from ${BRAND.shortName}'s PATH)`,
+            "u",
+          ),
+        ),
         diagnostics: {
           system_code: code,
           ps_command: expect.stringMatching(/(?:^|\/)ps$/u),

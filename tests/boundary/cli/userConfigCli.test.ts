@@ -230,7 +230,7 @@ for (const purgeData of [false, true]) {
         registration,
         JSON.stringify({
           mcpServers: {
-            rea: {
+            [BRAND.mcpServerKey]: {
               command: "npx",
               args: ["-y", `${BRAND.packageName}@1.0.0`, "mcp"],
             },
@@ -308,7 +308,7 @@ cliTest(
 
     await save(firstDefault);
     const initial = await setup();
-    expect(initial.mcpServers.rea.env ?? {}).not.toHaveProperty(
+    expect(initial.mcpServers[BRAND.mcpServerKey].env ?? {}).not.toHaveProperty(
       "REA_IDA_MCP_CONFIG",
     );
 
@@ -316,15 +316,15 @@ cliTest(
     expect(
       (await run(["config", "--get", "REA_IDA_MCP_CONFIG", "--json"])).json,
     ).toMatchObject({ value: secondDefault, source: "config" });
-    expect((await setup()).mcpServers.rea.env ?? {}).not.toHaveProperty(
-      "REA_IDA_MCP_CONFIG",
-    );
+    expect(
+      (await setup()).mcpServers[BRAND.mcpServerKey].env ?? {},
+    ).not.toHaveProperty("REA_IDA_MCP_CONFIG");
 
     expect(
       (await setup({ ...environment, REA_IDA_MCP_CONFIG: clientOverride }))
-        .mcpServers.rea.env,
+        .mcpServers[BRAND.mcpServerKey].env,
     ).toMatchObject({ REA_IDA_MCP_CONFIG: clientOverride });
-    expect((await setup()).mcpServers.rea.env).toMatchObject({
+    expect((await setup()).mcpServers[BRAND.mcpServerKey].env).toMatchObject({
       REA_IDA_MCP_CONFIG: clientOverride,
     });
   },
@@ -365,12 +365,12 @@ cliTest(
       writeFile(
         codexConfig,
         [
-          "[mcp_servers.rea]",
+          `[mcp_servers.${BRAND.mcpServerKey}]`,
           `command = ${JSON.stringify(process.execPath)}`,
           `args = ${JSON.stringify([cliPath, "mcp"])}`,
           "startup_timeout_sec = 30",
           "tool_timeout_sec = 450",
-          "[mcp_servers.rea.env]",
+          `[mcp_servers.${BRAND.mcpServerKey}.env]`,
           `XDG_CONFIG_HOME = ${JSON.stringify(clientConfigHome)}`,
           ...(explicit === undefined
             ? []
@@ -529,12 +529,12 @@ cliTest.runIf(process.platform === "darwin")(
     await writeFile(
       codexConfig,
       [
-        "[mcp_servers.rea]",
+        `[mcp_servers.${BRAND.mcpServerKey}]`,
         `command = ${JSON.stringify(process.execPath)}`,
         `args = ${JSON.stringify([cliPath, "mcp"])}`,
         "startup_timeout_sec = 30",
         "tool_timeout_sec = 450",
-        "[mcp_servers.rea.env]",
+        `[mcp_servers.${BRAND.mcpServerKey}.env]`,
         `XDG_CONFIG_HOME = ${JSON.stringify(configHome)}`,
       ].join("\n"),
     );

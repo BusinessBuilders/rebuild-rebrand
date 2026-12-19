@@ -13,6 +13,7 @@ import {
 } from "../tests/support/workspace/workspaceFixture.js";
 import { registrationChildEnvironment } from "../tests/support/cli/registrationEnvironment.js";
 import { createTestProcessRegistry } from "../tests/support/process/processFixture.js";
+import { BRAND } from "./generatedBrand.js";
 
 const require = createRequire(import.meta.url);
 const CHILD_PROGRAM = `
@@ -124,7 +125,7 @@ const CHILD_PROGRAM = `
     const runners = [];
     for (const runner of ['npx','pnpx','bunx']) {
       const invocation = await invoke(runnerEnvironment,['cursor'],runner + ' "" package --mcp');
-      const entry = JSON.parse(await readFile(join(runnerEnvironment.HOME,'.cursor','mcp.json'),'utf8')).mcpServers.rea;
+      const entry = JSON.parse(await readFile(join(runnerEnvironment.HOME,'.cursor','mcp.json'),'utf8')).mcpServers[${JSON.stringify(BRAND.mcpServerKey)}];
       runners.push({runner,invocation,entry});
     }
     const refusedEnvironment = await environmentFor('refused');
@@ -296,7 +297,7 @@ it("preserves default and mixed launcher facts, metadata, backups and no-op iden
   ]);
   expect(observed.mixedChecks.cursor).toMatchObject({
     mcpServers: {
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "/fixture/server path",
         args: ["", "--mcp"],
         env: { KEEP: "fixture" },
@@ -309,7 +310,7 @@ it("preserves default and mixed launcher facts, metadata, backups and no-op iden
   });
   expect(observed.mixedChecks.amp).toMatchObject({
     "amp.mcpServers": {
-      rea: {
+      [BRAND.mcpServerKey]: {
         command: "/fixture/server path",
         args: ["", "--mcp"],
         env: { KEEP: "amp-fixture" },

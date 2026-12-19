@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "identifies rejected launch overrides without blaming or changing a client file",
@@ -49,7 +50,11 @@ cliTest(
 
     const original = JSON.stringify({
       mcpServers: {
-        rea: { command: "rea", args: ["mcp"], env: { CALLER_KEY: "keep" } },
+        [BRAND.mcpServerKey]: {
+          command: BRAND.cliCommand,
+          args: ["mcp"],
+          env: { CALLER_KEY: "keep" },
+        },
       },
     });
     await writeFile(config, original);
@@ -67,8 +72,8 @@ cliTest(
 
     const invalidFile = JSON.stringify({
       mcpServers: {
-        rea: {
-          command: "rea",
+        [BRAND.mcpServerKey]: {
+          command: BRAND.cliCommand,
           args: ["mcp"],
           env: { HOPPER_LOADER_ARGS_JSON: "not-json" },
         },

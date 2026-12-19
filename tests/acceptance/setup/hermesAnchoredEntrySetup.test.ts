@@ -140,7 +140,7 @@ const anchoredConfiguration = (
     directive +
     "# Keep this user setting\nmodel: custom\n" +
     (hasDefaults ? "defaults: &settings {KEEP: 'off'}\n" : "") +
-    `mcp_servers:\n  ${style === "key" ? "&server_name " : ""}rea:${style === "child" || style === "key" ? "" : " &server"}${style === "entry" ? " # Keep anchor definition comment" : ""}\n` +
+    `mcp_servers:\n  ${style === "key" ? "&server_name " : ""}${BRAND.mcpServerKey}:${style === "child" || style === "key" ? "" : " &server"}${style === "entry" ? " # Keep anchor definition comment" : ""}\n` +
     entry +
     (style === "child"
       ? "  other:\n    command: other-server\n    env: *settings # Shared environment\n"
@@ -200,7 +200,10 @@ for (const [version, style, publicCli] of scenarios) {
       const configuredValues = parse(configured, { version });
       expect(configuredValues).toMatchObject({
         model: "custom",
-        mcp_servers: { rea: { enabled: true, env: { KEEP: "off" } }, other },
+        mcp_servers: {
+          [BRAND.mcpServerKey]: { enabled: true, env: { KEEP: "off" } },
+          other,
+        },
         ...(style === "shadowed"
           ? { observer: server, later: { KEEP: "later" } }
           : {}),

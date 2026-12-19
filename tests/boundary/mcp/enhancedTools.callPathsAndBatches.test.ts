@@ -632,7 +632,10 @@ describe("enhanced MCP batches", () => {
             category: "execution_failure",
             details: { operation: "decompile", reason: "failed" },
             message: expect.stringMatching(
-              /result REA could not read.*repeating the unchanged request.*not expected to succeed/i,
+              new RegExp(
+                String.raw`result ${BRAND.shortName} could not read.*repeating the unchanged request.*not expected to succeed`,
+                "i",
+              ),
             ),
             retryable: false,
             retry_class: "never",

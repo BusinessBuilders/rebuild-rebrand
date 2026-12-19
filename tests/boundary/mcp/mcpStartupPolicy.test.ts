@@ -222,7 +222,7 @@ describe("packaged MCP startup probe failures", () => {
         args: [probeChild],
         environment: { ...process.env, REA_MCP_PROBE_MODE: "hang" },
         policy,
-        packageName: `${BRAND.packageName}`,
+        packageName: BRAND.packageName,
       }),
       policy.doctor,
     );
@@ -240,7 +240,7 @@ describe("packaged MCP startup probe failures", () => {
           REA_MCP_PROBE_MODE: "initialize-then-hang",
         },
         policy,
-        packageName: `${BRAND.packageName}`,
+        packageName: BRAND.packageName,
       }),
       policy.toolsList,
     );
@@ -259,7 +259,7 @@ describe("packaged MCP startup probe failures", () => {
           REA_MCP_PROBE_ERROR_MESSAGE: message,
         },
         policy,
-        packageName: `${BRAND.packageName}`,
+        packageName: BRAND.packageName,
       }),
     ).rejects.toMatchObject({ code: -32601, message });
   });

@@ -9,7 +9,7 @@ import {
 } from "./ClientConfigurationDocument.js";
 import { BRAND } from "../generatedBrand.js";
 
-const registration = { command: "rea", args: ["mcp"] };
+const registration = { command: BRAND.cliCommand, args: ["mcp"] };
 
 const serializedText = (
   ...input: Parameters<typeof serializeClientConfiguration>
@@ -25,7 +25,7 @@ const configureRegistration = (original: string, format: "toml" | "grok") => {
     parsed,
     {
       ...parsed.servers,
-      rea: registration,
+      [BRAND.mcpServerKey]: registration,
     },
     HOST_PLATFORM.platform,
   );
@@ -40,11 +40,11 @@ describe("TOML configuration source capacity", () => {
       const prefix = Array.from(
         { length: 128 },
         (_, index) =>
-          `[foreign.entry_${index}]\nvalue = ${index}\nnote = """first\n# [mcp_servers.rea]\nlast"""\nitems = [\n${index},\n]\n`,
+          `[foreign.entry_${index}]\nvalue = ${index}\nnote = """first\n# [mcp_servers.${BRAND.mcpServerKey}]\nlast"""\nitems = [\n${index},\n]\n`,
       ).join("");
       const original =
         "\uFEFF" +
-        `${prefix}[mcp_servers.rea]\ncommand = "previous"\n[tail]\nempty = ""\nlast = 7`.replaceAll(
+        `${prefix}[mcp_servers.${BRAND.mcpServerKey}]\ncommand = "previous"\n[tail]\nempty = ""\nlast = 7`.replaceAll(
           "\n",
           newline,
         );
@@ -93,7 +93,7 @@ describe("TOML configuration source capacity", () => {
   it(`removes only ${BRAND.shortName} from a large multiline Grok disabled-server list`, () => {
     const otherNames = '"other",\n'.repeat(500_000);
     const original =
-      `disabled_mcp_servers = [\n"rea",\n${otherNames}]\n` +
+      `disabled_mcp_servers = [\n"${BRAND.mcpServerKey}",\n${otherNames}]\n` +
       '[mcp_servers.other]\ncommand = "other"\n';
     const { configured } = configureRegistration(original, "grok");
     const result = expectResultValue(
@@ -104,7 +104,7 @@ describe("TOML configuration source capacity", () => {
     );
     expect(result.servers).toEqual({
       other: { command: "other" },
-      rea: registration,
+      [BRAND.mcpServerKey]: registration,
     });
   });
 });

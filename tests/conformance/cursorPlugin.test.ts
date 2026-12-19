@@ -20,7 +20,7 @@ const authoredSkill = async (
 ) => {
   await writeFile(
     join(root, "package.json"),
-    JSON.stringify({ name: `${BRAND.packageName}`, version: "9.9.9" }),
+    JSON.stringify({ name: BRAND.packageName, version: "9.9.9" }),
   );
   for (const [path, content] of Object.entries(files)) {
     const target = join(root, `.agents/skills/${BRAND.skillName}`, path);
@@ -34,7 +34,7 @@ describe("Cursor Marketplace plugin", () => {
     const inspected = await inspectCursorPluginBundle(repositoryRoot);
     expect(inspected.issues).toEqual([]);
     expect(inspected.packageVersion).toBe(inspected.manifest.version);
-    expect(inspected.mcp.mcpServers.rea).toEqual({
+    expect(inspected.mcp.mcpServers[BRAND.mcpServerKey]).toEqual({
       command: "npx",
       args: ["-y", `${BRAND.packageName}@${inspected.packageVersion}`, "mcp"],
     });
@@ -105,7 +105,7 @@ describe("Cursor Marketplace plugin", () => {
         version: "6.8.0",
         description: "Reverse engineer anything",
         author: { name: "morluto" },
-        repository: "https://github.com/morluto/rea",
+        repository: `${BRAND.repositoryUrl}`,
         license: "MIT",
         keywords: ["rea"],
         skills: ".cursor-plugin/skills",
@@ -113,7 +113,7 @@ describe("Cursor Marketplace plugin", () => {
       },
       mcp: {
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${BRAND.packageName}@6.8.0`, "mcp"],
           },
@@ -121,9 +121,9 @@ describe("Cursor Marketplace plugin", () => {
       },
       packageVersion: "6.8.0",
       logoExists: true,
-      skillNames: [`${BRAND.skillName}`],
+      skillNames: [BRAND.skillName],
       skillFrontmatter: {
-        name: `${BRAND.skillName}`,
+        name: BRAND.skillName,
         description: `Use ${BRAND.shortName}`,
       },
     };
@@ -147,11 +147,14 @@ describe("Cursor Marketplace plugin", () => {
         manifest: { ...aligned.manifest, name: "other", mcpServers: {} },
         mcp: {
           mcpServers: {
-            rea: { command: "node", args: ["dist/mcp/main.js"] },
+            [BRAND.mcpServerKey]: {
+              command: "node",
+              args: ["dist/mcp/main.js"],
+            },
           },
         },
         logoExists: false,
-        skillNames: ["rea-tool-design", `${BRAND.skillName}`],
+        skillNames: ["rea-tool-design", BRAND.skillName],
       }).map(({ field }) => field),
     ).toEqual([
       "name",

@@ -7,6 +7,7 @@ import { readClientRegistrationStatuses } from "../../../src/application/ClientR
 import { configureClientConfiguration } from "../../../src/application/SetupClientConfiguration.js";
 import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const MASTRACODE_COMMAND = ["/opt/rea/bin/rea", "mcp"];
 
@@ -34,7 +35,9 @@ it("reports the saved registration stale while MASTRACODE_DISABLE_MCP is set", a
   await writeFile(
     configPath,
     JSON.stringify({
-      mcpServers: { rea: { command, args: [entrypoint, ...args] } },
+      mcpServers: {
+        [BRAND.mcpServerKey]: { command, args: [entrypoint, ...args] },
+      },
     }),
   );
   const status = async (value: string) =>

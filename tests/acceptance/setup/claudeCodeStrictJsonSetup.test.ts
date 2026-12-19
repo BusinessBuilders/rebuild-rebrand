@@ -5,6 +5,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { setupCliInHome } from "./setupCliInHome.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const peer = '"peer": { "command": "/usr/bin/true", "args": [] }';
 
@@ -98,7 +99,7 @@ for (const prefix of ["", "﻿"])
       expect(JSON.parse(configured.slice(prefix.length))).toMatchObject({
         mcpServers: {
           peer: { command: "/usr/bin/true", args: [] },
-          rea: { command: expect.any(String) },
+          [BRAND.mcpServerKey]: { command: expect.any(String) },
         },
       });
       const doctor = await run(doctorArguments);

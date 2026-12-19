@@ -250,7 +250,13 @@ describe(`${BRAND.shortName} update outcomes`, () => {
     host.maintenance = {
       status: "planned",
       scope: { clients: ["codex"], skill: false },
-      command: ["rea", "setup", "--client", "codex", "--skill=false"],
+      command: [
+        BRAND.cliCommand,
+        "setup",
+        "--client",
+        "codex",
+        "--skill=false",
+      ],
       plannedActions: [
         {
           id: "configure_client:codex",
@@ -480,7 +486,7 @@ describe("npm installation ownership", () => {
 
   it("identifies the global prefix and package root", async () => {
     const npmRoot = resolve("/usr/local/lib/node_modules");
-    const packageRoot = join(npmRoot, `${BRAND.packageName}`);
+    const packageRoot = join(npmRoot, BRAND.packageName);
     await expect(
       detectNpmInstallation(packageRoot, host(npmRoot)),
     ).resolves.toEqual({
@@ -493,7 +499,7 @@ describe("npm installation ownership", () => {
   it("honors a custom prefix only when npm reports the same package root", async () => {
     const prefix = resolve("/home/user/.local");
     const npmRoot = join(prefix, "lib", "node_modules");
-    const packageRoot = join(npmRoot, `${BRAND.packageName}`);
+    const packageRoot = join(npmRoot, BRAND.packageName);
     await expect(
       detectNpmInstallation(packageRoot, host(npmRoot, prefix)),
     ).resolves.toEqual({ manager: "npm", prefix, packageRoot });
@@ -508,7 +514,7 @@ describe("npm installation ownership", () => {
       const prefix = resolve("/home/user/.local");
       const npmRoot = join(prefix, "lib", "node_modules");
       await expect(
-        detectNpmInstallation(join(npmRoot, `${BRAND.packageName}`), {
+        detectNpmInstallation(join(npmRoot, BRAND.packageName), {
           ...host(npmRoot, prefix),
           [probe]: () => Promise.reject(new Error("fixture npm probe failed")),
         }),
@@ -572,12 +578,12 @@ describe("Bun installation ownership", () => {
         "outer",
         "global",
         "node_modules",
-        `${BRAND.packageName}`,
+        BRAND.packageName,
       );
       await mkdir(selectedPackage, { recursive: true });
       await writeFile(`${selected}/package.json`, "{}");
       await mkdir(
-        join(directory, "global", "node_modules", `${BRAND.packageName}`),
+        join(directory, "global", "node_modules", BRAND.packageName),
         {
           recursive: true,
         },

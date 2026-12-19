@@ -12,6 +12,7 @@ import {
   stdioServer as server,
 } from "../../fixtures/projectRegistration.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixture = async (marker: ".git" | ".jj" | "none" = ".git") => {
   const root = await createTestTempDirectory("rea-devin-project-");
@@ -66,14 +67,16 @@ it("reads only the working directory's Devin files outside a project", async () 
 it("selects the highest Devin file and replaces the whole server definition (#15041)", async () => {
   const { client, shared, local, rootLocal, read } = await fixture();
   await writeConfiguration(client.configPath, {
-    mcpServers: { rea: server("user", { FROM_USER: "1" }) },
+    mcpServers: { [BRAND.mcpServerKey]: server("user", { FROM_USER: "1" }) },
   });
 
   const userOnly = await read();
   if (!userOnly.ok) throw Error(userOnly.error.detail);
   expect(userOnly.value.configPath).toBe(client.configPath);
 
-  await writeConfiguration(shared, { mcpServers: { rea: server("shared") } });
+  await writeConfiguration(shared, {
+    mcpServers: { [BRAND.mcpServerKey]: server("shared") },
+  });
   const sharedResult = await read();
   if (!sharedResult.ok) throw Error(sharedResult.error.detail);
   expect(sharedResult.value).toMatchObject({
@@ -81,12 +84,12 @@ it("selects the highest Devin file and replaces the whole server definition (#15
     configPath: shared,
     launcherConfigPath: shared,
   });
-  expect(effectiveClientServer(sharedResult.value.document!, "rea")).toEqual(
-    server("shared"),
-  );
+  expect(
+    effectiveClientServer(sharedResult.value.document!, BRAND.mcpServerKey),
+  ).toEqual(server("shared"));
 
   await writeConfiguration(rootLocal, {
-    mcpServers: { rea: server("root-local") },
+    mcpServers: { [BRAND.mcpServerKey]: server("root-local") },
   });
   const rootLocalResult = await read();
   if (!rootLocalResult.ok) throw Error(rootLocalResult.error.detail);
@@ -96,16 +99,18 @@ it("selects the highest Devin file and replaces the whole server definition (#15
   if (!rootOnly.ok) throw Error(rootOnly.error.detail);
   expect(rootOnly.value.configPath).toBe(rootLocal);
 
-  await writeConfiguration(local, { mcpServers: { rea: server("local") } });
+  await writeConfiguration(local, {
+    mcpServers: { [BRAND.mcpServerKey]: server("local") },
+  });
   const localResult = await read();
   if (!localResult.ok) throw Error(localResult.error.detail);
   expect(localResult.value).toMatchObject({
     scope: "project",
     configPath: local,
   });
-  expect(effectiveClientServer(localResult.value.document!, "rea")).toEqual(
-    server("local"),
-  );
+  expect(
+    effectiveClientServer(localResult.value.document!, BRAND.mcpServerKey),
+  ).toEqual(server("local"));
 
   await unlink(local);
   await unlink(rootLocal);
@@ -117,7 +122,7 @@ it("selects the highest Devin file and replaces the whole server definition (#15
 it("keeps the user Devin registration when project files define only other servers", async () => {
   const { client, shared, read } = await fixture();
   await writeConfiguration(client.configPath, {
-    mcpServers: { rea: server("user") },
+    mcpServers: { [BRAND.mcpServerKey]: server("user") },
   });
   await writeConfiguration(shared, { mcpServers: { peer: server("peer") } });
   const result = await read();
@@ -126,17 +131,19 @@ it("keeps the user Devin registration when project files define only other serve
     scope: "user",
     configPath: client.configPath,
   });
-  expect(effectiveClientServer(result.value.document!, "rea")).toEqual(
-    server("user"),
-  );
+  expect(
+    effectiveClientServer(result.value.document!, BRAND.mcpServerKey),
+  ).toEqual(server("user"));
 });
 
 it("reports Devin's project registration and Windsurf's shared user registration in doctor", async () => {
   const { client, home, projectDirectory, local } = await fixture();
   await writeConfiguration(client.configPath, {
-    mcpServers: { rea: server("user") },
+    mcpServers: { [BRAND.mcpServerKey]: server("user") },
   });
-  await writeConfiguration(local, { mcpServers: { rea: server("unrelated") } });
+  await writeConfiguration(local, {
+    mcpServers: { [BRAND.mcpServerKey]: server("unrelated") },
+  });
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(projectDirectory);
   try {
     const statuses = await readClientRegistrationStatuses(home, undefined, {
@@ -163,9 +170,11 @@ it.skipIf(process.platform === "win32")(
   async () => {
     const { client, shared, local, read } = await fixture();
     await writeConfiguration(client.configPath, {
-      mcpServers: { rea: server("user") },
+      mcpServers: { [BRAND.mcpServerKey]: server("user") },
     });
-    await writeConfiguration(shared, { mcpServers: { rea: server("shared") } });
+    await writeConfiguration(shared, {
+      mcpServers: { [BRAND.mcpServerKey]: server("shared") },
+    });
     await symlink(client.configPath, local);
     const result = await read();
     if (!result.ok) throw Error(result.error.detail);
@@ -173,9 +182,9 @@ it.skipIf(process.platform === "win32")(
       scope: "project",
       launcherConfigPath: local,
     });
-    expect(effectiveClientServer(result.value.document!, "rea")).toEqual(
-      server("user"),
-    );
+    expect(
+      effectiveClientServer(result.value.document!, BRAND.mcpServerKey),
+    ).toEqual(server("user"));
   },
 );
 

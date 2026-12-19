@@ -21,8 +21,8 @@ const assertSelectedLauncher = async (value: unknown) => {
 };
 
 const shadowParent = '"mcpServers": {"shadow": {"command": "/usr/bin/false"}},';
-const shadowLeaf = '"rea": {"command": "/usr/bin/false"},';
-const owned = `"rea": {"command": "npx", "args": ["-y", "${BRAND.packageName}@6.6.0", "mcp"]}`;
+const shadowLeaf = `"${BRAND.mcpServerKey}": {"command": "/usr/bin/false"},`;
+const owned = `"${BRAND.mcpServerKey}": {"command": "npx", "args": ["-y", "${BRAND.packageName}@6.6.0", "mcp"]}`;
 
 const setupArguments = (client: string) =>
   ["setup", "--client", client, "--skill=false", "--json", "--yes"] as const;
@@ -64,10 +64,13 @@ for (const [layout, original] of [
       const registration = z
         .object({
           mcpServers: z.object({
-            rea: z.object({ command: z.string(), args: z.array(z.string()) }),
+            [BRAND.mcpServerKey]: z.object({
+              command: z.string(),
+              args: z.array(z.string()),
+            }),
           }),
         })
-        .parse(JSON.parse(configured)).mcpServers.rea;
+        .parse(JSON.parse(configured)).mcpServers[BRAND.mcpServerKey];
       await assertSelectedLauncher([
         registration.command,
         ...registration.args,
@@ -104,7 +107,9 @@ cliTest(
     const configured = await readFile(config, "utf8");
     expect(configured.startsWith(head)).toBe(true);
     expect(configured).toContain("// peer");
-    expect(configured.indexOf('"rea"')).toBeGreaterThan(head.length);
+    expect(configured.indexOf(`"${BRAND.mcpServerKey}"`)).toBeGreaterThan(
+      head.length,
+    );
   },
 );
 
@@ -166,7 +171,7 @@ cliTest(
     const home = await createTestTempDirectory("rea-json-owned-repeats-");
     const config = join(home, ".claude.json");
     const inactive = '{"inactivePeer":{"command":"/usr/bin/false"}}';
-    const active = `{"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]},"peer":{"command":"/usr/bin/true"},"rea":{"command":"npx","args":["-y","${BRAND.packageName}@6.5.0","mcp"]}}`;
+    const active = `{"${BRAND.mcpServerKey}":{"command":"npx","args":["-y","${BRAND.packageName}@6.6.0","mcp"]},"peer":{"command":"/usr/bin/true"},"${BRAND.mcpServerKey}":{"command":"npx","args":["-y","${BRAND.packageName}@6.5.0","mcp"]}}`;
     const original = `{"mcpServers":${inactive},"mcpServers":${active}}\n`;
     await writeFile(config, original);
 
@@ -203,7 +208,7 @@ cliTest(
     const claudeOriginal = `{"mcpServers":{${owned}}}\n`;
     await writeFile(claude, claudeOriginal);
     const cursor = join(home, ".cursor", "mcp.json");
-    const cursorOriginal = `{"mcpServers":{"rea":null,${owned}}}\n`;
+    const cursorOriginal = `{"mcpServers":{"${BRAND.mcpServerKey}":null,${owned}}}\n`;
     await writeConfiguration(cursor, cursorOriginal);
 
     const run = setupCliInHome(cli, home, "claude-and-xdg");
@@ -237,7 +242,7 @@ cliTest(
     const claudeOriginal = `{"mcpServers":{${owned}}}\n`;
     await writeFile(claude, claudeOriginal);
     const openCode = join(home, ".config", "opencode", "opencode.json");
-    const openCodeOriginal = `{"mcp":{"servers":{"rea":${openCodeOwned}},"rea":${openCodeForeign}}}\n`;
+    const openCodeOriginal = `{"mcp":{"servers":{"${BRAND.mcpServerKey}":${openCodeOwned}},"${BRAND.mcpServerKey}":${openCodeForeign}}}\n`;
     await writeConfiguration(openCode, openCodeOriginal);
 
     const run = setupCliInHome(cli, home, "claude-and-xdg");
@@ -268,7 +273,7 @@ cliTest(
   async ({ cli }) => {
     const home = await createTestTempDirectory("rea-json-opencode-migration-");
     const config = join(home, ".config", "opencode", "opencode.json");
-    const original = `{"mcp":{"servers":{"peer":{"type":"local","command":["/usr/bin/true"]}},"rea":${openCodeOwned},"rea":${openCodeOwned}}}\n`;
+    const original = `{"mcp":{"servers":{"peer":{"type":"local","command":["/usr/bin/true"]}},"${BRAND.mcpServerKey}":${openCodeOwned},"${BRAND.mcpServerKey}":${openCodeOwned}}}\n`;
     await writeConfiguration(config, original);
 
     const run = setupCliInHome(cli, home, "claude-and-xdg");
@@ -283,11 +288,11 @@ cliTest(
     expect(Object.hasOwn(mcp, "rea")).toBe(false);
     expect(mcp.servers).toMatchObject({
       peer: { command: ["/usr/bin/true"] },
-      rea: { type: "local" },
+      [BRAND.mcpServerKey]: { type: "local" },
     });
     const registration = z
       .object({ command: z.unknown() })
-      .parse(mcp.servers.rea);
+      .parse(mcp.servers[BRAND.mcpServerKey]);
     await assertSelectedLauncher(registration.command);
   },
 );

@@ -834,7 +834,7 @@ describe("version report requests", () => {
 
 describe("version report rendering", () => {
   const host = {
-    packageName: `${BRAND.packageName}`,
+    packageName: BRAND.packageName,
     packageVersion: "6.7.0",
     versions: { node: "24.22.1" },
     platform: "linux",

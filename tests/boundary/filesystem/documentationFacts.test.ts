@@ -79,13 +79,16 @@ describe("translated README facts", () => {
       "[Agents](docs/getting-started/installation.md#supported-agents)",
       "[MCP](docs/getting-started/installation.md#mcp-registry)",
       "[Tools](docs/reference/mcp-contracts.md#generated-catalog)",
-      "[Guide](https://rea.tools/guides/)",
+      `[Guide](${BRAND.websiteUrl}/guides/)`,
       '<img src="docs/figure.svg">',
       '<a href="https://example.org/community">Community</a>',
     ].join("\n");
     const translated = links
       .replaceAll("docs/", "../")
-      .replace("rea.tools/guides/", "rea.tools/zh-CN/guides/");
+      .replace(
+        `${BRAND.websiteUrl}/guides/`,
+        `${BRAND.websiteUrl}/zh-CN/guides/`,
+      );
     await writeFixtureFiles(directory, {
       "README.md": links,
       [readme]: translated,

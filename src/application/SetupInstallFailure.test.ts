@@ -27,7 +27,9 @@ describe("macOS Hopper setup failure projection", () => {
     expect(result).toMatchObject({ status: "failed", code: "bundle_invalid" });
     expect(result.remediation).toMatch(/bundle/i);
     expect(result.remediation).toMatch(/retry setup/i);
-    expect(result.remediation).toMatch(/update REA/i);
+    expect(result.remediation).toMatch(
+      new RegExp(String.raw`update ${BRAND.shortName}`, "i"),
+    );
   });
 
   it("keeps a host below the release minimum distinct from an unsupported host", () => {

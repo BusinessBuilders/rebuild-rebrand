@@ -271,7 +271,10 @@ describe("packaged Windows native compatibility", () => {
         available: false,
         failureStage: "artifact",
         reason: expect.stringMatching(
-          /\. Use the matching published Windows x64 REA package\./u,
+          new RegExp(
+            String.raw`\. Use the matching published Windows x64 ${BRAND.shortName} package\.`,
+            "u",
+          ),
         ),
       });
     }
@@ -307,7 +310,10 @@ describe("packaged Windows native compatibility", () => {
       available: false,
       failureStage: "artifact",
       reason: expect.stringMatching(
-        /SHA-256.*\. Use the matching published Windows x64 REA package\./u,
+        new RegExp(
+          String.raw`SHA-256.*\. Use the matching published Windows x64 ${BRAND.shortName} package\.`,
+          "u",
+        ),
       ),
     });
     expect(value.loads()).toBe(0);

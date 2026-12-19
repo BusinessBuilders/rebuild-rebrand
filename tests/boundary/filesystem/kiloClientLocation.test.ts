@@ -29,6 +29,7 @@ import { ConfigurationError } from "../../../src/domain/configurationErrors.js";
 import { PRODUCT_IDENTITY } from "../../../src/identity.js";
 import { clearClientLocationEnvironment } from "../../fixtures/clientEnvironment.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const createKiloHome = async (prefix: string) => {
   const home = await createTestTempDirectory(prefix);
@@ -41,7 +42,7 @@ const platform = process.platform;
 const command = currentClientRegistrationCommand({ platform });
 
 const kiloConfig = (rea: Readonly<Record<string, unknown>>) =>
-  JSON.stringify({ mcp: { rea } });
+  JSON.stringify({ mcp: { [BRAND.mcpServerKey]: rea } });
 const currentKiloConfig = kiloConfig({ type: "local", command, enabled: true });
 
 beforeEach(clearClientLocationEnvironment);
@@ -123,14 +124,16 @@ it("keeps comments, settings and other servers through setup and uninstall of ki
     expect(parsed.mcp.other).toEqual({ type: "local", command: ["x"] });
     return parsed;
   };
-  expect((await preserved()).mcp.rea).toMatchObject({
+  expect((await preserved()).mcp[PRODUCT_IDENTITY.mcpServerKey]).toMatchObject({
     type: "local",
     command,
     enabled: true,
   });
   const { kilo } = await uninstallKilo(home, {});
   expect(kilo?.status).toBe("removed");
-  expect((await preserved()).mcp).not.toHaveProperty("rea");
+  expect((await preserved()).mcp).not.toHaveProperty(
+    PRODUCT_IDENTITY.mcpServerKey,
+  );
 });
 
 it("selects the last present Kilo layer, as rea mcp add does", async () => {
@@ -323,7 +326,9 @@ it("lets doctor and uninstall act on the Kilo layer rea mcp add wrote", async ()
   expect(uninstall.items).toContainEqual(
     expect.objectContaining({ name: "kilo", status: "removed" }),
   );
-  expect(await readFile(target, "utf8")).not.toContain('"rea"');
+  expect(await readFile(target, "utf8")).not.toContain(
+    `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+  );
 });
 
 it("reads KILO_CONFIG_CONTENT as Kilo's top read-only layer", async () => {
@@ -564,7 +569,11 @@ it.each(["lower", "upper"])(
     );
     expect(before).toMatchObject({
       ok: true,
-      value: { document: { servers: { rea: { enabled: false } } } },
+      value: {
+        document: {
+          servers: { [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false } },
+        },
+      },
     });
     const { kilo } = await uninstallKilo(home, environment);
     expect(kilo).toBeDefined();
@@ -667,7 +676,9 @@ it("reports a Kilo registration whose KILO_CONFIG_CONTENT differs only in a disc
       client: "kilo",
       state: "unknown",
       remediation: expect.stringMatching(
-        /KILO_CONFIG_CONTENT sets HOPPER_LAUNCHER_PATH .*Run rea setup to check and refresh it\.$/,
+        new RegExp(
+          String.raw`KILO_CONFIG_CONTENT sets HOPPER_LAUNCHER_PATH .*Run ${PRODUCT_IDENTITY.cliBinary} setup to check and refresh it\.$`,
+        ),
       ),
     }),
   ]);

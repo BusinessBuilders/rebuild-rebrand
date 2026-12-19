@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest(
   "packaged mcp add advertises named schemas without changing settings",
@@ -101,7 +102,9 @@ cliTest(
       clients: [{ client: "amp", status: "configured" }],
     });
     expect(
-      JSON.parse(await readFile(path, "utf8"))["amp.mcpServers"].rea,
+      JSON.parse(await readFile(path, "utf8"))["amp.mcpServers"][
+        BRAND.mcpServerKey
+      ],
     ).toBeDefined();
   },
 );

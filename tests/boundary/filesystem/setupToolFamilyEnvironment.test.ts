@@ -7,6 +7,7 @@ import { runSetup } from "../../../src/application/Setup.js";
 import { options } from "../../../src/application/Setup.fixture.js";
 import { supportedClients } from "../../../src/application/SupportedClients.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 it.each([
   { environmentFamilies: "artifact", toolFamilies: undefined },
@@ -60,7 +61,9 @@ it.each([
     expect(JSON.parse(configured)).toMatchObject({
       theme: "caller",
       mcpServers: {
-        rea: { env: { REA_MCP_TOOL_FAMILIES: toolFamilies ?? "artifact" } },
+        [BRAND.mcpServerKey]: {
+          env: { REA_MCP_TOOL_FAMILIES: toolFamilies ?? "artifact" },
+        },
       },
     });
     expect(configured).not.toContain("UNRELATED_CALLER_VARIABLE");

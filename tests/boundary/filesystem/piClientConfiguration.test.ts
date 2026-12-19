@@ -52,7 +52,9 @@ const writePiRegistration = (
 ): Promise<void> =>
   writeFile(
     path,
-    JSON.stringify({ mcpServers: { rea: piLauncherEntry(argv) } }),
+    JSON.stringify({
+      mcpServers: { [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(argv) },
+    }),
   );
 
 const writePiProjectServers = async (
@@ -180,7 +182,11 @@ describe("Pi registration semantics", () => {
         client.configPath,
         JSON.stringify({
           mcpServers: {
-            rea: { ...piLauncherEntry(command), enabled, timeout: 45 },
+            [PRODUCT_IDENTITY.mcpServerKey]: {
+              ...piLauncherEntry(command),
+              enabled,
+              timeout: 45,
+            },
           },
         }),
       );
@@ -190,7 +196,9 @@ describe("Pi registration semantics", () => {
         await configureClientConfiguration(client, environment, command),
       ).toMatchObject({ status: "configured" });
       const saved = await readFile(client.configPath, "utf8");
-      expect(JSON.parse(saved).mcpServers.rea).toMatchObject({
+      expect(
+        JSON.parse(saved).mcpServers[PRODUCT_IDENTITY.mcpServerKey],
+      ).toMatchObject({
         enabled,
         timeout: 45,
         env: environment,
@@ -219,7 +227,7 @@ describe("Pi registration semantics", () => {
       "_npx",
       "af752b90495482d7",
       "node_modules",
-      `${PRODUCT_IDENTITY.packageName}`,
+      PRODUCT_IDENTITY.packageName,
       "scripts",
       "rea.mjs",
     );
@@ -227,7 +235,7 @@ describe("Pi registration semantics", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             ...piLauncherEntry([process.execPath, script, "mcp"]),
             enabled: false,
           },
@@ -240,7 +248,10 @@ describe("Pi registration semantics", () => {
     );
     expect(status).toMatchObject({ state: "stale", command_identity: "owned" });
     expect(status?.remediation).toMatch(
-      /npx cache entry that npm has removed.*Open \/mcp in Pi and enable the REA server\./u,
+      new RegExp(
+        String.raw`npx cache entry that npm has removed.*Open \/mcp in Pi and enable the ${PRODUCT_IDENTITY.displayName} server\.`,
+        "u",
+      ),
     );
   });
 
@@ -249,7 +260,7 @@ describe("Pi registration semantics", () => {
     const original = `{"autoEnableCodemode": false,
   "mcpServers": { "other": { "command": "other-server" } },
   "enabledServers": ["other"],
-  "disabledServers": ["rea", "other"]
+  "disabledServers": ["${PRODUCT_IDENTITY.mcpServerKey}", "other"]
 }\n`;
     await writeFile(client.configPath, original);
     expect(
@@ -263,14 +274,14 @@ describe("Pi registration semantics", () => {
       autoEnableCodemode: false,
       mcpServers: {
         other: { command: "other-server" },
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           type: "stdio",
           command: command[0],
           args: command.slice(1),
         },
       },
       enabledServers: ["other"],
-      disabledServers: ["rea", "other"],
+      disabledServers: [PRODUCT_IDENTITY.mcpServerKey, "other"],
     });
     expect(await configureClientConfiguration(client, {}, command)).toEqual({
       status: "unchanged",
@@ -308,7 +319,7 @@ describe("Pi registration semantics", () => {
         client.configPath,
         JSON.stringify({
           mcpServers: {
-            rea: {
+            [PRODUCT_IDENTITY.mcpServerKey]: {
               command: command[0],
               args: command.slice(1),
               type,
@@ -316,7 +327,7 @@ describe("Pi registration semantics", () => {
               disabled: true,
             },
           },
-          enabledServers: ["rea"],
+          enabledServers: [PRODUCT_IDENTITY.mcpServerKey],
         }),
       );
       const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -395,7 +406,7 @@ describe("Pi strict JSON parsing", () => {
     expect(() => JSON.parse(created)).not.toThrow();
     expect(JSON.parse(created)).toEqual({
       mcpServers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           type: "stdio",
           command: command[0],
           args: command.slice(1),
@@ -458,7 +469,7 @@ describe("Pi project-scoped discovery and overrides", () => {
     await trustPiProject(home, projectDir);
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: piLauncherEntry(command),
+      [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(command),
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -482,7 +493,7 @@ describe("Pi project-scoped discovery and overrides", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
           },
@@ -491,7 +502,7 @@ describe("Pi project-scoped discovery and overrides", () => {
     );
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: piLauncherEntry(command),
+      [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(command),
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -513,7 +524,7 @@ describe("Pi project-scoped discovery and overrides", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
             env: {
@@ -525,7 +536,7 @@ describe("Pi project-scoped discovery and overrides", () => {
     );
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: piLauncherEntry(command),
+      [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(command),
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -542,7 +553,7 @@ it.runIf(process.platform === "win32")(
     const home = await createTestTempDirectory("rea-pi-case-home-");
     const projectDirectory = await createTestTempDirectory("rea-pi-case-cwd-");
     await writePiProjectServers(projectDirectory, {
-      rea: piLauncherEntry(command),
+      [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(command),
     });
     const matchingPi = piPath(home, "win32", {
       PI_CODING_AGENT_DIR: join(projectDirectory.toLowerCase(), ".pi"),
@@ -572,7 +583,7 @@ describe("Pi project-scoped partial overrides", () => {
     await writePiRegistration(client.configPath, command);
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: false },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -598,7 +609,7 @@ describe("Pi project-scoped partial overrides", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: command[0],
             args: command.slice(1),
             enabled: true,
@@ -608,7 +619,7 @@ describe("Pi project-scoped partial overrides", () => {
     );
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: {
+      [PRODUCT_IDENTITY.mcpServerKey]: {
         enabled: true,
         env: { REA_GHIDRA_STARTUP_TIMEOUT_MS: "invalid-number" },
       },
@@ -639,7 +650,7 @@ describe("Pi project-scoped inherited environment validation", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
             env: {
@@ -651,7 +662,7 @@ describe("Pi project-scoped inherited environment validation", () => {
     );
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: true },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: true },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -684,7 +695,7 @@ describe("Pi project-scoped inherited environment validation", () => {
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: 123,
           },
         },
@@ -692,7 +703,7 @@ describe("Pi project-scoped inherited environment validation", () => {
     );
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: false },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -724,7 +735,10 @@ it.each(["user", "project"] as const)(
       client.configPath,
       JSON.stringify({
         mcpServers: {
-          rea: { ...launcher, type: scope === "user" ? "http" : "stdio" },
+          [PRODUCT_IDENTITY.mcpServerKey]: {
+            ...launcher,
+            type: scope === "user" ? "http" : "stdio",
+          },
         },
       }),
     );
@@ -732,7 +746,7 @@ it.each(["user", "project"] as const)(
       projectPath,
       JSON.stringify({
         mcpServers: {
-          rea:
+          [PRODUCT_IDENTITY.mcpServerKey]:
             scope === "user"
               ? { enabled: true }
               : { ...launcher, type: "http" },
@@ -765,7 +779,12 @@ it("attributes a Pi replacement with a missing launcher to the project file", as
   await writeFile(
     configPath,
     JSON.stringify({
-      mcpServers: { rea: { type: "stdio", env: { CALLER: "retained" } } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "stdio",
+          env: { CALLER: "retained" },
+        },
+      },
     }),
   );
   const registrations = await readClientRegistrationStatuses(home, undefined, {
@@ -789,7 +808,7 @@ describe("Pi standalone partial override validation", () => {
     await trustPiProject(home, projectDir);
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: true },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: true },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -820,7 +839,7 @@ describe("Pi project-scoped launcher provenance and fallback", () => {
     await writePiRegistration(client.configPath, staleCommand);
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: true },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: true },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -844,7 +863,7 @@ describe("Pi project-scoped launcher provenance and fallback", () => {
       expected: `${PRODUCT_IDENTITY.cliBinary} setup --client pi`,
     },
     {
-      reference: `${PRODUCT_IDENTITY.packageName}`,
+      reference: PRODUCT_IDENTITY.packageName,
       expected: `Run ${PRODUCT_IDENTITY.cliBinary} setup`,
     },
     { reference: "other-package", expected: "user-registration-file" },
@@ -863,7 +882,7 @@ describe("Pi project-scoped launcher provenance and fallback", () => {
       await writePiRegistration(client.configPath, staleCommand);
 
       const projectConfigPath = await writePiProjectServers(projectDir, {
-        rea: { enabled: false },
+        [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false },
       });
 
       const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -902,7 +921,7 @@ describe("Pi project-scoped package launcher repair", () => {
       const staleCommand = ["npx", "-y", reference, "mcp"];
 
       const projectConfigPath = await writePiProjectServers(projectDir, {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: staleCommand[0],
           args: staleCommand.slice(1),
           enabled,
@@ -930,7 +949,11 @@ describe("Pi project-scoped package launcher repair", () => {
           projectConfigPath,
           JSON.stringify({
             mcpServers: {
-              rea: { command: command[0], args: command.slice(1), enabled },
+              [PRODUCT_IDENTITY.mcpServerKey]: {
+                command: command[0],
+                args: command.slice(1),
+                enabled,
+              },
             },
           }),
         );
@@ -985,7 +1008,7 @@ describe("Pi project trust enforcement", () => {
     await writePiRegistration(client.configPath, alignedCommand);
 
     const projectConfigPath = await writePiProjectServers(projectDir, {
-      rea: { enabled: false },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false },
     });
 
     const statuses = await readStatusesWithEmptyEnvironment(home);
@@ -1015,7 +1038,7 @@ describe("Pi project trust error handling", () => {
 
     const projectDir = await createTestTempDirectory("rea-pi-malformed-trust-");
     await writePiProjectServers(projectDir, {
-      rea: piLauncherEntry(alignedCommand),
+      [PRODUCT_IDENTITY.mcpServerKey]: piLauncherEntry(alignedCommand),
     });
 
     const trustPath = join(home, ".pi", "agent", "trust.json");
@@ -1041,7 +1064,7 @@ describe("Pi project trust error handling", () => {
       "rea-pi-malformed-settings-",
     );
     await writePiProjectServers(projectDir, {
-      rea: { enabled: false },
+      [PRODUCT_IDENTITY.mcpServerKey]: { enabled: false },
     });
 
     const settingsPath = join(home, ".pi", "agent", "settings.json");

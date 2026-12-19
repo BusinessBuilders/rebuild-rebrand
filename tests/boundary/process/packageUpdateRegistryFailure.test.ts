@@ -30,7 +30,7 @@ it("retains upstream body failure and joins the active updater and installer chi
     writeFile(tarball, "archive"),
     writeFile(
       join(packageRoot, "package.json"),
-      JSON.stringify({ name: `${BRAND.packageName}`, version: "6.0.0" }),
+      JSON.stringify({ name: BRAND.packageName, version: "6.0.0" }),
     ),
     writeFile(
       join(packageRoot, "dist", "generatedPackageMetadata.js"),

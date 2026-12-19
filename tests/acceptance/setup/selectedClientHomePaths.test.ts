@@ -80,7 +80,7 @@ cliTest.skipIf(process.platform === "win32")(
     );
     expect(registered.document.model).toBe("selected-model");
     expect(registered.servers.other).toMatchObject({ command: "other-server" });
-    expect(registered.servers.rea).toEqual({
+    expect(registered.servers[BRAND.mcpServerKey]).toEqual({
       command: launcherCommand,
       args: launcherArgs,
       env: {

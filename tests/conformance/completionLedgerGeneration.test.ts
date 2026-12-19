@@ -54,7 +54,7 @@ const report = (): CompletionVerifierReport => ({
 
 const generate = (input: unknown = report(), skillSha256 = digest("a")) =>
   createCompletionLedgerArtifacts(input, [
-    { skill_id: `${BRAND.skillName}`, sha256: skillSha256 },
+    { skill_id: BRAND.skillName, sha256: skillSha256 },
   ]);
 
 const firstClaim = (input: CompletionVerifierReport) => {

@@ -46,7 +46,7 @@ cliTest(
     const discovery = join(home, ".codeium", "windsurf", "mcp_config.json");
     const legacy = {
       mcpServers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: "npx",
           args: ["-y", `${PRODUCT_IDENTITY.packageName}@1.0.0`, "mcp"],
         },
@@ -105,7 +105,9 @@ cliTest(
     });
     const native = await readFile(config, "utf8");
     expect(JSON.parse(native)).toMatchObject({
-      mcpServers: { rea: { command: expect.any(String) } },
+      mcpServers: {
+        [PRODUCT_IDENTITY.mcpServerKey]: { command: expect.any(String) },
+      },
     });
     expect(await readFile(discovery, "utf8")).toBe(original);
     const doctor = await run([
@@ -178,13 +180,17 @@ cliTest(
     const claude = join(home, ".claude.json");
     const legacy = JSON.stringify({
       mcp: {
-        rea: { type: "local", command: ["/usr/bin/false"], enabled: true },
+        [PRODUCT_IDENTITY.mcpServerKey]: {
+          type: "local",
+          command: ["/usr/bin/false"],
+          enabled: true,
+        },
       },
     });
     const native = JSON.stringify({
       mcp: {
         servers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             type: "local",
             command: ownedPackageCommand,
             disabled: false,
@@ -196,7 +202,7 @@ cliTest(
     await writeFile(upper, native);
     const claudeOriginal = JSON.stringify({
       mcpServers: {
-        rea: ownedPackageRegistration,
+        [PRODUCT_IDENTITY.mcpServerKey]: ownedPackageRegistration,
       },
     });
     await writeFile(claude, claudeOriginal);
@@ -224,7 +230,7 @@ cliTest(
     });
     const ownedLegacy = JSON.stringify({
       mcp: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           type: "local",
           command: ownedPackageCommand,
           enabled: true,
@@ -232,7 +238,7 @@ cliTest(
       },
     });
     const foreignPartial = JSON.stringify({
-      mcp: { rea: { command: ["/usr/bin/false"] } },
+      mcp: { [PRODUCT_IDENTITY.mcpServerKey]: { command: ["/usr/bin/false"] } },
     });
     await writeFile(lower, ownedLegacy);
     await writeFile(upper, foreignPartial);
@@ -251,7 +257,9 @@ cliTest(
     const removed = await run();
     expect(removed.exitCode, removed.stderr).toBe(0);
     expect(removed.json).toMatchObject({ status: "complete" });
-    expect(await readFile(upper, "utf8")).not.toContain('"rea"');
+    expect(await readFile(upper, "utf8")).not.toContain(
+      `"${PRODUCT_IDENTITY.mcpServerKey}"`,
+    );
   },
 );
 
@@ -267,7 +275,7 @@ cliTest(
     const second = join(directory, "opencode.jsonc");
     const original = JSON.stringify({
       mcp: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           type: "local",
           command: [
             "npx",
@@ -471,11 +479,7 @@ for (const group of groups) {
       const profiles = group.cases.map((testCase) => ({
         ...testCase,
         config: join(home, testCase.config),
-        skillDirectory: join(
-          home,
-          testCase.skill,
-          `${PRODUCT_IDENTITY.skillName}`,
-        ),
+        skillDirectory: join(home, testCase.skill, PRODUCT_IDENTITY.skillName),
       }));
       const clientArguments = profiles.flatMap(({ client }) => [
         "--client",
@@ -521,7 +525,7 @@ for (const group of groups) {
         await expect(access(config)).resolves.toBeUndefined();
         expect(
           await readFile(join(skillDirectory, "SKILL.md"), "utf8"),
-        ).toContain(`${PRODUCT_IDENTITY.skillName}`);
+        ).toContain(PRODUCT_IDENTITY.skillName);
       }
       await expect(access(join(home, "config.toml"))).rejects.toMatchObject({
         code: "ENOENT",
@@ -552,8 +556,8 @@ for (const group of groups) {
         if (client === "grok_build") {
           const original = await readFile(config, "utf8");
           const disabled = original.replace(
-            "[mcp_servers.rea]",
-            "[mcp_servers.rea]\ndisabled = true",
+            `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]`,
+            `[mcp_servers.${PRODUCT_IDENTITY.mcpServerKey}]\ndisabled = true`,
           );
           expect(disabled).not.toBe(original);
           await writeFile(config, disabled);

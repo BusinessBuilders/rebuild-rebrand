@@ -9,7 +9,7 @@ import { BRAND } from "../../../src/generatedBrand.js";
 
 const fixture = () => ({
   manifest: {
-    name: `${BRAND.packageName}`,
+    name: BRAND.packageName,
     version: "6.8.0",
     dependencies: { runtime: "1.0.0" },
     devDependencies: { builder: "1.0.0" },
@@ -21,12 +21,12 @@ const fixture = () => ({
     },
   },
   lock: {
-    name: `${BRAND.packageName}`,
+    name: BRAND.packageName,
     version: "6.8.0",
     lockfileVersion: 3,
     packages: {
       "": {
-        name: `${BRAND.packageName}`,
+        name: BRAND.packageName,
         version: "6.8.0",
         dependencies: { runtime: "1.0.0" },
         devDependencies: { builder: "1.0.0" },
@@ -54,7 +54,7 @@ it("preserves locked runtime facts and optional dependencies without mutating so
   // @ts-expect-error The projected manifest declares no prepare script.
   expect(packed.packageJson.scripts?.prepare).toBeUndefined();
   expect(packed.packageJson).toEqual({
-    name: `${BRAND.packageName}`,
+    name: BRAND.packageName,
     version: "6.8.0",
     dependencies: { runtime: "1.0.0" },
     scripts: {
@@ -65,7 +65,7 @@ it("preserves locked runtime facts and optional dependencies without mutating so
   });
   expect(packed.shrinkwrap.packages).toEqual({
     "": {
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version: "6.8.0",
       dependencies: { runtime: "1.0.0" },
     },
@@ -153,11 +153,11 @@ const xzBinary = (os: string, integrity: string): Record<string, unknown> => ({
 });
 
 const platformLock = () => ({
-  name: `${BRAND.packageName}`,
+  name: BRAND.packageName,
   version: "6.8.0",
   lockfileVersion: 3,
   packages: {
-    "": { name: `${BRAND.packageName}`, version: "6.8.0" } as Record<
+    "": { name: BRAND.packageName, version: "6.8.0" } as Record<
       string,
       unknown
     >,

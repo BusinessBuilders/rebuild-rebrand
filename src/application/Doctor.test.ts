@@ -1244,7 +1244,7 @@ describe("doctor scoped readiness", () => {
               client: "codex",
               config_path: "/home/user/.codex/config.toml",
               command_identity: "owned",
-              command: ["rea", "mcp"],
+              command: [BRAND.cliCommand, "mcp"],
               state: "aligned",
               remediation: null,
             },

@@ -95,9 +95,13 @@ const expectDoctorDeadline = (
   expect(detail).toContain("REA_MCP_DOCTOR_DEADLINE_MS");
   expect(detail).toContain(`${String(milliseconds)} ms`);
   expect(detail).toContain("source setting");
-  expect(detail).toMatch(/restart REA/i);
+  expect(detail).toMatch(
+    new RegExp(String.raw`restart ${BRAND.shortName}`, "i"),
+  );
   expect(detail).toMatch(/Codex.*startup_timeout_sec.*client guidance/i);
-  expect(detail).toMatch(/REA does not enforce/i);
+  expect(detail).toMatch(
+    new RegExp(String.raw`${BRAND.shortName} does not enforce`, "i"),
+  );
 };
 
 const captureProductionCli = async (

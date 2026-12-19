@@ -79,7 +79,7 @@ processTest.skipIf(process.platform === "win32")(
     await writeFile(
       join(candidate, "package.json"),
       JSON.stringify({
-        name: `${BRAND.packageName}`,
+        name: BRAND.packageName,
         version,
         type: "module",
         files: ["scripts"],
@@ -150,7 +150,7 @@ if (process.argv[2] === "mcp") {
     expect(successful.exitCode, successful.stderr).toBe(0);
     const result = JSON.parse(successful.stdout);
     expect(result).toMatchObject({
-      package: `${BRAND.packageName}`,
+      package: BRAND.packageName,
       version,
       source: tarball,
       mcpTools: snapshot.tools.tools.length,
@@ -172,7 +172,7 @@ if (process.argv[2] === "mcp") {
     await writeFile(
       join(candidate, "package.json"),
       JSON.stringify({
-        name: `${BRAND.packageName}`,
+        name: BRAND.packageName,
         version: "0.0.0",
         type: "module",
         files: ["scripts"],

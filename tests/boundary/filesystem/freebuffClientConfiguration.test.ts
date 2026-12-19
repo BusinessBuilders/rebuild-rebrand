@@ -145,7 +145,7 @@ describe("FreeBuff configuration paths", () => {
     ).toEqual([
       {
         client: "shared",
-        path: join("/home/a", ".agents", "skills", `${BRAND.skillName}`),
+        path: join("/home/a", ".agents", "skills", BRAND.skillName),
       },
     ]);
   });
@@ -174,7 +174,11 @@ describe("FreeBuff shared-row activation", () => {
       JSON.stringify(
         {
           mcpServers: {
-            rea: { command: command[0], args: command.slice(1), enable: false },
+            [BRAND.mcpServerKey]: {
+              command: command[0],
+              args: command.slice(1),
+              enable: false,
+            },
           },
         },
         null,
@@ -190,7 +194,7 @@ describe("FreeBuff shared-row activation", () => {
       (await configureClientConfiguration(client, {}, command)).status,
     );
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
-    expect(parsed.mcpServers.rea).toMatchObject({
+    expect(parsed.mcpServers[BRAND.mcpServerKey]).toMatchObject({
       command: command[0],
       args: command.slice(1),
       enable: false,

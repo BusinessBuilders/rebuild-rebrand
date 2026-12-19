@@ -14,6 +14,7 @@ import {
 } from "../../../../src/artifacts/apple/MachoImage.fixture.js";
 import { ok } from "../../../../src/domain/result.js";
 import type { NativeCommandRunner } from "../../../../src/providers/NativeCommandRunner.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 describe("artifact Mach-O slices", () => {
   it("rejects lipo slice sizes that exceed the observed artifact bytes", async () => {
@@ -316,7 +317,10 @@ describe("artifact Mach-O slice integrity", () => {
         status: "unknown",
         limitations: [
           expect.stringMatching(
-            /^Integrity limitation: lipo slice metadata disagrees with the Mach-O FAT table \(.*arm64.*offset=8193.*\)\. Slices were enumerated from REA's FAT table parse/u,
+            new RegExp(
+              String.raw`^Integrity limitation: lipo slice metadata disagrees with the Mach-O FAT table \(.*arm64.*offset=8193.*\)\. Slices were enumerated from ${BRAND.shortName}'s FAT table parse`,
+              "u",
+            ),
           ),
         ],
       },

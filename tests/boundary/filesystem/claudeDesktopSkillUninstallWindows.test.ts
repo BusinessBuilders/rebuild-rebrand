@@ -36,8 +36,8 @@ it.runIf(process.platform === "win32").each([true, false])(
       await symlink(privateClaude, join(env.APPDATA, "Claude"), "junction");
     const agents = join(env.APPDATA, "dsh", "agents");
     const manifests = [
-      join(agents, "skills", `${BRAND.skillName}`, "SKILL.md"),
-      join(home, ".claude", "skills", `${BRAND.skillName}`, "SKILL.md"),
+      join(agents, "skills", BRAND.skillName, "SKILL.md"),
+      join(home, ".claude", "skills", BRAND.skillName, "SKILL.md"),
     ];
     const contents = `---\nname: ${BRAND.skillName}\n---\nmanaged fixture\n`;
     for (const manifest of manifests) {

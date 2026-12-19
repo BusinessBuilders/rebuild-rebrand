@@ -5,7 +5,7 @@ import { versionReport, versionReportSchema } from "./versionReport.js";
 import { BRAND } from "../generatedBrand.js";
 
 const host = {
-  packageName: `${BRAND.packageName}`,
+  packageName: BRAND.packageName,
   packageVersion: "6.7.0",
   platform: "linux",
   architecture: "x64",
@@ -16,7 +16,7 @@ describe("version report", () => {
     const report = versionReport({ ...host, versions: { node: "24.22.1" } });
 
     expect(versionReportSchema.parse(report)).toEqual({
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version: "6.7.0",
       runtime: { id: "node", version: "24.22.1" },
       platform: "linux",

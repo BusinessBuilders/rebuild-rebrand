@@ -16,6 +16,7 @@ import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
 import { createMcpSchemaValidation } from "../../fixtures/mcpSchemaValidation.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { mcpTest } from "../../support/mcp/mcpFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 afterAll(async () => closeCliResources());
 
@@ -225,7 +226,9 @@ mcpTest(
       throw new Error("Expected guidance matches");
     expect(parsed).toMatchObject({
       source: "installed_rea_guidance",
-      package: expect.stringMatching(/^rea-agents@/u),
+      package: expect.stringMatching(
+        new RegExp(String.raw`^${BRAND.packageName}@`, "u"),
+      ),
     });
     const [selected] = parsed.matches;
     expect(selected).toMatchObject({

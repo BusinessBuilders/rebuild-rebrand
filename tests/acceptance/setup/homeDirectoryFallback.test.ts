@@ -91,9 +91,7 @@ cliTest.skipIf(process.platform === "win32")(
     expect(setup.exitCode, setup.stderr).toBe(0);
     expect(setup.json).toMatchObject({ status: "ready" });
     await access(join(home, ".cursor", "mcp.json"));
-    await access(
-      join(home, ".agents", "skills", `${BRAND.skillName}`, "SKILL.md"),
-    );
+    await access(join(home, ".agents", "skills", BRAND.skillName, "SKILL.md"));
     await expect(
       access(join(workingDirectory, ".cursor", "mcp.json")),
     ).rejects.toMatchObject({
@@ -119,9 +117,11 @@ cliTest.skipIf(process.platform === "win32")(
     const remainingConfig = parse(
       await readFile(join(home, ".cursor", "mcp.json"), "utf8"),
     );
-    expect(remainingConfig).not.toHaveProperty("mcpServers.rea");
+    expect(remainingConfig).not.toHaveProperty(
+      `mcpServers.${BRAND.mcpServerKey}`,
+    );
     await expect(
-      access(join(home, ".agents", "skills", `${BRAND.skillName}`, "SKILL.md")),
+      access(join(home, ".agents", "skills", BRAND.skillName, "SKILL.md")),
     ).rejects.toMatchObject({ code: "ENOENT" });
     await expect(
       access(join(workingDirectory, ".cursor", "mcp.json")),

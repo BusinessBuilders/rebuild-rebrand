@@ -6,6 +6,7 @@ import {
   parseClientConfiguration,
   shadowedClientServers,
 } from "./ClientConfigurationDocument.js";
+import { BRAND } from "../generatedBrand.js";
 
 describe("parseClientConfiguration shape diagnostics", () => {
   it.each([
@@ -63,23 +64,27 @@ describe("parseClientConfiguration shape diagnostics", () => {
   });
 
   it("reports only duplicates in the effective server object", () => {
-    const owned = '{"command":"rea","args":["mcp"]}';
-    const activeTable = `{"mcpServers":{"rea":null,"rea":${owned}}}`;
+    const owned = `{"command":"${BRAND.cliCommand}","args":["mcp"]}`;
+    const activeTable = `{"mcpServers":{"${BRAND.mcpServerKey}":null,"${BRAND.mcpServerKey}":${owned}}}`;
     const active = expectResultValue(
       parseClientConfiguration(activeTable, "json"),
     );
-    expect(shadowedClientServers(activeTable, active, "rea")).toEqual({
+    expect(
+      shadowedClientServers(activeTable, active, BRAND.mcpServerKey),
+    ).toEqual({
       servers: [null],
       legacyServers: [],
     });
 
     const inactiveParent =
-      `{"mcpServers":{"rea":{"command":"/usr/bin/false"}},` +
-      `"mcpServers":{"rea":${owned}}}`;
+      `{"mcpServers":{"${BRAND.mcpServerKey}":{"command":"/usr/bin/false"}},` +
+      `"mcpServers":{"${BRAND.mcpServerKey}":${owned}}}`;
     const parsed = expectResultValue(
       parseClientConfiguration(inactiveParent, "json"),
     );
-    expect(shadowedClientServers(inactiveParent, parsed, "rea")).toEqual({
+    expect(
+      shadowedClientServers(inactiveParent, parsed, BRAND.mcpServerKey),
+    ).toEqual({
       servers: [],
       legacyServers: [],
     });

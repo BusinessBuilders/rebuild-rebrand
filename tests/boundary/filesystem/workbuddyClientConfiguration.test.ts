@@ -43,13 +43,13 @@ describe("WorkBuddy configuration paths", () => {
       skillDestinations("/home/a", ["workbuddy"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([join("/home/a", ".workbuddy", "skills", `${BRAND.skillName}`)]);
+    ).toEqual([join("/home/a", ".workbuddy", "skills", BRAND.skillName)]);
     expect(
       skillDestinations("C:\\Users\\a", ["workbuddy"], {}, "win32").map(
         ({ path }) => path,
       ),
     ).toEqual([
-      win32.join("C:\\Users\\a", ".workbuddy", "skills", `${BRAND.skillName}`),
+      win32.join("C:\\Users\\a", ".workbuddy", "skills", BRAND.skillName),
     ]);
   });
 });

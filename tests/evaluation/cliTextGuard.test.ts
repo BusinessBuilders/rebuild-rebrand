@@ -3,17 +3,13 @@ import {
   cliTextGuardSelects,
   cliTextOutsideCliCount,
 } from "../../scripts/verify/cli-text-guard.mjs";
-import { BRAND } from "../../src/generatedBrand.js";
 
 it.each([
   ["a parenthesized CLI option", '"Raise it (CLI: --max-heap-mb)."'],
   ["a template-built CLI option", "`Raise it (CLI --${flag} <bytes>).`"],
   ["an option named for the CLI", '"or pass --semantic-precision JSON."'],
   ["CLI-only prose", '"Increase it on the CLI."'],
-  [
-    "a suggested CLI command",
-    `"Retry, or use ${BRAND.cliCommand} decompile --resume."`,
-  ],
+  ["a suggested CLI command", '"Retry, or use rea decompile --resume."'],
   ["a backticked CLI command", "`Run \\`rea inspect-plist <path>\\` first.`"],
   ["a flag spelled in a binding", 'cliFlag: "--max-heap-mb"'],
   ["a flag spelled as a message", 'userMessage: "--path is required"'],
@@ -65,13 +61,10 @@ it.each(["doctor", "setup", "environment-serve"])(
 );
 
 it.each([
-  [
-    "a parenthesized host-only command",
-    `"Retry (CLI: \`${BRAND.cliCommand} setup --json\`)."`,
-  ],
+  ["a parenthesized host-only command", '"Retry (CLI: `rea setup --json`)."'],
   [
     "a parenthesized host-only command with an option",
-    `"(CLI: ${BRAND.cliCommand} doctor --provider ghidra)"`,
+    '"(CLI: rea doctor --provider ghidra)"',
   ],
 ])("keeps %s", (_name, content) => {
   expect(cliTextOutsideCliCount(content)).toBe(0);
@@ -80,19 +73,19 @@ it.each([
 it.each([
   [
     "another option beside a host-only command",
-    `"(CLI: --max-heap-mb, or \`${BRAND.cliCommand} doctor\`)"`,
+    '"(CLI: --max-heap-mb, or `rea doctor`)"',
   ],
   [
     "another command beside a host-only command",
-    `"(CLI: \`${BRAND.cliCommand} doctor\`, then \`rea function\`)"`,
+    '"(CLI: `rea doctor`, then `rea function`)"',
   ],
   [
     "an unquoted command between host-only commands",
-    `"(CLI: ${BRAND.cliCommand} doctor, then rea function, then ${BRAND.cliCommand} setup)"`,
+    '"(CLI: rea doctor, then rea function, then rea setup)"',
   ],
   [
     "an unquoted command right after a host-only command's arguments",
-    `"(CLI: ${BRAND.cliCommand} doctor --json rea function)"`,
+    '"(CLI: rea doctor --json rea function)"',
   ],
 ])("still counts %s", (_name, content) => {
   expect(cliTextOutsideCliCount(content)).toBeGreaterThan(0);

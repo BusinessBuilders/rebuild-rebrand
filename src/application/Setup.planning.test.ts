@@ -148,7 +148,7 @@ describe("selected skill admission", () => {
             "/fixture/home",
             ".agents",
             "skills",
-            `${BRAND.skillName}`,
+            BRAND.skillName,
           ),
         },
       ]);
@@ -239,7 +239,7 @@ describe("skill plan destinations", () => {
         .filter(({ kind }) => kind === "install_skill")
         .map(({ target }) => target),
     ).toEqual([
-      posix.join("/fixture/home", ".claude", "skills", `${BRAND.skillName}`),
+      posix.join("/fixture/home", ".claude", "skills", BRAND.skillName),
     ]);
   });
 
@@ -301,8 +301,8 @@ describe("skill plan destinations", () => {
         .filter(({ kind }) => kind === "install_skill")
         .map(({ target }) => target),
     ).toEqual([
-      posix.join("/fixture/home", ".agents", "skills", `${BRAND.skillName}`),
-      posix.join("/fixture/home", ".claude", "skills", `${BRAND.skillName}`),
+      posix.join("/fixture/home", ".agents", "skills", BRAND.skillName),
+      posix.join("/fixture/home", ".claude", "skills", BRAND.skillName),
     ]);
   });
 });
@@ -687,7 +687,7 @@ describe("setup workflow lifecycle and provider planning", () => {
         client: "codex",
         config_path: "/codex.toml",
         command_identity: "owned",
-        command: ["rea", "mcp"],
+        command: [BRAND.cliCommand, "mcp"],
         state: "aligned",
         remediation: null,
       },
@@ -706,12 +706,12 @@ describe("setup workflow lifecycle and provider planning", () => {
       },
       {
         actionId: "install_skill",
-        label: `${BRAND.shortName} reverse-engineering skill`,
+        label: `${BRAND.shortName} analysis skill`,
         state: "started",
       },
       {
         actionId: "install_skill",
-        label: `${BRAND.shortName} reverse-engineering skill`,
+        label: `${BRAND.shortName} analysis skill`,
         state: "completed",
       },
     ]);

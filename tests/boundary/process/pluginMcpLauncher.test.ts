@@ -23,7 +23,7 @@ const pluginFixture = async (runtime: string) => {
   await writeFile(
     join(root, "package.json"),
     JSON.stringify({
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       version: "6.8.0",
       type: "module",
     }),
@@ -182,7 +182,7 @@ processTest(
       '["-l","a b"]',
     ]);
     expect(result.exitCode, result.stderr).toBe(0);
-    const { env } = JSON.parse(result.stdout).mcpServers.rea;
+    const { env } = JSON.parse(result.stdout).mcpServers[BRAND.mcpServerKey];
     expect(env.HOPPER_TARGET_KIND).toBe("database");
     expect(JSON.parse(env.HOPPER_LOADER_ARGS_JSON)).toEqual(["-l", "a b"]);
   },

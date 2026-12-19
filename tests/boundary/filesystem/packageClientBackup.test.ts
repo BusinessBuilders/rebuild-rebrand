@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import { assertClientConfig } from "../../../scripts/verify-package-setup.mjs";
 import { terminalModesRestored } from "../../../scripts/lib/verify-setup-terminal.mjs";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const cli = resolve("scripts/rea.mjs");
 
@@ -29,7 +30,9 @@ it("compares backup bytes even when invalid UTF-8 decodes to the same text", asy
   const original = Buffer.from('{"existing":true,"note":"\uFFFD"}\n');
   const configured = JSON.stringify({
     existing: true,
-    mcpServers: { rea: { command: process.execPath, args: [cli, "mcp"] } },
+    mcpServers: {
+      [BRAND.mcpServerKey]: { command: process.execPath, args: [cli, "mcp"] },
+    },
   });
   const changed = Buffer.concat([
     Buffer.from('{"existing":true,"note":"'),

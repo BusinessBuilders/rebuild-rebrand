@@ -45,7 +45,7 @@ it.each(["codebuddy", "workbuddy"] as const)(
 
     const source = `${JSON.stringify({
       mcpServers: {
-        rea: {
+        [PRODUCT_IDENTITY.mcpServerKey]: {
           command: command[0],
           args: command.slice(1),
           caller_native_policy: { selected: true },

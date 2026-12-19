@@ -341,7 +341,7 @@ describe("DeepSeek Harness registration identity", () => {
             id: "rea-mcp",
             name: "@deepseek-ai/dsh-mcp-client",
             config: {
-              serverName: "rea",
+              serverName: BRAND.mcpServerKey,
               transport: "stdio",
               command: command[0],
               args: command.slice(1),
@@ -1755,7 +1755,7 @@ const canonicalEntry = () => ({
   id: "rea-mcp",
   name: "@deepseek-ai/dsh-mcp-client",
   config: {
-    serverName: "rea",
+    serverName: BRAND.mcpServerKey as string,
     transport: "stdio",
     command: command[0],
     args: command.slice(1),
@@ -2482,7 +2482,7 @@ ${row("second-launcher")}`,
       { insert: [{ id: "user-a", name: "plugin-a" }] },
       {
         id: "rea-mcp",
-        config: { serverName: "rea" },
+        config: { serverName: BRAND.mcpServerKey },
         insert: [canonicalEntry()],
       },
     ]);

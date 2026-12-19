@@ -5,6 +5,7 @@ import { expect } from "vitest";
 import { parseDshCordisDocument } from "../../../src/application/DshCordisPatch.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 cliTest.for(["codex", "cursor"] as const)(
   "plans, preserves and reverses an explicit catalog selection for %s",
@@ -47,8 +48,8 @@ cliTest.for(["codex", "cursor"] as const)(
       client === "codex" ? parseToml(text) : JSON.parse(text);
     const setting =
       client === "codex"
-        ? "mcp_servers.rea.env.REA_MCP_TOOL_CATALOG_PROFILE"
-        : "mcpServers.rea.env.REA_MCP_TOOL_CATALOG_PROFILE";
+        ? `mcp_servers.${BRAND.mcpServerKey}.env.REA_MCP_TOOL_CATALOG_PROFILE`
+        : `mcpServers.${BRAND.mcpServerKey}.env.REA_MCP_TOOL_CATALOG_PROFILE`;
     const backup = `${config}.rea.backup`;
     const planned = await setup("--dry-run", "hot-cold");
     expect(planned.exitCode, planned.stderr).toBe(0);
@@ -121,8 +122,8 @@ cliTest.for(["codex", "cursor"] as const)(
     const parsed = client === "codex" ? parseToml(text) : JSON.parse(text);
     expect(parsed).not.toHaveProperty(
       client === "codex"
-        ? "mcp_servers.rea.env.REA_MCP_TOOL_CATALOG_PROFILE"
-        : "mcpServers.rea.env.REA_MCP_TOOL_CATALOG_PROFILE",
+        ? `mcp_servers.${BRAND.mcpServerKey}.env.REA_MCP_TOOL_CATALOG_PROFILE`
+        : `mcpServers.${BRAND.mcpServerKey}.env.REA_MCP_TOOL_CATALOG_PROFILE`,
     );
   },
 );
@@ -162,7 +163,8 @@ cliTest(
     const upfront = await setup("--yes");
     expect(upfront.exitCode, upfront.stderr).toBe(0);
     const initial = await read();
-    const registration = parseDshCordisDocument(initial).servers.rea;
+    const registration =
+      parseDshCordisDocument(initial).servers[BRAND.mcpServerKey];
     expect(registration).toMatchObject({ transport: "stdio" });
     expect(registration).not.toHaveProperty(setting);
     expect(initial).toContain(original);
@@ -183,10 +185,9 @@ cliTest(
     const optedIn = await setup("--yes", "hot-cold");
     expect(optedIn.exitCode, optedIn.stderr).toBe(0);
     const saved = await read();
-    expect(parseDshCordisDocument(saved).servers.rea).toHaveProperty(
-      setting,
-      "hot-cold",
-    );
+    expect(
+      parseDshCordisDocument(saved).servers[BRAND.mcpServerKey],
+    ).toHaveProperty(setting, "hot-cold");
     const repeated = await setup("--yes");
     expect(repeated.exitCode, repeated.stderr).toBe(0);
     expect(repeated.json).toMatchObject({ appliedActions: [] });
@@ -195,10 +196,9 @@ cliTest(
     const restored = await setup("--yes", "full");
     expect(restored.exitCode, restored.stderr).toBe(0);
     const full = await read();
-    expect(parseDshCordisDocument(full).servers.rea).toHaveProperty(
-      setting,
-      "full",
-    );
+    expect(
+      parseDshCordisDocument(full).servers[BRAND.mcpServerKey],
+    ).toHaveProperty(setting, "full");
     expect(full).toContain(original);
   },
 );

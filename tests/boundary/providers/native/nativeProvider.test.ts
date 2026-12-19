@@ -59,6 +59,7 @@ import {
 } from "../../../fixtures/nativeCommands.js";
 import { releaseOwnedCleanup } from "../../../support/cleanupRelease.js";
 import { NATIVE_COMMAND_OUTPUT_BUDGET_BYTES } from "../../../../src/domain/native/nativeCommandOutput.js";
+import { BRAND } from "../../../../src/generatedBrand.js";
 
 const writeFixturePlist = async (path: string): Promise<void> => {
   await writeFile(path, build(JSON.parse(await fixture("plist.json"))));
@@ -1655,7 +1656,10 @@ describe("native signature repeated entitlement keys", () => {
     });
     expect(signature.value.limitations).toContainEqual(
       expect.stringMatching(
-        /^Entitlements: 1 dictionary\(ies\) declare a key more than once \("com\.apple\.security\.get-task-allow"\)\. REA kept the last value for each key; 1 earlier value\(s\) are not reported/u,
+        new RegExp(
+          String.raw`^Entitlements: 1 dictionary\(ies\) declare a key more than once \("com\.apple\.security\.get-task-allow"\)\. ${BRAND.shortName} kept the last value for each key; 1 earlier value\(s\) are not reported`,
+          "u",
+        ),
       ),
     );
   });

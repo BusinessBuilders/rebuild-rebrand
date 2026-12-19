@@ -19,20 +19,24 @@ import {
 import { BRAND } from "../generatedBrand.js";
 
 const editReaRegistration = (source: string, value: unknown): string =>
-  editHermesConfigurationYaml(source, ["mcp_servers", "rea"], value);
+  editHermesConfigurationYaml(
+    source,
+    ["mcp_servers", BRAND.mcpServerKey],
+    value,
+  );
 
 it("uses the first inherited mapping when creating an override", () => {
   const source =
     "first: &first\n  mcp_servers:\n    one: {command: first}\nsecond: &second\n  mcp_servers:\n    two: {command: second}\n<<: [*first, *second]\n";
   const updated = editReaRegistration(source, {
-    command: "rea",
+    command: BRAND.cliCommand,
   });
   const parsed = parseHermesConfigurationYaml(updated) as {
     mcp_servers: Record<string, unknown>;
   };
   expect(parsed.mcp_servers).toEqual({
     one: { command: "first" },
-    rea: { command: "rea" },
+    [BRAND.mcpServerKey]: { command: BRAND.cliCommand },
   });
   expect(
     parseHermesConfigurationYaml(
@@ -48,38 +52,41 @@ it("refuses an inherited override when an existing anchor name is shadowed", () 
     "shared: &shared\n  mcp_servers: &table\n    other: {command: first}\nshadow: &table {other: {command: second}}\n<<: *shared\n";
   expect(() =>
     editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
     }),
   ).toThrow(/anchor is shadowed/);
 });
 
 it("retains inherited YAML settings when updating a registration", () => {
-  const source =
-    "defaults: &defaults\n  enabled: false\nmcp_servers:\n  rea:\n    <<: *defaults\n    command: old\n";
+  const source = `defaults: &defaults\n  enabled: false\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    <<: *defaults\n    command: old\n`;
   const parsed = parseHermesConfigurationYaml(source) as {
-    mcp_servers: { rea: Record<string, unknown> };
+    mcp_servers: Record<string, Record<string, unknown>>;
   };
   const updated = editReaRegistration(source, {
-    ...parsed.mcp_servers.rea,
-    command: "rea",
+    ...parsed.mcp_servers[BRAND.mcpServerKey],
+    command: BRAND.cliCommand,
   });
   expect(updated).toContain("<<: *defaults");
   const changedDefault = updated.replace("enabled: false", "enabled: true");
   expect(parseHermesConfigurationYaml(changedDefault)).toMatchObject({
-    mcp_servers: { rea: { command: "rea", enabled: true } },
+    mcp_servers: {
+      [BRAND.mcpServerKey]: { command: BRAND.cliCommand, enabled: true },
+    },
   });
   const overridden = editReaRegistration(source, {
-    ...parsed.mcp_servers.rea,
-    command: "rea",
+    ...parsed.mcp_servers[BRAND.mcpServerKey],
+    command: BRAND.cliCommand,
     enabled: true,
   });
   expect(overridden).toContain("<<: *defaults");
   expect(parseHermesConfigurationYaml(overridden)).toMatchObject({
-    mcp_servers: { rea: { command: "rea", enabled: true } },
+    mcp_servers: {
+      [BRAND.mcpServerKey]: { command: BRAND.cliCommand, enabled: true },
+    },
   });
   expect(() =>
     editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
     }),
   ).toThrow(/Cannot remove inherited YAML setting/);
 });
@@ -94,7 +101,11 @@ it("preserves annotations on changed registration mappings and scalar fields", (
   });
   expect(parseHermesConfigurationYaml(updated)).toEqual({
     mcp_servers: {
-      rea: { command: "new", env: { MODE: "new" }, args: ["new"] },
+      [BRAND.mcpServerKey]: {
+        command: "new",
+        env: { MODE: "new" },
+        args: ["new"],
+      },
     },
   });
   for (const comment of [
@@ -109,15 +120,14 @@ it("preserves annotations on changed registration mappings and scalar fields", (
 });
 
 it("refreshes an anchored entry without changing another server's resolved value", () => {
-  const source =
-    "mcp_servers:\n  rea: &server\n    command: old\n    enabled: false\n  other: *server # Independent server\n";
+  const source = `mcp_servers:\n  ${BRAND.mcpServerKey}: &server\n    command: old\n    enabled: false\n  other: *server # Independent server\n`;
   const updated = editReaRegistration(source, {
-    command: "rea",
+    command: BRAND.cliCommand,
     enabled: true,
   });
   expect(parseHermesConfigurationYaml(updated)).toEqual({
     mcp_servers: {
-      rea: { command: "rea", enabled: true },
+      [BRAND.mcpServerKey]: { command: BRAND.cliCommand, enabled: true },
       other: { command: "old", enabled: false },
     },
   });
@@ -125,8 +135,7 @@ it("refreshes an anchored entry without changing another server's resolved value
 });
 
 it("keeps comments once when an updated anchored entry has a surviving consumer", () => {
-  const source =
-    "mcp_servers:\n  rea: &server # registration note\n    # command key note\n    command: old # command note\n    enabled: true # enabled note\n    env: # environment note\n      MODE: old # mode note\n  other: *server\n";
+  const source = `mcp_servers:\n  ${BRAND.mcpServerKey}: &server # registration note\n    # command key note\n    command: old # command note\n    enabled: true # enabled note\n    env: # environment note\n      MODE: old # mode note\n  other: *server\n`;
   const updated = editReaRegistration(source, {
     command: "new",
     enabled: true,
@@ -134,7 +143,11 @@ it("keeps comments once when an updated anchored entry has a surviving consumer"
   });
   expect(parseHermesConfigurationYaml(updated)).toEqual({
     mcp_servers: {
-      rea: { command: "new", enabled: true, env: { MODE: "new" } },
+      [BRAND.mcpServerKey]: {
+        command: "new",
+        enabled: true,
+        env: { MODE: "new" },
+      },
       other: { command: "old", enabled: true, env: { MODE: "old" } },
     },
   });
@@ -151,19 +164,19 @@ it("keeps comments once when an updated anchored entry has a surviving consumer"
 
 describe("Hermes surviving anchor definitions", () => {
   it.each([
-    [false, { command: "rea" }],
+    [false, { command: BRAND.cliCommand }],
     [true, undefined],
   ] as const)(
     "retains the original shared target with a later redefinition=%s",
     (shadowed, entry) => {
       const source =
-        "defaults: &settings {MODE: 'off'}\nmcp_servers:\n  rea: &server\n    command: old\n    env: *settings\n" +
+        `defaults: &settings {MODE: 'off'}\nmcp_servers:\n  ${BRAND.mcpServerKey}: &server\n    command: old\n    env: *settings\n` +
         (shadowed ? "later: &settings {MODE: 'later'}\n" : "") +
         "observer: *server\npeer: *settings\n";
       const result = parse(editReaRegistration(source, entry));
       expect(result.defaults).toEqual({ MODE: "off" });
       expect(result.mcp_servers).toEqual(
-        entry === undefined ? {} : { rea: entry },
+        entry === undefined ? {} : { [BRAND.mcpServerKey]: entry },
       );
       expect(result.observer).toEqual({ command: "old", env: { MODE: "off" } });
       expect(result.observer.env).toBe(result.defaults);
@@ -181,23 +194,22 @@ describe("Hermes surviving anchor definitions", () => {
   ])(
     "still refuses a surviving %s dependency that cannot be retained",
     (reference, refusal) => {
-      const source = `defaults: &settings {dependency: *${reference}}\nmcp_servers:\n  rea: &server {env: *settings}\nobserver: *server\n`;
+      const source = `defaults: &settings {dependency: *${reference}}\nmcp_servers:\n  ${BRAND.mcpServerKey}: &server {env: *settings}\nobserver: *server\n`;
       expect(() => editReaRegistration(source, undefined)).toThrow(refusal);
     },
   );
 });
 
 describe("Hermes copied anchor comments", () => {
-  it.each([undefined, { command: "rea" }])(
+  it.each([undefined, { command: BRAND.cliCommand }])(
     "combines definition and consumer comments without copying shared definitions twice when writing %j",
     (entry) => {
-      const source =
-        "mcp_servers:\n  rea:\n    # Definition leading note\n    &server {command: old} # Definition trailing note\n  other:\n    # Consumer leading note\n    *server # Consumer trailing note\nobserver: *server # Later consumer note\n";
+      const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    # Definition leading note\n    &server {command: old} # Definition trailing note\n  other:\n    # Consumer leading note\n    *server # Consumer trailing note\nobserver: *server # Later consumer note\n`;
       const updated = editReaRegistration(source, entry);
       const result = parse(updated);
       expect(result).toEqual({
         mcp_servers: {
-          ...(entry === undefined ? {} : { rea: entry }),
+          ...(entry === undefined ? {} : { [BRAND.mcpServerKey]: entry }),
           other: { command: "old" },
         },
         observer: { command: "old" },
@@ -216,14 +228,14 @@ describe("Hermes copied anchor comments", () => {
 });
 
 describe("Hermes anchored-entry consumers", () => {
-  it.each([undefined, { command: "rea" }])(
+  it.each([undefined, { command: BRAND.cliCommand }])(
     "preserves an anchored registration key when writing %j",
     (entry) => {
       const source =
         "mcp_servers:\n  &server_name rea: {command: old}\nobserver: *server_name # Keep registration name\n";
       const updated = editReaRegistration(source, entry);
       expect(parseHermesConfigurationYaml(updated)).toEqual({
-        mcp_servers: entry === undefined ? {} : { rea: entry },
+        mcp_servers: entry === undefined ? {} : { [BRAND.mcpServerKey]: entry },
         observer: "rea",
       });
       expect(updated).toContain("# Keep registration name");
@@ -247,33 +259,31 @@ describe("Hermes anchored-entry consumers", () => {
     });
   });
 
-  it.each([undefined, { command: "rea" }])(
+  it.each([undefined, { command: BRAND.cliCommand }])(
     "preserves references to an anchored child when writing %j",
     (entry) => {
-      const source =
-        "mcp_servers:\n  rea:\n    command: old\n    env: &settings\n      MODE: 'off'\n  other:\n    command: other\n    env: *settings\n";
+      const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: old\n    env: &settings\n      MODE: 'off'\n  other:\n    command: other\n    env: *settings\n`;
       const result = parseHermesConfigurationYaml(
         editReaRegistration(source, entry),
       );
       expect(result).toEqual({
         mcp_servers: {
-          ...(entry === undefined ? {} : { rea: entry }),
+          ...(entry === undefined ? {} : { [BRAND.mcpServerKey]: entry }),
           other: { command: "other", env: { MODE: "off" } },
         },
       });
     },
   );
 
-  it.each([undefined, { command: "rea" }])(
+  it.each([undefined, { command: BRAND.cliCommand }])(
     "retains nested alias comments when writing %j",
     (entry) => {
-      const source =
-        "defaults: &settings {MODE: 'old'}\nmcp_servers:\n  rea: &entry\n    command: old\n    env:\n      # Keep nested leading comment\n      *settings # Keep nested reference comment\n  other: *entry # Keep external reference comment\n";
+      const source = `defaults: &settings {MODE: 'old'}\nmcp_servers:\n  ${BRAND.mcpServerKey}: &entry\n    command: old\n    env:\n      # Keep nested leading comment\n      *settings # Keep nested reference comment\n  other: *entry # Keep external reference comment\n`;
       const updated = editReaRegistration(source, entry);
       expect(parseHermesConfigurationYaml(updated)).toEqual({
         defaults: { MODE: "old" },
         mcp_servers: {
-          ...(entry === undefined ? {} : { rea: entry }),
+          ...(entry === undefined ? {} : { [BRAND.mcpServerKey]: entry }),
           other: { command: "old", env: { MODE: "old" } },
         },
       });
@@ -284,8 +294,7 @@ describe("Hermes anchored-entry consumers", () => {
   );
 
   it("changes only consumers of the removed definition when an anchor name repeats", () => {
-    const source =
-      "mcp_servers:\n  rea: &server {command: old}\n  other: *server\nlater: &server {command: later}\nobserver: *server\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}: &server {command: old}\n  other: *server\nlater: &server {command: later}\nobserver: *server\n`;
     expect(
       parseHermesConfigurationYaml(editReaRegistration(source, undefined)),
     ).toEqual({
@@ -301,7 +310,7 @@ describe("Hermes anchored-entry consumers", () => {
       const child = "child: *settings\n";
       const parent = "parent: *entry\n";
       const source =
-        "mcp_servers:\n  rea: &entry\n    command: old\n    env: &settings {MODE: 'off'}\n" +
+        `mcp_servers:\n  ${BRAND.mcpServerKey}: &entry\n    command: old\n    env: &settings {MODE: 'off'}\n` +
         (childFirst ? child + parent : parent + child);
       const result = parse(editReaRegistration(source, undefined));
       expect(result).toEqual({
@@ -315,7 +324,7 @@ describe("Hermes anchored-entry consumers", () => {
 
   it("retains one source copy for repeated consumers instead of expanding every alias", () => {
     const source =
-      "mcp_servers:\n  rea: &server {command: old}\nobservers:\n" +
+      `mcp_servers:\n  ${BRAND.mcpServerKey}: &server {command: old}\nobservers:\n` +
       "  - *server\n".repeat(50);
     const updated = editReaRegistration(source, undefined);
     expect(parseHermesConfigurationYaml(updated)).toEqual({
@@ -331,7 +340,7 @@ describe("Hermes anchored-entry consumers", () => {
   ])(
     "still refuses a copied %s dependency that cannot be retained",
     (reference, refusal) => {
-      const source = `mcp_servers:\n  rea: &server\n    command: old\n    dependency: *${reference}\nobserver: *server\n`;
+      const source = `mcp_servers:\n  ${BRAND.mcpServerKey}: &server\n    command: old\n    dependency: *${reference}\nobserver: *server\n`;
       expect(() => editReaRegistration(source, undefined)).toThrow(refusal);
     },
   );
@@ -345,7 +354,7 @@ it.each([
   (version, operation) => {
     const original =
       `${version === "1.2" ? "%YAML 1.2\n---\n" : ""}` +
-      "mcp_servers:\n  rea: &server\n    command: old-rea\n    args: [mcp]\n    env: &environment {MODE: 'on'}\n  other: *server # caller binding\nobserver: *server\nenvironment: *environment\n";
+      `mcp_servers:\n  ${BRAND.mcpServerKey}: &server\n    command: old-rea\n    args: [mcp]\n    env: &environment {MODE: 'on'}\n  other: *server # caller binding\nobserver: *server\nenvironment: *environment\n`;
     const before = parse(original, { version });
     const updated = editReaRegistration(
       original,
@@ -356,7 +365,7 @@ it.each([
     expect(parse(updated, { version })).toEqual({
       mcp_servers: {
         ...(operation === "refresh"
-          ? { rea: { command: "new-rea", args: ["mcp"] } }
+          ? { [BRAND.mcpServerKey]: { command: "new-rea", args: ["mcp"] } }
           : {}),
         other: before.mcp_servers.other,
       },
@@ -381,27 +390,27 @@ describe("Hermes YAML deletion", () => {
       [
         "an aliased table",
         "server_defaults: &servers\n  other:\n    command: other-server\n\nmcp_servers: *servers # Selected table\n",
-        ["mcp_servers", "rea"],
+        ["mcp_servers", BRAND.mcpServerKey],
       ],
       [
         "nested aliases",
         "defaults: &defaults\n  other: {command: other-server}\nservers: &servers\n  mcp_servers: *defaults\nclient: *servers\nobserver: *servers\n",
-        ["client", "mcp_servers", "rea"],
+        ["client", "mcp_servers", BRAND.mcpServerKey],
       ],
       [
         "shadowed anchors",
         "first: &server {command: original}\ndefaults: &servers\n  other: *server\nsecond: &server {command: replacement}\nmcp_servers: *servers\nobserver: *server\n",
-        ["mcp_servers", "rea"],
+        ["mcp_servers", BRAND.mcpServerKey],
       ],
       [
         "shared consumers",
         "defaults: &servers\n  other: &other {command: other-server}\nmcp_servers: *servers\nobserver: *servers\nother_observer: *other\n",
-        ["mcp_servers", "rea"],
+        ["mcp_servers", BRAND.mcpServerKey],
       ],
       [
         "an explicit flow table with CRLF",
         "# Keep formatting\r\nmcp_servers: {other: {command: other-server}}\r\n",
-        ["mcp_servers", "rea"],
+        ["mcp_servers", BRAND.mcpServerKey],
       ],
     ] as const) {
       it(`preserves YAML ${version} bytes when deleting an absent key from ${name}`, () => {
@@ -418,7 +427,7 @@ describe("Hermes YAML deletion", () => {
     ["unresolved", "missing"],
   ]) {
     it(`still refuses deletion through a table containing a ${name} alias`, () => {
-      const source = `defaults: &servers\n  rea: {command: rea}\n  other: *${reference}\nmcp_servers: *servers\n`;
+      const source = `defaults: &servers\n  ${BRAND.mcpServerKey}: {command: rea}\n  other: *${reference}\nmcp_servers: *servers\n`;
       expect(() => editReaRegistration(source, undefined)).toThrow(TypeError);
     });
   }
@@ -426,27 +435,29 @@ describe("Hermes YAML deletion", () => {
 
 describe("Hermes configuration YAML", () => {
   it("retains a quoted sequence element when replacing its registration", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: old\n    args:\n      - 'mcp'\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: old\n    args:\n      - 'mcp'\n`;
     expect(
       editReaRegistration(source, {
-        command: "rea",
+        command: BRAND.cliCommand,
         args: ["mcp"],
       }),
-    ).toBe(source.replace("command: old", "command: rea"));
+    ).toBe(source.replace("command: old", `command: ${BRAND.cliCommand}`));
   });
 
   it("retains explicit string tags on unchanged keys and values", () => {
-    const source =
-      "%YAML 1.2\n---\nmcp_servers:\n  rea:\n    command: old\n    env:\n      !!str ON: !!str off\n";
+    const source = `%YAML 1.2\n---\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: old\n    env:\n      !!str ON: !!str off\n`;
     const written = editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
       env: { ON: "off" },
     });
-    expect(written).toBe(source.replace("command: old", 'command: "rea"'));
+    expect(written).toBe(
+      source.replace("command: old", `command: "${BRAND.mcpServerKey}"`),
+    );
     expect(
       parse(written.slice("%YAML 1.2\n---\n".length), { version: "1.1" }),
-    ).toMatchObject({ mcp_servers: { rea: { env: { ON: "off" } } } });
+    ).toMatchObject({
+      mcp_servers: { [BRAND.mcpServerKey]: { env: { ON: "off" } } },
+    });
   });
 
   it("writes an edited number from its new value", () => {
@@ -568,10 +579,10 @@ describe("Hermes configuration YAML", () => {
 
   it("preserves YAML 1.1 strings on fresh files and honors directives on edits", () => {
     const created = stringifyHermesConfigurationYaml({
-      mcp_servers: { rea: { env: { PROFILE: "off" } } },
+      mcp_servers: { [BRAND.mcpServerKey]: { env: { PROFILE: "off" } } },
     });
     expect(parse(created, { version: "1.1" })).toMatchObject({
-      mcp_servers: { rea: { env: { PROFILE: "off" } } },
+      mcp_servers: { [BRAND.mcpServerKey]: { env: { PROFILE: "off" } } },
     });
 
     const original =
@@ -592,16 +603,18 @@ describe("Hermes configuration YAML", () => {
 });
 
 it("retains exact integer settings through a parsed Hermes launcher refresh", () => {
-  const source =
-    "mcp_servers:\n  rea:\n    command: old\n    identifier: 9007199254740993 # caller identifier\n    negative: -9007199254740993\n    safe: 9007199254740991\n    mode: 0600\n";
+  const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: old\n    identifier: 9007199254740993 # caller identifier\n    negative: -9007199254740993\n    safe: 9007199254740991\n    mode: 0600\n`;
   const parsed = expectResultValue(parseClientConfiguration(source, "hermes"));
-  const previous = parsed.servers.rea as Record<string, unknown>;
+  const previous = parsed.servers[BRAND.mcpServerKey] as Record<
+    string,
+    unknown
+  >;
   const result = serializeClientConfiguration(
     withClientServers(
       parsed,
       {
         ...parsed.servers,
-        rea: { ...previous, command: "rea" },
+        [BRAND.mcpServerKey]: { ...previous, command: BRAND.cliCommand },
       },
       HOST_PLATFORM.platform,
     ),
@@ -609,11 +622,13 @@ it("retains exact integer settings through a parsed Hermes launcher refresh", ()
     source,
   );
   if (!result.ok) throw new Error("Hermes edit was refused");
-  expect(result.value).toBe(source.replace("command: old", "command: rea"));
+  expect(result.value).toBe(
+    source.replace("command: old", `command: ${BRAND.cliCommand}`),
+  );
   expect(parse(result.value, { version: "1.1", intAsBigInt: true })).toEqual({
     mcp_servers: {
-      rea: {
-        command: "rea",
+      [BRAND.mcpServerKey]: {
+        command: BRAND.cliCommand,
         identifier: 9007199254740993n,
         negative: -9007199254740993n,
         safe: 9007199254740991n,
@@ -624,13 +639,12 @@ it("retains exact integer settings through a parsed Hermes launcher refresh", ()
 });
 
 it("keeps argument annotations with unique values and retains removed annotations on the list", () => {
-  const source =
-    "mcp_servers:\n  rea:\n    args:\n      - mcp # mcp note\n      - old # removed note\n      - dup # first duplicate\n      - dup # second duplicate\n";
+  const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    args:\n      - mcp # mcp note\n      - old # removed note\n      - dup # first duplicate\n      - dup # second duplicate\n`;
   const updated = editReaRegistration(source, {
     args: ["script", "mcp", "dup"],
   });
   expect(parseHermesConfigurationYaml(updated)).toEqual({
-    mcp_servers: { rea: { args: ["script", "mcp", "dup"] } },
+    mcp_servers: { [BRAND.mcpServerKey]: { args: ["script", "mcp", "dup"] } },
   });
   expect(updated).toMatch(/- mcp # mcp note/u);
   expect(updated).not.toMatch(/- script # mcp note/u);
@@ -645,8 +659,7 @@ it("keeps argument annotations with unique values and retains removed annotation
 
 describe("Hermes registration refresh around anchors and merges", () => {
   it("keeps an alias's value when an earlier same-name anchor would capture it", () => {
-    const source =
-      "defaults: &launcher /other/rea\nmcp_servers:\n  rea:\n    command: &launcher /old/rea\n    env: {REA_LAUNCHER: *launcher}\n";
+    const source = `defaults: &launcher /other/rea\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: &launcher /old/rea\n    env: {REA_LAUNCHER: *launcher}\n`;
     const out = editReaRegistration(source, {
       command: "/new/rea",
       env: { REA_LAUNCHER: "/old/rea" },
@@ -654,27 +667,30 @@ describe("Hermes registration refresh around anchors and merges", () => {
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
       defaults: "/other/rea",
       mcp_servers: {
-        rea: { command: "/new/rea", env: { REA_LAUNCHER: "/old/rea" } },
+        [BRAND.mcpServerKey]: {
+          command: "/new/rea",
+          env: { REA_LAUNCHER: "/old/rea" },
+        },
       },
     });
   });
 
   it("keeps the comment on an alias the refresh materializes", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: &launcher /old/rea\n    env:\n      REA_LAUNCHER: *launcher # explanation\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: &launcher /old/rea\n    env:\n      REA_LAUNCHER: *launcher # explanation\n`;
     const out = editReaRegistration(source, {
       command: "/new/rea",
       env: { REA_LAUNCHER: "/old/rea" },
     });
     expect(out).toContain("# explanation");
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
-      mcp_servers: { rea: { env: { REA_LAUNCHER: "/old/rea" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { env: { REA_LAUNCHER: "/old/rea" } },
+      },
     });
   });
 
   it("keeps an alias to a sibling anchor that survives the refresh", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: old\n    setting: &setting keep\n    metadata: {nested: *setting}\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: old\n    setting: &setting keep\n    metadata: {nested: *setting}\n`;
     const out = editReaRegistration(source, {
       command: "new",
       setting: "keep",
@@ -686,91 +702,96 @@ describe("Hermes registration refresh around anchors and merges", () => {
         out.replace("&setting keep", "&setting changed"),
       ),
     ).toMatchObject({
-      mcp_servers: { rea: { metadata: { nested: "changed" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { metadata: { nested: "changed" } },
+      },
     });
   });
 });
 
 describe("Hermes registration refresh through inherited merges", () => {
   it("refuses to drop locally overridden settings that its merge would restore", () => {
-    const source =
-      "remote: &remote\n  url: https://example.invalid\n  transport: sse\nmcp_servers:\n  rea:\n    <<: *remote\n    url: https://local.invalid\n    transport: sse\n";
+    const source = `remote: &remote\n  url: https://example.invalid\n  transport: sse\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    <<: *remote\n    url: https://local.invalid\n    transport: sse\n`;
     expect(() =>
       editReaRegistration(source, {
-        command: "rea",
+        command: BRAND.cliCommand,
         args: ["mcp"],
       }),
     ).toThrow(/Cannot remove inherited YAML setting/);
   });
 
   it("replaces an inherited remote registration without its remote selectors", () => {
-    const source =
-      "shared: &shared\n  rea: {url: https://example.invalid, transport: sse}\nmcp_servers:\n  <<: *shared\n";
+    const source = `shared: &shared\n  ${BRAND.mcpServerKey}: {url: https://example.invalid, transport: sse}\nmcp_servers:\n  <<: *shared\n`;
     const out = editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
       args: ["mcp"],
     });
     const parsed = parseHermesConfigurationYaml(out) as {
-      mcp_servers: { rea: Record<string, unknown> };
+      mcp_servers: Record<string, Record<string, unknown>>;
     };
-    expect(parsed.mcp_servers.rea).toEqual({ command: "rea", args: ["mcp"] });
+    expect(parsed.mcp_servers[BRAND.mcpServerKey]).toEqual({
+      command: BRAND.cliCommand,
+      args: ["mcp"],
+    });
   });
 
   it("refuses to edit a field whose aliased and plain keys name the same setting", () => {
-    const source =
-      "field: &field env\nmcp_servers:\n  rea:\n    command: rea\n    *field : {A: first}\n    env: {A: second}\n";
+    const source = `field: &field env\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: ${BRAND.cliCommand}\n    *field : {A: first}\n    env: {A: second}\n`;
     expect(() =>
       editReaRegistration(source, {
-        command: "rea",
+        command: BRAND.cliCommand,
         env: { A: "third" },
       }),
     ).toThrow(/env/);
   });
 
   it("edits a field whose key is an alias to a shared string, keeping the alias", () => {
-    const source =
-      "field: &field env\nmcp_servers:\n  rea:\n    command: rea\n    *field : {A: '1'}\n";
+    const source = `field: &field env\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: ${BRAND.cliCommand}\n    *field : {A: '1'}\n`;
     const out = editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
       env: { A: "2" },
     });
     expect(out).toContain("*field");
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
       field: "env",
-      mcp_servers: { rea: { command: "rea", env: { A: "2" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { command: BRAND.cliCommand, env: { A: "2" } },
+      },
     });
   });
 
   it("writes a plain key when an aliased key's anchor is rebuilt by the same edit", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: &field env\n    *field : {A: '1'}\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: &field env\n    *field : {A: '1'}\n`;
     const out = editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
       env: { A: "2" },
     });
     expect(out).not.toContain("*field");
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
-      mcp_servers: { rea: { command: "rea", env: { A: "2" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { command: BRAND.cliCommand, env: { A: "2" } },
+      },
     });
   });
 
   it("materializes an alias whose sibling anchor the refresh replaces", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: &launcher /old/rea\n    env: {REA_LAUNCHER: *launcher}\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: &launcher /old/rea\n    env: {REA_LAUNCHER: *launcher}\n`;
     const out = editReaRegistration(source, {
       command: "/new/rea",
       env: { REA_LAUNCHER: "/old/rea" },
     });
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
       mcp_servers: {
-        rea: { command: "/new/rea", env: { REA_LAUNCHER: "/old/rea" } },
+        [BRAND.mcpServerKey]: {
+          command: "/new/rea",
+          env: { REA_LAUNCHER: "/old/rea" },
+        },
       },
     });
   });
 
   it("materializes an alias to an anchor moved to an outside consumer", () => {
-    const source =
-      "mcp_servers:\n  rea:\n    command: rea\n    setting: &setting keep\n    metadata: {nested: *setting}\nobserver: *setting\n";
+    const source = `mcp_servers:\n  ${BRAND.mcpServerKey}:\n    command: ${BRAND.cliCommand}\n    setting: &setting keep\n    metadata: {nested: *setting}\nobserver: *setting\n`;
     const out = editReaRegistration(source, {
       command: "rea2",
       setting: "changed",
@@ -779,14 +800,16 @@ describe("Hermes registration refresh through inherited merges", () => {
     expect(parseHermesConfigurationYaml(out)).toMatchObject({
       observer: "keep",
       mcp_servers: {
-        rea: { setting: "changed", metadata: { nested: "keep" } },
+        [BRAND.mcpServerKey]: {
+          setting: "changed",
+          metadata: { nested: "keep" },
+        },
       },
     });
   });
 
   it("keeps an inherited stdio transport through a launcher refresh", () => {
-    const source =
-      "defaults: &defaults\n  transport: stdio\n  command: rea\n  args: [mcp]\nmcp_servers:\n  rea:\n    <<: *defaults\n";
+    const source = `defaults: &defaults\n  transport: stdio\n  command: ${BRAND.cliCommand}\n  args: [mcp]\nmcp_servers:\n  ${BRAND.mcpServerKey}:\n    <<: *defaults\n`;
     const client = supportedClients(
       "/home/rea-test",
       HOST_PLATFORM.platform,
@@ -797,9 +820,9 @@ describe("Hermes registration refresh through inherited merges", () => {
     const registration = refreshClientRegistration(
       client,
       "hermes",
-      ["rea", "mcp"],
+      [BRAND.cliCommand, "mcp"],
       { A: "1" },
-      effectiveClientServer(parsed, "rea"),
+      effectiveClientServer(parsed, BRAND.mcpServerKey),
       {
         analysisProvider: "auto",
         ghidraStartupTimeoutMs: 1,
@@ -810,7 +833,7 @@ describe("Hermes registration refresh through inherited merges", () => {
     const written = serializeClientConfiguration(
       withClientServers(
         parsed,
-        { ...parsed.servers, rea: registration.value },
+        { ...parsed.servers, [BRAND.mcpServerKey]: registration.value },
         HOST_PLATFORM.platform,
       ),
       "hermes",
@@ -820,22 +843,27 @@ describe("Hermes registration refresh through inherited merges", () => {
     expect(written.value).toContain("<<: *defaults");
     expect(parseHermesConfigurationYaml(written.value)).toMatchObject({
       mcp_servers: {
-        rea: { transport: "stdio", command: "rea", env: { A: "1" } },
+        [BRAND.mcpServerKey]: {
+          transport: "stdio",
+          command: BRAND.cliCommand,
+          env: { A: "1" },
+        },
       },
     });
   });
 
   it("overrides an inherited registration with only its changed fields", () => {
-    const source =
-      "shared: &shared\n  rea: {command: rea, metadata: {marker: old}}\nmcp_servers:\n  <<: *shared\n";
+    const source = `shared: &shared\n  ${BRAND.mcpServerKey}: {command: rea, metadata: {marker: old}}\nmcp_servers:\n  <<: *shared\n`;
     const out = editReaRegistration(source, {
-      command: "rea",
+      command: BRAND.cliCommand,
       metadata: { marker: "old" },
       env: { A: "1" },
     });
     const changed = out.replace("marker: old", "marker: new");
     expect(parseHermesConfigurationYaml(changed)).toMatchObject({
-      mcp_servers: { rea: { metadata: { marker: "new" }, env: { A: "1" } } },
+      mcp_servers: {
+        [BRAND.mcpServerKey]: { metadata: { marker: "new" }, env: { A: "1" } },
+      },
     });
   });
 });

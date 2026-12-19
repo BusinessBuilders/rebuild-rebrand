@@ -135,7 +135,7 @@ it("compares a caller selection as setup spells it", async () => {
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "/current/rea",
           args: ["mcp"],
           env: {
@@ -210,7 +210,7 @@ it.each([
       join(directory, "claude_desktop_config.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "/current/rea",
             args: ["mcp"],
             ...(env === undefined ? {} : { env }),
@@ -237,7 +237,7 @@ it("does not read Hopper records for clients that keep TCC responsibility", asyn
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: "/current/rea",
           args: ["mcp"],
           env: { HOPPER_LAUNCHER_PATH: "/private/custom/hopper" },

@@ -84,9 +84,9 @@ const actions = [
   {
     id: "install_skill",
     kind: "install_skill",
-    label: `${BRAND.shortName} reverse-engineering skill`,
+    label: `${BRAND.shortName} analysis skill`,
     target: "/isolated/.agents/skills/reverse-engineering/SKILL.md",
-    detail: "Install the bundled reverse-engineering skill.",
+    detail: "Install the bundled analysis skill.",
     external: false,
     operation: "install",
   },
@@ -577,14 +577,14 @@ cliTest.skipIf(process.platform === "win32")(
       'approval_policy = "on-request"',
       'sandbox_mode = "read-only"',
       "",
-      "[mcp_servers.rea]",
+      `[mcp_servers.${BRAND.mcpServerKey}]`,
       `command = ${JSON.stringify(process.execPath)}`,
       `args = ${JSON.stringify([alias, "mcp"])}`,
       "startup_timeout_sec = 0",
       "tool_timeout_sec = 900",
       'default_tools_approval_mode = "prompt"',
       "",
-      "[mcp_servers.rea.tools.open_binary]",
+      `[mcp_servers.${BRAND.mcpServerKey}.tools.open_binary]`,
       'approval_mode = "approve"',
       "output_token_limit = 2048",
       "",
@@ -635,7 +635,7 @@ cliTest.skipIf(process.platform === "win32")(
       approval_policy: "on-request",
       sandbox_mode: "read-only",
       mcp_servers: {
-        rea: {
+        [BRAND.mcpServerKey]: {
           command: process.execPath,
           args: [alias, "mcp"],
           startup_timeout_sec: 30,
@@ -1075,7 +1075,7 @@ describe("interactive setup completion", () => {
       },
     );
     expect(windows.stderr).toContain(
-      "To look inside programs such as .exe files, add Ghidra, a free tool that turns compiled programs into readable code: rea.tools/get-started/#ghidra. You can ask your agent to set it up.",
+      `To look inside programs such as .exe files, add Ghidra, a free tool that turns compiled programs into readable code: ${BRAND.websiteUrl}/get-started/#ghidra. You can ask your agent to set it up.`,
     );
     expect(windows.stderr).not.toContain("Hopper");
 
@@ -1090,7 +1090,7 @@ describe("interactive setup completion", () => {
       },
     );
     expect(mac.stderr).toContain(
-      `add Hopper (its free demo mode works with ${BRAND.shortName}) or Ghidra: rea.tools/get-started/#native.`,
+      `add Hopper (its free demo mode works with ${BRAND.shortName}) or Ghidra: ${BRAND.websiteUrl}/get-started/#native.`,
     );
 
     const ready = await renderReady(
@@ -1103,7 +1103,7 @@ describe("interactive setup completion", () => {
         offerHopper: false,
       },
     );
-    expect(ready.stderr).not.toContain("rea.tools/get-started");
+    expect(ready.stderr).not.toContain(`${BRAND.websiteUrl}/get-started`);
   });
 
   it("tells a person to open an agent that was already connected", async () => {

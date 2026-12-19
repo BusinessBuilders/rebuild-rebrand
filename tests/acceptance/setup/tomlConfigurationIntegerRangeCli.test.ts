@@ -32,7 +32,7 @@ cliTest(
     expect(await readFile(`${config}.rea.backup`, "utf8")).toBe(original);
     const configured = await readFile(config, "utf8");
     expect(configured.startsWith(original)).toBe(true);
-    expect(configured).toContain("[mcp_servers.rea]");
+    expect(configured).toContain(`[mcp_servers.${BRAND.mcpServerKey}]`);
 
     await setup.expectNoNewActions();
     expect(await readFile(config, "utf8")).toBe(configured);

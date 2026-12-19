@@ -50,7 +50,7 @@ describe("Qoder configuration paths", () => {
       skillDestinations("/home/a", ["qoder"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([join("/home/a", ".qoder", "skills", `${BRAND.skillName}`)]);
+    ).toEqual([join("/home/a", ".qoder", "skills", BRAND.skillName)]);
     expect(
       skillDestinations(
         "/home/a",
@@ -60,7 +60,7 @@ describe("Qoder configuration paths", () => {
         },
         process.platform,
       ).map(({ path }) => path),
-    ).toEqual([join("/opt/qoder", "skills", `${BRAND.skillName}`)]);
+    ).toEqual([join("/opt/qoder", "skills", BRAND.skillName)]);
   });
 });
 

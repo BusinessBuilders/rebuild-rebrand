@@ -4,6 +4,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const runIn = (cli: TestCli, home: string) => (arguments_: readonly string[]) =>
   cli.run({
@@ -48,7 +49,10 @@ for (const command of ["setup", "mcp add"] as const) {
           expect(JSON.parse(await readFile(settings, "utf8"))).toMatchObject({
             schema_version: 1,
             theme: "dark",
-            mcpServers: { peer: { command: "peer" }, rea: { type: "stdio" } },
+            mcpServers: {
+              peer: { command: "peer" },
+              [BRAND.mcpServerKey]: { type: "stdio" },
+            },
           });
         }
       },

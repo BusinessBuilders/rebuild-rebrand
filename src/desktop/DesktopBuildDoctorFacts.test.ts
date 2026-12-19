@@ -457,7 +457,7 @@ it.skipIf(process.platform === "win32")(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: { REA_AGENT_ENV_COMMAND: "" },
@@ -538,7 +538,7 @@ it.skipIf(process.platform === "win32")(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: {
@@ -587,7 +587,12 @@ it.skipIf(process.platform === "win32")(
         REA_DOCKER_COMMAND: docker,
       },
     };
-    await writeFile(file, JSON.stringify({ mcp: { servers: { rea: row } } }));
+    await writeFile(
+      file,
+      JSON.stringify({
+        mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: row } },
+      }),
+    );
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(project);
     const probe = vi.fn(async (path: string) => {
       const stdout = path === runner ? "agent-env 0.9.1485" : root;
@@ -613,7 +618,9 @@ it.skipIf(process.platform === "win32")(
       await rm(file);
       await writeFile(
         join(user, "opencode.json"),
-        JSON.stringify({ mcp: { servers: { rea: row } } }),
+        JSON.stringify({
+          mcp: { servers: { [PRODUCT_IDENTITY.mcpServerKey]: row } },
+        }),
       );
       probe.mockClear();
       await host.desktopBuildFacts?.(["opencode"]);
@@ -637,7 +644,7 @@ it.skipIf(process.platform === "win32")(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: {
@@ -711,7 +718,7 @@ it.skipIf(process.platform === "win32")(
         join(home, ".claude.json"),
         JSON.stringify({
           mcpServers: {
-            rea: {
+            [PRODUCT_IDENTITY.mcpServerKey]: {
               command: process.execPath,
               args: ["/opt/rea/scripts/rea.mjs", "mcp"],
               env: {
@@ -775,7 +782,7 @@ it.skipIf(process.platform === "win32")(
       join(home, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: process.execPath,
             args: ["/opt/rea/scripts/rea.mjs", "mcp"],
             env: { REA_AGENT_ENV_COMMAND: "/private/value/agent-env" },
@@ -832,7 +839,7 @@ it.skipIf(process.platform === "win32")(
     await writeFile(
       join(packed, "rea-prod/package.json"),
       JSON.stringify({
-        name: `${PRODUCT_IDENTITY.packageName}`,
+        name: PRODUCT_IDENTITY.packageName,
         version: "6.7.0",
       }),
     );

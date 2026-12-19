@@ -440,7 +440,7 @@ describe("canonical skill discovery", () => {
       join(configDirectory, ".claude.json"),
       JSON.stringify({
         mcpServers: {
-          rea: {
+          [PRODUCT_IDENTITY.mcpServerKey]: {
             command: "npx",
             args: ["-y", PRODUCT_IDENTITY.registrationPackageSpecifier, "mcp"],
           },
@@ -663,7 +663,7 @@ describe("canonical skill transaction", () => {
         ),
       );
     expect(manifest.skill_digests).toContainEqual({
-      skill_id: `${PRODUCT_IDENTITY.skillName}`,
+      skill_id: PRODUCT_IDENTITY.skillName,
       sha256: createHash("sha256").update(records.join("")).digest("hex"),
     });
   });

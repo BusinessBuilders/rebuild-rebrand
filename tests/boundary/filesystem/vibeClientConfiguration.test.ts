@@ -227,7 +227,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
 
     const foreignStdio = [
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       'command = "uvx"',
       'args = ["custom-rea-server"]',
@@ -269,7 +269,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
 
     const foreignRemote = [
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "streamable-http"',
       'url = "https://example.invalid/mcp"',
       "",
@@ -286,7 +286,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
     const shadowedForeign = [
       foreignStdio,
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -318,7 +318,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
     const shadowedUnknown = [
       foreignRemote,
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -334,13 +334,13 @@ describe("Mistral Vibe CLI configuration boundary", () => {
 
     const duplicateOwned = [
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
       "",
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -351,7 +351,9 @@ describe("Mistral Vibe CLI configuration boundary", () => {
     expect(doctorDuplicateOwned).toMatchObject({
       state: "stale",
       command_identity: "owned",
-      remediation: expect.stringContaining('Multiple "rea" registrations'),
+      remediation: expect.stringContaining(
+        `Multiple "${BRAND.mcpServerKey}" registrations`,
+      ),
     });
     expect(
       await configureClientConfiguration(client, {}, launcher),
@@ -400,7 +402,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
       "enable_mcp = false",
       "",
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -444,7 +446,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
       "enable_mcp = false",
       "",
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -464,7 +466,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
       'enable_mcp = "false"',
       "",
       "[[mcp_servers]]",
-      'name = "rea"',
+      `name = "${BRAND.mcpServerKey}"`,
       'transport = "stdio"',
       `command = ${JSON.stringify(launcher[0])}`,
       `args = ${JSON.stringify(launcher.slice(1))}`,
@@ -489,7 +491,7 @@ describe("Mistral Vibe CLI configuration boundary", () => {
     const vibeHome = join(home, ".vibe");
     const configPath = join(vibeHome, "config.toml");
     await mkdir(vibeHome, { recursive: true });
-    const malformed = '[[mcp_servers]\nname = "rea"\n';
+    const malformed = `[[mcp_servers]\nname = "${BRAND.mcpServerKey}"\n`;
     await writeFile(configPath, malformed, "utf8");
 
     const client = vibeClientFor(home);

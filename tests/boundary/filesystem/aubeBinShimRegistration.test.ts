@@ -137,7 +137,7 @@ const registerWithClaudeCode = async (
     join(home, ".claude.json"),
     JSON.stringify({
       mcpServers: {
-        rea: { command: command[0], args: command.slice(1) },
+        [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) },
       },
     }),
   );
@@ -204,7 +204,9 @@ it.skipIf(process.platform === "win32")(
       writeFile(
         configPath,
         JSON.stringify({
-          mcp: { servers: { rea: { type: "local", command } } },
+          mcp: {
+            servers: { [BRAND.mcpServerKey]: { type: "local", command } },
+          },
         }),
       );
     const readProject = async () =>
@@ -363,8 +365,8 @@ it.skipIf(process.platform === "win32").each([
       await writeFile(
         join(dirname(dirname(entrypoint)), "package.json"),
         JSON.stringify({
-          name: `${BRAND.packageName}`,
-          bin: { rea: "scripts/rea.mjs" },
+          name: BRAND.packageName,
+          bin: { [BRAND.cliCommand]: "scripts/rea.mjs" },
         }),
       );
     await rm(join(dirname(shim), "node"));

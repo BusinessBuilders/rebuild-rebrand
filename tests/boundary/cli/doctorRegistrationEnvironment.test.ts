@@ -121,11 +121,14 @@ cliTest.skipIf(!["darwin", "linux"].includes(process.platform))(
       z
         .object({
           mcpServers: z.object({
-            rea: z.object({ env: z.record(z.string(), z.string()) }),
+            [BRAND.mcpServerKey]: z.object({
+              env: z.record(z.string(), z.string()),
+            }),
           }),
         })
-        .parse(JSON.parse(await readFile(configPath, "utf8"))).mcpServers.rea
-        .env;
+        .parse(JSON.parse(await readFile(configPath, "utf8"))).mcpServers[
+        BRAND.mcpServerKey
+      ].env;
 
     const unconfigured = await run(
       cli,

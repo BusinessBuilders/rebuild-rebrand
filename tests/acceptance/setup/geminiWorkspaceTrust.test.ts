@@ -4,6 +4,7 @@ import { expect } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const setupArguments = ["setup", "--client", "gemini_cli", "--yes", "--json"];
 const doctorArguments = ["doctor", "--client", "gemini_cli", "--json"];
@@ -121,7 +122,9 @@ for (const scenario of [
     const trust = fixture.environment.GEMINI_CLI_TRUSTED_FOLDERS_PATH;
     if (trust === undefined) throw new Error("Expected a trust-file path");
     const trustText = JSON.stringify(scenario.rules(fixture.project));
-    const workspaceText = JSON.stringify({ mcp: { excluded: ["rea"] } });
+    const workspaceText = JSON.stringify({
+      mcp: { excluded: [BRAND.mcpServerKey] },
+    });
     await writeFile(trust, trustText);
     await writeFile(fixture.workspace, workspaceText);
 
@@ -199,7 +202,7 @@ for (const scenario of [
 
       if (scenario.name === "an explicitly untrusted workspace") {
         const excluded = Buffer.from(
-          JSON.stringify({ mcp: { excluded: ["rea"] } }),
+          JSON.stringify({ mcp: { excluded: [BRAND.mcpServerKey] } }),
         );
         await writeFile(fixture.workspace, excluded);
         const excludedSetup = await fixture.run(setupArguments);
@@ -235,7 +238,7 @@ cliTest(
         diagnostic: "Invalid JSON/JSONC",
       },
       {
-        text: JSON.stringify({ mcp: { excluded: ["rea"] } }),
+        text: JSON.stringify({ mcp: { excluded: [BRAND.mcpServerKey] } }),
         state: "stale",
         diagnostic: "mcp.excluded",
       },

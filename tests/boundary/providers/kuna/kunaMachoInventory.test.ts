@@ -357,9 +357,10 @@ it("keeps every entry with an explicit limitation when the section table is unre
       MACHO_FUNCTIONS.length + MACHO_INVENTORY_ENTRIES.length,
     );
     const unreadable = listed.limitations.find((limitation) =>
-      /^REA could not read the target's Mach-O section table \(.+\), so Kuna's inventory is kept unclassified and may include data symbols\.$/u.test(
-        limitation,
-      ),
+      new RegExp(
+        String.raw`^${BRAND.shortName} could not read the target's Mach-O section table \(.+\), so Kuna's inventory is kept unclassified and may include data symbols\.$`,
+        "u",
+      ).test(limitation),
     );
     expect(unreadable).toBeDefined();
     const named = await run(client, "address_name", { address: "0x100008000" });

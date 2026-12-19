@@ -26,22 +26,25 @@ it("keeps npm pack output in the owned workspace when package validation fails",
     writeFile(
       join(packageRoot, "package.json"),
       JSON.stringify({
-        name: `${BRAND.packageName}`,
+        name: BRAND.packageName,
         version: "6.0.0",
         mcpName: "invalid-owner",
-        bin: { rea: "scripts/rea.mjs", "rea-agents": "scripts/rea.mjs" },
+        bin: {
+          [BRAND.cliCommand]: "scripts/rea.mjs",
+          "rea-agents": "scripts/rea.mjs",
+        },
         dependencies: {},
       }),
     ),
     writeFile(
       join(packageRoot, "package-lock.json"),
       JSON.stringify({
-        name: `${BRAND.packageName}`,
+        name: BRAND.packageName,
         version: "6.0.0",
         lockfileVersion: 3,
         packages: {
           "": {
-            name: `${BRAND.packageName}`,
+            name: BRAND.packageName,
             version: "6.0.0",
             dependencies: {},
           },

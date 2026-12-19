@@ -542,7 +542,10 @@ describe("Windows Ghidra temporary directory check", () => {
       code: "temp_directory_unwritable",
       classification: "runtime_failure",
       remediation: expect.stringMatching(
-        /TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart REA/iu,
+        new RegExp(
+          String.raw`TMP and TEMP.*allowed tree.*no dot-prefixed element.*restart ${BRAND.shortName}`,
+          "iu",
+        ),
       ),
       details: { directory: "C:\\sandbox\\tmp", system_code: "EPERM" },
     });

@@ -200,7 +200,7 @@ describe("Windows Claude Desktop configuration location", () => {
       configureClientConfiguration(client, {}, command),
     ).resolves.toEqual({ status: "configured" });
     expect(await readJson(privateConfig)).toEqual({
-      mcpServers: { rea: reaEntry },
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
     });
   });
 
@@ -214,7 +214,9 @@ describe("Windows Claude Desktop configuration location", () => {
       const { home, env, appDataConfig } = await windowsProfile();
       const foreign = join(env.LOCALAPPDATA, "Packages", family);
       await mkdir(foreign, { recursive: true });
-      const appDataOriginal = { mcpServers: { rea: reaEntry } };
+      const appDataOriginal = {
+        mcpServers: { [BRAND.mcpServerKey]: reaEntry },
+      };
       const deploymentConfig = join(env.LOCALAPPDATA, "Claude-3p", CONFIG);
       const deploymentOriginal = {
         deploymentMode: "3p",
@@ -282,7 +284,7 @@ describe("Claude Desktop MSIX process view without its own private folder (#4278
     ).resolves.toMatchObject({ status: "configured" });
     expect(await readJson(appDataConfig)).toMatchObject({
       preferences: {},
-      mcpServers: { rea: reaEntry },
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
     });
   });
 
@@ -320,7 +322,7 @@ it("preserves explicit AppData root whitespace throughout setup, doctor and unin
   );
   const original = { mcpServers: { other: { command: "other-server" } } };
   const otherOriginal = {
-    mcpServers: { rea: reaEntry },
+    mcpServers: { [BRAND.mcpServerKey]: reaEntry },
     preferences: { preserve: true },
   };
   await writeJson(otherConfig, otherOriginal);
@@ -377,7 +379,9 @@ describe("MSIX Claude Desktop registration lifecycle", () => {
       mcpServers: { other: { command: "other", args: ["serve"] } },
     };
     await writeJson(privateConfig, privateOriginal);
-    await writeJson(appDataConfig, { mcpServers: { rea: reaEntry } });
+    await writeJson(appDataConfig, {
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
+    });
     const appDataOriginal = await readFile(appDataConfig, "utf8");
     const status = async () =>
       (
@@ -413,7 +417,7 @@ describe("MSIX Claude Desktop registration lifecycle", () => {
       ...privateOriginal,
       mcpServers: {
         ...privateOriginal.mcpServers,
-        rea: reaEntry,
+        [BRAND.mcpServerKey]: reaEntry,
       },
     });
     expect(await readJson(`${privateConfig}.rea.backup`)).toEqual(
@@ -483,7 +487,7 @@ describe("MSIX Claude Desktop registration lifecycle", () => {
 
     expect(await readJson(appDataConfig)).toEqual({
       preferences: { theme: "light" },
-      mcpServers: { rea: reaEntry },
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
     });
     await expect(access(privateConfig)).rejects.toMatchObject({
       code: "ENOENT",
@@ -586,7 +590,7 @@ describe("MSIX Claude Desktop after it moved its data to Claude-Data (#8968)", (
       });
       expect(await readJson(dataConfig)).toEqual({
         ...original,
-        mcpServers: { ...original.mcpServers, rea: reaEntry },
+        mcpServers: { ...original.mcpServers, [BRAND.mcpServerKey]: reaEntry },
       });
       expect(await readJson(`${dataConfig}.rea.backup`)).toEqual(original);
       await expect(access(privateConfig)).rejects.toMatchObject({
@@ -616,7 +620,9 @@ describe("MSIX Claude Desktop uninstall", () => {
     const { home, env, appDataConfig, container, privateConfig } =
       await windowsProfile();
     await mkdir(container, { recursive: true });
-    await writeJson(appDataConfig, { mcpServers: { rea: reaEntry } });
+    await writeJson(appDataConfig, {
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
+    });
 
     const result = await runUninstall(
       false,
@@ -634,14 +640,16 @@ describe("MSIX Claude Desktop uninstall", () => {
       }),
     );
     expect(await readJson(appDataConfig)).toEqual({
-      mcpServers: { rea: reaEntry },
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
     });
   });
 
   it("retains an unrelated rea-named entry when the package view is unknown", async () => {
     const { home, env, appDataConfig, container } = await windowsProfile();
     await mkdir(container, { recursive: true });
-    const unrelated = { mcpServers: { rea: { command: "unrelated-server" } } };
+    const unrelated = {
+      mcpServers: { [BRAND.mcpServerKey]: { command: "unrelated-server" } },
+    };
     await writeJson(appDataConfig, unrelated);
     const result = await runUninstall(
       false,
@@ -655,9 +663,14 @@ describe("MSIX Claude Desktop uninstall", () => {
     const { home, env, appDataConfig, privateConfig } = await windowsProfile();
     await writeJson(privateConfig, {
       preferences: {},
-      mcpServers: { other: { command: "other" }, rea: reaEntry },
+      mcpServers: {
+        other: { command: "other" },
+        [BRAND.mcpServerKey]: reaEntry,
+      },
     });
-    await writeJson(appDataConfig, { mcpServers: { rea: reaEntry } });
+    await writeJson(appDataConfig, {
+      mcpServers: { [BRAND.mcpServerKey]: reaEntry },
+    });
 
     const result = await runUninstall(
       false,

@@ -60,7 +60,7 @@ describe("ZCode configuration paths", () => {
       skillDestinations("/home/a", ["zcode"], {}, process.platform).map(
         ({ path }) => path,
       ),
-    ).toEqual([join("/home/a", ".zcode", "skills", `${BRAND.skillName}`)]);
+    ).toEqual([join("/home/a", ".zcode", "skills", BRAND.skillName)]);
   });
 });
 
@@ -87,7 +87,7 @@ describe("ZCode JSON registration", () => {
       client.configPath,
       `{
   "mcp": {
-    "rea": { "unrelated": true },
+    "${BRAND.mcpServerKey}": { "unrelated": true },
     "servers": {
       "other": { "command": "other-server" }
     }
@@ -99,9 +99,9 @@ describe("ZCode JSON registration", () => {
       (await configureClientConfiguration(client, {}, command)).status,
     ).toBe("configured");
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
-    expect(parsed.mcp.rea).toEqual({ unrelated: true });
+    expect(parsed.mcp[BRAND.mcpServerKey]).toEqual({ unrelated: true });
     expect(parsed.mcp.servers.other).toEqual({ command: "other-server" });
-    expect(parsed.mcp.servers.rea).toEqual({
+    expect(parsed.mcp.servers[BRAND.mcpServerKey]).toEqual({
       command: command[0],
       args: command.slice(1),
     });
@@ -126,7 +126,7 @@ describe("ZCode JSON registration", () => {
     ).toBe("configured");
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
     expect(parsed.ui).toEqual({ theme: "dark" });
-    expect(parsed.mcp.servers.rea).toEqual({
+    expect(parsed.mcp.servers[BRAND.mcpServerKey]).toEqual({
       command: command[0],
       args: command.slice(1),
     });
@@ -139,7 +139,7 @@ describe("ZCode JSON registration", () => {
       (await configureClientConfiguration(client, {}, command)).status,
     ).toBe("configured");
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
-    expect(parsed.mcp.servers.rea).toEqual({
+    expect(parsed.mcp.servers[BRAND.mcpServerKey]).toEqual({
       command: command[0],
       args: command.slice(1),
     });
@@ -162,7 +162,7 @@ describe("ZCode JSON registration", () => {
     );
     const parsed = JSON.parse(await readFile(client.configPath, "utf8"));
     expect(parsed.mcp.servers.other).toEqual({ command: "other-server" });
-    expect(parsed.mcp.servers.rea).toBeUndefined();
+    expect(parsed.mcp.servers[BRAND.mcpServerKey]).toBeUndefined();
   });
 });
 
@@ -181,7 +181,7 @@ describe("ZCode .agents fallback preservation", () => {
           {
             mcpServers: {
               other: { command: "other-server", env: { TOKEN: "x" } },
-              rea: {
+              [BRAND.mcpServerKey]: {
                 command: "npx",
                 args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
                 env: {
@@ -205,7 +205,7 @@ describe("ZCode .agents fallback preservation", () => {
         command: "other-server",
         env: { TOKEN: "x" },
       });
-      expect(parsed.mcp.servers.rea).toEqual({
+      expect(parsed.mcp.servers[BRAND.mcpServerKey]).toEqual({
         command: command[0],
         args: command.slice(1),
         env: {
@@ -257,7 +257,7 @@ describe("ZCode .agents fallback preservation", () => {
     expect(parsed.mcp.servers.existing).toEqual({
       command: "existing-server",
     });
-    expect(parsed.mcp.servers.rea).toEqual({
+    expect(parsed.mcp.servers[BRAND.mcpServerKey]).toEqual({
       command: command[0],
       args: command.slice(1),
     });
@@ -279,7 +279,7 @@ describe("ZCode fallback uninstall", () => {
     async (mode) => {
       const { home } = await zcodeClient();
       const valid = await writeFallback(home, {
-        rea: owned,
+        [BRAND.mcpServerKey]: owned,
         other: { command: "other-server" },
       });
       const original =
@@ -300,7 +300,7 @@ describe("ZCode fallback uninstall", () => {
           ?.actions?.map(({ status }) => status),
       ).toContain("removed");
       const edited = await readFile(fallbackPath(home), "utf8");
-      expect(edited).not.toContain('"rea"');
+      expect(edited).not.toContain(`"${BRAND.mcpServerKey}"`);
       expect(edited).toContain("other-server");
       expect(await readFile(`${fallbackPath(home)}.rea.backup`, "utf8")).toBe(
         original,
@@ -312,10 +312,10 @@ describe("ZCode fallback uninstall", () => {
     const { home, client } = await zcodeClient();
     await writeFile(
       client.configPath,
-      JSON.stringify({ mcp: { servers: { rea: owned } } }),
+      JSON.stringify({ mcp: { servers: { [BRAND.mcpServerKey]: owned } } }),
     );
     const original = await writeFallback(home, {
-      rea: owned,
+      [BRAND.mcpServerKey]: owned,
     });
 
     const result = await runUninstall(false, systemUninstallHost(home));
@@ -337,11 +337,13 @@ describe("ZCode fallback uninstall", () => {
   });
 
   it.each([
-    { rea: { command: "/usr/bin/false" } },
-    { rea: owned, other: { command: "other-server" } },
+    { [BRAND.mcpServerKey]: { command: "/usr/bin/false" } },
+    { [BRAND.mcpServerKey]: owned, other: { command: "other-server" } },
   ])("refuses to activate retained fallback servers: %j", async (servers) => {
     const { home, client } = await zcodeClient();
-    const native = JSON.stringify({ mcp: { servers: { rea: owned } } });
+    const native = JSON.stringify({
+      mcp: { servers: { [BRAND.mcpServerKey]: owned } },
+    });
     await writeFile(client.configPath, native);
     const fallback = await writeFallback(home, servers);
     const cursor = supportedClients(home, HOST_PLATFORM.platform).find(
@@ -349,7 +351,9 @@ describe("ZCode fallback uninstall", () => {
     );
     if (cursor === undefined) throw new Error("missing Cursor client");
     await mkdir(dirname(cursor.configPath), { recursive: true });
-    const otherClient = JSON.stringify({ mcpServers: { rea: owned } });
+    const otherClient = JSON.stringify({
+      mcpServers: { [BRAND.mcpServerKey]: owned },
+    });
     await writeFile(cursor.configPath, otherClient);
     const result = await runUninstall(false, systemUninstallHost(home));
     expect(result.status).toBe("failed");
@@ -366,7 +370,9 @@ describe("ZCode fallback uninstall", () => {
 
   it("refuses last-native removal when the fallback cannot be interpreted", async () => {
     const { home, client } = await zcodeClient();
-    const native = JSON.stringify({ mcp: { servers: { rea: owned } } });
+    const native = JSON.stringify({
+      mcp: { servers: { [BRAND.mcpServerKey]: owned } },
+    });
     await writeFile(client.configPath, native);
     await mkdir(join(home, ".agents"), { recursive: true });
     await writeFile(fallbackPath(home), "{invalid");
@@ -381,11 +387,16 @@ describe("ZCode fallback uninstall", () => {
     await writeFile(
       client.configPath,
       JSON.stringify({
-        mcp: { servers: { rea: owned, other: { command: "other-server" } } },
+        mcp: {
+          servers: {
+            [BRAND.mcpServerKey]: owned,
+            other: { command: "other-server" },
+          },
+        },
       }),
     );
     const fallback = await writeFallback(home, {
-      rea: { command: "/usr/bin/false" },
+      [BRAND.mcpServerKey]: { command: "/usr/bin/false" },
     });
     const result = await runUninstall(false, systemUninstallHost(home));
     expect(result.status).toBe("complete");
@@ -399,10 +410,10 @@ describe("ZCode fallback uninstall", () => {
 
   it("removes a fallback-only REA entry and keeps a foreign rea entry", async () => {
     for (const [servers, expected] of [
-      [{ rea: owned }, {}],
+      [{ [BRAND.mcpServerKey]: owned }, {}],
       [
-        { rea: { command: "someone-else" } },
-        { rea: { command: "someone-else" } },
+        { [BRAND.mcpServerKey]: { command: "someone-else" } },
+        { [BRAND.mcpServerKey]: { command: "someone-else" } },
       ],
     ] as const) {
       const { home } = await zcodeClient();
@@ -426,7 +437,7 @@ describe("ZCode fallback admission", () => {
       await mkdir(join(home, ".agents"), { recursive: true });
       const original = JSON.stringify({
         mcpServers: {
-          rea: {
+          [BRAND.mcpServerKey]: {
             command: "npx",
             args: ["-y", `${BRAND.packageName}@6.6.0`, "mcp"],
             env,
@@ -525,7 +536,7 @@ describe("ZCode disabled registrations", () => {
         {
           mcp: {
             servers: {
-              rea: {
+              [BRAND.mcpServerKey]: {
                 command: command[0],
                 args: command.slice(1),
                 enable: false,
@@ -556,7 +567,7 @@ describe("ZCode disabled registrations", () => {
     const { home, fallback } = await zcodeClientWithFallback(
       JSON.stringify({
         mcpServers: {
-          rea: { command: command[0], args: command.slice(1) },
+          [BRAND.mcpServerKey]: { command: command[0], args: command.slice(1) },
         },
       }),
     );
@@ -581,7 +592,11 @@ describe("ZCode disabled registrations", () => {
     const { home, fallback } = await zcodeClientWithFallback(
       JSON.stringify({
         mcpServers: {
-          rea: { command: command[0], args: command.slice(1), enable: false },
+          [BRAND.mcpServerKey]: {
+            command: command[0],
+            args: command.slice(1),
+            enable: false,
+          },
         },
       }),
     );
@@ -598,7 +613,7 @@ describe("ZCode disabled registrations", () => {
     const { home, client } = await zcodeClientWithFallback(
       JSON.stringify({
         mcpServers: {
-          rea: { command: "fallback-command", args: ["mcp"] },
+          [BRAND.mcpServerKey]: { command: "fallback-command", args: ["mcp"] },
         },
       }),
     );
@@ -606,7 +621,12 @@ describe("ZCode disabled registrations", () => {
       client.configPath,
       JSON.stringify({
         mcp: {
-          servers: { rea: { command: command[0], args: command.slice(1) } },
+          servers: {
+            [BRAND.mcpServerKey]: {
+              command: command[0],
+              args: command.slice(1),
+            },
+          },
         },
       }),
     );

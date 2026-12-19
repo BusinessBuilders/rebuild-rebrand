@@ -12,6 +12,7 @@ import { expect } from "vitest";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
 import { cliTest, type TestCli } from "../../support/cli/cliFixture.js";
 import { registrationEnvironment } from "../../support/cli/registrationEnvironment.js";
+import { BRAND } from "../../../src/generatedBrand.js";
 
 const isolatedRegistration = async (cli: TestCli) => {
   const home = await createTestTempDirectory("rea-mcp-add-validation-");
@@ -83,8 +84,7 @@ cliTest(
   async ({ cli }) => {
     const { run, settingsPath } = await isolatedRegistration(cli);
     const directory = dirname(settingsPath);
-    const original =
-      '{"amp.mcpServers":{"rea":{"command":"old","env":{"KEEP":"1"}}},"theme":"dark"}\n';
+    const original = `{"amp.mcpServers":{"${BRAND.mcpServerKey}":{"command":"old","env":{"KEEP":"1"}}},"theme":"dark"}\n`;
     await mkdir(directory, { recursive: true });
     await writeFile(settingsPath, original);
     const before = await stat(settingsPath);
@@ -112,7 +112,11 @@ cliTest(
     });
     expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual({
       "amp.mcpServers": {
-        rea: { command: "node", args: ["--version"], env: { KEEP: "1" } },
+        [BRAND.mcpServerKey]: {
+          command: "node",
+          args: ["--version"],
+          env: { KEEP: "1" },
+        },
       },
       theme: "dark",
     });

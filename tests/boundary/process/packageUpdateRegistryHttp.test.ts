@@ -61,7 +61,7 @@ const registryRequest = async (
   await Promise.all([
     writeFile(
       join(packageRoot, "package.json"),
-      JSON.stringify({ name: `${BRAND.packageName}`, version: "6.0.0" }),
+      JSON.stringify({ name: BRAND.packageName, version: "6.0.0" }),
     ),
     writeFile(
       join(packageRoot, "dist", "generatedPackageMetadata.js"),
@@ -144,7 +144,7 @@ it.each([
   expect(reply.status).toBe(200);
   if (body === "metadata")
     expect(JSON.parse(reply.body) as unknown).toMatchObject({
-      name: `${BRAND.packageName}`,
+      name: BRAND.packageName,
       "dist-tags": { latest: "6.0.0" },
       versions: {
         "6.0.0": {
