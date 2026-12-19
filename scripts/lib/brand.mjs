@@ -115,8 +115,19 @@ export const parseBrand = (raw) => {
         compatibility.environmentPrefix,
         "compatibility.environmentPrefix",
       ),
+      formerShortNames: (compatibility.formerShortNames ?? []).map(
+        (former, index) =>
+          text(former, `compatibility.formerShortNames[${String(index)}]`),
+      ),
     },
   };
+  if (brand.compatibility.formerShortNames.includes(brand.shortName))
+    fail("compatibility.formerShortNames must not repeat name.short");
+  if (
+    new Set(brand.compatibility.formerShortNames).size !==
+    brand.compatibility.formerShortNames.length
+  )
+    fail("compatibility.formerShortNames must not repeat a name");
   if (brand.cliAliases.includes(brand.cliCommand))
     fail("package.cliAliases must not repeat package.cliCommand");
   if (new Set(brand.cliAliases).size !== brand.cliAliases.length)

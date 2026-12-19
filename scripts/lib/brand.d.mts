@@ -40,6 +40,7 @@ export interface Brand {
   readonly compatibility: {
     readonly configFileName: string;
     readonly environmentPrefix: string;
+    readonly formerShortNames: readonly string[];
   };
   readonly repositorySlug: string;
   readonly repositoryOwner: string;

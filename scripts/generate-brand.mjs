@@ -136,6 +136,7 @@ const brandModule = [
   ["upstreamName", brand.upstream.name],
   ["upstreamRepositoryUrl", brand.upstream.repository],
   ["configFileName", brand.compatibility.configFileName],
+  ["formerShortNames", brand.compatibility.formerShortNames],
 ].map(([key, value]) =>
   property(
     key,

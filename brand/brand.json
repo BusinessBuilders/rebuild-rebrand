@@ -75,6 +75,7 @@
   "compatibility": {
     "$comment": "Identifiers kept from upstream so existing configuration, environment variables, saved Evidence and integrations keep working. Changing them breaks compatibility; see REBRANDING.md.",
     "configFileName": "rea.json",
-    "environmentPrefix": "REA_"
+    "environmentPrefix": "REA_",
+    "formerShortNames": ["REA"]
   }
 }

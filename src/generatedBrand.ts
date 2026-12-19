@@ -18,4 +18,5 @@ export const BRAND = {
   upstreamName: "REA",
   upstreamRepositoryUrl: "https://github.com/morluto/rea",
   configFileName: "rea.json",
+  formerShortNames: ["REA"],
 } as const;
