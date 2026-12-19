@@ -14,7 +14,7 @@ from website import (
     head_meta_keys, indexable_pages, page_url, social_image_path, write_download_member,
 )
 from website_agents import DISCOVERY_PATHS, prepare_discovery, prepare_markdown
-from website_brand import BRAND
+from website_brand import BRAND, render_markup
 
 
 SITEMAP_PATH = "sitemap.xml"
@@ -62,7 +62,8 @@ def prepare_images(site):
     artwork = root / "website/artwork"
 
     def render(source, width):
-        png = cairosvg.svg2png(url=str(source), output_width=width)
+        markup = render_markup(source.read_text(encoding="utf-8"), label=source.name)
+        png = cairosvg.svg2png(bytestring=markup.encode("utf-8"), url=str(source), output_width=width)
         with Image.open(BytesIO(png)) as image:
             return image.convert("RGBA")
 
@@ -77,7 +78,7 @@ def prepare_images(site):
     directory.mkdir(exist_ok=True)
     for source in sorted(set(SOCIAL_FIGURES.values())):
         figure = ImageOps.contain(render(root / source, 1200), (1200, 630))
-        card = Image.new("RGB", (1200, 630), "white")
+        card = Image.new("RGB", (1200, 630), BRAND.color_primary)
         card.paste(figure, ((1200 - figure.width) // 2, (630 - figure.height) // 2), figure)
         card.save(directory / (Path(source).stem + ".png"), optimize=True)
 

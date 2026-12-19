@@ -841,6 +841,73 @@ def check_deploy_config(root):
     return errors
 
 
+PALETTE_BLOCKS = {
+    "light": re.compile(r"(?:^|\})\s*:root\s*\{([^}]*)\}"),
+    "dark": re.compile(r':root\[data-theme="dark"\]\s*\{([^}]*)\}'),
+}
+PALETTE_TEXT = ("--ink", "--muted", "--article-text", "--accent")
+PALETTE_SURFACES = ("--page", "--soft", "--raised", "--tint")
+PALETTE_BUTTONS = (("--button-text", "--button"), ("--button-text", "--button-hover"))
+MINIMUM_TEXT_CONTRAST = 4.5
+
+
+def relative_luminance(color):
+    channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    red, green, blue = (
+        value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4 for value in channels
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_ratio(first, second):
+    lighter, darker = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def check_palette(root):
+    """Keep the stylesheet's palette on the brand colors and its text pairs at WCAG AA contrast."""
+    path = root / "website/public/assets/styles.css"
+    label = "website/public/assets/styles.css"
+    try:
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        return [f"{label}: cannot read the palette ({error})"]
+    errors = []
+    palettes = {}
+    for theme, pattern in PALETTE_BLOCKS.items():
+        block = pattern.search(source)
+        if block is None:
+            errors.append(f"{label}: missing the {theme} palette block")
+            continue
+        palettes[theme] = {
+            name: value.lower()
+            for name, value in re.findall(r"(--[a-z-]+)\s*:\s*(#[0-9A-Fa-f]{6})\s*;", block[1])
+        }
+    brand_colors = (
+        ("--page", BRAND.color_primary, "colors.primary"),
+        ("--soft", BRAND.color_secondary, "colors.secondary"),
+        ("--accent", BRAND.color_accent, "colors.accent"),
+        ("--ink", BRAND.color_text, "colors.text"),
+    )
+    for name, expected, field in brand_colors:
+        actual = palettes.get("dark", {}).get(name)
+        if "dark" in palettes and actual != expected:
+            errors.append(f"{label}: dark {name} must be {expected} to match brand/brand.json {field}; found {actual}")
+    for theme, palette in palettes.items():
+        pairs = [(text, surface) for text in PALETTE_TEXT for surface in PALETTE_SURFACES] + list(PALETTE_BUTTONS)
+        for text, surface in pairs:
+            if text not in palette or surface not in palette:
+                errors.append(f"{label}: {theme} palette needs six-digit {text} and {surface} colors")
+                continue
+            ratio = contrast_ratio(palette[text], palette[surface])
+            if ratio < MINIMUM_TEXT_CONTRAST:
+                errors.append(
+                    f"{label}: {theme} {text} on {surface} has contrast {ratio:.2f}; "
+                    f"WCAG AA needs {MINIMUM_TEXT_CONTRAST}"
+                )
+    return errors
+
+
 def check_example_archive(site):
     """Verify the downloadable ZIP contains the current six source files."""
     def is_regular_file(path):
@@ -902,6 +969,7 @@ def main():
     errors.extend(check_example_archive(root / "website/_site"))
     errors.extend(check_publisher(root))
     errors.extend(check_deploy_config(root))
+    errors.extend(check_palette(root))
     errors.extend(check_repository_links(root))
     try:
         sync_pages(root, check=True)
@@ -923,7 +991,7 @@ def main():
         f"Verified search/sharing metadata, robots.txt and the sitemap for {indexable} indexable pages."
     )
     print("website-pages.yml is the sole GitHub Pages publisher.")
-    print("wrangler.toml names match brand/brand.json.")
+    print("wrangler.toml names and the stylesheet palette match brand/brand.json; text contrast meets WCAG AA.")
     return 0
 
 

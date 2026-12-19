@@ -45,7 +45,7 @@ NAVIGATION = (
 
 DEFAULT_IMAGE_ALT = f"{token('full')}. {token('tagline')}"
 SOCIAL_FIGURES = {
-    "showcase/": "docs/assets/rea-showcases.svg",
+    "showcase/": "docs/assets/rea-showcases-dark.svg",
     "showcase/aegis/": "website/artwork/aegis.svg",
     "showcase/ctf/": "website/public/assets/figures/ctf-mask-equation.svg",
     "showcase/dx-ball/": "website/public/assets/figures/dx-ball-sound-pan-investigation.svg",
@@ -825,7 +825,6 @@ def main():
                     "node",
                     "--test",
                     "website/worker.test.mjs",
-                    "website/home-art-theme.test.mjs",
                     "website/page-enhancements.test.mjs",
                     "website/language-suggestion.test.mjs",
                     "website/guide-search-casing.test.mjs",

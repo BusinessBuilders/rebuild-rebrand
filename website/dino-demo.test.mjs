@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
 
-const origin = "https://rea.tools";
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
+
+const origin = SITE_ORIGIN;
 const body =
   '<!doctype html><html lang="en"><head><script type="module" src="/assets/dino-demo.js"></script></head><body>' +
   '<figure data-dino-demo><svg class="dino-fallback"></svg>' +

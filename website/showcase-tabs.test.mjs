@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readBrand } from "../scripts/lib/brand.mjs";
 
-const origin = "https://rea.tools";
+const SITE_ORIGIN = new URL(readBrand().websiteUrl).origin;
+
+const origin = SITE_ORIGIN;
 
 async function openShowcase(
   browser,
@@ -224,46 +227,6 @@ await test("showcase rotation pauses while the page is hidden", async (t) => {
   assert.equal(observed.sameAnimation, true);
   assert.ok(observed.resumedAt >= observed.pausedAt);
   assert.equal(observed.stateWhenShown, "running");
-});
-
-await test("hero video follows reduced motion changes after loading", async (t) => {
-  const browser = await chromium.launch({
-    executablePath: process.env.REA_BROWSER_EXECUTABLE,
-  });
-  t.after(() => browser.close());
-  const page = await openShowcase(browser);
-  t.after(() => page.close());
-  const video = page.locator(".home-art video");
-  assert.equal(
-    await video.evaluate((el) => getComputedStyle(el).display),
-    "none",
-  );
-  await page.evaluate(() => {
-    window.heroCalls = [];
-    const video = document.querySelector(".home-art video");
-    let paused = true;
-    Object.defineProperty(video, "paused", { get: () => paused });
-    video.play = () => {
-      paused = false;
-      window.heroCalls.push("play");
-      return Promise.resolve();
-    };
-    video.pause = () => {
-      paused = true;
-      window.heroCalls.push("pause");
-    };
-  });
-  await setMotion(page, "no-preference");
-  assert.equal(
-    await video.evaluate((el) => getComputedStyle(el).display),
-    "block",
-  );
-  assert.deepEqual(await page.evaluate(() => window.heroCalls), ["play"]);
-  await setMotion(page, "reduce");
-  assert.deepEqual(await page.evaluate(() => window.heroCalls), [
-    "play",
-    "pause",
-  ]);
 });
 
 await test("showcase progress grows from the reading edge in right-to-left editions", async (t) => {

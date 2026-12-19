@@ -1133,6 +1133,60 @@ class WebsiteUnreadableFileChecks(unittest.TestCase):
                         )
 
 
+class WebsiteBrandConfigurationChecks(unittest.TestCase):
+    def copy_project(self, root):
+        for name in ("website/wrangler.toml", "website/public/assets/styles.css"):
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text((ROOT / name).read_text(encoding="utf-8"), encoding="utf-8")
+        for name in ("website/public", "website/locales", "website/templates", f".agents/skills/{BRAND.skill}"):
+            (root / name).mkdir(parents=True, exist_ok=True)
+
+    def test_deploy_names_follow_the_brand_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.copy_project(root)
+            self.assertEqual(VERIFY.check_deploy_config(root), [])
+            config = root / "website/wrangler.toml"
+            original = config.read_text(encoding="utf-8")
+            preview = f'name = "{BRAND.technical}-website-preview"'
+            self.assertIn(preview, original)
+            config.write_text(original.replace(preview, 'name = "another-website-preview"'), encoding="utf-8")
+            self.assertEqual(VERIFY.check_deploy_config(root), [
+                f"website/wrangler.toml: name must be '{BRAND.technical}-website-preview' to match "
+                "brand/brand.json; found 'another-website-preview'",
+            ])
+            upstream_host = next(iter(VERIFY.UPSTREAM_SITE_ROUTES))
+            routed = original.replace(
+                "[env.production]\n", f'[env.production]\nroutes = [{{ pattern = "{upstream_host}", custom_domain = true }}]\n',
+            )
+            self.assertNotEqual(routed, original)
+            config.write_text(routed, encoding="utf-8")
+            self.assertEqual(VERIFY.check_deploy_config(root), [
+                f"website/wrangler.toml: env.production.routes must not attach the upstream domain {upstream_host}",
+            ])
+
+    def test_stylesheet_palette_follows_the_brand_file_and_keeps_text_contrast(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.copy_project(root)
+            self.assertEqual(VERIFY.check_palette(root), [])
+            stylesheet = root / "website/public/assets/styles.css"
+            original = stylesheet.read_text(encoding="utf-8")
+            dark_start = original.index(':root[data-theme="dark"] {')
+            dark_accent = f"--accent: {BRAND.color_accent};"
+            self.assertIn(dark_accent, original[dark_start:])
+            changed = original[:dark_start] + original[dark_start:].replace(dark_accent, "--accent: #2b2f3a;", 1)
+            stylesheet.write_text(changed, encoding="utf-8")
+            errors = VERIFY.check_palette(root)
+            self.assertIn(
+                f"website/public/assets/styles.css: dark --accent must be {BRAND.color_accent} to match "
+                "brand/brand.json colors.accent; found #2b2f3a",
+                errors,
+            )
+            self.assertTrue(any("dark --accent on --page has contrast" in error for error in errors))
+
+
 class WebsiteRepositoryFragmentChecks(unittest.TestCase):
     def test_repository_owner_and_name_ignore_case_without_folding_refs_or_paths(self):
         with tempfile.TemporaryDirectory() as directory:

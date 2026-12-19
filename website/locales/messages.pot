@@ -15461,10 +15461,10 @@ msgstr ""
 #: website/public/assets/figures/dx-ball-sound-pan-investigation.svg:3
 msgctxt "figure:dx-ball-sound-pan-investigation.svg"
 msgid ""
-"R&R provides the instruction, caller and byte-read evidence for one DX-Ball function. "
-"A stack input is multiplied by 1.5625, offset by 500, scaled, and converted to an "
-"integer. Maintained C is checked in 3,205 original-x86 cases and a separate 63-byte "
-"compiler replay."
+"{{brand.short}} provides the instruction, caller and byte-read evidence for one DX-"
+"Ball function. A stack input is multiplied by 1.5625, offset by 500, scaled, and "
+"converted to an integer. Maintained C is checked in 3,205 original-x86 cases and a "
+"separate 63-byte compiler replay."
 msgstr ""
 
 #: website/public/assets/figures/dx-ball-sound-pan-investigation.svg:38
@@ -15536,15 +15536,15 @@ msgstr ""
 #: website/public/assets/figures/rea-investigation-flow.svg:2
 #: website/public/assets/figures/rea-investigation-flow.svg:21
 msgctxt "figure:rea-investigation-flow.svg"
-msgid "R&R investigation flow"
+msgid "{{brand.short}} investigation flow"
 msgstr ""
 
 #: website/public/assets/figures/rea-investigation-flow.svg:3
 msgctxt "figure:rea-investigation-flow.svg"
 msgid ""
-"Ask a question about a local target. R&R inspects and traces through local analysis "
-"adapters, returns evidence, and supports follow-up questions as your agent explains, "
-"implements and tests."
+"Ask a question about a local target. {{brand.short}} inspects and traces through local"
+" analysis adapters, returns evidence, and supports follow-up questions as your agent "
+"explains, implements and tests."
 msgstr ""
 
 #: website/public/assets/figures/rea-investigation-flow.svg:30
