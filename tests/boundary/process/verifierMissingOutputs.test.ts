@@ -23,7 +23,16 @@ const verifierFixture = async () => {
 it("explains how to build missing rendered docs and preserves missing route errors", async () => {
   const { cwd, run } = await verifierFixture();
   const scripts = join(cwd, "scripts");
-  await mkdir(scripts);
+  await mkdir(join(scripts, "lib"), { recursive: true });
+  await copyFile(
+    new URL("../../../scripts/lib/brand.mjs", import.meta.url),
+    join(scripts, "lib", "brand.mjs"),
+  );
+  await mkdir(join(cwd, "brand"));
+  await copyFile(
+    new URL("../../../brand/brand.json", import.meta.url),
+    join(cwd, "brand", "brand.json"),
+  );
   const verifier = join(scripts, "verify-documentation-routes.mjs");
   await copyFile(
     new URL(

@@ -468,11 +468,7 @@ it.for([
           text: "＿φ( °-°)/ REA unicode marker",
           encoding: "utf8",
         },
-        {
-          address: 12400,
-          text: `${BRAND.shortName} wide marker`,
-          encoding: "utf16",
-        },
+        { address: 12400, text: "REA wide marker", encoding: "utf16" },
       ],
       functions: [
         { name: "main", addr: "0x1000" },

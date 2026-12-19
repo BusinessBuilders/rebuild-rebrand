@@ -9,6 +9,8 @@ import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
+import { escapeRegExp } from "../../../scripts/lib/brand.mjs";
+import { PRODUCT_IDENTITY } from "../../../src/identity.js";
 import { expectProcessRunning } from "../../support/process/observePosixProcess.js";
 import { cliTest } from "../../support/cli/cliFixture.js";
 
@@ -79,9 +81,10 @@ describe("documented process CLI workflow", () => {
         ),
         "utf8",
       );
-      const recipe = /```sh\nrea capture-process ([^\n]+)\n```/u.exec(
-        guide,
-      )?.[1];
+      const recipe = new RegExp(
+        `\`\`\`sh\\n${escapeRegExp(PRODUCT_IDENTITY.cliBinary)} capture-process ([^\\n]+)\\n\`\`\``,
+        "u",
+      ).exec(guide)?.[1];
       if (recipe === undefined)
         throw new Error("Missing process capture recipe");
       const [argumentsText, output] = recipe.split(" > ");

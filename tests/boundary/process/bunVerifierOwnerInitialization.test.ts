@@ -16,6 +16,11 @@ it.each([
     await mkdir(join(root, "scripts", "lib"), { recursive: true });
     await mkdir(join(root, "src", "process"), { recursive: true });
     await mkdir(join(root, "dist", "domain"), { recursive: true });
+    await mkdir(join(root, "brand"));
+    await writeFile(
+      join(root, "brand", "brand.json"),
+      await readFile(new URL("../../../brand/brand.json", import.meta.url)),
+    );
     await writeFile(
       join(root, "scripts", "verify-bun-standalone.mjs"),
       await readFile(
@@ -27,6 +32,7 @@ it.each([
       "verifier-fixture.mjs",
       "canonical-temporary-directory.mjs",
       "verifier-source-loader.mjs",
+      "brand.mjs",
     ])
       await writeFile(
         join(root, "scripts", "lib", helper),

@@ -11,7 +11,7 @@ import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
 import { completeVerifierRun, createVerifierRun } from "./lib/verifier-run.mjs";
 import { VerifierFixture } from "./lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
-import { readBrand } from "./lib/brand.mjs";
+import { escapeRegExp, readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
 
@@ -95,7 +95,7 @@ const report = await withVerifierCleanup(async () => {
   );
   assert.match(
     listed.stdout,
-    /rea \[stdio\]/,
+    new RegExp(`${escapeRegExp(brand.mcpServerKey)} \\[stdio\\]`, "u"),
     `Cline must list the ${brand.shortName} server ${brand.shortName} wrote`,
   );
 

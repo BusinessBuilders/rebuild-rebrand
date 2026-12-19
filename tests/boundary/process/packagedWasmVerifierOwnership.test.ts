@@ -253,6 +253,7 @@ it.skipIf(process.platform === "win32").each([
     const runtimeParent = await workspace.mkdir("runtime");
     await workspace.mkdir("scripts/lib");
     await workspace.mkdir("src/process");
+    await workspace.mkdir("brand");
     await Promise.all([
       workspace.write("package.json", '{"type":"module"}\n'),
       copyFile(
@@ -264,6 +265,8 @@ it.skipIf(process.platform === "win32").each([
         "scripts/lib/verifier-fixture.mjs",
         "scripts/lib/canonical-temporary-directory.mjs",
         "scripts/lib/verifier-source-loader.mjs",
+        "scripts/lib/brand.mjs",
+        "brand/brand.json",
       ].map((path) => copyFile(resolve(path), workspace.path(path))),
       workspace.write(
         "scripts/lib/wabt-verifier-timeouts.mjs",

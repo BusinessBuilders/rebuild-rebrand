@@ -3,7 +3,7 @@ export const ENVIRONMENT_MANIFEST_EXAMPLE = {
     source: {
       kind: "retained-evidence",
       evidence_id:
-        "ev_1a31b4220696ceccde6d160fb323d246ca82c16b0c5df5621876b5525e8c3f1e",
+        "ev_af139dbf3e41f90e95c9cc24fa5ee33381ba0ee254762c0a6a0f4d34bf4ae76d",
     },
     view: {
       kind: "environment-manifest",
@@ -12,12 +12,12 @@ export const ENVIRONMENT_MANIFEST_EXAMPLE = {
   },
   output: {
     parent_evidence_id:
-      "ev_1a31b4220696ceccde6d160fb323d246ca82c16b0c5df5621876b5525e8c3f1e",
+      "ev_af139dbf3e41f90e95c9cc24fa5ee33381ba0ee254762c0a6a0f4d34bf4ae76d",
     parent_operation: "inspect_web_network_capture",
     parent_digest:
-      "1a31b4220696ceccde6d160fb323d246ca82c16b0c5df5621876b5525e8c3f1e",
+      "af139dbf3e41f90e95c9cc24fa5ee33381ba0ee254762c0a6a0f4d34bf4ae76d",
     view_digest:
-      "0d9304a63677ad9d8a37b73a56d0c389fa750ab2d0161c8c90344cfec8fe0f7c",
+      "54d6cc205740579d5decd93d7535668b58cd6737bdddcbe613906d46e0f07f19",
     artifact: {
       path: "/fixtures/environment-manifest.har",
       sha256:

@@ -33,6 +33,11 @@ const verifierFixture = async (provider: Provider) => {
   const temporary = join(root, "temporary");
   await mkdir(temporary);
   await mkdir(join(root, "scripts", "lib"), { recursive: true });
+  await mkdir(join(root, "brand"));
+  await copyFile(
+    new URL("../../../brand/brand.json", import.meta.url),
+    join(root, "brand", "brand.json"),
+  );
   await mkdir(join(root, "dist", "application", provider), { recursive: true });
   await writeFile(join(root, "package.json"), '{"type":"module"}\n');
   const script = join(root, "scripts", `verify-${provider}.mjs`);
@@ -45,6 +50,7 @@ const verifierFixture = async (provider: Provider) => {
     "verifier-fixture.mjs",
     "canonical-temporary-directory.mjs",
     "verifier-source-loader.mjs",
+    "brand.mjs",
   ])
     await copyFile(
       new URL(`../../../scripts/lib/${library}`, import.meta.url),

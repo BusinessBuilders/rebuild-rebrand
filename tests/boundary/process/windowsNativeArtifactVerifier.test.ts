@@ -21,6 +21,13 @@ const copyModuleGraph = async (root: string, entry: string): Promise<void> => {
     const text = await readFile(source, "utf8");
     await mkdir(dirname(output), { recursive: true });
     await copyFile(source, output);
+    if (source === join(repository, "scripts/lib/brand.mjs")) {
+      await mkdir(join(root, "brand"), { recursive: true });
+      await copyFile(
+        join(repository, "brand/brand.json"),
+        join(root, "brand/brand.json"),
+      );
+    }
     for (const node of parse(text, {
       sourceType: "module",
       plugins: ["typescript"],

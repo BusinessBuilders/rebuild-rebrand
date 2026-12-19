@@ -390,7 +390,7 @@ describe("function comparison MCP integration", () => {
               comparison_evidence_id: comparison.evidence_id,
               dimensions: ["calls", "pseudocode"],
             },
-            supporting_evidence_ids: [leftId, comparison.evidence_id],
+            supporting_evidence_ids: [leftId, comparison.evidence_id].sort(),
             contradicting_evidence_ids: [rightId],
             recommended_probes: [
               expect.objectContaining({

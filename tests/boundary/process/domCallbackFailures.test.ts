@@ -133,7 +133,7 @@ for (const [directory, fails] of ${JSON.stringify([
       [successRoot, false],
     ])}) {
   const errors = [], listeners = new Map(), clicks = new Map(), writes = [];
-  const root = { dataset: {} }, meta = { content: "" };
+  const root = { dataset: {} }, meta = { content: "", dataset: { themeDark: "#0b0e11", themeLight: "#ffffff" } };
   let ready, finish, hidden = false;
   const settled = new Promise((resolve) => { finish = resolve; });
   const button = {

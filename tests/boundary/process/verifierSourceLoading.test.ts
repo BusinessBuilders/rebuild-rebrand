@@ -189,10 +189,13 @@ processTest(
     const workspace = await createTestWorkspace("rea-verifier-source-loader-");
     onTestFinished(() => removeTestWorkspace(workspace.root));
     await workspace.mkdir("scripts/lib");
-    await copyFile(
-      resolve("scripts/lib/verifier-source-loader.mjs"),
-      workspace.path("scripts/lib/verifier-source-loader.mjs"),
-    );
+    await workspace.mkdir("brand");
+    for (const path of [
+      "scripts/lib/verifier-source-loader.mjs",
+      "scripts/lib/brand.mjs",
+      "brand/brand.json",
+    ])
+      await copyFile(resolve(path), workspace.path(path));
     await Promise.all([
       workspace.write("package.json", '{"type":"module"}'),
       workspace.write(

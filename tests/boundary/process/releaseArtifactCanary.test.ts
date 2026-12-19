@@ -28,6 +28,8 @@ async function prepareController(controller: string) {
   await cp("scripts/lib", join(controller, "scripts/lib"), {
     recursive: true,
   });
+  await mkdir(join(controller, "brand"));
+  await copyFile("brand/brand.json", join(controller, "brand/brand.json"));
   await mkdir(join(controller, "bridge"), { recursive: true });
   await cp("bridge/process", join(controller, "bridge/process"), {
     recursive: true,
