@@ -37,6 +37,7 @@ export type ReleaseLookupFailure =
   | { readonly kind: "invalid-metadata"; readonly detail: string };
 
 export interface UpdateHost {
+  sourceCheckout(): Promise<string | undefined>;
   installation(): Promise<UpdateInstallation | undefined>;
   latestVersion(
     installation: UpdateInstallation | undefined,
@@ -82,6 +83,7 @@ export type UpdateResult = (
       readonly currentVersion: string;
       readonly latestVersion: string | null;
       readonly reason:
+        | "source-checkout"
         | "unknown-install-method"
         | "version-check"
         | "install"
@@ -184,6 +186,15 @@ const runUpdateWorkflow = async (
   host: UpdateHost,
   output: UpdateOutput,
 ): Promise<UpdateResult> => {
+  const checkout = await host.sourceCheckout();
+  if (checkout !== undefined)
+    return {
+      status: "failed",
+      currentVersion,
+      latestVersion: null,
+      reason: "source-checkout",
+      remediation: `This copy of ${PRODUCT_IDENTITY.displayName} runs from a source checkout in ${checkout}, so ${PRODUCT_IDENTITY.cliBinary} update does not change it. To update it, run git pull in that folder, then npm run build:cached. You can ask your agent to run both commands.`,
+    };
   const installation = await host.installation();
   const release = await host.latestVersion(installation);
   const latestVersion = release.ok ? release.value : null;

@@ -1,5 +1,5 @@
 import { HOST_PLATFORM } from "../platform/HostPlatform.js";
-import { realpath, stat } from "node:fs/promises";
+import { lstat, realpath, stat } from "node:fs/promises";
 import { homeDirectoryFromEnvironment } from "../config/homeDirectory.js";
 import { absoluteCallerPath } from "../filesystem/callerPath.js";
 import { join, resolve } from "node:path";
@@ -23,6 +23,7 @@ import { withoutPackageRunnerIdentity } from "./ClientRegistrationIdentity.js";
 import { fridaBindingReadiness } from "../frida/FridaBindingReadiness.js";
 import { UpdateCommandRunner } from "./UpdateCommandRunner.js";
 import { errorMessage } from "../kernel/errorMessage.js";
+import { isMissingPathError } from "../filesystem/isMissingPathError.js";
 
 export interface NpmInstallationHost {
   canonicalPath(path: string): Promise<string>;
@@ -54,6 +55,19 @@ export const detectNpmInstallation = async (
   } catch (cause: unknown) {
     void cause;
     return undefined;
+  }
+};
+
+export const sourceCheckoutRoot = async (
+  packageRoot: string,
+): Promise<string | undefined> => {
+  const root = await realpath(packageRoot);
+  try {
+    await lstat(join(root, ".git"));
+    return root;
+  } catch (cause: unknown) {
+    if (isMissingPathError(cause)) return undefined;
+    throw cause;
   }
 };
 
@@ -191,6 +205,7 @@ export const systemUpdateHost = (
     return result.value;
   };
   return {
+    sourceCheckout: () => sourceCheckoutRoot(packageRoot),
     installation: async () =>
       (await detectBunInstallation(
         packageRoot,
