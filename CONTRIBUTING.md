@@ -445,7 +445,7 @@ navigation, public links and
 [documentation checks](docs/development/documentation.md#generated-ownership-and-checks).
 The VitePress site uses the Markdown files in `docs/`. Run `npm run docs:dev`
 for live editing and `npm run docs:preview` to serve an existing build at
-`/rea/`. The `Documentation` CI job runs the documentation and rendered-route
+`/rebuild-rebrand/`. The `Documentation` CI job runs the documentation and rendered-route
 checks; the manual VitePress workflow in `.github/workflows/pages.yml` builds
 these guides for verification.
 

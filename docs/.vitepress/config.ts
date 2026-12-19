@@ -30,7 +30,7 @@ export default defineConfig({
   title: BRAND.fullName,
   description: BRAND.description,
   lang: "en-US",
-  base: "/rea/",
+  base: `/${BRAND.technicalName}/`,
   appearance: "dark",
   head: [
     ["meta", { name: "theme-color", content: colors.primary }],

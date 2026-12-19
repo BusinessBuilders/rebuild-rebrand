@@ -1,260 +1,173 @@
 <div align="center">
 
-<img src="../assets/rea-logo.png" alt="REA: Reverse Engineer Anything ലോഗോ" width="200">
+<img src="../assets/rebuild-rebrand-logo.png" alt="Rebuild & Rebrand ലോഗോ: പേരിന് മുകളിൽ R&R മോണോഗ്രാം" width="200">
 
-# REA: Reverse Engineer Anything
+# Rebuild & Rebrand
 
-**നിങ്ങൾക്ക് ഇഷ്ടപ്പെട്ട ഒരു feature കണ്ടോ? അത് എങ്ങനെ പ്രവർത്തിക്കുന്നു എന്ന് binary തലം വരെ മനസ്സിലാക്കൂ.**
+**Understand. Reimagine. Rebuild.**
 
-ഒരു app, game അല്ലെങ്കിൽ website-നെക്കുറിച്ച് നിങ്ങളുടെ coding agent-നോട് ചോദിക്കൂ. REA അതിന് ഉള്ളിലേക്ക് നോക്കാനും,<br />
-ഒരു feature എങ്ങനെ പ്രവർത്തിക്കുന്നു എന്ന് വിശദീകരിക്കാനും, തെളിവുകൾ കാണിക്കാനും, നിങ്ങളുടെ project-നായി അതിന്റെ ഒരു പതിപ്പ് നിർമ്മിക്കാനും സഹായിക്കുന്നു.
+ഇഷ്ടപ്പെട്ട ഒരു ഫീച്ചർ കണ്ടോ? അത് എങ്ങനെ പ്രവർത്തിക്കുന്നു എന്ന് ബൈനറി തലം വരെ മനസ്സിലാക്കൂ.<br />
+ഒരു ആപ്പ്, ഗെയിം അല്ലെങ്കിൽ വെബ്സൈറ്റിനെക്കുറിച്ച് നിങ്ങളുടെ കോഡിംഗ് ഏജന്റിനോട് ചോദിക്കൂ. R&R അതിനെ ഉള്ളിലേക്ക് നോക്കാനും,<br />
+ഒരു ഫീച്ചർ എങ്ങനെ പ്രവർത്തിക്കുന്നു എന്ന് വിശദീകരിക്കാനും, തെളിവ് കാണിക്കാനും, നിങ്ങളുടെ പ്രോജക്റ്റിനായി ഒരു പതിപ്പ് നിർമ്മിക്കാനും സഹായിക്കുന്നു.
 
-[![GitHub stars](https://img.shields.io/github/stars/morluto/rea?style=flat-square&logo=github)](https://github.com/morluto/rea/stargazers)
-[![പ്രതിമാസ npm ഡൗൺലോഡുകൾ](https://img.shields.io/npm/dm/rea-agents?style=flat-square&label=npm%20downloads)](https://www.npmjs.com/package/rea-agents)
-[![MIT ലൈസൻസ്](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
-[![skills.sh](https://skills.sh/b/morluto/rea?style=flat-square)](https://skills.sh/morluto/rea/reverse-engineer-anything)
+[![MIT ലൈസൻസ്](https://img.shields.io/badge/license-MIT-4F8CFF?style=flat-square)](../../LICENSE)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · [繁體中文](README_zh-TW.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · [Türkçe](README_tr.md) · [Русский](README_ru.md) · [Tiếng Việt](README_vi.md) · [ไทย](README_th.md) · [Deutsch](README_de.md) · [Español](README_es.md) · [Français](README_fr.md) · [Українська](README_uk.md) · [Polski](README_pl.md) · [Português (Brasil)](README_pt-BR.md) · [العربية](README_ar.md) · [فارسی](README_fa.md) · [Bahasa Indonesia](README_id.md) · [Italiano](README_it.md) · [Ελληνικά](README_el.md) · **മലയാളം** · [Roman Urdu](README_ur-Latn.md) · [Română](README_ro.md) · [Български](README_bg.md) · [हिन्दी](README_hi.md) · [Nederlands](README_nl.md) · [বাংলা](README_bn.md)</sub>
 
-<a href="https://rea.tools/ml/get-started/"><img alt="തുടങ്ങാം" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="https://discord.gg/GkcryMnJDM"><img alt="Discord-ൽ ഞങ്ങളോടൊപ്പം ചേരൂ" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a> <a href="https://x.com/intent/follow?screen_name=reatools"><img alt="X-ൽ REA-യെ ഫോളോ ചെയ്യുക" src="https://img.shields.io/badge/Follow%20us%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" height="40"></a>
+<a href="../../INSTALL.md"><img alt="തുടങ്ങാം" src="https://img.shields.io/badge/Get%20started-4F8CFF?style=for-the-badge" height="40"></a> <a href="https://github.com/BusinessBuilders/rebuild-rebrand"><img alt="GitHub-ൽ കാണുക" src="https://img.shields.io/badge/View%20on%20GitHub-23262D?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
 
 <br />
 
-<img src="../assets/readme/hero.jpg" alt="/usr/bin/true എന്താണ് ചെയ്യുന്നതെന്ന് നിങ്ങളുടെ coding agent REA-യോട് ചോദിക്കുന്നു. REA അത് Hopper-ൽ തുറന്ന് 0x100000368-ലെ entry point കണ്ടെത്തുകയും mov w0, #0x0, ret എന്നീ രണ്ട് instructions കാണിക്കുകയും ചെയ്യുന്നു. Program വിജയം അറിയിച്ച് അവസാനിക്കുന്നു." width="1000" />
+<img src="../assets/readme/hero.jpg" alt="/usr/bin/true എന്ത് ചെയ്യുന്നു എന്ന് നിങ്ങളുടെ കോഡിംഗ് ഏജന്റ് R&R-നോട് ചോദിക്കുന്നു. R&R അത് Hopper-ൽ തുറന്ന്, 0x100000368-ലെ എൻട്രി പോയിന്റ് കണ്ടെത്തി, mov w0, #0x0, ret എന്നീ രണ്ട് നിർദ്ദേശങ്ങൾ കാണിക്കുന്നു. പ്രോഗ്രാം വിജയം റിപ്പോർട്ട് ചെയ്ത് പുറത്തുകടക്കുന്നു." width="1000" />
 
-<sub>ഒരു agent-നായി REA ഒരു യഥാർത്ഥ program Hopper-ൽ തുറക്കുന്നു. ഉത്തരത്തോടൊപ്പം അതിന് പിന്നിലെ instructions-ഉം ലഭിക്കുന്നു.</sub>
+<sub>ഒരു ഏജന്റിനായി R&R ഒരു യഥാർത്ഥ പ്രോഗ്രാം Hopper-ൽ തുറക്കുന്നു. ഉത്തരത്തിനൊപ്പം അതിന് ആധാരമായ നിർദ്ദേശങ്ങളും ലഭിക്കും.</sub>
 
 </div>
 
-## REA എന്താണ് ചെയ്യുന്നത്
+## R&R എന്ത് ചെയ്യുന്നു
 
-നിങ്ങളുടെ സ്വന്തം product-ൽ ഉൾപ്പെടുത്താൻ ആഗ്രഹിക്കുന്ന ഒരു feature ഏതെങ്കിലും
-app-ൽ കണ്ടോ? REA ഉപയോഗിച്ച് അത് പരിശോധിക്കാൻ നിങ്ങളുടെ agent-നോട് ആവശ്യപ്പെടുക.
-Source code ഇല്ലാതെ തന്നെ അതിന് app പരിശോധിക്കാനും, feature എങ്ങനെ
-പ്രവർത്തിക്കുന്നുവെന്ന് വിശദീകരിക്കാനും, തെളിവുകൾ കാണിക്കാനും, നിങ്ങളുടെ
-project-നായി അതിന്റെ ഒരു പതിപ്പ് നിർമ്മിക്കാനും കഴിയും.
+നിങ്ങളുടെ സ്വന്തം ഉൽപ്പന്നത്തിൽ വേണമെന്ന് തോന്നുന്ന ഒരു ഫീച്ചർ ഏതെങ്കിലും ആപ്പിൽ കണ്ടോ? R&R ഉപയോഗിച്ച് അത് അന്വേഷിക്കാൻ നിങ്ങളുടെ ഏജന്റിനോട് ആവശ്യപ്പെടുക. സോഴ്സ് കോഡ് ഇല്ലാതെ തന്നെ ആപ്പ് പരിശോധിക്കാനും, ഫീച്ചർ എങ്ങനെ പ്രവർത്തിക്കുന്നു എന്ന് വിശദീകരിക്കാനും, തെളിവ് കാണിക്കാനും, നിങ്ങളുടെ പ്രോജക്റ്റിനായി ഒരു പതിപ്പ് നിർമ്മിക്കാനും അതിന് കഴിയും.
 
-Native binaries, JavaScript, Electron apps, .NET assemblies, websites എന്നിവ
-പരിശോധിക്കുന്നതിനുള്ള tools-ലേക്ക് REA നിങ്ങളുടെ agent-നെ ബന്ധിപ്പിക്കുന്നു. ഇതേ
-tools നിങ്ങളുടെ terminal-ൽ നിന്നും ഉപയോഗിക്കാം. വിശകലനം നിങ്ങളുടെ computer-ൽ
-തന്നെയാണ് നടക്കുന്നത്; ഓരോ നിഗമനത്തിനും പിന്നിലെ തെളിവുകളും പരിമിതികളും
-ഫലങ്ങളിൽ ഉൾപ്പെടുന്നു.
+നേറ്റീവ് ബൈനറികൾ, JavaScript, Electron ആപ്പുകൾ, .NET അസംബ്ലികൾ, Android ആപ്പുകൾ, ഫേംവെയർ, വെബ്സൈറ്റുകൾ, റെക്കോർഡ് ചെയ്ത റൺടൈം, നെറ്റ്‌വർക്ക് പ്രവർത്തനങ്ങൾ എന്നിവ പരിശോധിക്കാനുള്ള ടൂളുകളുമായി R&R നിങ്ങളുടെ ഏജന്റിനെ ബന്ധിപ്പിക്കുന്നു. ഇതേ ടൂളുകൾ നിങ്ങളുടെ ടെർമിനലിൽ നിന്നും ഉപയോഗിക്കാം. വിശകലനം നിങ്ങളുടെ കമ്പ്യൂട്ടറിലാണ് നടക്കുന്നത്, ഫലങ്ങളിൽ ഓരോ നിഗമനത്തിനും പിന്നിലെ തെളിവുകളും പരിമിതികളും ഉൾപ്പെടുന്നു.
 
-## തുടങ്ങാം
+## ഇൻസ്റ്റാൾ ചെയ്യുക
 
-**[rea.tools-ലെ setup guide പിന്തുടരുക](https://rea.tools/ml/get-started/)**.
-നിങ്ങളുടെ computer-നും agent-നും വേണ്ട ഓരോ ഘട്ടവും അത് വിശദീകരിക്കുന്നു; നിങ്ങളുടെ
-agent തന്നെ REA സജ്ജമാക്കാൻ paste ചെയ്യാവുന്ന ഒരു prompt-ഉം അത് നൽകുന്നു.
-
-മുമ്പ് AI ഏജന്റ് ഉപയോഗിച്ചിട്ടില്ലേ? [തുടക്കക്കാർക്കുള്ള ഗൈഡിൽ](https://rea.tools/ml/guides/new-to-ai-agents/) നിന്ന് തുടങ്ങൂ. ഈ വാക്ക് പുതിയതാണോ? [എന്താണ് റിവേഴ്സ് എഞ്ചിനീയറിംഗ്](https://rea.tools/ml/guides/what-is-reverse-engineering/) എന്ന് വായിക്കൂ.
-
-[Node.js](https://rea.tools/ml/get-started/#install-node) ഇൻസ്റ്റാൾ ചെയ്ത ശേഷം,
-നിങ്ങൾ പരിശോധിക്കാൻ ഉദ്ദേശിക്കുന്ന project-ന് പുറത്തുള്ള വിശ്വസനീയമായ ഒരു folder-ൽ
-നിന്ന് ഇത് പ്രവർത്തിപ്പിക്കുക:
+`rebuild-rebrand` npm പാക്കേജ് ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല, അതിനാൽ ഇപ്പോൾ R&R സോഴ്സിൽ നിന്നാണ് ഇൻസ്റ്റാൾ ചെയ്യുന്നത്. [Node.js](https://nodejs.org/), git എന്നിവ ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ടെങ്കിൽ, അത് ബിൽഡ് ചെയ്ത് `rebuild-rebrand` കമാൻഡ് നിങ്ങളുടെ `PATH`-ൽ ചേർക്കുക:
 
 ```bash
-npx rea-agents setup
+git clone https://github.com/BusinessBuilders/rebuild-rebrand.git
+cd rebuild-rebrand
+npm ci --include=dev
+npm run build:cached
+npm link
 ```
 
-നിങ്ങളുടെ agent തിരഞ്ഞെടുക്കുക, setup plan അംഗീകരിക്കുക, തുടർന്ന് agent വീണ്ടും
-ആരംഭിക്കുക. Setup ആദ്യം നിങ്ങളുടെ നിലവിലുള്ള configuration-ന്റെ backup എടുക്കും.
-നിങ്ങളുടെ പക്കൽ Hopper, Ghidra, IDA അല്ലെങ്കിൽ Kuna ഉണ്ടെങ്കിൽ native analysis-ന്
-അത് ഉപയോഗിക്കാം; നിങ്ങളോട് ചോദിച്ച ശേഷം setup-ന് Hopper ഇൻസ്റ്റാൾ ചെയ്തുതരാനും
-കഴിയും. തുടർന്ന് [നിങ്ങളുടെ ആദ്യ അന്വേഷണം](https://rea.tools/ml/first-investigation/)
-പരീക്ഷിക്കൂ.
+തുടർന്ന് നിങ്ങൾ വിശകലനം ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന പ്രോജക്റ്റിന് പുറത്തുള്ള, വിശ്വസനീയമായ ഒരു ഫോൾഡറിൽ നിന്ന് `rebuild-rebrand setup` റൺ ചെയ്യുക. നിങ്ങളുടെ ഏജന്റ് തിരഞ്ഞെടുക്കുക, സെറ്റപ്പ് പ്ലാൻ അംഗീകരിക്കുക, എന്നിട്ട് ഏജന്റ് റീസ്റ്റാർട്ട് ചെയ്യുക. സെറ്റപ്പ് ആദ്യം നിങ്ങളുടെ നിലവിലുള്ള കോൺഫിഗറേഷന്റെ ബാക്കപ്പ് എടുക്കും. നേറ്റീവ് വിശകലനത്തിന് Hopper, Ghidra, IDA അല്ലെങ്കിൽ Kuna ഇവയിലൊന്ന് നിങ്ങളുടെ പക്കലുണ്ടെങ്കിൽ ഉപയോഗിക്കാം; നിങ്ങളോട് ചോദിച്ചശേഷം സെറ്റപ്പിന് Hopper ഇൻസ്റ്റാൾ ചെയ്ത് തരാനും കഴിയും. തുടർന്ന് [നിങ്ങളുടെ ആദ്യ അന്വേഷണം](https://businessbuilders.github.io/rebuild-rebrand/first-investigation/) പിന്തുടരുക.
 
-പിന്നീട് അപ്‌ഡേറ്റ് ചെയ്യാൻ `npx rea-agents@latest setup` വീണ്ടും പ്രവർത്തിപ്പിക്കുക,
-അല്ലെങ്കിൽ REA അപ്‌ഡേറ്റ് ചെയ്യാൻ നിങ്ങളുടെ agent-നോട് ആവശ്യപ്പെടുക. ഈ repository,
-[rea.tools](https://rea.tools/ml/) അല്ലെങ്കിൽ
-[rea-agents npm package](https://www.npmjs.com/package/rea-agents) എന്നിവയിൽ
-നിന്ന് മാത്രം REA നേടുക.
+ഓരോ ഘട്ടവും, ഓപ്ഷണലായ വിശകലന ടൂളുകളും, അപ്ഡേറ്റുകളും, നീക്കം ചെയ്യലും [INSTALL.md](../../INSTALL.md) വിശദീകരിക്കുന്നു. R&R ഈ റിപ്പോസിറ്ററിയിൽ നിന്ന് മാത്രം നേടുക.
 
-[പിന്തുണയ്ക്കുന്ന agents](../getting-started/installation.md#supported-agents)-ൽ
-setup പ്രവർത്തിക്കും; local MCP servers പിന്തുണയ്ക്കുന്ന മറ്റ് agents-ന്
-[manual registration](../getting-started/installation.md#mcp-registry) ഉപയോഗിക്കാം.
-അപ്‌ഡേറ്റുകളും പ്രശ്നപരിഹാരവും
-[installation guide](../getting-started/installation.md)-ൽ ഉണ്ട്.
+ഇതുവരെ ഒരു AI ഏജന്റ് ഉപയോഗിച്ചിട്ടില്ലേ? [തുടക്കക്കാർക്കുള്ള ഗൈഡിൽ](https://businessbuilders.github.io/rebuild-rebrand/guides/new-to-ai-agents/) നിന്ന് തുടങ്ങൂ. ഈ പദം പുതിയതാണോ? [സോഫ്റ്റ്‌വെയർ വിശകലനം എന്താണ്](https://businessbuilders.github.io/rebuild-rebrand/guides/what-is-software-analysis/) എന്ന് വായിക്കൂ.
+
+[പിന്തുണയുള്ള ഏജന്റുകളിൽ](../getting-started/installation.md#supported-agents) സെറ്റപ്പ് പ്രവർത്തിക്കുന്നു; ലോക്കൽ MCP സെർവറുകളെ പിന്തുണയ്ക്കുന്ന മറ്റ് ഏജന്റുകൾക്ക് [മാനുവൽ രജിസ്ട്രേഷൻ](../getting-started/installation.md#mcp-registry) ഉപയോഗിക്കാം. അപ്ഡേറ്റുകളും ട്രബിൾഷൂട്ടിംഗും [ഇൻസ്റ്റലേഷൻ ഗൈഡിലും](../getting-started/installation.md) ഉണ്ട്.
 
 ## ഉദാഹരണങ്ങൾ
 
-ഓരോ ഉദാഹരണവും ഒരു agent-നോടുള്ള ഒരൊറ്റ ചോദ്യത്തിൽ നിന്നാണ് തുടങ്ങുന്നത്. REA
-നൽകിയ തെളിവുകളും ഫലം എങ്ങനെ പരിശോധിച്ചു എന്നതും കാണാൻ case study വായിക്കുക.
+ഓരോ ഉദാഹരണവും ഒരു ഏജന്റിനോടുള്ള ഒരു ചോദ്യത്തിൽ നിന്ന് തുടങ്ങുന്നു. R&R നൽകിയ തെളിവുകളും ഫലം എങ്ങനെ പരിശോധിച്ചു എന്നും കാണാൻ കേസ് സ്റ്റഡി വായിക്കുക.
 
-### ദിനോസർ game: അത് ഓടുന്ന വേഗത മാറ്റുക
+### ദിനോസർ ഗെയിം: അതിന്റെ വേഗത മാറ്റുക
 
-<a href="https://rea.tools/ml/examples/dino-lab/"><img src="../assets/readme/dino.jpg" alt="Speed slider ഉള്ള, പുനർനിർമ്മിച്ച ദിനോസർ game ചാട്ടത്തിനിടയിൽ; അരികിൽ agent-ന്റെ ഉത്തരം: വേഗത 6-ൽ തുടങ്ങി 13-ൽ താഴെയായിരിക്കുന്നിടത്തോളം ഓരോ update-ലും 0.001 വീതം കൂടുന്നു." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/examples/dino-lab/"><img src="../assets/readme/dino.jpg" alt="വേഗത സ്ലൈഡറുള്ള, പുനർനിർമ്മിച്ച ദിനോസർ ഗെയിം ചാടുന്നതിനിടയിൽ, ഏജന്റിന്റെ ഉത്തരത്തിനരികെ: വേഗത 6-ൽ തുടങ്ങി, 13-ന് താഴെയുള്ളിടത്തോളം ഓരോ അപ്ഡേറ്റിലും 0.001 വീതം കൂടുന്നു." width="800" /></a>
 
-Game-ന്റെ വേഗത കൂട്ടുന്ന നിയമം കണ്ടെത്തി, ഒരു speed slider-ഓടെ അത് വീണ്ടും
-നിർമ്മിക്കുക. [പുനർനിർമ്മിച്ച game കളിക്കൂ](https://rea.tools/ml/examples/dino-lab/)
+ഗെയിമിന്റെ വേഗത കൂട്ടുന്ന നിയമം കണ്ടെത്തുക, എന്നിട്ട് ഒരു വേഗത സ്ലൈഡറോടെ അത് പുനർനിർമ്മിക്കുക.
+[പുനർനിർമ്മിച്ച ഗെയിം കളിക്കൂ](https://businessbuilders.github.io/rebuild-rebrand/examples/dino-lab/)
 
-### Notion: page-ൽ നിന്ന് clipboard വരെ ഒരു copy പിന്തുടരുക
+### Notion: പേജിൽ നിന്ന് ക്ലിപ്പ്ബോർഡിലേക്കുള്ള ഒരു കോപ്പി പിന്തുടരുക
 
-<a href="https://rea.tools/ml/showcase/notion/"><img src="../assets/readme/notion.jpg" alt="Notion-ന്റെ copy action-ന്റെ പാത: page-ൽ നിന്ന് preload-ഉം main process-ഉം വഴി Electron-ന്റെ clipboard വരെ, notion:clipboard:write channel ഉപയോഗിച്ച് ബന്ധിപ്പിച്ചിരിക്കുന്നു." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/notion/"><img src="../assets/readme/notion.jpg" alt="Notion-ന്റെ കോപ്പി പ്രവർത്തനത്തിന്റെ പാത: പേജിൽ നിന്ന് പ്രീലോഡും മെയിൻ പ്രോസസും വഴി Electron-ന്റെ ക്ലിപ്പ്ബോർഡിലേക്ക്, notion:clipboard:write ചാനൽ വഴി ബന്ധിപ്പിച്ചിരിക്കുന്നു." width="800" /></a>
 
-Notion-ന്റെ desktop app text-ഉം HTML-ഉം എങ്ങനെ copy ചെയ്യുന്നു എന്ന് ഓരോ ഘട്ടത്തിലെയും
-code സഹിതം പടിപടിയായി പിന്തുടരുക.
-[Case study വായിക്കുക](https://rea.tools/ml/showcase/notion/)
+Notion-ന്റെ ഡെസ്ക്ടോപ്പ് ആപ്പ് ടെക്സ്റ്റും HTML-ഉം എങ്ങനെ കോപ്പി ചെയ്യുന്നു എന്ന്, ഓരോ ഘട്ടത്തിലെയും കോഡ് സഹിതം, പടിപടിയായി പിന്തുടരുക. [കേസ് സ്റ്റഡി വായിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/notion/)
 
-### Aegis: ഒരു Android app-ന്റെ login codes വീണ്ടും നിർമ്മിക്കുക
+### Aegis: ഒരു Android ആപ്പിന്റെ ലോഗിൻ കോഡുകൾ പുനർനിർമ്മിക്കുക
 
-<a href="https://rea.tools/ml/showcase/aegis/"><img src="../assets/readme/aegis.jpg" alt="ഒരു സമയത്തെ 30 സെക്കൻഡ് block-ഉം ആറക്ക code-ഉം ആക്കി മാറ്റുന്ന demo; അരികിൽ agent-ന്റെ ഉത്തരം: app block number-നെ account key-യുമായി ചേർക്കുന്നു." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/aegis/"><img src="../assets/readme/aegis.jpg" alt="ക്ലോക്കിലെ സമയത്തെ 30 സെക്കൻഡ് ബ്ലോക്കും ആറക്ക കോഡുമാക്കി മാറ്റുന്ന ഒരു ഡെമോ, ഏജന്റിന്റെ ഉത്തരത്തിനരികെ: ആപ്പ് ബ്ലോക്ക് നമ്പറിനെ അക്കൗണ്ട് കീയുമായി ചേർത്ത് കണക്കാക്കുന്നു." width="800" /></a>
 
-Aegis authenticator അതിന്റെ ആറക്ക login codes എങ്ങനെ ഉണ്ടാക്കുന്നു എന്ന് കണ്ടെത്തി,
-നിങ്ങൾക്ക് നീക്കാവുന്ന ഒരു ഘടികാരത്തോടെ ആ കണക്കുകൂട്ടൽ വീണ്ടും നിർമ്മിക്കുക.
-[Case study വായിക്കുക](https://rea.tools/ml/showcase/aegis/)
+Aegis ഓതന്റിക്കേറ്റർ ആറക്ക ലോഗിൻ കോഡുകൾ എങ്ങനെ ഉണ്ടാക്കുന്നു എന്ന് കണ്ടെത്തുക, എന്നിട്ട് നീക്കാവുന്ന ഒരു ക്ലോക്ക് ഉപയോഗിച്ച് ആ കണക്കുകൂട്ടൽ പുനർനിർമ്മിക്കുക. [കേസ് സ്റ്റഡി വായിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/aegis/)
 
-### DX-Ball: ഒരു game-ന്റെ sound panning വീണ്ടെടുക്കുക
+### DX-Ball: ഒരു ഗെയിമിന്റെ ശബ്ദ പാനിംഗ് വീണ്ടെടുക്കുക
 
-<a href="https://rea.tools/ml/showcase/dx-ball/"><img src="../assets/readme/dx-ball.jpg" alt="DX-Ball-ന്റെ sound-pan കണക്കുകൂട്ടൽ: 0x00406400-ലെ function മുതൽ, 3,205 യഥാർത്ഥ cases-മായി ഒത്തുനോക്കിയ, പരിപാലിക്കുന്ന C code വരെ." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/dx-ball/"><img src="../assets/readme/dx-ball.jpg" alt="DX-Ball-ന്റെ ശബ്ദ പാൻ കണക്കുകൂട്ടൽ, 0x00406400-ലെ ഫംഗ്ഷൻ മുതൽ 3,205 ഒറിജിനൽ കേസുകളുമായി ഒത്തുനോക്കിയ, പരിപാലിക്കാവുന്ന C കോഡ് വരെ." width="800" /></a>
 
-ഒരു ഇഷ്ടികയുടെ സ്ഥാനം, ഇടിയുടെ ശബ്ദം എവിടെ നിന്ന് കേൾക്കുന്നു എന്ന് എങ്ങനെ
-തീരുമാനിക്കുന്നു എന്ന് വീണ്ടെടുക്കുക; പുനർനിർമ്മിച്ച C-യെ 3,205 cases-ൽ
-യഥാർത്ഥത്തോട് ഒത്തുനോക്കുക.
-[Case study വായിക്കുക](https://rea.tools/ml/showcase/dx-ball/) ·
-[പുനർനിർമ്മാണ repository](https://github.com/N0zoM1z0/dx-ball)
+ഒരു ഇഷ്ടികയുടെ സ്ഥാനം ഇടി ശബ്ദം എവിടെ കേൾക്കുന്നു എന്ന് എങ്ങനെ നിശ്ചയിക്കുന്നു എന്ന് വീണ്ടെടുക്കുക, പുനർനിർമ്മിച്ച C കോഡ് 3,205 കേസുകളിൽ ഒറിജിനലുമായി ഒത്തുനോക്കുക.
+[കേസ് സ്റ്റഡി വായിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/dx-ball/) ·
+N0zoM1z0-ന്റെ [പുനർനിർമ്മാണ റിപ്പോസിറ്ററി](https://github.com/N0zoM1z0/dx-ball)
 
-### CTF: ഒരു flag checker പരിഹരിക്കുക
+### CTF: ഒരു ഫ്ലാഗ് ചെക്കർ പരിഹരിക്കുക
 
-<a href="https://rea.tools/ml/showcase/ctf/"><img src="../assets/readme/ctf.jpg" alt="Flag checker-ന്റെ masks-ൽ ഒന്ന് ഒരൊറ്റ സ്ഥാനം തിരഞ്ഞെടുക്കുന്നു; അരികിൽ agent-ന്റെ ഉത്തരം: 26 masks 26 സമവാക്യങ്ങൾ നൽകുന്നു, അവ പരിഹരിച്ചാൽ flag ലഭിക്കും." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/ctf/"><img src="../assets/readme/ctf.jpg" alt="ഫ്ലാഗ് ചെക്കറിന്റെ ഒരു മാസ്ക് ഒരൊറ്റ സ്ഥാനം തിരഞ്ഞെടുക്കുന്നു, ഏജന്റിന്റെ ഉത്തരത്തിനരികെ: 26 മാസ്കുകൾ 26 സമവാക്യങ്ങൾ നൽകുന്നു, അവ പരിഹരിച്ചാൽ ഫ്ലാഗ് ലഭിക്കും." width="800" /></a>
 
-DownUnderCTF-ന്റെ masked squares challenge-ലെ പരിശോധനകൾ കണ്ടെത്തി, അവയെ
-സമവാക്യങ്ങളാക്കി, യഥാർത്ഥ program ഉപയോഗിച്ച് flag സ്ഥിരീകരിക്കുക.
-[Case study വായിക്കുക](https://rea.tools/ml/showcase/ctf/)
+DownUnderCTF-ന്റെ masked squares ചലഞ്ചിലെ പരിശോധനകൾ കണ്ടെത്തി, അവയെ സമവാക്യങ്ങളാക്കി, ഒറിജിനൽ പ്രോഗ്രാം ഉപയോഗിച്ച് ഫ്ലാഗ് സ്ഥിരീകരിക്കുക.
+[കേസ് സ്റ്റഡി വായിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/ctf/)
 
-### TH04: ഒരു DOS game-ന്റെ bullet rings വീണ്ടെടുക്കുക
+### TH04: ഒരു DOS ഗെയിമിന്റെ ബുള്ളറ്റ് വളയങ്ങൾ വീണ്ടെടുക്കുക
 
-<a href="https://rea.tools/ml/showcase/th04/"><img src="../assets/readme/th04.jpg" alt="16 bullets വീതമുള്ള രണ്ട് rings: ഒന്ന് സ്ഥിരം, മറ്റൊന്ന് player-നെ ലക്ഷ്യമാക്കിയത്; 16 angle units അകലത്തിൽ." width="800" /></a>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/"><img src="../assets/readme/th04.jpg" alt="16 ബുള്ളറ്റുകൾ വീതമുള്ള രണ്ട് വളയങ്ങൾ, ഒന്ന് നിശ്ചലം, മറ്റൊന്ന് കളിക്കാരനെ ലക്ഷ്യമിടുന്നു, ബുള്ളറ്റുകൾ തമ്മിൽ 16 ആംഗിൾ യൂണിറ്റ് അകലം." width="800" /></a>
 
-PC-98 game ഒരു bullet ring-ലെ bullets എങ്ങനെ അകലത്തിൽ നിരത്തുന്നു എന്നും അത്
-player-നെ എങ്ങനെ ലക്ഷ്യമാക്കുന്നു എന്നും കണ്ടെത്തുക.
-[Case study വായിക്കുക](https://rea.tools/ml/showcase/th04/) ·
-[പുനർനിർമ്മാണ repository](https://github.com/N0zoM1z0/th04)
+ഈ PC-98 ഗെയിം ഒരു ബുള്ളറ്റ് വളയത്തിലെ അകലം എങ്ങനെ നിശ്ചയിക്കുന്നു എന്നും അത് കളിക്കാരന് നേരെ എങ്ങനെ ലക്ഷ്യമിടുന്നു എന്നും കണ്ടെത്തുക.
+[കേസ് സ്റ്റഡി വായിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/th04/) ·
+N0zoM1z0-ന്റെ [പുനർനിർമ്മാണ റിപ്പോസിറ്ററി](https://github.com/N0zoM1z0/th04)
 
-[എല്ലാ കേസ് സ്റ്റഡികളും കാണുക](https://rea.tools/ml/showcase/)
+[എല്ലാ കേസ് സ്റ്റഡികളും കാണുക](https://businessbuilders.github.io/rebuild-rebrand/showcase/)
 
-രസകരമായ എന്തിലെങ്കിലും REA ഉപയോഗിച്ചോ? Target, നിങ്ങളുടെ ചോദ്യം, നിങ്ങൾ
-കണ്ടെത്തിയത് എന്നിവ സഹിതം ഒരു [issue](https://github.com/morluto/rea/issues)
-അല്ലെങ്കിൽ [pull request](https://github.com/morluto/rea/pulls) വഴി പങ്കിടൂ.
+രസകരമായ എന്തെങ്കിലും R&R ഉപയോഗിച്ച് പരിശോധിച്ചോ? ടാർഗെറ്റും നിങ്ങളുടെ ചോദ്യവും നിങ്ങൾ കണ്ടെത്തിയതും സഹിതം ഒരു [issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) അല്ലെങ്കിൽ [pull request](https://github.com/BusinessBuilders/rebuild-rebrand/pulls) വഴി പങ്കിടൂ.
 
-## REA എങ്ങനെ പ്രവർത്തിക്കുന്നു
+## R&R എങ്ങനെ പ്രവർത്തിക്കുന്നു
 
-1. **നിങ്ങൾ ചോദിക്കുന്നു**: നിങ്ങളുടെ computer-ലെ ഒരു app, game അല്ലെങ്കിൽ
-   website-നെക്കുറിച്ച് agent-നോട്.
-2. **REA ഉള്ളിലേക്ക് നോക്കുന്നു**: Hopper, Ghidra, IDA പോലുള്ള tools ഉപയോഗിച്ച്
-   നിങ്ങളുടെ agent-നായി, feature-ന് പിന്നിലെ code കണ്ടെത്തുന്നു.
-3. **നിങ്ങളുടെ agent തെളിവുകൾ വായിക്കുന്നു**: code, അത് എവിടെ ഉപയോഗിക്കുന്നു,
-   ഇനിയും അറിയാത്തത് എന്ത് എന്നിവ. അതിന് REA-യോട് തുടർചോദ്യങ്ങൾ ചോദിക്കാം.
-4. **നിങ്ങളുടെ agent പഠിച്ചത് ഉപയോഗിക്കുന്നു**: feature വിശദീകരിക്കാൻ, അല്ലെങ്കിൽ
-   നിങ്ങളുടെ project-നായി ഒരു പതിപ്പ് നിർമ്മിച്ച് പരിശോധിക്കാൻ.
+1. **നിങ്ങൾ ചോദിക്കുന്നു**: നിങ്ങളുടെ കമ്പ്യൂട്ടറിലെ ഒരു ആപ്പ്, ഗെയിം അല്ലെങ്കിൽ വെബ്സൈറ്റിനെക്കുറിച്ച് ഏജന്റിനോട് ചോദിക്കുന്നു.
+2. **R&R ഉള്ളിലേക്ക് നോക്കുന്നു**: Hopper, Ghidra, IDA പോലുള്ള ടൂളുകൾ ഉപയോഗിച്ച് നിങ്ങളുടെ ഏജന്റിനായി പരിശോധിച്ച്, ഫീച്ചറിന് പിന്നിലെ കോഡ് കണ്ടെത്തുന്നു.
+3. **ഏജന്റ് തെളിവുകൾ വായിക്കുന്നു**: കോഡ്, അത് എവിടെ ഉപയോഗിക്കുന്നു, ഇനിയും അറിയാത്തത് എന്ത് എന്നിവ. ഏജന്റിന് R&R-നോട് തുടർചോദ്യങ്ങൾ ചോദിക്കാം.
+4. **ഏജന്റ് പഠിച്ചത് ഉപയോഗിക്കുന്നു**: ഫീച്ചർ വിശദീകരിക്കാനോ, നിങ്ങളുടെ പ്രോജക്റ്റിനായി ഒരു പതിപ്പ് നിർമ്മിച്ച് ടെസ്റ്റ് ചെയ്യാനോ.
 
-Agents MCP വഴി REA-യുമായി ബന്ധിപ്പിക്കുന്നു; command-line tool-ഉം ഇതേ ഘട്ടങ്ങൾ
-തന്നെ പ്രവർത്തിപ്പിക്കുന്നു.
+ഏജന്റുകൾ MCP വഴി R&R-ഉമായി ബന്ധിപ്പിക്കുന്നു, കമാൻഡ്-ലൈൻ ടൂളും ഇതേ ഘട്ടങ്ങൾ റൺ ചെയ്യുന്നു.
 
 <a id="current-status"></a>
 
-## എന്തൊക്കെ വിശകലനം ചെയ്യാം
+## നിങ്ങൾക്ക് എന്തൊക്കെ വിശകലനം ചെയ്യാം
 
-Native binaries, JavaScript, Electron apps, websites, .NET assemblies, Android
-apps, firmware, റെക്കോർഡ് ചെയ്ത runtime, network പ്രവർത്തനങ്ങൾ എന്നിവ REA
-കൈകാര്യം ചെയ്യുന്നു.
-[പിന്തുണയ്ക്കുന്ന targets-ഉം ആവശ്യകതകളും](../reference/supported-targets.md),
-[guides](https://rea.tools/ml/guides/) എന്നിവ കാണുക.
+നേറ്റീവ് ബൈനറികൾ, JavaScript, Electron ആപ്പുകൾ, വെബ്സൈറ്റുകൾ, .NET അസംബ്ലികൾ, Android ആപ്പുകൾ, ഫേംവെയർ, റെക്കോർഡ് ചെയ്ത റൺടൈം, നെറ്റ്‌വർക്ക് പ്രവർത്തനങ്ങൾ എന്നിവ R&R കൈകാര്യം ചെയ്യുന്നു. [പിന്തുണയുള്ള ടാർഗെറ്റുകളും ആവശ്യകതകളും](../reference/supported-targets.md), [ഗൈഡുകൾ](https://businessbuilders.github.io/rebuild-rebrand/guides/) എന്നിവ കാണുക.
 
 <a id="choosing-a-deep-analysis-provider"></a>
 
-Native decompilation-നായി, നിങ്ങളുടെ target format-ഉം host OS-ഉം പിന്തുണയ്ക്കുന്ന
-ഒരു provider തിരഞ്ഞെടുക്കുക.
-[ആഴത്തിലുള്ള analysis provider തിരഞ്ഞെടുക്കൽ](../reference/supported-targets.md#choosing-a-deep-analysis-provider)
-കാണുക. ഇതിനകം Ghidra അല്ലെങ്കിൽ IDA ഉപയോഗിക്കുന്നുണ്ടോ? [AI ഏജന്റിനൊപ്പം Ghidra അല്ലെങ്കിൽ IDA ഉപയോഗിക്കുക](https://rea.tools/ml/guides/ghidra-ida-ai-agent/) കാണുക.
+നേറ്റീവ് ഡീകംപൈലേഷന്, നിങ്ങളുടെ ടാർഗെറ്റ് ഫോർമാറ്റിനെയും ഹോസ്റ്റ് OS-നെയും പിന്തുണയ്ക്കുന്ന ഒരു പ്രൊവൈഡർ തിരഞ്ഞെടുക്കുക. [ആഴത്തിലുള്ള വിശകലന പ്രൊവൈഡർ തിരഞ്ഞെടുക്കൽ](../reference/supported-targets.md#choosing-a-deep-analysis-provider) കാണുക. ഇതിനകം Ghidra അല്ലെങ്കിൽ IDA ഉപയോഗിക്കുന്നുണ്ടോ? [ഒരു AI ഏജന്റിനൊപ്പം Ghidra അല്ലെങ്കിൽ IDA ഉപയോഗിക്കുക](https://businessbuilders.github.io/rebuild-rebrand/guides/ghidra-ida-ai-agent/) കാണുക.
 
-## ഇതോടൊപ്പം ലഭിക്കുന്നവ
+## കൂടെ ലഭിക്കുന്നവ
 
-- **ഒരു command-line tool.** ഇതേ analysis നിങ്ങളുടെ terminal-ൽ നിന്ന്
-  പ്രവർത്തിപ്പിക്കാം, ഉദാഹരണത്തിന്
-  `npx -y rea-agents@latest analyze-javascript-application /path/to/app --json`.
-  [CLI and Evidence guide](../getting-started/cli.md) കാണുക.
-- **Agents-നുള്ള പരിശീലന environments.** റെക്കോർഡ് ചെയ്ത ഒരു web session-ന്റെയോ
-  Linux desktop app-ന്റെയോ local പകർപ്പ് നിർമ്മിക്കുക; അതിൽ agent-ന് ഒരു ജോലി
-  പരിശീലിക്കാനും ഫലം പരിശോധിക്കാനും കഴിയും.
-  [RL environment നിർമ്മിക്കുക](https://rea.tools/ml/guides/rl-environments/) കാണുക.
+- **ഒരു കമാൻഡ്-ലൈൻ ടൂൾ.** ഇതേ വിശകലനം നിങ്ങളുടെ ടെർമിനലിൽ നിന്ന് റൺ ചെയ്യുക, ഉദാഹരണത്തിന് `rebuild-rebrand analyze-javascript-application /path/to/app --json`. [CLI, Evidence ഗൈഡ്](../getting-started/cli.md) കാണുക.
+- **ഏജന്റുകൾക്കുള്ള പരിശീലന പരിതസ്ഥിതികൾ.** റെക്കോർഡ് ചെയ്ത ഒരു വെബ് സെഷന്റെയോ ഒരു Linux ഡെസ്ക്ടോപ്പ് ആപ്പിന്റെയോ ലോക്കൽ പകർപ്പ് നിർമ്മിക്കുക, അങ്ങനെ ഒരു ഏജന്റിന് ഒരു ടാസ്ക് പരിശീലിക്കാനും ഫലം പരിശോധിക്കാനും കഴിയും. [R&R ഉപയോഗിച്ച് RL പരിതസ്ഥിതികൾ നിർമ്മിക്കുക](../agent-environments-quickstart.md) കാണുക.
 
 ## ചോദ്യങ്ങൾ
 
-Hopper വേണോ, നിങ്ങളുടെ app upload ചെയ്യപ്പെടുമോ, എന്തെങ്കിലും തകരാറിലായാൽ
-എന്ത് ചെയ്യണം എന്നൊക്കെ സംശയമുണ്ടോ? [പതിവുചോദ്യങ്ങൾ](https://rea.tools/ml/faq/)
-പേജിൽ ഉത്തരങ്ങളുണ്ട്; [Discord](https://discord.gg/GkcryMnJDM)-ൽ എപ്പോൾ
-വേണമെങ്കിലും ചോദിക്കാനും നിങ്ങൾക്ക് സ്വാഗതം.
+Hopper വേണോ, നിങ്ങളുടെ ആപ്പ് അപ്‌ലോഡ് ചെയ്യപ്പെടുമോ, എന്തെങ്കിലും തകരാറിലായാൽ എന്ത് ചെയ്യണം എന്നൊക്കെ സംശയമുണ്ടോ? [FAQ](https://businessbuilders.github.io/rebuild-rebrand/faq/)-ൽ ഉത്തരങ്ങളുണ്ട്. മറ്റെന്തിനും ഒരു [GitHub issue](https://github.com/BusinessBuilders/rebuild-rebrand/issues) തുറക്കുക.
 
 ## ഡോക്യുമെന്റേഷൻ
 
-വെബ്സൈറ്റിലെ [പ്രായോഗിക ഗൈഡുകൾ](https://rea.tools/ml/guides/) ഉപയോഗിച്ച് തുടങ്ങുക.
-കൃത്യമായ options, prerequisites, result contracts എന്നിവയ്ക്കായി:
+വെബ്സൈറ്റിലെ [പ്രായോഗിക ഗൈഡുകളിൽ](https://businessbuilders.github.io/rebuild-rebrand/guides/) നിന്ന് തുടങ്ങുക. കൃത്യമായ ഓപ്ഷനുകൾ, മുൻവ്യവസ്ഥകൾ, ഫല കരാറുകൾ എന്നിവയ്ക്ക്:
 
-- [Installation and setup](../getting-started/installation.md): agent registration, provider configuration, updates, uninstall.
-- [Readiness and troubleshooting](../getting-started/installation.md#check-readiness-for-your-task): ഒരു agent-ന്റെയോ analysis engine-ന്റെയോ പ്രശ്നങ്ങൾ കണ്ടെത്തുക.
-- [CLI and Evidence](../getting-started/cli.md): commands, provider തിരഞ്ഞെടുക്കൽ, snapshots, import/export, exit statuses.
-- [MCP contracts](../reference/mcp-contracts.md), [agent prompts](../getting-started/mcp-prompts.md): tool results, sessions, guided investigations.
-- [Tool catalog](../reference/mcp-contracts.md#generated-catalog): tools, providers, CLI commands എന്നിവയുടെ സ്വയമേവ സൃഷ്ടിച്ച പട്ടിക.
+- [ഇൻസ്റ്റലേഷനും സെറ്റപ്പും](../getting-started/installation.md): ഏജന്റ് രജിസ്ട്രേഷൻ, പ്രൊവൈഡർ കോൺഫിഗറേഷൻ, അപ്ഡേറ്റുകൾ, അൺഇൻസ്റ്റാൾ.
+- [തയ്യാറെടുപ്പ് പരിശോധനയും ട്രബിൾഷൂട്ടിംഗും](../getting-started/installation.md#check-readiness-for-your-task): ഒരു ഏജന്റിനെയോ വിശകലന എഞ്ചിനെയോ നിർണ്ണയിക്കുക.
+- [CLI, Evidence](../getting-started/cli.md): കമാൻഡുകൾ, പ്രൊവൈഡർ തിരഞ്ഞെടുപ്പ്, സ്നാപ്ഷോട്ടുകൾ, ഇംപോർട്ട്/എക്സ്പോർട്ട്, എക്സിറ്റ് സ്റ്റാറ്റസുകൾ.
+- [MCP കരാറുകളും](../reference/mcp-contracts.md) [ഏജന്റ് പ്രോംപ്റ്റുകളും](../getting-started/mcp-prompts.md): ടൂൾ ഫലങ്ങൾ, സെഷനുകൾ, ഗൈഡഡ് അന്വേഷണങ്ങൾ.
+- [ടൂൾ കാറ്റലോഗ്](../reference/mcp-contracts.md#generated-catalog): ടൂളുകൾ, പ്രൊവൈഡറുകൾ, CLI കമാൻഡുകൾ എന്നിവയുടെ സ്വയം സൃഷ്ടിച്ച പട്ടിക.
 
-സുരക്ഷാ ദുർബലതകൾ [SECURITY.md](../../SECURITY.md) വഴി റിപ്പോർട്ട് ചെയ്യുക.
+സുരക്ഷാ പഴുതുകൾ [SECURITY.md](../../SECURITY.md) വഴി റിപ്പോർട്ട് ചെയ്യുക.
 
-## കമ്മ്യൂണിറ്റി
+## REA-യെ അടിസ്ഥാനമാക്കിയത്
 
-- **[Discord](https://discord.gg/GkcryMnJDM)**: ചോദ്യങ്ങൾ ചോദിക്കൂ, നിങ്ങൾ അന്വേഷിക്കുന്നത് പങ്കിടൂ.
-- **[X (@reatools)](https://x.com/reatools)**: പുതിയ releases-ഉം പുതിയ ഉദാഹരണങ്ങളും.
-- **[GitHub issues](https://github.com/morluto/rea/issues)**: ഒരു bug റിപ്പോർട്ട് ചെയ്യുക, അല്ലെങ്കിൽ ഒരു feature-ഓ file format പിന്തുണയോ ആവശ്യപ്പെടുക.
+[morluto](https://github.com/morluto) നിർമ്മിച്ച്, MIT ലൈസൻസിൽ പുറത്തിറക്കിയ ഓപ്പൺ സോഴ്സ് സോഫ്റ്റ്‌വെയർ വിശകലന ടൂളായ [REA](https://github.com/morluto/rea)-യിൽ നിന്ന് നിർമ്മിച്ച ഒരു സ്വതന്ത്ര ഡിസ്ട്രിബ്യൂഷനാണ് Rebuild & Rebrand. REA കമ്മിറ്റ് `a8cfec48ca3761c1a8f73f336d2f784d07032c6e` (പതിപ്പ് 7.1.0)-ൽ നിന്നാണ് ഇത് നിർമ്മിച്ചിരിക്കുന്നത്.
 
-## സംഭാവനകൾ
+Rebuild & Rebrand പരിപാലിക്കുന്നത് [Business Builders](https://github.com/BusinessBuilders) ആണ്. ഇതിന് REA പ്രോജക്റ്റുമായി ബന്ധമില്ല, REA പ്രോജക്റ്റിന്റെ അംഗീകാരവുമില്ല.
 
-REA-യ്ക്കായി നിങ്ങളുടെ സഹായം ഞങ്ങൾ സ്വാഗതം ചെയ്യുന്നു! Bug റിപ്പോർട്ട് ചെയ്യാനോ
-feature നിർദ്ദേശിക്കാനോ [issue തുറക്കുക](https://github.com/morluto/rea/issues),
-code അല്ലെങ്കിൽ docs മെച്ചപ്പെടുത്താൻ
-[pull request അയയ്ക്കുക](https://github.com/morluto/rea/pulls). Development
-setup-നും checks-നും [CONTRIBUTING.md](../../CONTRIBUTING.md), verification
-lanes-നായി [testing guide](../development/testing.md) എന്നിവ കാണുക.
+## സംഭാവന ചെയ്യുക
 
-REA ഉപയോഗിക്കുന്നവർക്കും, bugs റിപ്പോർട്ട് ചെയ്യുന്നവർക്കും, builds
-പരിശോധിക്കുന്നവർക്കും, fixes സംഭാവന ചെയ്യുന്നവർക്കും നന്ദി.
+R&R-ൽ നിങ്ങളുടെ സഹായം ഞങ്ങൾക്ക് ഏറെ സന്തോഷം നൽകും! ബഗ് റിപ്പോർട്ട് ചെയ്യാനോ ഫീച്ചർ നിർദ്ദേശിക്കാനോ [ഒരു issue തുറക്കുക](https://github.com/BusinessBuilders/rebuild-rebrand/issues), കോഡോ ഡോക്യുമെന്റേഷനോ മെച്ചപ്പെടുത്താൻ [ഒരു pull request അയയ്ക്കുക](https://github.com/BusinessBuilders/rebuild-rebrand/pulls). ഡെവലപ്മെന്റ് സെറ്റപ്പിനും പരിശോധനകൾക്കും [CONTRIBUTING.md](../../CONTRIBUTING.md), വെരിഫിക്കേഷൻ ഘട്ടങ്ങൾക്ക് [ടെസ്റ്റിംഗ് ഗൈഡ്](../development/testing.md) എന്നിവ കാണുക.
 
-<a href="https://rea.tools/ml/contributors/">
-  <img src="../../website/public/contributors/avatars.png" alt="REA പദ്ധതിയിൽ സംഭാവന നൽകിയവർ" />
-</a>
+REA നിർമ്മിക്കുകയും ടെസ്റ്റ് ചെയ്യുകയും മെച്ചപ്പെടുത്തുകയും ചെയ്ത എല്ലാവരും കാരണമാണ് R&R നിലവിലുള്ളത്.
 
-<a href="https://www.star-history.com/?repos=morluto%2Frea&amp;type=date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date" />
-    <img alt="REA GitHub star ചരിത്രം" src="https://api.star-history.com/chart?repos=morluto/rea&amp;type=date" />
-  </picture>
+<a href="https://businessbuilders.github.io/rebuild-rebrand/contributors/">
+  <img src="../../website/public/contributors/avatars.png" alt="REA സംഭാവകർ" />
 </a>
 
 ## നിരാകരണം
 
-ഉത്തരവാദിത്തത്തോടെ ഉപയോഗിക്കുന്നതിനുള്ള മാർഗനിർദ്ദേശങ്ങൾക്ക് [DISCLAIMER.md](../../DISCLAIMER.md) കാണുക.
+ഉത്തരവാദിത്തത്തോടെയുള്ള ഉപയോഗത്തിനുള്ള മാർഗ്ഗനിർദ്ദേശങ്ങൾക്ക് [DISCLAIMER.md](../../DISCLAIMER.md) കാണുക.
 
-നിയമവിരുദ്ധമോ അനുമതിയില്ലാത്തതോ ആയ ഉപയോഗത്തെക്കുറിച്ചുള്ള project-ന്റെ നിലപാട്
-എല്ലാ REA versions-നും distribution channels-നും platforms-നും ബാധകമാണ്; ഓരോ
-copy-യും അതിന് ബാധകമായ licenses നിലനിർത്തുന്നു.
+നിയമവിരുദ്ധമോ അനധികൃതമോ ആയ ഉപയോഗത്തെക്കുറിച്ചുള്ള പ്രോജക്റ്റിന്റെ നിലപാട് R&R-ന്റെ എല്ലാ പതിപ്പുകൾക്കും വിതരണ മാർഗ്ഗങ്ങൾക്കും പ്ലാറ്റ്ഫോമുകൾക്കും ബാധകമാണ്; ഓരോ പകർപ്പും അതിന് ബാധകമായ ലൈസൻസുകൾ നിലനിർത്തുന്നു.
 
-നിയമാനുസൃതമായ research, education, interoperability, software preservation,
-കൂടാതെ നിങ്ങൾക്ക് സ്വന്തമായതോ പരിശോധിക്കാൻ അനുമതിയുള്ളതോ ആയ software-ന്റെ
-analysis എന്നിവയ്ക്കാണ് REA ഉദ്ദേശിച്ചിരിക്കുന്നത്.
+നിയമാനുസൃതമായ ഗവേഷണം, വിദ്യാഭ്യാസം, പരസ്പര പ്രവർത്തനക്ഷമത, സോഫ്റ്റ്‌വെയർ സംരക്ഷണം, നിങ്ങൾ സ്വന്തമാക്കിയതോ പരിശോധിക്കാൻ അനുമതിയുള്ളതോ ആയ സോഫ്റ്റ്‌വെയറിന്റെ വിശകലനം എന്നിവയ്ക്കുള്ളതാണ് R&R.
 
 ## ലൈസൻസ്
 
 [MIT](../../LICENSE)
 
-REA-യുടെ രചയിതാക്കൾ സൃഷ്ടിച്ച code MIT license പ്രകാരമാണ് ലൈസൻസ് ചെയ്തിരിക്കുന്നത്.
-Third-party material അതിന്റെ സ്വന്തം licenses-ഉം copyright notices-ഉം
-നിലനിർത്തുന്നു; dependencies-ന്റെ പട്ടിക, നിലനിർത്തിയ license text-ുകൾ, external
-tool നിബന്ധനകൾ എന്നിവയ്ക്കായി [Third-party notices](../../THIRD_PARTY_NOTICES.md)
-കാണുക.
+R&R-നായി എഴുതിയ കോഡ് MIT ലൈസൻസിലാണ്. മൂന്നാം കക്ഷി ഉള്ളടക്കങ്ങൾ അവയുടെ സ്വന്തം ലൈസൻസുകളും പകർപ്പവകാശ അറിയിപ്പുകളും നിലനിർത്തുന്നു; ഡിപൻഡൻസി പട്ടിക, സൂക്ഷിച്ചിരിക്കുന്ന ലൈസൻസ് ടെക്സ്റ്റുകൾ, ബാഹ്യ ടൂളുകളുടെ വ്യവസ്ഥകൾ എന്നിവയ്ക്ക് [മൂന്നാം കക്ഷി അറിയിപ്പുകൾ](../../THIRD_PARTY_NOTICES.md) കാണുക.
 
-**IDA Pro / Hex-Rays decompilers, Hopper, JEB എന്നിവ ഉൾപ്പെടെയുള്ള commercial
-tools നിയമാനുസൃതമായി സ്വന്തമാക്കുകയും അവയുടെ ബാധകമായ licenses പ്രകാരം
-ഉപയോഗിക്കാൻ അനുമതിയുണ്ടെന്ന് ഉറപ്പാക്കുകയും വേണം.** REA ഒരു tool license-ഓ
-key-യോ activation entitlement-ഓ നൽകുന്നില്ല. Trials-ഉം demos-ഉം ഉൾപ്പെടെ vendor
-നിബന്ധനകൾക്ക് വിധേയമാണ്; ഇതിൽ user, feature, automation, output sharing
-നിയന്ത്രണങ്ങളും ഉൾപ്പെടാം. Cracked copies, മോഷ്ടിച്ച keys, അനുമതിയില്ലാത്ത key
-sharing, license നിയന്ത്രണങ്ങൾ മറികടക്കൽ എന്നിവയ്ക്ക് അനുമതിയില്ല. ഈ
-മാർഗനിർദ്ദേശം MIT അല്ലെങ്കിൽ third-party licenses-ൽ മാറ്റം വരുത്തുന്നില്ല.
+**വാണിജ്യ ടൂളുകൾ നിങ്ങൾ നിയമപരമായി നേടുകയും ഉപയോഗിക്കാൻ അധികാരം ഉണ്ടായിരിക്കുകയും വേണം**, IDA Pro / Hex-Rays ഡീകംപൈലറുകൾ, Hopper, JEB എന്നിവ ഉൾപ്പെടെ, അവയ്ക്ക് ബാധകമായ ലൈസൻസുകൾ പ്രകാരം. R&R ഒരു ടൂൾ ലൈസൻസോ കീയോ ആക്ടിവേഷൻ അവകാശമോ നൽകുന്നില്ല. ട്രയലുകളും ഡെമോകളും ഉപയോക്താക്കൾ, ഫീച്ചറുകൾ, ഓട്ടോമേഷൻ, ഔട്ട്പുട്ട് പങ്കിടൽ എന്നിവയിലുള്ള നിയന്ത്രണങ്ങൾ ഉൾപ്പെടെ വെണ്ടർ വ്യവസ്ഥകൾക്ക് വിധേയമായി തുടരും. ക്രാക്ക് ചെയ്ത പകർപ്പുകൾ, മോഷ്ടിച്ച കീകൾ, അനധികൃത കീ പങ്കിടൽ, ലൈസൻസ് നിയന്ത്രണങ്ങൾ മറികടക്കൽ എന്നിവ അനുവദനീയമല്ല. ഈ മാർഗ്ഗനിർദ്ദേശം MIT ലൈസൻസിനെയോ മൂന്നാം കക്ഷി ലൈസൻസുകളെയോ ഭേദഗതി ചെയ്യുന്നില്ല.

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { readBrand } from "./lib/brand.mjs";
 
 const brand = readBrand();
+const siteBase = `/${brand.technicalName}/`;
 const EDIT_LINK = new RegExp(
   `href="${brand.repositoryUrl.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}/edit/main/docs/([^"]+)"`,
   "u",
@@ -99,16 +100,16 @@ for (const page of htmlPages) {
     /<(?:a|img)\b[^>]*\b(?:href|src)="([^"]+)"/gu,
   )) {
     const destination = match[1].replaceAll("&amp;", "&");
-    const url = new URL(destination, origin + "/rea/" + route);
+    const url = new URL(destination, origin + siteBase + route);
     if (url.origin !== origin) continue;
     assert.ok(
-      url.pathname.startsWith("/rea/"),
+      url.pathname.startsWith(siteBase),
       route + ": local link escaped site base " + destination,
     );
     const key = url.pathname + url.hash;
     if (checked.has(key)) continue;
     checked.add(key);
-    let target = decodeURIComponent(url.pathname.slice("/rea/".length));
+    let target = decodeURIComponent(url.pathname.slice(siteBase.length));
     if (!target || target.endsWith("/")) target += "index.html";
     else if (!basename(target).includes(".")) target += ".html";
     const physical = resolve(output, target);

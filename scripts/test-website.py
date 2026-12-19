@@ -1546,7 +1546,7 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             page = root / "website/public/showcase/aegis/index.html"
             parsed = WEBSITE.PageMetadata()
             parsed.feed(page.read_text())
-            title = " ".join(parsed.titles[0].split())
+            title = parsed.titles[0]
             source = page.read_text()
             start, end = source.index("<title>"), source.index("</title>")
             words = title.split(" ")
@@ -1555,7 +1555,8 @@ class WebsiteMaintenanceChecks(unittest.TestCase):
             WEBSITE.sync_pages(root)
             synced = WEBSITE.PageMetadata()
             synced.feed(page.read_text())
-            self.assertEqual(synced.titles[0], wrapped)
+            self.assertIn("<title>" + wrapped + "</title>", page.read_text())
+            self.assertEqual(synced.titles[0], title)
             for key in ("og:title", "og:image:alt"):
                 self.assertEqual(synced.properties[key], [title])
             for key in ("twitter:title", "twitter:image:alt"):
@@ -2852,6 +2853,32 @@ class WebsiteTranslationChecks(unittest.TestCase):
                 self.assertEqual(parsed.properties["og:description"], [description])
                 self.assertEqual(parsed.meta["twitter:image:alt"], [image_alt])
                 self.assertEqual(parsed.properties["og:image:alt"], [image_alt])
+
+    def test_edition_sharing_text_collapses_wrapped_titles_and_descriptions(self):
+        root = Path("project")
+        page = root / "website/public/guide/index.html"
+        title = "Comment analyser\u00a0une application avec l\u2019IA"
+        description = "Analysez une petite application\u00a0: notes & fichiers exportés."
+        source = (
+            '<html lang="en"><head>'
+            '<title>\n      Comment analyser\u00a0une\n      application avec l\u2019IA\n    </title>'
+            '<meta\n      name="description"\n      content="\n        Analysez une petite application\u00a0:\n'
+            '        notes &amp; fichiers exportés.\n      "\n    />'
+            '<meta property="og:title" content="Original"><meta name="twitter:title" content="Original">'
+            '<meta property="og:description" content="Original"><meta name="twitter:description" content="Original">'
+            '</head><body><main><h1>Guide</h1></main></body></html>'
+        )
+        metadata = WEBSITE.PageMetadata()
+        metadata.feed(source)
+        rendered = website_i18n.rewrite_edition_tags(root, page, source, {"code": "fr", "dir": "ltr"}, metadata=metadata)
+        parsed = VERIFY.HtmlReferences()
+        parsed.feed(rendered)
+        self.assertEqual(parsed.titles, [title])
+        self.assertEqual(parsed.descriptions, [description])
+        self.assertEqual(parsed.properties["og:title"], [title])
+        self.assertEqual(parsed.meta["twitter:title"], [title])
+        self.assertEqual(parsed.properties["og:description"], [description])
+        self.assertEqual(parsed.meta["twitter:description"], [description])
 
     def test_span_edits_keep_original_offsets_and_reject_invalid_ranges(self):
         from website_i18n import apply_edits
