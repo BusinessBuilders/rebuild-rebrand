@@ -207,7 +207,7 @@ for (const [version, style, publicCli] of scenarios) {
         ...(style === "shadowed"
           ? { observer: server, later: { KEEP: "later" } }
           : {}),
-        ...(style === "key" ? { observer: "rea" } : {}),
+        ...(style === "key" ? { observer: BRAND.mcpServerKey } : {}),
       });
       if (hasDefaults)
         expect(configuredValues.mcp_servers.other.env).toBe(
@@ -242,7 +242,7 @@ for (const [version, style, publicCli] of scenarios) {
               observer: server,
             }
           : {}),
-        ...(style === "key" ? { observer: "rea" } : {}),
+        ...(style === "key" ? { observer: BRAND.mcpServerKey } : {}),
       });
       if (hasDefaults)
         expect(removedValues.mcp_servers.other.env).toBe(
